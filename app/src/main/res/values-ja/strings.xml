@@ -569,6 +569,26 @@
     <string name="amb_presets_hint">下でアンビエンスを設定し、保存するとタップひとつで開始できます。</string>
     <string name="amb_preview">試聴</string>
     <string name="amb_preview_stop">停止</string>
+    <string name="amb_theme_visualizer">ビジュアライザー</string>
+    <string name="viz_bars">バー</string>
+    <string name="viz_circle">サークル</string>
+    <string name="viz_wave">ウェーブ</string>
+    <string name="viz_stars">星</string>
+    <string name="viz_rings">リング</string>
+    <string name="viz_hills">丘</string>
+    <string name="viz_lights">ライト</string>
+    <string name="viz_auto">ローテーション</string>
+    <string name="viz_bars_desc">とても躍動的：リズムに合わせて跳ねる柱のスペクトラム。</string>
+    <string name="viz_circle_desc">躍動的：低音で脈打つ円と周囲の光線。</string>
+    <string name="viz_wave_desc">躍動的：音の波そのものを光の線で。</string>
+    <string name="viz_stars_desc">星の中の旅。低音で加速します。</string>
+    <string name="viz_rings_desc">穏やか：音楽とともに呼吸する光のリング。</string>
+    <string name="viz_hills_desc">穏やか：ゆるやかに盛り上がり波打つ丘。</string>
+    <string name="viz_lights_desc">いちばん穏やか：ゆっくり漂うやわらかな光、間接照明のように。</string>
+    <string name="viz_auto_desc">「写真」の時間ごとに新しいビジュアライザー。</string>
+    <string name="amb_viz_battery">スマホが映像をリアルタイムで描くため電池を多く使います。長く使うときは充電を。</string>
+    <string name="amb_viz_need_music">ビジュアライザーには音楽が必要です：ラジオかマイミュージックを選んでください。</string>
+    <string name="viz_next">次のビジュアライザー</string>
     <plurals name="browser_found">
         <item quantity="other">%d 本の動画</item>
     </plurals>

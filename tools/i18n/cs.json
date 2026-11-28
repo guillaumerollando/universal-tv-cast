@@ -567,7 +567,27 @@
   "amb_preset_name": "Název",
   "amb_presets_hint": "Nastavte atmosféru níže a uložte ji pro spuštění jedním klepnutím.",
   "amb_preview": "Poslechnout",
-  "amb_preview_stop": "Zastavit"
+  "amb_preview_stop": "Zastavit",
+  "amb_theme_visualizer": "Vizualizér",
+  "viz_bars": "Sloupce",
+  "viz_circle": "Kruh",
+  "viz_wave": "Vlna",
+  "viz_stars": "Hvězdy",
+  "viz_rings": "Prstence",
+  "viz_hills": "Kopce",
+  "viz_lights": "Světla",
+  "viz_auto": "Střídavě",
+  "viz_bars_desc": "Velmi živé: spektrum ve sloupcích skákajících do rytmu.",
+  "viz_circle_desc": "Živé: kotouč pulzující s basy, paprsky kolem.",
+  "viz_wave_desc": "Živé: samotná zvuková vlna jako světelná čára.",
+  "viz_stars_desc": "Cesta hvězdami, rychlejší při basech.",
+  "viz_rings_desc": "Klidné: světelné prstence dýchající s hudbou.",
+  "viz_hills_desc": "Klidné: jemné kopce, které se zvedají a vlní.",
+  "viz_lights_desc": "Nejklidnější: měkká světla pomalu plující jako náladové osvětlení.",
+  "viz_auto_desc": "Nový vizualizér po každé době „fotky“.",
+  "amb_viz_battery": "Telefon kreslí obraz živě: spotřebuje víc baterie. Na dlouhý poslech ho připojte k nabíječce.",
+  "amb_viz_need_music": "Vizualizér potřebuje hudbu: vyberte rádio nebo svou hudbu.",
+  "viz_next": "Další vizualizér"
  },
  "plurals": {
   "browser_found": {

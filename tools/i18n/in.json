@@ -567,7 +567,27 @@
   "amb_preset_name": "Nama",
   "amb_presets_hint": "Atur suasana di bawah, lalu simpan untuk menjalankannya dengan satu ketukan.",
   "amb_preview": "Dengarkan",
-  "amb_preview_stop": "Hentikan"
+  "amb_preview_stop": "Hentikan",
+  "amb_theme_visualizer": "Visualizer",
+  "viz_bars": "Batang",
+  "viz_circle": "Lingkaran",
+  "viz_wave": "Gelombang",
+  "viz_stars": "Bintang",
+  "viz_rings": "Cincin",
+  "viz_hills": "Bukit",
+  "viz_lights": "Cahaya",
+  "viz_auto": "Bergantian",
+  "viz_bars_desc": "Sangat hidup: spektrum berupa kolom yang melompat mengikuti irama.",
+  "viz_circle_desc": "Hidup: cakram yang berdenyut dengan bass, sinar di sekelilingnya.",
+  "viz_wave_desc": "Hidup: gelombang suara itu sendiri, sebagai garis cahaya.",
+  "viz_stars_desc": "Perjalanan di antara bintang, lebih cepat saat bass.",
+  "viz_rings_desc": "Tenang: cincin cahaya yang bernapas bersama musik.",
+  "viz_hills_desc": "Tenang: bukit lembut yang naik dan bergelombang.",
+  "viz_lights_desc": "Paling tenang: cahaya lembut yang melayang pelan, seperti lampu suasana.",
+  "viz_auto_desc": "Visualizer baru setiap durasi «foto».",
+  "amb_viz_battery": "Ponsel menggambar gambar secara langsung: lebih boros baterai. Colokkan untuk sesi panjang.",
+  "amb_viz_need_music": "Visualizer butuh musik: pilih radio atau musik Anda.",
+  "viz_next": "Visualizer berikutnya"
  },
  "plurals": {
   "browser_found": {

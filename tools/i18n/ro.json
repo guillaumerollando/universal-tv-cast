@@ -567,7 +567,27 @@
   "amb_preset_name": "Nume",
   "amb_presets_hint": "Setează o atmosferă mai jos, apoi păstreaz-o ca s-o pornești dintr-o atingere.",
   "amb_preview": "Ascultă",
-  "amb_preview_stop": "Oprește"
+  "amb_preview_stop": "Oprește",
+  "amb_theme_visualizer": "Vizualizator",
+  "viz_bars": "Bare",
+  "viz_circle": "Cerc",
+  "viz_wave": "Undă",
+  "viz_stars": "Stele",
+  "viz_rings": "Inele",
+  "viz_hills": "Dealuri",
+  "viz_lights": "Lumini",
+  "viz_auto": "Pe rând",
+  "viz_bars_desc": "Foarte viu: spectrul în coloane care sar pe ritm.",
+  "viz_circle_desc": "Viu: un disc ce pulsează cu basul, raze de jur împrejur.",
+  "viz_wave_desc": "Viu: unda sunetului însăși, ca o linie de lumină.",
+  "viz_stars_desc": "O călătorie printre stele, mai rapidă pe bas.",
+  "viz_rings_desc": "Calm: inele de lumină care respiră cu muzica.",
+  "viz_hills_desc": "Calm: dealuri blânde care se ridică și unduiesc.",
+  "viz_lights_desc": "Cel mai calm: lumini moi care plutesc încet, ca o lumină ambientală.",
+  "viz_auto_desc": "Un vizualizator nou la fiecare durată de „fotografie”.",
+  "amb_viz_battery": "Telefonul desenează imaginea în direct: consumă mai multă baterie. Pune-l la încărcat pentru sesiuni lungi.",
+  "amb_viz_need_music": "Vizualizatorul are nevoie de muzică: alege un radio sau muzica ta.",
+  "viz_next": "Vizualizatorul următor"
  },
  "plurals": {
   "browser_found": {

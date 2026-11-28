@@ -569,6 +569,26 @@
     <string name="amb_presets_hint">Thiết lập không gian bên dưới rồi lưu lại để mở bằng một chạm.</string>
     <string name="amb_preview">Nghe thử</string>
     <string name="amb_preview_stop">Dừng</string>
+    <string name="amb_theme_visualizer">Trình hiển thị nhạc</string>
+    <string name="viz_bars">Cột</string>
+    <string name="viz_circle">Vòng tròn</string>
+    <string name="viz_wave">Sóng</string>
+    <string name="viz_stars">Sao</string>
+    <string name="viz_rings">Vòng</string>
+    <string name="viz_hills">Đồi</string>
+    <string name="viz_lights">Ánh sáng</string>
+    <string name="viz_auto">Luân phiên</string>
+    <string name="viz_bars_desc">Rất sôi động: phổ âm thành cột nhảy theo nhịp.</string>
+    <string name="viz_circle_desc">Sôi động: một đĩa đập theo tiếng bass, tia sáng xung quanh.</string>
+    <string name="viz_wave_desc">Sôi động: chính sóng âm, như một đường ánh sáng.</string>
+    <string name="viz_stars_desc">Hành trình giữa các vì sao, nhanh hơn theo bass.</string>
+    <string name="viz_rings_desc">Êm dịu: những vòng sáng thở cùng âm nhạc.</string>
+    <string name="viz_hills_desc">Êm dịu: những ngọn đồi mềm mại nhô lên và gợn sóng.</string>
+    <string name="viz_lights_desc">Êm dịu nhất: ánh sáng mềm trôi chậm, như đèn trang trí.</string>
+    <string name="viz_auto_desc">Một trình hiển thị mới sau mỗi khoảng thời gian «ảnh».</string>
+    <string name="amb_viz_battery">Điện thoại vẽ hình trực tiếp: tốn pin hơn. Hãy cắm sạc khi nghe lâu.</string>
+    <string name="amb_viz_need_music">Trình hiển thị cần nhạc: hãy chọn radio hoặc nhạc của bạn.</string>
+    <string name="viz_next">Hiển thị tiếp theo</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>

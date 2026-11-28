@@ -569,6 +569,26 @@
     <string name="amb_presets_hint">在下方設定氛圍，儲存後即可一鍵開啟。</string>
     <string name="amb_preview">試聽</string>
     <string name="amb_preview_stop">停止</string>
+    <string name="amb_theme_visualizer">音樂視覺化</string>
+    <string name="viz_bars">柱狀</string>
+    <string name="viz_circle">圓環</string>
+    <string name="viz_wave">波形</string>
+    <string name="viz_stars">星空</string>
+    <string name="viz_rings">光環</string>
+    <string name="viz_hills">山丘</string>
+    <string name="viz_lights">光影</string>
+    <string name="viz_auto">輪換</string>
+    <string name="viz_bars_desc">非常動感：隨節奏跳動的頻譜柱。</string>
+    <string name="viz_circle_desc">動感：隨低音跳動的圓盤與四周光線。</string>
+    <string name="viz_wave_desc">動感：聲音波形本身，化作一道光線。</string>
+    <string name="viz_stars_desc">星際穿梭，低音越強越快。</string>
+    <string name="viz_rings_desc">舒緩：隨音樂呼吸的光環。</string>
+    <string name="viz_hills_desc">舒緩：柔和起伏、輕輕蕩漾的山丘。</string>
+    <string name="viz_lights_desc">最舒緩：緩緩漂移的柔光，如氛圍燈。</string>
+    <string name="viz_auto_desc">每個「照片」時長換一個視覺效果。</string>
+    <string name="amb_viz_battery">手機即時繪製畫面，會更耗電。長時間使用請接上充電器。</string>
+    <string name="amb_viz_need_music">視覺化需要音樂：請選擇電台或你的音樂。</string>
+    <string name="viz_next">下一個效果</string>
     <plurals name="browser_found">
         <item quantity="other">%d 部影片</item>
     </plurals>

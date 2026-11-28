@@ -569,6 +569,26 @@
     <string name="amb_presets_hint">ตั้งค่าบรรยากาศด้านล่าง แล้วเก็บไว้เพื่อเริ่มในแตะเดียว</string>
     <string name="amb_preview">ฟัง</string>
     <string name="amb_preview_stop">หยุด</string>
+    <string name="amb_theme_visualizer">วิชวลไลเซอร์</string>
+    <string name="viz_bars">แท่ง</string>
+    <string name="viz_circle">วงกลม</string>
+    <string name="viz_wave">คลื่น</string>
+    <string name="viz_stars">ดวงดาว</string>
+    <string name="viz_rings">วงแหวน</string>
+    <string name="viz_hills">เนินเขา</string>
+    <string name="viz_lights">แสงไฟ</string>
+    <string name="viz_auto">สลับกัน</string>
+    <string name="viz_bars_desc">มีชีวิตชีวามาก: สเปกตรัมเป็นแท่งที่กระโดดตามจังหวะ</string>
+    <string name="viz_circle_desc">มีชีวิตชีวา: แผ่นวงกลมเต้นตามเสียงเบส มีรัศมีรอบตัว</string>
+    <string name="viz_wave_desc">มีชีวิตชีวา: คลื่นเสียงจริงเป็นเส้นแสง</string>
+    <string name="viz_stars_desc">การเดินทางท่ามกลางดวงดาว เร็วขึ้นตามเบส</string>
+    <string name="viz_rings_desc">สงบ: วงแหวนแสงที่หายใจไปกับเพลง</string>
+    <string name="viz_hills_desc">สงบ: เนินเขานุ่มนวลที่ยกตัวและพลิ้วไหว</string>
+    <string name="viz_lights_desc">สงบที่สุด: แสงนุ่มที่ลอยช้าๆ เหมือนไฟบรรยากาศ</string>
+    <string name="viz_auto_desc">วิชวลไลเซอร์ใหม่ทุกช่วงเวลา «รูป»</string>
+    <string name="amb_viz_battery">โทรศัพท์วาดภาพแบบสด ใช้แบตเตอรี่มากขึ้น เสียบชาร์จไว้หากฟังนาน</string>
+    <string name="amb_viz_need_music">วิชวลไลเซอร์ต้องมีเพลง: เลือกวิทยุหรือเพลงของคุณ</string>
+    <string name="viz_next">วิชวลไลเซอร์ถัดไป</string>
     <plurals name="browser_found">
         <item quantity="other">%d วิดีโอ</item>
     </plurals>

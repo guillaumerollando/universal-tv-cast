@@ -59,6 +59,10 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
     /** Ambiance : photo en plein écran (recadrée) avec un zoom très lent pendant [slideMs] (effet Ken Burns). */
     @Volatile var cover = false
     @Volatile var slideMs = 30_000L
+    /** Visualiseur de musique : dessiné à la place des photos, à l'heure du flux de chaque image. */
+    @Volatile var visual: Visualizer? = null
+    /** Analyse du son pour le visualiseur (nourrie par [audio]). */
+    @Volatile var spectrum: Spectrum? = null
     /** Dessiné par-dessus chaque image (horloge, crédit de la photo). */
     @Volatile var overlay: ((Canvas) -> Unit)? = null
     @Volatile private var previousStart = 0L
@@ -73,6 +77,7 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
 
     fun stop() {
         running = false
+        spectrum?.stop()
         subscribers.forEach { it.offer(ByteArray(0)) }
     }
 
@@ -93,11 +98,14 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
                 try {
                     canvas.drawColor(Color.BLACK)
                     val now = System.currentTimeMillis()
+                    val viz = visual
+                    if (viz != null) runCatching { viz.draw(canvas, ptsNow()) } else {
                     val t = ((now - fadeStart).toFloat() / fadeMs).coerceIn(0f, 1f)
                     // Fondu doux (accélère puis ralentit) : plus naturel qu'un fondu linéaire, surtout s'il est lent.
                     val e = t * t * (3 - 2 * t)
                     previous?.takeIf { t < 1f && !it.isRecycled }?.let { draw(canvas, it, paint, 255, now - previousStart) }
                     current?.takeIf { !it.isRecycled }?.let { draw(canvas, it, paint, (255 * e).toInt(), now - fadeStart) }
+                    }
                     overlay?.let { o -> runCatching { o(canvas) } }
                 } finally {
                     surface.unlockCanvasAndPost(canvas)
@@ -172,6 +180,7 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
     /** Une trame son (déjà encodée) à l'instant [pts] (90 kHz). */
     fun audio(frame: ByteArray, pts: Long) {
         if (!running || ts.audioType == 0) return
+        spectrum?.feed(frame, pts)
         val packets = ts.audio(frame, pts)
         synchronized(lock) { if (segStartPts >= 0) seg.write(packets) }
         for (q in subscribers) {

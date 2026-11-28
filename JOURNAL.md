@@ -1929,3 +1929,17 @@ restent dans `docs/design/` pour mémoire. Gardé : tuile claire du widget pour 
   couleur d'Ambiance par défaut ; icônes Ambiance et Radio ajoutées), déplacer, retirer.
 - « Styles » → « Radios par style » (les styles sont des radios aussi).
 - Écouter une radio avant de la choisir : bouton ▶ / ■ dans « Choisir une radio » et dans « Gérer » (lu sur le téléphone, une seule à la fois, arrêté en fermant la fenêtre). Vérifié sur émulateur (FIP).
+
+## 2026-11-28 — Visualiseurs de musique (Ambiance, pack soutien)
+- Nouveau thème de l'Ambiance : **Visualiseur**. Le son de la radio (ou de « Ma musique ») est décodé sur le téléphone
+  (`cast/Spectrum.kt` : MediaCodec MP3 / AAC → PCM, FFT 2048 points, 48 bandes logarithmiques 40 Hz–16 kHz, gain
+  automatique, forme d'onde recentrée), chaque mesure rangée à l'heure du flux (PTS) : l'image de l'instant t prend
+  le son de l'instant t, donc image et musique restent calées sur la télé.
+- 7 visualiseurs (`cast/Visualizer.kt`), du plus vif au plus calme : Barres (avec crêtes et reflet), Cercle (rayons
+  autour d'un disque qui bat), Onde (oscilloscope lumineux), Étoiles (voyage plus rapide sur les basses), Anneaux,
+  Collines, Lumières (taches de lumière qui dérivent) ; + « Tour à tour » (un nouveau à chaque durée de photo).
+  Couleurs : celle de l'appli et sa complémentaire. Heure, date et morceau restent par-dessus.
+- « Suivant » passe au visualiseur suivant ; avertissement batterie dans la fenêtre ; sans musique : message clair.
+- Vérifié sur émulateur (fausse télé, radio « Dance ») : les 7 dessinés et réactifs (planche
+  `docs/visualiseurs/apercu.png`) ; 25 images/s tenues (200 images en 8 s) même sans carte graphique.
+- Pas vérifié : sur un vrai téléphone (consommation réelle) et sur la vraie télé.

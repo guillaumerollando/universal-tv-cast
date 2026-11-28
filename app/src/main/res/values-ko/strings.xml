@@ -569,6 +569,26 @@
     <string name="amb_presets_hint">아래에서 분위기를 설정한 뒤 저장하면 한 번 탭으로 시작할 수 있어요.</string>
     <string name="amb_preview">듣기</string>
     <string name="amb_preview_stop">정지</string>
+    <string name="amb_theme_visualizer">비주얼라이저</string>
+    <string name="viz_bars">막대</string>
+    <string name="viz_circle">원</string>
+    <string name="viz_wave">파형</string>
+    <string name="viz_stars">별</string>
+    <string name="viz_rings">링</string>
+    <string name="viz_hills">언덕</string>
+    <string name="viz_lights">빛</string>
+    <string name="viz_auto">순환</string>
+    <string name="viz_bars_desc">아주 역동적: 리듬에 맞춰 뛰는 막대 스펙트럼.</string>
+    <string name="viz_circle_desc">역동적: 베이스에 맞춰 뛰는 원반과 주변 광선.</string>
+    <string name="viz_wave_desc">역동적: 소리의 파형 그 자체를 빛의 선으로.</string>
+    <string name="viz_stars_desc">별 사이 여행, 베이스에서 더 빨라집니다.</string>
+    <string name="viz_rings_desc">잔잔함: 음악과 함께 숨 쉬는 빛의 링.</string>
+    <string name="viz_hills_desc">잔잔함: 부드럽게 솟고 일렁이는 언덕.</string>
+    <string name="viz_lights_desc">가장 잔잔함: 천천히 떠다니는 부드러운 빛, 무드등처럼.</string>
+    <string name="viz_auto_desc">«사진» 시간마다 새로운 비주얼라이저.</string>
+    <string name="amb_viz_battery">휴대전화가 화면을 실시간으로 그려 배터리를 더 씁니다. 오래 쓸 때는 충전하세요.</string>
+    <string name="amb_viz_need_music">비주얼라이저에는 음악이 필요합니다: 라디오나 내 음악을 고르세요.</string>
+    <string name="viz_next">다음 비주얼라이저</string>
     <plurals name="browser_found">
         <item quantity="other">동영상 %d개</item>
     </plurals>

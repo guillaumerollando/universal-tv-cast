@@ -567,7 +567,27 @@
   "amb_preset_name": "Namn",
   "amb_presets_hint": "Ställ in en stämning nedan och spara den för att starta med ett tryck.",
   "amb_preview": "Lyssna",
-  "amb_preview_stop": "Stoppa"
+  "amb_preview_stop": "Stoppa",
+  "amb_theme_visualizer": "Visualiserare",
+  "viz_bars": "Staplar",
+  "viz_circle": "Cirkel",
+  "viz_wave": "Våg",
+  "viz_stars": "Stjärnor",
+  "viz_rings": "Ringar",
+  "viz_hills": "Kullar",
+  "viz_lights": "Ljus",
+  "viz_auto": "Växelvis",
+  "viz_bars_desc": "Mycket livlig: spektrumet i staplar som hoppar i takt.",
+  "viz_circle_desc": "Livlig: en skiva som pulserar med basen, strålar runt om.",
+  "viz_wave_desc": "Livlig: själva ljudvågen som en ljuslinje.",
+  "viz_stars_desc": "En resa bland stjärnorna, snabbare på basen.",
+  "viz_rings_desc": "Lugn: ljusringar som andas med musiken.",
+  "viz_hills_desc": "Lugn: mjuka kullar som stiger och böljar.",
+  "viz_lights_desc": "Lugnast: mjuka ljus som sakta driver, som stämningsbelysning.",
+  "viz_auto_desc": "En ny visualiserare varje ”foto”-tid.",
+  "amb_viz_battery": "Telefonen ritar bilden i realtid: den drar mer batteri. Koppla in laddaren för långa pass.",
+  "amb_viz_need_music": "Visualiseraren behöver musik: välj en radio eller din musik.",
+  "viz_next": "Nästa visualiserare"
  },
  "plurals": {
   "browser_found": {

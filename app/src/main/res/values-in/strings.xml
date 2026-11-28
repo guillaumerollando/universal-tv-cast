@@ -569,6 +569,26 @@
     <string name="amb_presets_hint">Atur suasana di bawah, lalu simpan untuk menjalankannya dengan satu ketukan.</string>
     <string name="amb_preview">Dengarkan</string>
     <string name="amb_preview_stop">Hentikan</string>
+    <string name="amb_theme_visualizer">Visualizer</string>
+    <string name="viz_bars">Batang</string>
+    <string name="viz_circle">Lingkaran</string>
+    <string name="viz_wave">Gelombang</string>
+    <string name="viz_stars">Bintang</string>
+    <string name="viz_rings">Cincin</string>
+    <string name="viz_hills">Bukit</string>
+    <string name="viz_lights">Cahaya</string>
+    <string name="viz_auto">Bergantian</string>
+    <string name="viz_bars_desc">Sangat hidup: spektrum berupa kolom yang melompat mengikuti irama.</string>
+    <string name="viz_circle_desc">Hidup: cakram yang berdenyut dengan bass, sinar di sekelilingnya.</string>
+    <string name="viz_wave_desc">Hidup: gelombang suara itu sendiri, sebagai garis cahaya.</string>
+    <string name="viz_stars_desc">Perjalanan di antara bintang, lebih cepat saat bass.</string>
+    <string name="viz_rings_desc">Tenang: cincin cahaya yang bernapas bersama musik.</string>
+    <string name="viz_hills_desc">Tenang: bukit lembut yang naik dan bergelombang.</string>
+    <string name="viz_lights_desc">Paling tenang: cahaya lembut yang melayang pelan, seperti lampu suasana.</string>
+    <string name="viz_auto_desc">Visualizer baru setiap durasi «foto».</string>
+    <string name="amb_viz_battery">Ponsel menggambar gambar secara langsung: lebih boros baterai. Colokkan untuk sesi panjang.</string>
+    <string name="amb_viz_need_music">Visualizer butuh musik: pilih radio atau musik Anda.</string>
+    <string name="viz_next">Visualizer berikutnya</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>

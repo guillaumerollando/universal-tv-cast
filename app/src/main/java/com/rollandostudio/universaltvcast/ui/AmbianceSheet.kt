@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.BatteryAlert
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.rounded.StarBorder
@@ -166,6 +167,27 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
                             else Ambiance.setTheme(t)
                         }, label = { Text(stringResource(t.label)) })
                     }
+                }
+            }
+            // Visualiseur : son style, et la consommation dite franchement.
+            if (theme == Ambiance.Theme.VISUALIZER) item {
+                val viz by Ambiance.vizStyle.collectAsState()
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        com.rollandostudio.universaltvcast.cast.Visualizer.Style.entries.forEach { v ->
+                            FilterChip(selected = viz == v, onClick = { Ambiance.setVizStyle(v) }, label = { Text(stringResource(v.label)) },
+                                leadingIcon = if (v == com.rollandostudio.universaltvcast.cast.Visualizer.Style.AUTO) ({ Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(16.dp)) }) else null)
+                        }
+                    }
+                    // Ce que donne le style choisi (réactif ou calme).
+                    Text(stringResource(viz.desc), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.tertiaryContainer.copy(alpha = 0.5f)).padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.BatteryAlert, null, tint = c.tertiary, modifier = Modifier.size(22.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Text(stringResource(R.string.amb_viz_battery), style = MaterialTheme.typography.bodySmall)
+                    }
+                    if (mood == Ambiance.Mood.NONE) Text(stringResource(R.string.amb_viz_need_music), style = MaterialTheme.typography.bodySmall, color = c.error)
                 }
             }
             if (theme == Ambiance.Theme.MINE) item {
@@ -348,7 +370,7 @@ fun AmbiancePlayer(state: CastState) {
             FilledTonalButton(onClick = { Ambiance.skip() }, modifier = Modifier.weight(1f).height(52.dp)) {
                 Icon(Icons.Rounded.SkipNext, null)
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.amb_next), maxLines = 1)
+                Text(stringResource(if (now.theme == Ambiance.Theme.VISUALIZER) R.string.viz_next else R.string.amb_next), maxLines = 1)
             }
             OutlinedButton(onClick = { TvCast.stop() }, modifier = Modifier.weight(1f).height(52.dp)) {
                 Icon(Icons.Rounded.Stop, null)

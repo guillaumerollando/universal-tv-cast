@@ -567,7 +567,27 @@
   "amb_preset_name": "Ad",
   "amb_presets_hint": "Aşağıda bir ortam ayarla, sonra tek dokunuşla başlatmak için sakla.",
   "amb_preview": "Dinle",
-  "amb_preview_stop": "Durdur"
+  "amb_preview_stop": "Durdur",
+  "amb_theme_visualizer": "Görselleştirici",
+  "viz_bars": "Çubuklar",
+  "viz_circle": "Daire",
+  "viz_wave": "Dalga",
+  "viz_stars": "Yıldızlar",
+  "viz_rings": "Halkalar",
+  "viz_hills": "Tepeler",
+  "viz_lights": "Işıklar",
+  "viz_auto": "Sırayla",
+  "viz_bars_desc": "Çok canlı: ritimle zıplayan sütunlarda spektrum.",
+  "viz_circle_desc": "Canlı: baslarla atan bir disk, etrafında ışınlar.",
+  "viz_wave_desc": "Canlı: sesin dalgasının kendisi, ışık çizgisi olarak.",
+  "viz_stars_desc": "Yıldızlar arasında yolculuk, baslarda hızlanır.",
+  "viz_rings_desc": "Sakin: müzikle nefes alan ışık halkaları.",
+  "viz_hills_desc": "Sakin: yükselip dalgalanan yumuşak tepeler.",
+  "viz_lights_desc": "En sakin: ortam ışığı gibi yavaşça süzülen yumuşak ışıklar.",
+  "viz_auto_desc": "Her «fotoğraf» süresinde yeni bir görselleştirici.",
+  "amb_viz_battery": "Telefon görüntüyü canlı çizer: daha çok pil harcar. Uzun dinlemelerde şarja takın.",
+  "amb_viz_need_music": "Görselleştirici müziğe ihtiyaç duyar: bir radyo veya müziğinizi seçin.",
+  "viz_next": "Sonraki görselleştirici"
  },
  "plurals": {
   "browser_found": {

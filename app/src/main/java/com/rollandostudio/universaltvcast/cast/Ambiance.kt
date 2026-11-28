@@ -47,6 +47,8 @@ object Ambiance {
         FORESTS("Featured pictures of forests", R.string.amb_theme_forests),
         CITIES("Featured pictures of cityscapes", R.string.amb_theme_cities),
         SPACE("Featured pictures of astronomy", R.string.amb_theme_space),
+        /** Pas de photos : un visualiseur de la musique, dessiné en direct (voir [Visualizer]). */
+        VISUALIZER(null, R.string.amb_theme_visualizer),
     }
 
     /** Style de musique (étiquettes de l'annuaire de radios), ou pas de musique. */
@@ -84,6 +86,12 @@ object Ambiance {
     /** La photo affichée sur la télé, réduite, pour l'écran de lecture du téléphone. */
     private val _preview = MutableStateFlow<Bitmap?>(null)
     val preview: StateFlow<Bitmap?> = _preview
+
+    // ---- Visualiseur : son style (enregistré), et celui qui tourne (pour en changer en direct).
+    private val _vizStyle = MutableStateFlow(Visualizer.Style.BARS)
+    val vizStyle: StateFlow<Visualizer.Style> = _vizStyle
+    @Volatile private var viz: Visualizer? = null
+    fun setVizStyle(v: Visualizer.Style) { _vizStyle.value = v; prefs.edit().putString("viz", v.name).apply(); viz?.style = v }
 
     // ---- Mes radios : celle choisie, et les dernières ajoutées (pour en changer d'un toucher).
     private val _myRadio = MutableStateFlow<Radio.Station?>(null)
@@ -168,6 +176,7 @@ object Ambiance {
         app = ctx.applicationContext
         val p = prefs
         MyMusic.init(app)
+        _vizStyle.value = runCatching { Visualizer.Style.valueOf(p.getString("viz", "BARS")!!) }.getOrDefault(Visualizer.Style.BARS)
         runCatching {
             val a = org.json.JSONArray(p.getString("presets", "[]"))
             _presets.value = (0 until a.length()).mapNotNull { i ->
@@ -269,13 +278,30 @@ object Ambiance {
             }
         }
         else if (md != Mood.NONE) Log.i(TAG, "aucune radio « ${md.name} » joignable : sans musique")
-        val first = withContext(Dispatchers.IO) { images.next() }
-        if (first == null) {
+        // Visualiseur : il lui faut de la musique ; pas de photos à charger.
+        if (th == Theme.VISUALIZER) {
+            if (f == null) {
+                st.stop(); current = null
+                TvCast._state.update { it.copy(phase = Phase.IDLE, ambiance = null, notice = Notice(R.string.amb_viz_need_music, null, true)) }
+                return@exec
+            }
+            val sp = Spectrum(f.streamType)
+            st.spectrum = sp
+            viz = Visualizer(sp).also {
+                it.style = vizStyle.value
+                it.accent = com.rollandostudio.universaltvcast.data.Look.accentNow().argb.toInt()
+                it.autoMs = st.slideMs
+                st.visual = it
+            }
+            credit = null
+        }
+        val first = if (th == Theme.VISUALIZER) null else withContext(Dispatchers.IO) { images.next() }
+        if (first == null && th != Theme.VISUALIZER) {
             st.stop(); current = null; stopFeed()
             TvCast._state.update { it.copy(phase = Phase.IDLE, ambiance = null, notice = Notice(if (th == Theme.MINE) R.string.amb_no_photos else R.string.amb_failed, null, true)) }
             return@exec
         }
-        showImage(st, first)
+        first?.let { showImage(st, it) }
         Album.useStream(st)
         try {
             val used = Album.sendStreamToTv(chosen, st, app.getString(R.string.amb_title))
@@ -294,11 +320,12 @@ object Ambiance {
         Log.i(TAG, "ambiance sur ${chosen.name} : ${th.name}, radio ${f?.station?.name ?: "aucune"}")
         loop?.cancel()
         loop = TvCast.scope.launch(Dispatchers.IO) {
-            var next = images.next()
+            var next = if (th == Theme.VISUALIZER) null else images.next()
             var shown = System.currentTimeMillis()
             while (isActive && st.alive) {
                 delay(500)
                 if (System.currentTimeMillis() - shown < st.slideMs) continue
+                if (th == Theme.VISUALIZER) { shown = System.currentTimeMillis(); continue }
                 val img = next ?: images.next()
                 if (img != null) {
                     showImage(st, img)
@@ -318,7 +345,16 @@ object Ambiance {
     }
 
     /** Photo suivante tout de suite. */
-    fun skip() { current?.let { st -> TvCast.scope.launch(Dispatchers.IO) { Images(theme.value).next()?.let { showImage(st, it) } } } }
+    fun skip() {
+        // Visualiseur : « suivant » passe au style suivant.
+        if (current?.visual != null) {
+            val all = Visualizer.Style.entries.filter { it != Visualizer.Style.AUTO }
+            val cur = viz?.style ?: Visualizer.Style.BARS
+            setVizStyle(all[(all.indexOf(cur) + 1).mod(all.size)])
+            return
+        }
+        current?.let { st -> TvCast.scope.launch(Dispatchers.IO) { Images(theme.value).next()?.let { showImage(st, it) } } }
+    }
 
     private fun stopFeed() { feed?.stop(); feed = null }
 

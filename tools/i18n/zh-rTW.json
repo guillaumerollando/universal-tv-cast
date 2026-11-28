@@ -567,7 +567,27 @@
   "amb_preset_name": "名稱",
   "amb_presets_hint": "在下方設定氛圍，儲存後即可一鍵開啟。",
   "amb_preview": "試聽",
-  "amb_preview_stop": "停止"
+  "amb_preview_stop": "停止",
+  "amb_theme_visualizer": "音樂視覺化",
+  "viz_bars": "柱狀",
+  "viz_circle": "圓環",
+  "viz_wave": "波形",
+  "viz_stars": "星空",
+  "viz_rings": "光環",
+  "viz_hills": "山丘",
+  "viz_lights": "光影",
+  "viz_auto": "輪換",
+  "viz_bars_desc": "非常動感：隨節奏跳動的頻譜柱。",
+  "viz_circle_desc": "動感：隨低音跳動的圓盤與四周光線。",
+  "viz_wave_desc": "動感：聲音波形本身，化作一道光線。",
+  "viz_stars_desc": "星際穿梭，低音越強越快。",
+  "viz_rings_desc": "舒緩：隨音樂呼吸的光環。",
+  "viz_hills_desc": "舒緩：柔和起伏、輕輕蕩漾的山丘。",
+  "viz_lights_desc": "最舒緩：緩緩漂移的柔光，如氛圍燈。",
+  "viz_auto_desc": "每個「照片」時長換一個視覺效果。",
+  "amb_viz_battery": "手機即時繪製畫面，會更耗電。長時間使用請接上充電器。",
+  "amb_viz_need_music": "視覺化需要音樂：請選擇電台或你的音樂。",
+  "viz_next": "下一個效果"
  },
  "plurals": {
   "browser_found": {

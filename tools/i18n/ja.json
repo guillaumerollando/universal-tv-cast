@@ -567,7 +567,27 @@
   "amb_preset_name": "名前",
   "amb_presets_hint": "下でアンビエンスを設定し、保存するとタップひとつで開始できます。",
   "amb_preview": "試聴",
-  "amb_preview_stop": "停止"
+  "amb_preview_stop": "停止",
+  "amb_theme_visualizer": "ビジュアライザー",
+  "viz_bars": "バー",
+  "viz_circle": "サークル",
+  "viz_wave": "ウェーブ",
+  "viz_stars": "星",
+  "viz_rings": "リング",
+  "viz_hills": "丘",
+  "viz_lights": "ライト",
+  "viz_auto": "ローテーション",
+  "viz_bars_desc": "とても躍動的：リズムに合わせて跳ねる柱のスペクトラム。",
+  "viz_circle_desc": "躍動的：低音で脈打つ円と周囲の光線。",
+  "viz_wave_desc": "躍動的：音の波そのものを光の線で。",
+  "viz_stars_desc": "星の中の旅。低音で加速します。",
+  "viz_rings_desc": "穏やか：音楽とともに呼吸する光のリング。",
+  "viz_hills_desc": "穏やか：ゆるやかに盛り上がり波打つ丘。",
+  "viz_lights_desc": "いちばん穏やか：ゆっくり漂うやわらかな光、間接照明のように。",
+  "viz_auto_desc": "「写真」の時間ごとに新しいビジュアライザー。",
+  "amb_viz_battery": "スマホが映像をリアルタイムで描くため電池を多く使います。長く使うときは充電を。",
+  "amb_viz_need_music": "ビジュアライザーには音楽が必要です：ラジオかマイミュージックを選んでください。",
+  "viz_next": "次のビジュアライザー"
  },
  "plurals": {
   "browser_found": {

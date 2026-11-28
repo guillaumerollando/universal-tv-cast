@@ -1944,3 +1944,4 @@ restent dans `docs/design/` pour mémoire. Gardé : tuile claire du widget pour 
   `docs/visualiseurs/apercu.png`) ; 25 images/s tenues (200 images en 8 s) même sans carte graphique.
 - Pas vérifié : sur un vrai téléphone (consommation réelle) et sur la vraie télé.
 - Écouter aussi un **style** avant de lancer : « ▶ Écouter Chill » à côté de « Radios par style » (la première radio du style qui répond, sur le téléphone ; arrêt en changeant de style ou en fermant). Vérifié sur émulateur.
+- Visualiseur Onde refait : des rubans lumineux qui ondulent (un par partie du spectre), effilés aux bords, au lieu de l'onde brute du son qui sautait dans tous les sens (retour de Guillaume). Vérifié en suite d'images.

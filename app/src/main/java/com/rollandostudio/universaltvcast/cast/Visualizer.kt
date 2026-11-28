@@ -139,24 +139,42 @@ class Visualizer(private val spectrum: Spectrum) {
         }
     }
 
-    /** 3. Onde : la forme d'onde du son, en ligne lumineuse (trois traits décalés pour l'éclat). */
+    /**
+     * 3. Onde : des rubans lumineux qui ondulent (basses, médiums, aigus : un ruban chacun), effilés sur les bords.
+     * Pas l'onde brute du son (elle change du tout au tout 25 fois par seconde) : une ondulation douce qui la suit.
+     */
+    private val waveAmp = FloatArray(4)
     private fun wave(c: Canvas, w: FloatArray?, second: Int) {
         val mid = H * 0.44f
-        val amp = H * 0.32f
+        // Énergie de quatre parties du spectre, lissée encore (le ruban ne doit pas trembler).
+        for (k in 0 until 4) {
+            val i0 = k * n / 4; val i1 = (k + 1) * n / 4
+            var v = 0f; for (i in i0 until i1) v += smooth[i]; v /= (i1 - i0)
+            waveAmp[k] += (v - waveAmp[k]) * 0.15f
+        }
+        val t = (System.currentTimeMillis() - start) / 1000f
         p.style = Paint.Style.STROKE
         p.strokeCap = Paint.Cap.ROUND; p.strokeJoin = Paint.Join.ROUND
-        for (layer in 2 downTo 0) {
-            path.reset()
-            val pts = w?.size ?: 2
-            for (i in 0 until pts) {
-                val x = W * 0.06f + (W * 0.88f) * i / (pts - 1)
-                val v = (w?.get(i) ?: 0f) * (1f + layer * 0.08f)
-                val y = mid + v.coerceIn(-1f, 1f) * amp
-                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        val steps = 160
+        for (k in 3 downTo 0) {
+            val freq = 1.4f + k * 0.9f
+            val speed = 0.6f + k * 0.35f
+            val amp = H * (0.05f + kotlin.math.sqrt(waveAmp[k]) * (0.32f - k * 0.04f))
+            val col = mix(accent, second, k / 3f)
+            for (layer in 1 downTo 0) {
+                path.reset()
+                for (i in 0..steps) {
+                    val u = i.toFloat() / steps
+                    val x = W * 0.04f + W * 0.92f * u
+                    // Enveloppe : nulle aux bords, pleine au milieu (forme de fuseau).
+                    val env = sin(PI.toFloat() * u)
+                    val y = mid + env * env * amp * sin(u * freq * 2 * PI.toFloat() + t * speed + phase * 0.6f + k)
+                    if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                }
+                p.strokeWidth = if (layer == 0) 4f + waveAmp[k] * 4f else 18f + waveAmp[k] * 20f
+                p.color = if (layer == 0) alpha(mix(col, Color.WHITE, 0.35f), 235) else alpha(col, 70)
+                c.drawPath(path, p)
             }
-            p.strokeWidth = when (layer) { 0 -> 6f; 1 -> 14f; else -> 30f }
-            p.color = when (layer) { 0 -> Color.WHITE; 1 -> alpha(accent, 200); else -> alpha(second, 80) }
-            c.drawPath(path, p)
         }
         p.style = Paint.Style.FILL
     }

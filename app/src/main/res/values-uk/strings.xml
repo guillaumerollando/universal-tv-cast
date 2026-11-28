@@ -597,6 +597,8 @@
     <string name="viz_mandala">Мандала</string>
     <string name="viz_tunnel_desc">Жваво: вогні мчать звивистим тунелем, швидше на басах.</string>
     <string name="viz_mandala_desc">Посередині: розетка, що повільно обертається й розкривається з музикою.</string>
+    <string name="viz_fractal">Фрактал</string>
+    <string name="viz_fractal_desc">Жваво: нескінченне занурення у фрактал Мандельброта, швидше на басах. Витрачає більше заряду.</string>
     <plurals name="browser_found">
         <item quantity="one">%d відео</item>
         <item quantity="few">%d відео</item>

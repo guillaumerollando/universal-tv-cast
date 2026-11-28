@@ -28,6 +28,7 @@ class Visualizer(private val spectrum: Spectrum) {
         WAVE(R.string.viz_wave, R.string.viz_wave_desc), STARS(R.string.viz_stars, R.string.viz_stars_desc),
         TUNNEL(R.string.viz_tunnel, R.string.viz_tunnel_desc),
         RINGS(R.string.viz_rings, R.string.viz_rings_desc), MANDALA(R.string.viz_mandala, R.string.viz_mandala_desc),
+        FRACTAL(R.string.viz_fractal, R.string.viz_fractal_desc),
         HILLS(R.string.viz_hills, R.string.viz_hills_desc),
         LIGHTS(R.string.viz_lights, R.string.viz_lights_desc),
         /** Change de style à chaque « photo » (durée choisie). */
@@ -113,6 +114,7 @@ class Visualizer(private val spectrum: Spectrum) {
             Style.RINGS -> rings(c, second)
             Style.TUNNEL -> tunnel(c)
             Style.MANDALA -> mandala(c)
+            Style.FRACTAL -> fractal(c)
             Style.LIGHTS, Style.AUTO -> lights(c, second)
         }
     }
@@ -415,6 +417,140 @@ class Visualizer(private val spectrum: Spectrum) {
         glow(c, cx, cy, 36f + pulse * 26f + sin(t * 0.8f) * 6f, alpha(Color.WHITE, (80 + bass * 110).toInt()))
     }
 
+    /**
+     * 10. Fractale : une plongée sans fin dans l'ensemble de Mandelbrot, vers des coins riches en détails (vallée des
+     * hippocampes, de l'éléphant…), plus vite sur les basses ; au bout de chaque plongée, fondu vers la suivante.
+     *
+     * Le calcul est lourd : il tourne sur des fils à part, en petit (192 à 320 px de large selon la vitesse du
+     * téléphone), puis l'image est agrandie (rendu doux). Entre deux calculs, la dernière image est zoomée et tournée
+     * à l'instant présent : la plongée reste fluide même si le téléphone ne calcule que dix images par seconde.
+     */
+    private class FracFrame(val bmp: android.graphics.Bitmap, val depth: Double, val rot: Double, val target: Int)
+    @Volatile private var fracFront: FracFrame? = null
+    private var fracOld: FracFrame? = null
+    private var fracOldDepth = 0.0
+    private var fracOldAlpha = 0f
+    @Volatile private var fracDepth = 0.0
+    @Volatile private var fracRot = 0.0
+    @Volatile private var fracTarget = 0
+    @Volatile private var fracHue = 0f
+    @Volatile private var fracUsed = 0L
+    private var fracWorker: Thread? = null
+    private val fracPaint = Paint(Paint.FILTER_BITMAP_FLAG)
+    private val fracRect = android.graphics.RectF()
+
+    private fun fractal(c: Canvas) {
+        fracUsed = System.currentTimeMillis()
+        fracHue = hueNow
+        val speed = (0.2 + bass * 0.4 + pulse * 0.12) / 25.0
+        fracDepth += speed
+        fracRot += 0.04 / 25.0
+        if (fracDepth >= FRAC_TARGETS[fracTarget][2]) {
+            // Bout de la plongée : la suivante commence, la dernière image s'efface par-dessus.
+            fracFront?.let { fracOld = it; fracOldDepth = fracDepth; fracOldAlpha = 1f }
+            fracTarget = (fracTarget + 1) % FRAC_TARGETS.size
+            fracDepth = 0.0
+        }
+        if (fracWorker?.isAlive != true) startFracWorker()
+        val front = fracFront
+        val ready = front != null && front.target == fracTarget
+        if (ready) drawFrac(c, front!!, fracDepth, 255)
+        fracOld?.let { o ->
+            fracOldDepth += speed
+            drawFrac(c, o, fracOldDepth, (fracOldAlpha * 255).toInt())
+            if (ready) fracOldAlpha -= 1f / 40f
+            if (fracOldAlpha <= 0f) fracOld = null
+        }
+    }
+
+    /** La dernière image calculée, zoomée et tournée pour l'instant présent ([depth]). */
+    private fun drawFrac(c: Canvas, f: FracFrame, depth: Double, a: Int) {
+        val k = kotlin.math.exp(depth - f.depth).toFloat().coerceIn(1f, 6f)
+        val dr = ((fracRot - f.rot) * 180.0 / PI).toFloat()
+        val s = H / f.bmp.height
+        c.save()
+        c.translate(W / 2, H / 2)
+        c.rotate(-dr)
+        c.scale(k, k)
+        fracRect.set(-f.bmp.width * s / 2, -H / 2, f.bmp.width * s / 2, H / 2)
+        fracPaint.alpha = a.coerceIn(0, 255)
+        c.drawBitmap(f.bmp, null, fracRect, fracPaint)
+        c.restore()
+    }
+
+    private fun startFracWorker() {
+        fracWorker = Thread({
+            val threads = (Runtime.getRuntime().availableProcessors() - 2).coerceIn(2, 6)
+            val pool = java.util.concurrent.Executors.newFixedThreadPool(threads)
+            var level = 1
+            var frames = 0
+            try {
+                // S'arrête tout seul deux secondes après la dernière image dessinée (autre visualiseur, ambiance finie).
+                while (System.currentTimeMillis() - fracUsed < 2000) {
+                    val w = FRAC_SIZES[level * 2]; val h = FRAC_SIZES[level * 2 + 1]
+                    val d = fracDepth; val rot = fracRot; val tg = fracTarget
+                    val t0 = System.nanoTime()
+                    val px = IntArray(w * h)
+                    mandel(px, w, h, FRAC_TARGETS[tg], d, rot, fracHue, pool, threads)
+                    // Agrandie ×4 ici, en lissant (l'agrandissement final de la télé, lui, peut se faire sans lissage).
+                    val small = android.graphics.Bitmap.createBitmap(px, w, h, android.graphics.Bitmap.Config.ARGB_8888)
+                    fracFront = FracFrame(android.graphics.Bitmap.createScaledBitmap(small, w * 4, h * 4, true), d, rot, tg)
+                    small.recycle()
+                    val ms = (System.nanoTime() - t0) / 1_000_000
+                    if (++frames % 150 == 0) android.util.Log.i("TvCastViz", "fractale : ${w}×$h en $ms ms, profondeur ${"%.1f".format(d)}")
+                    // Taille du calcul selon le téléphone : plus fin s'il suit, plus grossier s'il peine (le zoom entre deux calculs
+                    // garde la plongée fluide même à dix calculs par seconde : on privilégie la finesse).
+                    if (ms > 110 && level > 0) level-- else if (ms < 45 && level < 2) level++
+                    if (ms < 40) Thread.sleep(40 - ms)
+                }
+            } catch (e: Exception) {
+                android.util.Log.i("TvCastViz", "fractale : ${e.message}")
+            } finally { pool.shutdownNow() }
+        }, "viz-fractal").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1; start() }
+    }
+
+    private fun mandel(px: IntArray, w: Int, h: Int, tg: DoubleArray, depth: Double, rot: Double, hue: Float,
+                       pool: java.util.concurrent.ExecutorService, parts: Int) {
+        val scale = 1.6 * kotlin.math.exp(-depth)
+        val maxIt = (80 + 38 * depth).toInt()
+        val cs = kotlin.math.cos(rot); val sn = kotlin.math.sin(rot)
+        val cx = tg[0]; val cy = tg[1]
+        // Palette douce (pas de fourmillement) qui suit la couleur vivante du moment.
+        val lut = IntArray(64) { k ->
+            val f = k / 64f
+            Color.HSVToColor(floatArrayOf(((hue + f * 160f) % 360f + 360f) % 360f, 0.62f, 0.3f + 0.6f * (0.5f - 0.5f * cos(f * PI.toFloat() * 2))))
+        }
+        val inside = 0xFF06080E.toInt()
+        val ln2 = kotlin.math.ln(2.0)
+        val half = h / 2.0
+        val eps = scale / half * 1e-3
+        pool.invokeAll((0 until parts).map { b ->
+            java.util.concurrent.Callable {
+                for (y in b * h / parts until (b + 1) * h / parts) {
+                    val yy = (y - half) / half * scale
+                    var o = y * w
+                    for (x in 0 until w) {
+                        val xx = (x - w / 2.0) / half * scale
+                        val cr = cx + xx * cs - yy * sn; val ci = cy + xx * sn + yy * cs
+                        var zr = 0.0; var zi = 0.0; var zr2 = 0.0; var zi2 = 0.0; var k = 0
+                        // Points de l'intérieur : la suite finit par boucler ; on le repère (méthode de Brent) au lieu
+                        // de calculer jusqu'au bout (c'est là que part l'essentiel du temps).
+                        var sr = 0.0; var si = 0.0; var lap = 8; var step = 0
+                        while (k < maxIt && zr2 + zi2 < 256.0) {
+                            zi = 2 * zr * zi + ci; zr = zr2 - zi2 + cr; zr2 = zr * zr; zi2 = zi * zi; k++
+                            if (kotlin.math.abs(zr - sr) < eps && kotlin.math.abs(zi - si) < eps) { k = maxIt; break }
+                            if (++step == lap) { step = 0; lap *= 2; sr = zr; si = zi }
+                        }
+                        px[o++] = if (k >= maxIt) inside else {
+                            val mu = k + 1 - kotlin.math.ln(kotlin.math.ln(kotlin.math.sqrt(zr2 + zi2))) / ln2
+                            lut[((mu * 0.8).toInt() % 64 + 64) % 64]
+                        }
+                    }
+                }
+            }
+        })
+    }
+
     private fun alpha(c: Int, a: Int) = (c and 0x00FFFFFF) or (a.coerceIn(0, 255) shl 24)
 
     private fun mix(a: Int, b: Int, t: Float): Int {
@@ -430,5 +566,18 @@ class Visualizer(private val spectrum: Spectrum) {
         hsv[0] = (hsv[0] + 150f) % 360f
         hsv[1] = min(1f, hsv[1] * 0.9f); hsv[2] = min(1f, hsv[2] * 1.1f + 0.1f)
         return Color.HSVToColor(hsv)
+    }
+
+    private companion object {
+        /** Points de plongée (x, y, profondeur maximale) : des coins qui restent riches en détails jusqu'au bout. */
+        val FRAC_TARGETS = arrayOf(
+            doubleArrayOf(-0.743643887037158704752191506114774, 0.131825904205311970493132056385139, 13.5), // hippocampes
+            doubleArrayOf(0.281717921930775, 0.5771052841488505, 14.0), // éléphants
+            doubleArrayOf(-1.25066, 0.02012, 13.0), // antenne
+            doubleArrayOf(-1.768778833, -0.001738996, 14.0), // pointe
+            doubleArrayOf(-0.7746806106269039, -0.1374168856037867, 14.0), // spirales
+        )
+        /** Tailles de calcul (largeur, hauteur) : grossière, normale, fine. */
+        val FRAC_SIZES = intArrayOf(192, 108, 256, 144, 320, 180)
     }
 }

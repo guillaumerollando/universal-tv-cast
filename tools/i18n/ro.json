@@ -595,7 +595,9 @@
   "viz_tunnel": "Tunel",
   "viz_mandala": "Mandala",
   "viz_tunnel_desc": "Viu: lumini care trec în viteză printr-un tunel cu curbe, mai repede pe bas.",
-  "viz_mandala_desc": "Între cele două: o rozetă care se rotește încet și se deschide cu muzica."
+  "viz_mandala_desc": "Între cele două: o rozetă care se rotește încet și se deschide cu muzica.",
+  "viz_fractal": "Fractal",
+  "viz_fractal_desc": "Viu: o scufundare fără sfârșit în fractalul Mandelbrot, mai rapidă pe bas. Consumă mai multă baterie."
  },
  "plurals": {
   "browser_found": {

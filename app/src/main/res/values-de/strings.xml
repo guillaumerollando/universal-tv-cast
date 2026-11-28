@@ -233,6 +233,8 @@
     <string name="viz_mandala">Mandala</string>
     <string name="viz_tunnel_desc">Lebendig: Lichter rasen durch einen kurvigen Tunnel, schneller beim Bass.</string>
     <string name="viz_mandala_desc">Dazwischen: eine langsam drehende Rosette, die sich mit der Musik öffnet.</string>
+    <string name="viz_fractal">Fraktal</string>
+    <string name="viz_fractal_desc">Lebendig: ein endloser Flug in das Mandelbrot-Fraktal, schneller beim Bass. Braucht mehr Akku.</string>
     <string name="action_dont_show">Nicht mehr anzeigen</string>
     <string name="help_section">Fehlerbehebung</string>
     <string name="state_expanded">aufgeklappt</string>

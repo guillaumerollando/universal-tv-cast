@@ -595,7 +595,9 @@
   "viz_tunnel": "Tunel",
   "viz_mandala": "Mandala",
   "viz_tunnel_desc": "Żywy: światła mkną w krętym tunelu, szybciej przy basie.",
-  "viz_mandala_desc": "Pośrodku: powoli obracająca się rozeta, która otwiera się z muzyką."
+  "viz_mandala_desc": "Pośrodku: powoli obracająca się rozeta, która otwiera się z muzyką.",
+  "viz_fractal": "Fraktal",
+  "viz_fractal_desc": "Żywy: niekończące się zanurzenie we fraktal Mandelbrota, szybciej przy basie. Zużywa więcej baterii."
  },
  "plurals": {
   "browser_found": {

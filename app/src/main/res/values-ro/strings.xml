@@ -597,6 +597,8 @@
     <string name="viz_mandala">Mandala</string>
     <string name="viz_tunnel_desc">Viu: lumini care trec în viteză printr-un tunel cu curbe, mai repede pe bas.</string>
     <string name="viz_mandala_desc">Între cele două: o rozetă care se rotește încet și se deschide cu muzica.</string>
+    <string name="viz_fractal">Fractal</string>
+    <string name="viz_fractal_desc">Viu: o scufundare fără sfârșit în fractalul Mandelbrot, mai rapidă pe bas. Consumă mai multă baterie.</string>
     <plurals name="browser_found">
         <item quantity="one">%d videoclip</item>
         <item quantity="few">%d videoclipuri</item>

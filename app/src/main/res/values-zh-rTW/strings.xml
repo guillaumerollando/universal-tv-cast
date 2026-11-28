@@ -597,6 +597,8 @@
     <string name="viz_mandala">曼陀羅</string>
     <string name="viz_tunnel_desc">活潑：光點在蜿蜒的隧道中飛馳，低音越強越快。</string>
     <string name="viz_mandala_desc">適中：緩緩旋轉、隨音樂綻放的花窗。</string>
+    <string name="viz_fractal">碎形</string>
+    <string name="viz_fractal_desc">活潑：無止盡地潛入曼德博碎形，低音越強越快。較耗電。</string>
     <plurals name="browser_found">
         <item quantity="other">%d 部影片</item>
     </plurals>

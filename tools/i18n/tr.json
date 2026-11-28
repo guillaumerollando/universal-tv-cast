@@ -595,7 +595,9 @@
   "viz_tunnel": "Tünel",
   "viz_mandala": "Mandala",
   "viz_tunnel_desc": "Canlı: kıvrımlı bir tünelde akıp giden ışıklar, baslarda daha hızlı.",
-  "viz_mandala_desc": "Arada: yavaşça dönen ve müzikle açılan bir rozet."
+  "viz_mandala_desc": "Arada: yavaşça dönen ve müzikle açılan bir rozet.",
+  "viz_fractal": "Fraktal",
+  "viz_fractal_desc": "Canlı: Mandelbrot fraktalının içine bitmeyen bir dalış, baslarda daha hızlı. Daha çok pil harcar."
  },
  "plurals": {
   "browser_found": {

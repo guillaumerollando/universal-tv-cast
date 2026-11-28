@@ -597,6 +597,8 @@
     <string name="viz_mandala">ماندالا</string>
     <string name="viz_tunnel_desc">حيوي: أضواء تمرّ مسرعة في نفق متعرّج، أسرع مع الإيقاع المنخفض.</string>
     <string name="viz_mandala_desc">بين الاثنين: وردة تدور ببطء وتتفتح مع الموسيقى.</string>
+    <string name="viz_fractal">كسيريّة</string>
+    <string name="viz_fractal_desc">حيوي: غوص لا ينتهي في كسيريّة ماندلبرو، أسرع مع الإيقاع المنخفض. يستهلك بطارية أكثر.</string>
     <plurals name="browser_found">
         <item quantity="zero">%d فيديو</item>
         <item quantity="one">%d فيديو</item>

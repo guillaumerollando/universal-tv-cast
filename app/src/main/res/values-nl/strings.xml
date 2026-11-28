@@ -233,6 +233,8 @@
     <string name="viz_mandala">Mandala</string>
     <string name="viz_tunnel_desc">Levendig: lichtjes die voorbijflitsen in een bochtige tunnel, sneller op de bas.</string>
     <string name="viz_mandala_desc">Daartussenin: een langzaam draaiende rozet die opengaat met de muziek.</string>
+    <string name="viz_fractal">Fractal</string>
+    <string name="viz_fractal_desc">Levendig: een eindeloze duik in de Mandelbrot-fractal, sneller op de bas. Kost meer batterij.</string>
     <string name="action_dont_show">Niet meer tonen</string>
     <string name="help_section">Problemen oplossen</string>
     <string name="state_expanded">uitgevouwen</string>

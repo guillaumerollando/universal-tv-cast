@@ -595,7 +595,9 @@
   "viz_tunnel": "隧道",
   "viz_mandala": "曼陀羅",
   "viz_tunnel_desc": "活潑：光點在蜿蜒的隧道中飛馳，低音越強越快。",
-  "viz_mandala_desc": "適中：緩緩旋轉、隨音樂綻放的花窗。"
+  "viz_mandala_desc": "適中：緩緩旋轉、隨音樂綻放的花窗。",
+  "viz_fractal": "碎形",
+  "viz_fractal_desc": "活潑：無止盡地潛入曼德博碎形，低音越強越快。較耗電。"
  },
  "plurals": {
   "browser_found": {

@@ -595,7 +595,9 @@
   "viz_tunnel": "Terowongan",
   "viz_mandala": "Mandala",
   "viz_tunnel_desc": "Ceria: cahaya melesat di terowongan berkelok, makin cepat saat bass.",
-  "viz_mandala_desc": "Di antara keduanya: roset yang berputar pelan dan terbuka bersama musik."
+  "viz_mandala_desc": "Di antara keduanya: roset yang berputar pelan dan terbuka bersama musik.",
+  "viz_fractal": "Fraktal",
+  "viz_fractal_desc": "Ceria: menyelam tanpa akhir ke fraktal Mandelbrot, makin cepat saat bass. Lebih boros baterai."
  },
  "plurals": {
   "browser_found": {

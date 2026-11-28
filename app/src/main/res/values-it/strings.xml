@@ -203,6 +203,8 @@
     <string name="amb_save_preset_sub">Foto, musica, ora e durata delle foto come impostate, da riavviare con un tocco.</string>
     <string name="amb_preset_name">Nome</string>
     <string name="amb_presets_hint">Imposta un’atmosfera qui sotto, poi salvala per riavviarla con un tocco.</string>
+    <string name="amb_preview">Ascolta</string>
+    <string name="amb_preview_stop">Ferma</string>
     <string name="action_dont_show">Non mostrare più</string>
     <string name="help_section">Risoluzione dei problemi</string>
     <string name="state_expanded">aperto</string>

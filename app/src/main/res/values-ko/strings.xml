@@ -567,6 +567,8 @@
     <string name="amb_save_preset_sub">지금 설정한 사진, 음악, 시계, 사진 시간을 한 번 탭으로 다시 시작합니다.</string>
     <string name="amb_preset_name">이름</string>
     <string name="amb_presets_hint">아래에서 분위기를 설정한 뒤 저장하면 한 번 탭으로 시작할 수 있어요.</string>
+    <string name="amb_preview">듣기</string>
+    <string name="amb_preview_stop">정지</string>
     <plurals name="browser_found">
         <item quantity="other">동영상 %d개</item>
     </plurals>

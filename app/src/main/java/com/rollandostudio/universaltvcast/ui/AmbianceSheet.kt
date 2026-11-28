@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.foundation.layout.heightIn
@@ -408,6 +409,7 @@ private fun RadioPickerDialog(onDismiss: () -> Unit) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.rollandostudio.universaltvcast.cast.Radio.search(query) }
     }
     fun pick(st: com.rollandostudio.universaltvcast.cast.Radio.Station) { Ambiance.pickRadio(st); onDismiss() }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { com.rollandostudio.universaltvcast.cast.RadioPreview.stop() } }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.amb_pick_radio)) },
@@ -430,6 +432,7 @@ private fun RadioPickerDialog(onDismiss: () -> Unit) {
                                 Text(st.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 st.country?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant) }
                             }
+                            PreviewButton(st.url)
                             if (query.trim().length < 2) androidx.compose.material3.IconButton(onClick = { Ambiance.forgetRadio(st) }) {
                                 Icon(Icons.Rounded.Close, stringResource(R.string.amb_radio_forget), Modifier.size(18.dp))
                             }
@@ -458,6 +461,7 @@ private fun ManageMusicDialog(onDismiss: () -> Unit, onAddRadio: () -> Unit) {
     val c = MaterialTheme.colorScheme
     val hidden by Ambiance.hiddenMoods.collectAsState()
     val mine by Ambiance.myRadios.collectAsState()
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { com.rollandostudio.universaltvcast.cast.RadioPreview.stop() } }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.amb_manage)) },
@@ -471,6 +475,7 @@ private fun ManageMusicDialog(onDismiss: () -> Unit, onAddRadio: () -> Unit) {
                         Icon(Icons.Rounded.Radio, null, tint = c.onSurfaceVariant, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(10.dp))
                         Text(st.name, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        PreviewButton(st.url)
                         androidx.compose.material3.IconButton(onClick = { Ambiance.forgetRadio(st) }) {
                             Icon(Icons.Rounded.Close, stringResource(R.string.amb_radio_forget), Modifier.size(18.dp))
                         }
@@ -532,4 +537,20 @@ private fun SavePresetDialog(onDismiss: () -> Unit) {
         confirmButton = { androidx.compose.material3.TextButton(onClick = { Ambiance.savePreset(name); onDismiss() }) { Text(stringResource(R.string.action_save)) } },
         dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
+}
+
+
+/** Écouter la radio sur le téléphone avant de la choisir : ▶ / ■ (un cercle qui tourne pendant la connexion). */
+@Composable
+private fun PreviewButton(url: String) {
+    val playing by com.rollandostudio.universaltvcast.cast.RadioPreview.playing.collectAsState()
+    val loading by com.rollandostudio.universaltvcast.cast.RadioPreview.loading.collectAsState()
+    val c = MaterialTheme.colorScheme
+    androidx.compose.material3.IconButton(onClick = { com.rollandostudio.universaltvcast.cast.RadioPreview.toggle(url) }) {
+        when {
+            loading == url -> androidx.compose.material3.CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+            playing == url -> Icon(Icons.Rounded.Stop, stringResource(R.string.amb_preview_stop), tint = c.primary)
+            else -> Icon(Icons.Rounded.PlayArrow, stringResource(R.string.amb_preview))
+        }
+    }
 }

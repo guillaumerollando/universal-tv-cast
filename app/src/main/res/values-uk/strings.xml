@@ -567,6 +567,8 @@
     <string name="amb_save_preset_sub">Фото, музика, годинник і тривалість фото як зараз — запуск одним дотиком.</string>
     <string name="amb_preset_name">Назва</string>
     <string name="amb_presets_hint">Налаштуй атмосферу нижче й збережи її, щоб запускати одним дотиком.</string>
+    <string name="amb_preview">Послухати</string>
+    <string name="amb_preview_stop">Стоп</string>
     <plurals name="browser_found">
         <item quantity="one">%d відео</item>
         <item quantity="few">%d відео</item>

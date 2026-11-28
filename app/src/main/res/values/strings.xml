@@ -204,6 +204,8 @@
     <string name="amb_save_preset_sub">Photos, music, clock and photo duration as set now, to start again in one tap.</string>
     <string name="amb_preset_name">Name</string>
     <string name="amb_presets_hint">Set an ambiance below, then keep it to start it in one tap.</string>
+    <string name="amb_preview">Listen</string>
+    <string name="amb_preview_stop">Stop</string>
     <string name="action_dont_show">Don’t show again</string>
     <string name="help_section">Troubleshooting</string>
     <string name="state_expanded">expanded</string>

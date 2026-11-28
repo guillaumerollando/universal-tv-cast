@@ -565,7 +565,9 @@
   "amb_save_preset": "Zachowaj ten klimat",
   "amb_save_preset_sub": "Zdjęcia, muzyka, zegar i czas zdjęć jak teraz, do uruchomienia jednym dotknięciem.",
   "amb_preset_name": "Nazwa",
-  "amb_presets_hint": "Ustaw klimat poniżej i zachowaj go, by uruchamiać jednym dotknięciem."
+  "amb_presets_hint": "Ustaw klimat poniżej i zachowaj go, by uruchamiać jednym dotknięciem.",
+  "amb_preview": "Posłuchaj",
+  "amb_preview_stop": "Zatrzymaj"
  },
  "plurals": {
   "browser_found": {

@@ -1928,3 +1928,4 @@ restent dans `docs/design/` pour mémoire. Gardé : tuile claire du widget pour 
   « Caster autre chose ». Appui long : **Personnaliser** (nom, icône, couleur : même fenêtre que les favoris du réseau,
   couleur d'Ambiance par défaut ; icônes Ambiance et Radio ajoutées), déplacer, retirer.
 - « Styles » → « Radios par style » (les styles sont des radios aussi).
+- Écouter une radio avant de la choisir : bouton ▶ / ■ dans « Choisir une radio » et dans « Gérer » (lu sur le téléphone, une seule à la fois, arrêté en fermant la fenêtre). Vérifié sur émulateur (FIP).

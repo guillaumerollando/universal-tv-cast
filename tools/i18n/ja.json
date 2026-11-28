@@ -565,7 +565,9 @@
   "amb_save_preset": "このアンビエンスを保存",
   "amb_save_preset_sub": "いまの写真・音楽・時計・写真の長さを、タップひとつで再開できます。",
   "amb_preset_name": "名前",
-  "amb_presets_hint": "下でアンビエンスを設定し、保存するとタップひとつで開始できます。"
+  "amb_presets_hint": "下でアンビエンスを設定し、保存するとタップひとつで開始できます。",
+  "amb_preview": "試聴",
+  "amb_preview_stop": "停止"
  },
  "plurals": {
   "browser_found": {

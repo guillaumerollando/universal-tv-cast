@@ -567,6 +567,8 @@
     <string name="amb_save_preset_sub">按当前的照片、音乐、时钟和照片时长保存，一键再次开启。</string>
     <string name="amb_preset_name">名称</string>
     <string name="amb_presets_hint">在下方设置氛围，保存后即可一键开启。</string>
+    <string name="amb_preview">试听</string>
+    <string name="amb_preview_stop">停止</string>
     <plurals name="browser_found">
         <item quantity="other">%d 个视频</item>
     </plurals>

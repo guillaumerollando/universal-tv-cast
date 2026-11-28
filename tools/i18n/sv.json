@@ -565,7 +565,9 @@
   "amb_save_preset": "Spara den här stämningen",
   "amb_save_preset_sub": "Foton, musik, klocka och fototid som nu, att starta igen med ett tryck.",
   "amb_preset_name": "Namn",
-  "amb_presets_hint": "Ställ in en stämning nedan och spara den för att starta med ett tryck."
+  "amb_presets_hint": "Ställ in en stämning nedan och spara den för att starta med ett tryck.",
+  "amb_preview": "Lyssna",
+  "amb_preview_stop": "Stoppa"
  },
  "plurals": {
   "browser_found": {

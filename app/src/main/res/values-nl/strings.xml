@@ -203,6 +203,8 @@
     <string name="amb_save_preset_sub">Foto’s, muziek, klok en fotoduur zoals ingesteld, met één tik opnieuw starten.</string>
     <string name="amb_preset_name">Naam</string>
     <string name="amb_presets_hint">Stel hieronder een sfeer in en bewaar die om met één tik te starten.</string>
+    <string name="amb_preview">Luisteren</string>
+    <string name="amb_preview_stop">Stoppen</string>
     <string name="action_dont_show">Niet meer tonen</string>
     <string name="help_section">Problemen oplossen</string>
     <string name="state_expanded">uitgevouwen</string>

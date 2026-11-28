@@ -567,6 +567,8 @@
     <string name="amb_save_preset_sub">Fotografii, muzică, ceas și durata fotografiilor așa cum sunt, de repornit dintr-o atingere.</string>
     <string name="amb_preset_name">Nume</string>
     <string name="amb_presets_hint">Setează o atmosferă mai jos, apoi păstreaz-o ca s-o pornești dintr-o atingere.</string>
+    <string name="amb_preview">Ascultă</string>
+    <string name="amb_preview_stop">Oprește</string>
     <plurals name="browser_found">
         <item quantity="one">%d videoclip</item>
         <item quantity="few">%d videoclipuri</item>

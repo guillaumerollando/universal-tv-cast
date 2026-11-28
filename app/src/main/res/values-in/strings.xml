@@ -567,6 +567,8 @@
     <string name="amb_save_preset_sub">Foto, musik, jam, dan durasi foto seperti sekarang, untuk dijalankan lagi dengan satu ketukan.</string>
     <string name="amb_preset_name">Nama</string>
     <string name="amb_presets_hint">Atur suasana di bawah, lalu simpan untuk menjalankannya dengan satu ketukan.</string>
+    <string name="amb_preview">Dengarkan</string>
+    <string name="amb_preview_stop">Hentikan</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>

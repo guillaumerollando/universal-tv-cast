@@ -567,6 +567,8 @@
     <string name="amb_save_preset_sub">Zdjęcia, muzyka, zegar i czas zdjęć jak teraz, do uruchomienia jednym dotknięciem.</string>
     <string name="amb_preset_name">Nazwa</string>
     <string name="amb_presets_hint">Ustaw klimat poniżej i zachowaj go, by uruchamiać jednym dotknięciem.</string>
+    <string name="amb_preview">Posłuchaj</string>
+    <string name="amb_preview_stop">Zatrzymaj</string>
     <plurals name="browser_found">
         <item quantity="one">%d wideo</item>
         <item quantity="few">%d wideo</item>

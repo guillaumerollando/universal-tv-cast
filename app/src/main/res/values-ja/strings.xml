@@ -567,6 +567,8 @@
     <string name="amb_save_preset_sub">いまの写真・音楽・時計・写真の長さを、タップひとつで再開できます。</string>
     <string name="amb_preset_name">名前</string>
     <string name="amb_presets_hint">下でアンビエンスを設定し、保存するとタップひとつで開始できます。</string>
+    <string name="amb_preview">試聴</string>
+    <string name="amb_preview_stop">停止</string>
     <plurals name="browser_found">
         <item quantity="other">%d 本の動画</item>
     </plurals>

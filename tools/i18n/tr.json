@@ -565,7 +565,9 @@
   "amb_save_preset": "Bu ortamı sakla",
   "amb_save_preset_sub": "Fotoğraflar, müzik, saat ve fotoğraf süresi şu anki gibi; tek dokunuşla yeniden başlat.",
   "amb_preset_name": "Ad",
-  "amb_presets_hint": "Aşağıda bir ortam ayarla, sonra tek dokunuşla başlatmak için sakla."
+  "amb_presets_hint": "Aşağıda bir ortam ayarla, sonra tek dokunuşla başlatmak için sakla.",
+  "amb_preview": "Dinle",
+  "amb_preview_stop": "Durdur"
  },
  "plurals": {
   "browser_found": {

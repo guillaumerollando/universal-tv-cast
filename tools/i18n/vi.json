@@ -565,7 +565,9 @@
   "amb_save_preset": "Giữ không gian này",
   "amb_save_preset_sub": "Ảnh, nhạc, đồng hồ và thời lượng ảnh như hiện tại, mở lại chỉ với một chạm.",
   "amb_preset_name": "Tên",
-  "amb_presets_hint": "Thiết lập không gian bên dưới rồi lưu lại để mở bằng một chạm."
+  "amb_presets_hint": "Thiết lập không gian bên dưới rồi lưu lại để mở bằng một chạm.",
+  "amb_preview": "Nghe thử",
+  "amb_preview_stop": "Dừng"
  },
  "plurals": {
   "browser_found": {

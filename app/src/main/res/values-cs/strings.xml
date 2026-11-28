@@ -567,6 +567,8 @@
     <string name="amb_save_preset_sub">Fotky, hudba, čas a délka fotek tak, jak jsou nastavené, ke spuštění jedním klepnutím.</string>
     <string name="amb_preset_name">Název</string>
     <string name="amb_presets_hint">Nastavte atmosféru níže a uložte ji pro spuštění jedním klepnutím.</string>
+    <string name="amb_preview">Poslechnout</string>
+    <string name="amb_preview_stop">Zastavit</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="few">%d videa</item>

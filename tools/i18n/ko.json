@@ -565,7 +565,9 @@
   "amb_save_preset": "이 분위기 저장",
   "amb_save_preset_sub": "지금 설정한 사진, 음악, 시계, 사진 시간을 한 번 탭으로 다시 시작합니다.",
   "amb_preset_name": "이름",
-  "amb_presets_hint": "아래에서 분위기를 설정한 뒤 저장하면 한 번 탭으로 시작할 수 있어요."
+  "amb_presets_hint": "아래에서 분위기를 설정한 뒤 저장하면 한 번 탭으로 시작할 수 있어요.",
+  "amb_preview": "듣기",
+  "amb_preview_stop": "정지"
  },
  "plurals": {
   "browser_found": {

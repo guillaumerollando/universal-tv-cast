@@ -203,6 +203,8 @@
     <string name="amb_save_preset_sub">Fotos, Musik, Uhrzeit und Fotodauer wie eingestellt, mit einem Tippen wieder starten.</string>
     <string name="amb_preset_name">Name</string>
     <string name="amb_presets_hint">Stell unten ein Ambiente ein und behalte es, um es mit einem Tippen zu starten.</string>
+    <string name="amb_preview">Anhören</string>
+    <string name="amb_preview_stop">Stopp</string>
     <string name="action_dont_show">Nicht mehr anzeigen</string>
     <string name="help_section">Fehlerbehebung</string>
     <string name="state_expanded">aufgeklappt</string>

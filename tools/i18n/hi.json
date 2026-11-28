@@ -565,7 +565,9 @@
   "amb_save_preset": "यह माहौल रखें",
   "amb_save_preset_sub": "फ़ोटो, संगीत, समय और फ़ोटो की अवधि जैसी अभी हैं, एक टैप में फिर चलाने के लिए।",
   "amb_preset_name": "नाम",
-  "amb_presets_hint": "नीचे माहौल सेट करें, फिर एक टैप में चलाने के लिए रखें।"
+  "amb_presets_hint": "नीचे माहौल सेट करें, फिर एक टैप में चलाने के लिए रखें।",
+  "amb_preview": "सुनें",
+  "amb_preview_stop": "रोकें"
  },
  "plurals": {
   "browser_found": {

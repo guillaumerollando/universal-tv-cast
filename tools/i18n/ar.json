@@ -565,7 +565,9 @@
   "amb_save_preset": "احتفظ بهذه الأجواء",
   "amb_save_preset_sub": "الصور والموسيقى والساعة ومدة الصور كما هي الآن، لإعادة التشغيل بلمسة.",
   "amb_preset_name": "الاسم",
-  "amb_presets_hint": "اضبط أجواء أدناه ثم احتفظ بها لتشغيلها بلمسة."
+  "amb_presets_hint": "اضبط أجواء أدناه ثم احتفظ بها لتشغيلها بلمسة.",
+  "amb_preview": "استمع",
+  "amb_preview_stop": "إيقاف"
  },
  "plurals": {
   "browser_found": {

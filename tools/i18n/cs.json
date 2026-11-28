@@ -565,7 +565,9 @@
   "amb_save_preset": "Uložit tuto atmosféru",
   "amb_save_preset_sub": "Fotky, hudba, čas a délka fotek tak, jak jsou nastavené, ke spuštění jedním klepnutím.",
   "amb_preset_name": "Název",
-  "amb_presets_hint": "Nastavte atmosféru níže a uložte ji pro spuštění jedním klepnutím."
+  "amb_presets_hint": "Nastavte atmosféru níže a uložte ji pro spuštění jedním klepnutím.",
+  "amb_preview": "Poslechnout",
+  "amb_preview_stop": "Zastavit"
  },
  "plurals": {
   "browser_found": {

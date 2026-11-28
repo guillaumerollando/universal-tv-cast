@@ -565,7 +565,9 @@
   "amb_save_preset": "Păstrează această atmosferă",
   "amb_save_preset_sub": "Fotografii, muzică, ceas și durata fotografiilor așa cum sunt, de repornit dintr-o atingere.",
   "amb_preset_name": "Nume",
-  "amb_presets_hint": "Setează o atmosferă mai jos, apoi păstreaz-o ca s-o pornești dintr-o atingere."
+  "amb_presets_hint": "Setează o atmosferă mai jos, apoi păstreaz-o ca s-o pornești dintr-o atingere.",
+  "amb_preview": "Ascultă",
+  "amb_preview_stop": "Oprește"
  },
  "plurals": {
   "browser_found": {

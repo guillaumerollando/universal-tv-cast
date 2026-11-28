@@ -567,6 +567,8 @@
     <string name="amb_save_preset_sub">Fotoğraflar, müzik, saat ve fotoğraf süresi şu anki gibi; tek dokunuşla yeniden başlat.</string>
     <string name="amb_preset_name">Ad</string>
     <string name="amb_presets_hint">Aşağıda bir ortam ayarla, sonra tek dokunuşla başlatmak için sakla.</string>
+    <string name="amb_preview">Dinle</string>
+    <string name="amb_preview_stop">Durdur</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d video</item>

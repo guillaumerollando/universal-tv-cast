@@ -203,6 +203,8 @@
     <string name="amb_save_preset_sub">Fotos, música, hora e duração das fotos como estão, para iniciar de novo com um toque.</string>
     <string name="amb_preset_name">Nome</string>
     <string name="amb_presets_hint">Configure um ambiente abaixo e guarde-o para iniciar com um toque.</string>
+    <string name="amb_preview">Ouvir</string>
+    <string name="amb_preview_stop">Parar</string>
     <string name="action_dont_show">Não mostrar de novo</string>
     <string name="help_section">Solução de problemas</string>
     <string name="state_expanded">aberto</string>

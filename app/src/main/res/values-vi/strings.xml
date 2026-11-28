@@ -567,6 +567,8 @@
     <string name="amb_save_preset_sub">Ảnh, nhạc, đồng hồ và thời lượng ảnh như hiện tại, mở lại chỉ với một chạm.</string>
     <string name="amb_preset_name">Tên</string>
     <string name="amb_presets_hint">Thiết lập không gian bên dưới rồi lưu lại để mở bằng một chạm.</string>
+    <string name="amb_preview">Nghe thử</string>
+    <string name="amb_preview_stop">Dừng</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>

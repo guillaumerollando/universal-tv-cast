@@ -440,6 +440,10 @@ class Visualizer(private val spectrum: Spectrum) {
     private val fracRect = android.graphics.RectF()
 
     private fun fractal(c: Canvas) {
+        // Android 13 et plus : calcul par la carte graphique, en pleine définition (net, et léger pour le processeur).
+        if (android.os.Build.VERSION.SDK_INT >= 33 && c.isHardwareAccelerated && gpuFailed.not()) {
+            if (runCatching { fractalGpu(c) }.onFailure { gpuFailed = true; android.util.Log.i("TvCastViz", "fractale GPU impossible : ${it.message}") }.isSuccess) return
+        }
         fracUsed = System.currentTimeMillis()
         fracHue = hueNow
         val speed = (0.2 + bass * 0.4 + pulse * 0.12) / 25.0
@@ -461,6 +465,43 @@ class Visualizer(private val spectrum: Spectrum) {
             if (ready) fracOldAlpha -= 1f / 40f
             if (fracOldAlpha <= 0f) fracOld = null
         }
+    }
+
+    // ---- Version carte graphique (AGSL) : chaque point de l'écran est calculé par la carte, à chaque image.
+    private var gpuFailed = false
+    private var gpuShader: Any? = null
+    private val gpuPaint = Paint()
+    /** 0..1 : fondu au noir entre deux plongées. */
+    private var gpuFade = 0f
+    private var gpuSwitching = false
+
+    @androidx.annotation.RequiresApi(33)
+    private fun fractalGpu(c: Canvas) {
+        val sh = (gpuShader as? android.graphics.RuntimeShader) ?: android.graphics.RuntimeShader(MANDEL_AGSL).also { gpuShader = it }
+        val speed = (0.2 + bass * 0.4 + pulse * 0.12) / 25.0
+        fracRot += 0.04 / 25.0
+        // Précision des nombres de la carte graphique : la plongée s'arrête vers une profondeur de 9 (×8 000).
+        val maxD = kotlin.math.min(FRAC_TARGETS[fracTarget][2], GPU_MAX_DEPTH)
+        if (!gpuSwitching) {
+            fracDepth += speed
+            gpuFade = kotlin.math.min(1f, gpuFade + 1f / 25f)
+            if (fracDepth >= maxD) gpuSwitching = true
+        } else {
+            fracDepth += speed
+            gpuFade -= 1f / 25f
+            if (gpuFade <= 0f) { gpuFade = 0f; gpuSwitching = false; fracTarget = (fracTarget + 1) % FRAC_TARGETS.size; fracDepth = 0.0 }
+        }
+        val tg = FRAC_TARGETS[fracTarget]
+        val d = kotlin.math.min(fracDepth, GPU_MAX_DEPTH + 0.3)
+        sh.setFloatUniform("res", W, H)
+        sh.setFloatUniform("center", tg[0].toFloat(), tg[1].toFloat())
+        sh.setFloatUniform("scale", (1.6 * kotlin.math.exp(-d)).toFloat())
+        sh.setFloatUniform("rot", kotlin.math.cos(fracRot).toFloat(), kotlin.math.sin(fracRot).toFloat())
+        sh.setFloatUniform("maxIt", (80 + 38 * d).toFloat().coerceAtMost(900f))
+        sh.setFloatUniform("hue", (((hueNow % 360f) + 360f) % 360f))
+        sh.setFloatUniform("fade", gpuFade)
+        gpuPaint.shader = sh
+        c.drawRect(0f, 0f, W, H, gpuPaint)
     }
 
     /** La dernière image calculée, zoomée et tournée pour l'instant présent ([depth]). */
@@ -577,6 +618,40 @@ class Visualizer(private val spectrum: Spectrum) {
             doubleArrayOf(-1.768778833, -0.001738996, 14.0), // pointe
             doubleArrayOf(-0.7746806106269039, -0.1374168856037867, 14.0), // spirales
         )
+        const val GPU_MAX_DEPTH = 9.0
+        /** Mandelbrot sur la carte graphique : mêmes couleurs que le calcul sur le processeur. */
+        const val MANDEL_AGSL = """
+            uniform float2 res;
+            uniform float2 center;
+            uniform float scale;
+            uniform float2 rot;
+            uniform float maxIt;
+            uniform float hue;
+            uniform float fade;
+            half3 hsv(float h, float s, float v) {
+                float3 p = abs(fract(float3(h) + float3(1.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0);
+                return half3(v * mix(float3(1.0), clamp(p - 1.0, 0.0, 1.0), s));
+            }
+            half4 main(float2 fc) {
+                float2 p = (fc - res * 0.5) / (res.y * 0.5) * scale;
+                float2 c = center + float2(p.x * rot.x - p.y * rot.y, p.x * rot.y + p.y * rot.x);
+                float2 z = float2(0.0);
+                float k = 0.0;
+                float r2 = 0.0;
+                for (int i = 0; i < 900; i++) {
+                    if (k >= maxIt) { break; }
+                    z = float2(z.x * z.x - z.y * z.y, 2.0 * z.x * z.y) + c;
+                    k += 1.0;
+                    r2 = dot(z, z);
+                    if (r2 > 256.0) { break; }
+                }
+                if (r2 <= 256.0) { return half4(half3(0.024, 0.031, 0.055) * half(fade), 1.0); }
+                float mu = k + 1.0 - log(log(sqrt(r2))) / log(2.0);
+                float f = fract(mu * 0.8 / 64.0);
+                half3 col = hsv(fract(hue / 360.0 + f * 160.0 / 360.0), 0.62, 0.3 + 0.6 * (0.5 - 0.5 * cos(f * 6.2831853)));
+                return half4(col * half(fade), 1.0);
+            }
+        """
         /** Tailles de calcul (largeur, hauteur) : grossière, normale, fine. */
         val FRAC_SIZES = intArrayOf(192, 108, 256, 144, 320, 180)
     }

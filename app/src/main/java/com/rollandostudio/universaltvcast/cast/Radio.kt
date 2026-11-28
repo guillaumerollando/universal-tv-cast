@@ -128,9 +128,10 @@ object Radio {
                         stream.audio(buf.copyOfRange(f.start, f.start + f.length), pts)
                         pts += f.samples * 90_000L / f.rate
                         off = f.start + f.length
-                        // Pas plus de 3 s d'avance (la radio envoie souvent une réserve d'un coup au départ).
+                        // Pas plus de 1,5 s d'avance (la radio envoie souvent une réserve d'un coup au départ) : la télé
+                        // n'a pas à garder des secondes de son d'avance en mémoire.
                         val ahead = pts - stream.ptsNow()
-                        if (ahead > 270_000) Thread.sleep((ahead - 180_000) / 90)
+                        if (ahead > 135_000) Thread.sleep((ahead - 90_000) / 90)
                     }
                     if (off > 0) { System.arraycopy(buf, off, buf, 0, len - off); len -= off }
                     if (len == buf.size) len = 0 // pas une seule trame reconnue : on repart de zéro

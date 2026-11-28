@@ -160,6 +160,8 @@ class Spectrum(private val streamType: Int) {
         val wave = FloatArray(WAVE) { ((raw[it] - mean) * 0.8f / waveAmp).coerceIn(-1f, 1f) }
         val f = Frame(pts, bands, wave, (level * 4f).coerceIn(0f, 1f))
         synchronized(lock) {
+            // Son recalé en arrière (radio reconnectée) : les anciennes mesures ne sont plus dans l'ordre.
+            if (frames.isNotEmpty() && frames.last().pts > pts) frames.clear()
             frames.addLast(f)
             while (frames.size > 400) frames.removeFirst() // ~10 s
         }

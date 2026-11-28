@@ -14,6 +14,7 @@ import java.io.ByteArrayOutputStream
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.BlockingQueue
 import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.math.max
 import kotlin.math.min
 
 /**
@@ -94,6 +95,7 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
         var next = System.nanoTime()
         try {
             while (running) {
+                val drawStart = System.nanoTime()
                 val canvas = runCatching { surface.lockHardwareCanvas() }.getOrElse { surface.lockCanvas(null) }
                 try {
                     canvas.drawColor(Color.BLACK)
@@ -110,6 +112,7 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
                 } finally {
                     surface.unlockCanvasAndPost(canvas)
                 }
+                stats(System.nanoTime() - drawStart)
                 next += frameNs
                 val wait = next - System.nanoTime()
                 if (wait > 0) Thread.sleep(wait / 1_000_000, (wait % 1_000_000).toInt()) else next = System.nanoTime()
@@ -119,6 +122,25 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
         } finally {
             runCatching { codec.signalEndOfInputStream() }
         }
+    }
+
+    // Relevé de santé du flux, une fois par minute dans les journaux (pour comprendre une saccade sur la télé).
+    private var statFrames = 0
+    private var statSlow = 0
+    private var statSumNs = 0L
+    private var statMaxNs = 0L
+    private var statAt = System.currentTimeMillis()
+    @Volatile private var lastAudioPts = -1L
+    @Volatile private var catchUps = 0
+    private fun stats(ns: Long) {
+        statFrames++; statSumNs += ns; if (ns > statMaxNs) statMaxNs = ns; if (ns > 40_000_000L) statSlow++
+        val now = System.currentTimeMillis()
+        if (now - statAt < 60_000) return
+        val lead = if (lastAudioPts >= 0) (lastAudioPts - ptsNow()) / 90 else 0
+        val fill = subscribers.maxOfOrNull { it.size } ?: 0
+        Log.i(TAG, "relevé : ${statFrames * 1000 / (now - statAt)} im/s, dessin moyen ${statSumNs / max(1, statFrames) / 1_000_000} ms " +
+            "(max ${statMaxNs / 1_000_000}, lentes $statSlow), son en avance de $lead ms, file télé $fill, rattrapages $catchUps")
+        statFrames = 0; statSlow = 0; statSumNs = 0; statMaxNs = 0; statAt = now
     }
 
     /**
@@ -181,6 +203,7 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
     fun audio(frame: ByteArray, pts: Long) {
         if (!running || ts.audioType == 0) return
         spectrum?.feed(frame, pts)
+        lastAudioPts = pts
         val packets = ts.audio(frame, pts)
         synchronized(lock) { if (segStartPts >= 0) seg.write(packets) }
         for (q in subscribers) {
@@ -226,7 +249,10 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
             // Client en retard (la télé lit un peu moins vite que le temps réel : l'écart s'accumule, surtout avec le
             // visualiseur dont les images sont lourdes) : on ne coupe plus ; on vide son retard et il reprend à la
             // prochaine image clé (un petit saut, au lieu d'un arrêt au bout d'une demi-heure).
-            if (!q.offer(live)) { q.clear(); waiting.add(q); Log.i(TAG, "client en retard : on rattrape le direct") }
+            // Retard qui s'installe (plus de ~4 s en attente) : on le rattrape tout de suite, d'un petit saut propre
+            // à cette image clé, avant que la télé ne s'essouffle à courir après le direct.
+            if (key && q.size > 280) { q.clear(); catchUps++; Log.i(TAG, "client en retard de ~4 s : on repart de cette image clé") }
+            if (!q.offer(live)) { q.clear(); waiting.add(q); catchUps++; Log.i(TAG, "client en retard : on rattrape le direct") }
         }
     }
 

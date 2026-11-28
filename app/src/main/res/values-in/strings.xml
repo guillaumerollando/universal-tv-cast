@@ -595,7 +595,7 @@
     <string name="amb_preview_failed">Radio ini sedang tidak merespons. Coba yang lain.</string>
     <string name="viz_tunnel">Terowongan</string>
     <string name="viz_mandala">Mandala</string>
-    <string name="viz_tunnel_desc">Hidup: cincin yang melaju ke arah Anda, lebih cepat saat bass.</string>
+    <string name="viz_tunnel_desc">Ceria: cahaya melesat di terowongan berkelok, makin cepat saat bass.</string>
     <string name="viz_mandala_desc">Di antara keduanya: roset yang berputar pelan dan terbuka bersama musik.</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>

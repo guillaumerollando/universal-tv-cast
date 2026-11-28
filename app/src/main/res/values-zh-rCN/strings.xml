@@ -595,7 +595,7 @@
     <string name="amb_preview_failed">该电台暂时无响应，请换一个试试。</string>
     <string name="viz_tunnel">隧道</string>
     <string name="viz_mandala">曼陀罗</string>
-    <string name="viz_tunnel_desc">动感：光环向你飞来，低音越强越快。</string>
+    <string name="viz_tunnel_desc">活泼：光点在蜿蜒的隧道中飞驰，低音越强越快。</string>
     <string name="viz_mandala_desc">适中：缓缓旋转、随音乐绽放的花窗。</string>
     <plurals name="browser_found">
         <item quantity="other">%d 个视频</item>

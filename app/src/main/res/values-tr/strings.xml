@@ -595,7 +595,7 @@
     <string name="amb_preview_failed">Bu radyo şu anda yanıt vermiyor. Başka birini deneyin.</string>
     <string name="viz_tunnel">Tünel</string>
     <string name="viz_mandala">Mandala</string>
-    <string name="viz_tunnel_desc">Canlı: size doğru hızla gelen halkalar, baslarda daha hızlı.</string>
+    <string name="viz_tunnel_desc">Canlı: kıvrımlı bir tünelde akıp giden ışıklar, baslarda daha hızlı.</string>
     <string name="viz_mandala_desc">Arada: yavaşça dönen ve müzikle açılan bir rozet.</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>

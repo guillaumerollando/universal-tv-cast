@@ -13,6 +13,7 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.pow
 import kotlin.math.sin
 
 /**
@@ -302,48 +303,50 @@ class Visualizer(private val spectrum: Spectrum) {
     }
 
     /**
-     * 8. Tunnel : des anneaux qui foncent vers soi (plus vite sur les basses), chacun à sa couleur. Les anneaux
-     * naissent au fond en fondu et s'effacent avant le bord de l'écran (pas d'anneau épais qui claque sur les côtés) ;
-     * le son les fait vibrer surtout au loin, à peine de près. Vif sans agresser.
+     * 8. Tunnel : on file dans un tunnel qui prend des virages, dont les parois sont des points lumineux qui défilent
+     * (comme les néons d'un tunnel routier). Chaque colonne de lumières suit une partie du spectre ; la vitesse suit
+     * les basses ; brouillard au loin. Pas de lignes fines ni contrastées (elles fatiguent les yeux). Vif mais doux.
      */
-    private val tunnelZ = FloatArray(18) { it / 18f }
-    private var tunnelSpeed = 0.004f
+    private var tunnelS = 0f
+    /** Trajet du tunnel (en rayons du tunnel) : des virages lents et amples. */
+    private fun tunnelX(s: Float) = sin(s * 0.16f) * 1.5f + sin(s * 0.07f) * 0.9f
+    private fun tunnelY(s: Float) = cos(s * 0.12f) * 0.8f + sin(s * 0.05f) * 0.5f
     private fun tunnel(c: Canvas) {
-        val cx = W / 2 + sin(phase * 0.3f) * 50f; val cy = H * 0.46f + cos(phase * 0.23f) * 32f
-        // Vitesse lissée : elle suit les basses sans à-coups.
-        tunnelSpeed += ((0.0035f + bass * 0.012f + pulse * 0.005f) - tunnelSpeed) * 0.08f
-        p.style = Paint.Style.STROKE
-        p.strokeJoin = Paint.Join.ROUND
-        val fadeFrom = H * 0.42f; val fadeTo = W * 0.55f
-        // Du plus lointain au plus proche.
-        val order = tunnelZ.indices.sortedByDescending { tunnelZ[it] }
-        for (k in order) {
-            tunnelZ[k] -= tunnelSpeed
-            if (tunnelZ[k] <= 0.05f) tunnelZ[k] += 1f
-            val z = tunnelZ[k]
-            val band = smooth[(k * 5) % n]
-            val far = z.coerceIn(0f, 1f)
-            val r = (60f / z) * (1f + band * 0.18f * far)
-            if (r > fadeTo) continue
-            // Fondu à l'arrivée (au fond) et au départ (près du bord).
-            val fadeIn = ((1f - z) / 0.25f).coerceIn(0f, 1f)
-            val out = 1f - ((r - fadeFrom) / (fadeTo - fadeFrom)).coerceIn(0f, 1f)
-            val fade = fadeIn * out * out
-            if (fade <= 0.01f) continue
-            val sides = 6
-            path.reset()
-            for (i in 0..sides) {
-                val a = i * 2 * PI.toFloat() / sides + phase * 0.1f + k * 0.08f
-                val x = cx + cos(a) * r; val y = cy + sin(a) * r
-                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-            }
-            val near = (1f - z).coerceIn(0f, 1f)
-            p.strokeWidth = 2f + near * 6f + band * 3f
-            p.color = alpha(pal(z), ((50 + near * 170) * fade).toInt())
-            c.drawPath(path, p)
-        }
+        softSpectrum()
+        val sc = W / 1280f
+        tunnelS += 0.06f + bass * 0.14f + pulse * 0.05f
+        val s0 = tunnelS
+        val x0 = tunnelX(s0); val y0 = tunnelY(s0)
+        val f = 620f * sc
+        val step = 0.5f
+        val first = kotlin.math.ceil(s0 / step) * step
+        val cols = 16
+        val spin = s0 * 0.08f
+        val margin = 60f * sc
         p.style = Paint.Style.FILL
-        glow(c, cx, cy, 30f + bass * 24f + pulse * 10f, alpha(pal(0f), 110))
+        // Du plus lointain au plus proche.
+        for (k in 29 downTo 0) {
+            val sw = first + k * step
+            val d = sw - s0 + 0.3f
+            val fog = (1f - d / 15f).coerceAtLeast(0f).toDouble().pow(1.4).toFloat()
+            if (fog < 0.02f) continue
+            val x = W / 2 + (tunnelX(sw) - x0) * f / d
+            val y = H * 0.47f + (tunnelY(sw) - y0) * f / d
+            val r = f / d
+            for (j in 0 until cols) {
+                val th = j * 2 * PI.toFloat() / cols + spin
+                val u = kotlin.math.abs(j.toFloat() / cols * 2 - 1)
+                val band = softAt(u * 0.85f * (n - 1))
+                val rr = r * (1f - band * 0.12f)
+                val px = x + cos(th) * rr; val py = y + sin(th) * rr
+                if (px < -margin || px > W + margin || py < -margin || py > H + margin) continue
+                val sz = max(1.5f, 9f / d * (0.6f + band)) * sc
+                val col = pal(u * 0.8f)
+                val al = fog * (0.35f + band * 0.65f)
+                p.color = alpha(col, (al * 45).toInt()); c.drawCircle(px, py, sz * 2.2f, p)
+                p.color = alpha(col, (al * 200).toInt()); c.drawCircle(px, py, sz, p)
+            }
+        }
     }
 
     /**
@@ -352,15 +355,23 @@ class Visualizer(private val spectrum: Spectrum) {
      * se balancent et la symétrie se déforme un peu, même quand la musique est calme. Entre deux : vivant mais posé.
      */
     private var mandalaTurn = 0f
-    /** Spectre adouci entre bandes voisines : des pétales souples, pas hérissés par les aigus. */
+    /** Spectre adouci entre bandes voisines : des formes souples, pas hérissées par les aigus. */
     private val soft = FloatArray(n)
-    private fun mandala(c: Canvas) {
-        val t = (System.currentTimeMillis() - start) / 1000f
+    private fun softSpectrum() {
         for (i in 0 until n) {
             var sum = 0f; var w = 0f
             for (j in -3..3) { val k = i + j; if (k in 0 until n) { val q = 4f - kotlin.math.abs(j); sum += smooth[k] * q; w += q } }
             soft[i] = sum / w
         }
+    }
+    /** Valeur du spectre adouci à la position [pos] (0..n-1), interpolée entre deux bandes. */
+    private fun softAt(pos: Float): Float {
+        val q = pos.coerceIn(0f, n - 1f); val i0 = q.toInt().coerceAtMost(n - 2); val fr = q - i0
+        return soft[i0] * (1 - fr) + soft[i0 + 1] * fr
+    }
+    private fun mandala(c: Canvas) {
+        val t = (System.currentTimeMillis() - start) / 1000f
+        softSpectrum()
         val cx = W / 2 + sin(t * 0.21f) * 18f; val cy = H * 0.46f + cos(t * 0.17f) * 12f
         val sym = 8
         val layers = 5

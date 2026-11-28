@@ -595,7 +595,7 @@
     <string name="amb_preview_failed">Acest radio nu răspunde acum. Încearcă altul.</string>
     <string name="viz_tunnel">Tunel</string>
     <string name="viz_mandala">Mandala</string>
-    <string name="viz_tunnel_desc">Viu: inele care se năpustesc spre tine, mai repede pe bas.</string>
+    <string name="viz_tunnel_desc">Viu: lumini care trec în viteză printr-un tunel cu curbe, mai repede pe bas.</string>
     <string name="viz_mandala_desc">Între cele două: o rozetă care se rotește încet și se deschide cu muzica.</string>
     <plurals name="browser_found">
         <item quantity="one">%d videoclip</item>

@@ -231,7 +231,7 @@
     <string name="amb_preview_failed">Esta radio no responde ahora. Prueba otra.</string>
     <string name="viz_tunnel">Túnel</string>
     <string name="viz_mandala">Mandala</string>
-    <string name="viz_tunnel_desc">Vivo: anillos que se lanzan hacia ti, más rápido con los graves.</string>
+    <string name="viz_tunnel_desc">Vivo: luces que pasan en un túnel con curvas, más rápido con los graves.</string>
     <string name="viz_mandala_desc">Intermedio: un rosetón que gira despacio y se abre con la música.</string>
     <string name="action_dont_show">No volver a mostrar</string>
     <string name="help_section">Solución de problemas</string>

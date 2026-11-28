@@ -595,7 +595,7 @@
     <string name="amb_preview_failed">هذا الراديو لا يستجيب الآن. جرّب غيره.</string>
     <string name="viz_tunnel">نفق</string>
     <string name="viz_mandala">ماندالا</string>
-    <string name="viz_tunnel_desc">حيوي: حلقات تندفع نحوك، أسرع مع الجهير.</string>
+    <string name="viz_tunnel_desc">حيوي: أضواء تمرّ مسرعة في نفق متعرّج، أسرع مع الإيقاع المنخفض.</string>
     <string name="viz_mandala_desc">بين الاثنين: وردة تدور ببطء وتتفتح مع الموسيقى.</string>
     <plurals name="browser_found">
         <item quantity="zero">%d فيديو</item>

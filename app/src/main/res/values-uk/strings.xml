@@ -595,7 +595,7 @@
     <string name="amb_preview_failed">Це радіо зараз не відповідає. Спробуй інше.</string>
     <string name="viz_tunnel">Тунель</string>
     <string name="viz_mandala">Мандала</string>
-    <string name="viz_tunnel_desc">Жваво: кільця мчать до тебе, швидше на басах.</string>
+    <string name="viz_tunnel_desc">Жваво: вогні мчать звивистим тунелем, швидше на басах.</string>
     <string name="viz_mandala_desc">Посередині: розетка, що повільно обертається й розкривається з музикою.</string>
     <plurals name="browser_found">
         <item quantity="one">%d відео</item>

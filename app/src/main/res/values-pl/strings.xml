@@ -595,7 +595,7 @@
     <string name="amb_preview_failed">To radio teraz nie odpowiada. Spróbuj innego.</string>
     <string name="viz_tunnel">Tunel</string>
     <string name="viz_mandala">Mandala</string>
-    <string name="viz_tunnel_desc">Żywy: pierścienie pędzące ku tobie, szybsze na basie.</string>
+    <string name="viz_tunnel_desc">Żywy: światła mkną w krętym tunelu, szybciej przy basie.</string>
     <string name="viz_mandala_desc">Pośrodku: powoli obracająca się rozeta, która otwiera się z muzyką.</string>
     <plurals name="browser_found">
         <item quantity="one">%d wideo</item>

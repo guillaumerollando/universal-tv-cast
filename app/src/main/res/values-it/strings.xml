@@ -231,7 +231,7 @@
     <string name="amb_preview_failed">Questa radio non risponde al momento. Provane un’altra.</string>
     <string name="viz_tunnel">Tunnel</string>
     <string name="viz_mandala">Mandala</string>
-    <string name="viz_tunnel_desc">Vivace: anelli che ti corrono incontro, più veloci sui bassi.</string>
+    <string name="viz_tunnel_desc">Vivace: luci che sfrecciano in un tunnel pieno di curve, più veloci sui bassi.</string>
     <string name="viz_mandala_desc">Via di mezzo: un rosone che gira piano e si apre con la musica.</string>
     <string name="action_dont_show">Non mostrare più</string>
     <string name="help_section">Risoluzione dei problemi</string>

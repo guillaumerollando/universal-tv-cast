@@ -64,6 +64,7 @@ internal object VizShaders {
             sh.setFloatUniform("pulse", s.pulse)
             sh.setFloatUniform("kick", s.kick)
             sh.setFloatUniform("hue", s.hue)
+            sh.setFloatUniform("beat", s.beatAge.coerceAtMost(9f))
             paint.shader = sh
             c.drawRect(0f, 0f, OUT_W, OUT_H, paint)
         }
@@ -80,7 +81,7 @@ internal object VizShaders {
             c.save(); c.scale(OUT_W / w, OUT_H / h)
             val n = (2 + s.bass * 6 + s.kick * 10).toInt()
             repeat(n) {
-                p += if (camp) floatArrayOf(w / 2 + (rnd.nextFloat() - 0.5f) * 180, h * 0.78f, (rnd.nextFloat() - 0.5f) * 60, -120 - rnd.nextFloat() * 140, 1f + rnd.nextFloat() * 1.6f)
+                p += if (camp) floatArrayOf(w / 2 + (rnd.nextFloat() - 0.5f) * 260, h * 0.78f, (rnd.nextFloat() - 0.5f) * 60, -120 - rnd.nextFloat() * 140, 1f + rnd.nextFloat() * 1.6f)
                 else floatArrayOf(rnd.nextFloat() * w, h, (rnd.nextFloat() - 0.5f) * 40, -160 - rnd.nextFloat() * 160, 0.8f + rnd.nextFloat())
             }
             val it = p.iterator()
@@ -112,6 +113,7 @@ internal object VizShaders {
         uniform float pulse;
         uniform float kick;
         uniform float hue;
+        uniform float beat;   // secondes depuis le dernier battement
         float band(float p) { return spec.eval(float2(clamp(p, 0.0, 1.0) * 0.85 * 47.0 + 0.5, 0.5)).r; }
         float hash(float2 p) { p = fract(p * float2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
         float vnoise(float2 p) {
@@ -180,7 +182,10 @@ internal object VizShaders {
                     c = float3(20.0 + 30.0 * (1.0 - lead), 18.0 + 26.0 * (1.0 - lead), 24.0 + 30.0 * (1.0 - lead)) / 255.0;
                 } else {
                     float ri = floor(id / 1000.0); float jj = id - ri * 1000.0;
-                    float lum = 0.35 + 0.95 * band(ri / 5.0 * 0.9 + mod(jj, 4.0) * 0.02);
+                    float lum = 0.5 + 0.85 * band(ri / 5.0 * 0.9 + mod(jj, 4.0) * 0.02);
+                    float wave = exp(-pow((r - beat * 1.4) / 0.07, 2.0)) * exp(-beat * 1.2);
+                    float ray = exp(-pow((p.x * 0.8 + p.y * 0.6) - 1.6 * sin(t * 0.07), 2.0) / 0.05) * 0.35;
+                    lum += wave * 0.9 + ray;
                     float k = lum * flash * (1.05 - 0.45 * min(1.0, d1 / 0.16));
                     float2 q = fc * 640.0 / res.x;
                     k *= 0.85 + 0.15 * sin(q.x * 0.21 + q.y * 0.17) * sin(q.y * 0.13 - q.x * 0.07);
@@ -207,7 +212,7 @@ internal object VizShaders {
         half4 main(float2 fc) {
             float wedge = 3.14159265 / 8.0;
             float2 p = (fc - res * 0.5) / (res.y * 0.5);
-            float r = length(p) * (1.0 - bass * 0.08 - pulse * 0.05);
+            float r = length(p) * (1.0 - bass * 0.08 - pulse * 0.05 - 0.06 * exp(-beat * 6.0));
             float a = mod(atan(p.y, p.x) + t * 0.12, 2.0 * wedge);
             if (a > wedge) { a = 2.0 * wedge - a; }
             float u = r * cos(a); float v = r * sin(a);
@@ -228,6 +233,7 @@ internal object VizShaders {
                     c = mix(c, g, edge * 0.62);
                 }
             }
+            c += float3(1.0, 0.95, 0.9) * exp(-pow((r - beat * 1.6) / 0.05, 2.0)) * exp(-beat * 1.5) * 0.35;
             return half4(half3(c), 1.0);
         }
     """
@@ -245,7 +251,8 @@ internal object VizShaders {
             float s = sin(x * 140.0 + 4.0 * sin(x * 11.0 + t * 0.6 + ph));
             float rays = 0.35 + 0.65 * s * s;
             float gaps = pow(max(0.0, 0.5 + 0.7 * sin(x * 2.7 + t * 0.12 + ph * 1.7)), 1.5);
-            float inten = k * prof * rays * gaps * (0.3 + 0.8 * bi + 0.2 * pulse);
+            float surge = 1.0 + 0.8 * exp(-pow((x - beat * 0.9) / 0.1, 2.0)) * exp(-beat * 0.8);
+            float inten = k * prof * rays * gaps * (0.3 + 0.8 * bi + 0.2 * pulse) * surge;
             float m = clamp(max(0.0, dy) / (height * 1.4), 0.0, 1.0);
             return mix(float3(70.0, 255.0, 150.0), float3(190.0, 70.0, 220.0), m) / 255.0 * inten;
         }
@@ -320,10 +327,12 @@ internal object VizShaders {
     /** Feu de camp : les flammes montent plus haut sur les basses (braises et bûches dessinées par-dessus). */
     private const val CAMPFIRE = RAMPS + """
         half4 main(float2 fc) {
-            float u = (fc.x - res.x * 0.5) / res.y; float py = fc.y / res.y; float v = 0.8 - py;
-            float hmax = 0.42 + bass * 0.22 + pulse * 0.08;
+            float u = (fc.x - res.x * 0.5) / res.y * 0.72; float py = fc.y / res.y; float v = (0.82 - py) * 0.8;
+            float hmax = 0.42 + bass * 0.22 + pulse * 0.08 + 0.08 * exp(-beat * 4.0);
             float gl = pow(max(0.0, 1.0 - length(float2(u * 0.8, (py - 0.75) * 1.4)) / 0.8), 2.0) * (0.55 + bass * 0.3);
             float3 bg = float3(10.0 + 120.0 * gl, 8.0 + 50.0 * gl, 16.0 + 14.0 * gl) / 255.0;
+            float hs = hash(floor(fc / 3.0));
+            if (hs > 0.997 && py < 0.6) { bg += float3(0.7, 0.7, 0.8) * (0.4 + 0.6 * max(0.0, sin(t * 2.0 + hs * 40.0))) * (1.0 - gl); }
             if (v < -0.02 || v > hmax * 1.4 || abs(u) > 0.45) { return half4(half3(bg), 1.0); }
             float n = fbm(float2(u * 6.0, v * 5.0 - t * 3.2));
             float vv = max(0.0, v);
@@ -340,7 +349,7 @@ internal object VizShaders {
     private const val MAGIC_FIRE = RAMPS + """
         half4 main(float2 fc) {
             float x = fc.x / res.x; float v = (res.y - fc.y) / res.y;
-            float h = 0.16 + 0.6 * band(x) + pulse * 0.06;
+            float h = 0.16 + 0.6 * band(x) + pulse * 0.06 + 0.1 * exp(-beat * 4.0);
             float3 bg = float3(8.0 + 10.0 * v, 4.0, 18.0 + 20.0 * (1.0 - v)) / 255.0;
             if (v > h * 1.6) { return half4(half3(bg), 1.0); }
             float n = fbm(float2(x * 22.0, v * 3.2 - t * 3.0));
@@ -368,7 +377,7 @@ internal object VizShaders {
                 if (kk > 0.0) { float ddx = x - dx0; float ww = w * (0.45 + 0.55 * kk); f += ww * ww / (ddx * ddx + 0.0001) * 0.5 * min(1.0, kk * 4.0); }
                 float2 d = float2(x - dx0, y - by); f += br * br / (dot(d, d) + 0.0001);
             }
-            float surf = 0.83 - bass * 0.06 + 0.015 * sin(x * 14.0 + t * 2.5) + 0.01 * sin(x * 31.0 - t * 3.3) - pulse * 0.02;
+            float surf = 0.83 - bass * 0.06 + 0.025 * exp(-beat * 2.5) * sin(x * 30.0 - beat * 18.0) + 0.015 * sin(x * 14.0 + t * 2.5) + 0.01 * sin(x * 31.0 - t * 3.3) - pulse * 0.02;
             float dp = y - surf;
             if (dp < 0.02) { f += pow(max(0.0, (dp + 0.04) / 0.04), 2.0); } else { f += 10.0; }
             float3 bg = float3(32.0 + 30.0 * y, 18.0 + 10.0 * y, 52.0 + 30.0 * y) / 255.0;
@@ -394,7 +403,7 @@ internal object VizShaders {
         float3 lightCol(float mixk, float dens, float3 bg) {
             float warm = (band(0.05) + band(0.15) + band(0.25)) / 3.0;
             float cool = (band(0.6) + band(0.75) + band(0.9)) / 3.0;
-            float bright = 0.75 + pulse * 0.5 + kick * 0.25;
+            float bright = 0.75 + pulse * 0.5 + 0.35 * exp(-beat * 5.0);
             float3 c1 = hsv((hue + (warm - cool) * 40.0) / 360.0, 0.85, 1.0) * 0.784;
             float3 c2 = hsv((hue + 75.0 + (cool - warm) * 40.0) / 360.0, 0.8, 1.0) * 0.784;
             float k = dens * bright * 1.45;
@@ -415,13 +424,13 @@ internal object VizShaders {
             float f = fbm(float2(x * sc + 4.0 * r.x, y * sc + 4.0 * r.y));
             float dens; float3 bg;
             if (kind < 0.5) {
-                float fall = pow(max(0.0, 1.0 - length(float2(x * 0.75, y)) / 0.62), 1.3);
-                dens = max(0.0, f * 2.0 - 0.75) * 2.2 * fall;
+                float fall = pow(max(0.0, 1.0 - length(float2(x * 0.7, y)) / 0.72), 1.2);
+                dens = max(0.0, f * 2.0 - 0.68) * 2.7 * fall;
                 bg = float3(4.0, 4.0, 12.0) / 255.0;
                 float hs = hash(floor(fc / 4.0));
                 if (hs > 0.9975) { bg += float3(0.5) * (0.4 + 0.6 * max(0.0, sin(t * 2.0 + hs * 30.0))); }
             } else {
-                float fall = max(0.0, 1.0 - length(float2(x * 0.6, y * 0.9)) / 0.75);
+                float fall = max(0.0, 1.0 - length(float2(x * 0.55, y * 0.85)) / 0.9);
                 dens = pow(max(0.0, f * 2.4 - 1.05), 0.8) * 2.4 * fall;
                 bg = float3(6.0, 8.0, 18.0) / 255.0;
             }
@@ -452,7 +461,7 @@ internal object VizShaders {
             float2 q = float2(fbm(float2(x * sc + ft * 0.12, y * sc - ft * 0.08)), fbm(float2(x * sc + 5.2 - ft * 0.1, y * sc + 1.3 + ft * 0.07)));
             float2 r = float2(fbm(float2(x * sc + 3.5 * q.x + 1.7 + ft * 0.15, y * sc + 3.5 * q.y + 9.2)), fbm(float2(x * sc + 3.5 * q.x + 8.3, y * sc + 3.5 * q.y + 2.8 - ft * 0.12)));
             float f = fbm(float2(x * sc + 3.5 * r.x, y * sc + 3.5 * r.y));
-            float bright = 0.8 + pulse * 0.45 + kick * 0.2;
+            float bright = 0.8 + pulse * 0.45 + 0.3 * exp(-beat * 5.0);
             float k = smoothstep(0.18, 0.68, f);
             float3 c = hsv(hue / 360.0 + f * 0.55 + r.x * 0.3, 0.7, 0.22 + 0.9 * pow(k, 1.1) * bright);
             c += float3(1.0) * pow(max(0.0, k - 0.7), 2.0) * 2.0 * bright;

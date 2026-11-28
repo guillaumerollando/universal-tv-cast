@@ -135,6 +135,7 @@ class Visualizer(private val spectrum: Spectrum) {
             Style.LIGHTS, Style.AUTO -> lights(c, second)
             else -> {
                 softSpectrum()
+                snd.beatAge = if (kick > 0.5f && snd.kick <= 0.5f) 0f else snd.beatAge + 1f / 25f
                 snd.t = (System.currentTimeMillis() - start) / 1000f; snd.bass = bass; snd.pulse = pulse; snd.kick = kick
                 snd.level = level; snd.hue = ((hueNow % 360f) + 360f) % 360f; System.arraycopy(soft, 0, snd.soft, 0, n)
                 val scene = if (scenes.containsKey(st)) scenes[st] else VizScenes.make(st).also { scenes[st] = it }

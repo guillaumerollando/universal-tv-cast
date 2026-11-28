@@ -24,6 +24,10 @@ import kotlin.math.sqrt
 /** Ce qu'une scène sait du son à l'instant de l'image : temps (s), basses, battement, niveau, teinte vivante, spectre adouci. */
 internal class Snd(val n: Int) {
     var t = 0f; var bass = 0f; var pulse = 0f; var kick = 0f; var level = 0f; var hue = 0f
+    /** Secondes depuis le dernier battement net (pour les ondes et les coups de zoom qui partent du battement). */
+    var beatAge = 9f
+    /** 1 au battement, puis retombe en un quart de seconde environ. */
+    val hit get() = kotlin.math.exp(-beatAge * 5f)
     val soft = FloatArray(n)
     /** Spectre adouci à la position [pos] (0 = grave, 1 = aigu), interpolé entre deux bandes. */
     fun band(pos: Float): Float {
@@ -83,10 +87,15 @@ internal abstract class Drawn(val w: Float, val h: Float) : Scene() {
     protected val rect = RectF()
     override fun draw(c: Canvas, s: Snd): Boolean {
         c.save(); c.scale(OUT_W / w, OUT_H / h)
+        // Respiration au battement : l'image entière avance d'un rien (comme une caméra qui encaisse le coup).
+        val z = 1f + beatZoom * s.hit
+        c.scale(z, z, w / 2, h / 2)
         try { scene(c, s) } finally { c.restore() }
         return true
     }
     abstract fun scene(c: Canvas, s: Snd)
+    /** Ampleur du coup de zoom au battement (0 : aucun). */
+    open val beatZoom = 0.014f
 
     protected fun oval(c: Canvas, x0: Float, y0: Float, x1: Float, y1: Float, col: Int) { fill.color = col; rect.set(x0, y0, x1, y1); c.drawOval(rect, fill) }
     protected fun circ(c: Canvas, x: Float, y: Float, r: Float, col: Int) { fill.color = col; c.drawCircle(x, y, r, fill) }
@@ -275,16 +284,19 @@ private class Disco : Drawn(2560f, 1440f) {
     val floorCols = intArrayOf(rgb(255, 70, 170), rgb(60, 200, 255), rgb(255, 210, 60), rgb(150, 90, 255), rgb(60, 230, 150))
     val ballY = h * 0.20f; val ballR = h * 0.115f
     var rot = 0f
+    var sweep = 0f
 
     override fun scene(c: Canvas, s: Snd) {
         val t = s.t
         rot += (0.35f + s.bass * 0.4f) / 25f
+        sweep += (0.5f + s.bass * 2.2f + s.hit * 1.5f) / 25f
         c.drawColor(rgb(14, 10, 28))
         for (k in 10 downTo 1) { val rr = h * 0.9f * k / 10; oval(c, w / 2 - rr * 1.6f, h * 0.45f - rr, w / 2 + rr * 1.6f, h * 0.45f + rr, rgb(60, 20, 90, 8)) }
         val floorY = h * 0.70f
         for ((side, col) in listOf(-1 to rgb(255, 60, 180), 1 to rgb(60, 180, 255))) {
             val sx = w / 2 + side * w * 0.52f
-            val tx = w / 2 + sin(t * 0.9f + side) * w * 0.18f + side * -w * 0.05f
+            // Les projecteurs balaient en rythme : leur course avance avec les basses (et repart à chaque battement).
+            val tx = w / 2 + sin(sweep * 1.0f + side * 1.3f) * w * 0.2f + side * -w * 0.05f
             val spread = w * (0.07f + s.bass * 0.04f)
             val a = (28 + s.kick * 40).toInt()
             poly(c, floatArrayOf(sx, h, tx - spread, -h * 0.1f, tx + spread, -h * 0.1f), withA(col, a))
@@ -312,9 +324,9 @@ private class Disco : Drawn(2560f, 1440f) {
             for (j in 0 until cols) {
                 val u0 = j.toFloat() / cols - 0.5f; val u1 = (j + 1f) / cols - 0.5f
                 val b = s.band(min(1f, abs(u0 + 0.05f) * 1.6f + (rows - 1 - i).toFloat() / rows * 0.35f))
-                val on = b > 0.28f + 0.3f * ((i * 7 + j * 3 + (t * 2).toInt()) % 5) / 5f
+                val on = b > 0.18f + 0.28f * ((i * 7 + j * 3 + (t * 2).toInt()) % 5) / 5f || (s.hit > 0.5f && (i + j + (sweep * 3).toInt()) % 3 == 0)
                 val col = floorCols[(i + j + (t * 1.5f).toInt()) % floorCols.size]
-                val k = if (on) 0.25f + 0.75f * b else 0.12f
+                val k = if (on) 0.45f + 0.55f * b else 0.16f
                 val q = floatArrayOf(w / 2 + u0 * w0, y0, w / 2 + u1 * w0, y0, w / 2 + u1 * w1, y1, w / 2 + u0 * w1, y1)
                 poly(c, q, scaleC(col, k)); poly(c, q, rgb(30, 20, 50), true, 4f)
             }
@@ -448,13 +460,19 @@ private class Neons : Drawn(2560f, 1440f) {
         }
     }
 
+    var chase = 0
+    var prevHit = 0f
+
     override fun scene(c: Canvas, s: Snd) {
         val t = s.t
+        if (s.hit > 0.9f && prevHit <= 0.9f) chase = (chase + 1) % signs.size
+        prevHit = s.hit
         c.drawBitmap(wall, null, src, null)
-        for (sg in signs) {
-            val cx = sg.x * w; val cy = sg.y * h; val sz = sg.sz * h
+        for ((idx, sg) in signs.withIndex()) {
+            val cx = sg.x * w + sin(t * 0.5f + idx * 1.7f) * 6; val cy = sg.y * h + cos(t * 0.4f + idx) * 5
+            val sz = sg.sz * h * (1 + (if (idx == chase) s.hit * 0.08f else 0f))
             val b = s.band(sg.bp)
-            var on = 0.25f + b * 0.85f + s.kick * 0.2f
+            var on = 0.12f + b * 0.95f + (if (idx == chase) s.hit * 0.9f else 0f)
             if (sg.glitchy && sin(t * 13.7f) * sin(t * 3.1f) > 0.82f) on *= 0.15f
             on = min(1f, on)
             for (k in 8 downTo 1) { val rr = sz * (0.6f + k * 0.28f); oval(c, cx - rr * 1.3f, cy - rr, cx + rr * 1.3f, cy + rr, withA(sg.col, (7 * on).toInt())) }
@@ -577,6 +595,7 @@ private class Cutouts : Drawn(2560f, 1440f) {
 // ------------------------------------------------------------------------------------------------ 8. Hi-fi rétro
 
 private class Hifi : Drawn(2560f, 1440f) {
+    override val beatZoom = 0.006f
     val wood: Bitmap = Bitmap.createBitmap(640, 360, Bitmap.Config.ARGB_8888).also { bm ->
         val cv = Canvas(bm); cv.scale(0.25f, 0.25f); val r = Random(5); val p = Paint().apply { strokeWidth = 3f }
         var y = 0
@@ -659,7 +678,7 @@ private class Hifi : Drawn(2560f, 1440f) {
 private class Fireflies : Drawn(2560f, 1440f) {
     val rnd = Random(17)
     class Fly(val x: Float, val y: Float, val ph: Float, val sp: Float, val bp: Float, val sz: Float)
-    val flies = List(70) { Fly(rnd.nextFloat(), 0.25f + rnd.nextFloat() * 0.65f, rnd.nextFloat() * 6.28f, 0.02f + rnd.nextFloat() * 0.04f, rnd.nextFloat(), 0.7f + rnd.nextFloat() * 0.7f) }
+    val flies = List(110) { Fly(rnd.nextFloat(), 0.25f + rnd.nextFloat() * 0.65f, rnd.nextFloat() * 6.28f, 0.02f + rnd.nextFloat() * 0.04f, rnd.nextFloat(), 0.7f + rnd.nextFloat() * 0.7f) }
     val grassCols = intArrayOf(rgb(18, 46, 40), rgb(14, 36, 34), rgb(24, 58, 46))
     val grass = Array(260) { floatArrayOf(-0.02f + rnd.nextFloat() * 1.04f, 0.10f + rnd.nextFloat() * 0.2f, rnd.nextFloat() * 6.28f, rnd.nextInt(3).toFloat()) }
     val trees = Array(9) { floatArrayOf(rnd.nextFloat(), 0.12f + rnd.nextFloat() * 0.1f, 0.05f + rnd.nextFloat() * 0.04f) }
@@ -673,7 +692,7 @@ private class Fireflies : Drawn(2560f, 1440f) {
             val y = (f.y + sin(t * f.sp * 9 + f.ph * 2) * 0.03f) * h
             val glow = min(1f, max(0f, sin(t * 2.2f + f.ph * 5)) * 0.4f + s.band(f.bp) * 0.9f + s.kick * 0.3f)
             if (glow < 0.05f) continue
-            val r = 6 * f.sz * 2
+            val r = 7.5f * f.sz * 2
             for (k in 5 downTo 1) circ(c, x, y, r * (1 + k * 1.1f), rgb(200, 255, 120, (10 * glow).toInt()))
             circ(c, x, y, r, rgb(240, 255, 170, (240 * glow).toInt()))
         }
@@ -852,7 +871,7 @@ private class Pompoms : Drawn(2560f, 1440f) {
         val t = s.t
         fill.color = Color.WHITE; fill.shader = bg; c.drawRect(0f, 0f, w, h, fill); fill.shader = null
         fill.color = rgb(244, 214, 232); c.drawRect(0f, floor, w, h, fill)
-        if (s.kick > 0.45f && prevKick <= 0.45f) for (p in poms) pending += Triple(p, floatArrayOf(p.delay), 0.9f + s.bass * 1.4f)
+        if (s.kick > 0.45f && prevKick <= 0.45f) for (p in poms) pending += Triple(p, floatArrayOf(p.delay), 0.75f + s.bass * 0.6f)
         prevKick = s.kick
         val it = pending.iterator()
         while (it.hasNext()) { val (p, d, v) = it.next(); d[0] -= 1 / 25f; if (d[0] <= 0) { if (p.y <= 0.001f) p.vy = v * h * 0.9f; it.remove() } }
@@ -897,7 +916,7 @@ private class Slimes : Drawn(2560f, 1440f) {
         oval(c, -w * 0.2f, h * 0.62f, w * 0.6f, h * 1.3f, rgb(130, 210, 120))
         oval(c, w * 0.4f, h * 0.6f, w * 1.2f, h * 1.3f, rgb(110, 196, 110))
         fill.color = rgb(96, 180, 96); c.drawRect(0f, floor, w, h, fill)
-        if (s.kick > 0.45f && prev <= 0.45f) for (p in slimes) pending += Triple(p, floatArrayOf(p.delay), 0.8f + s.bass * 1.5f)
+        if (s.kick > 0.45f && prev <= 0.45f) for (p in slimes) pending += Triple(p, floatArrayOf(p.delay), 0.7f + s.bass * 0.55f)
         prev = s.kick
         val it = pending.iterator()
         while (it.hasNext()) { val (p, d, v) = it.next(); d[0] -= 1 / 25f; if (d[0] <= 0) { if (p.y <= 0.001f) { p.vy = v * h; p.sq = -0.25f }; it.remove() } }

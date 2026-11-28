@@ -560,7 +560,7 @@
     <string name="amb_music_note">隨機循環播放。MP3 或 AAC（m4a）；其他格式的歌曲會略過。</string>
     <string name="amb_add_radio">新增</string>
     <string name="amb_add_radio_first">新增我的電台</string>
-    <string name="amb_styles">風格</string>
+    <string name="amb_styles">依風格分類的電台</string>
     <string name="amb_manage">管理</string>
     <string name="amb_presets">我的氛圍</string>
     <string name="amb_save_preset">保留此氛圍</string>

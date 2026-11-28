@@ -1924,3 +1924,7 @@ restent dans `docs/design/` pour mémoire. Gardé : tuile claire du widget pour 
   (« Paysages · FIP Reggae ») ; toucher la lance sur la télé, appui long pour la retirer (12 au plus).
 - Vérifié sur émulateur : recherche « reggae », enregistrement d'une ambiance ; 68 tests, 0 échec.
 - Ambiances favorites aussi sur l'accueil : une tuile chacune dans « Caster autre chose », juste après Ambiance (nom sur deux lignes ; toucher = lancer sur la télé, appui long = retirer).
+- Ambiances favorites rangées dans **Mes favoris** (avec dossiers, chaînes, sites : même ordre, déplaçables), plus dans
+  « Caster autre chose ». Appui long : **Personnaliser** (nom, icône, couleur : même fenêtre que les favoris du réseau,
+  couleur d'Ambiance par défaut ; icônes Ambiance et Radio ajoutées), déplacer, retirer.
+- « Styles » → « Radios par style » (les styles sont des radios aussi).

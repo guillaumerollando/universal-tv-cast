@@ -18,6 +18,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.ChildCare
 import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.Dns
@@ -66,6 +68,8 @@ internal object FolderStyle {
         Triple("photo", Icons.Rounded.Photo, R.string.fav_icon_photo),
         Triple("sport", Icons.Rounded.SportsSoccer, R.string.fav_icon_sport),
         Triple("star", Icons.Rounded.Star, R.string.fav_icon_star),
+        Triple("ambiance", Icons.Rounded.AutoAwesome, R.string.amb_title),
+        Triple("radio", Icons.Rounded.Radio, R.string.amb_mood_myradio),
     )
 
     /** Couleurs proposées (la première, nulle, est celle de l'appli). */
@@ -87,12 +91,33 @@ internal object FolderStyle {
  * couleur. Proposé à l'ajout ([justAdded]) et à l'appui long sur le favori ; tout reste facultatif.
  */
 @Composable
-internal fun FolderStyleDialog(f: LanStore.Folder, justAdded: Boolean, onDismiss: () -> Unit) {
+internal fun FolderStyleDialog(f: LanStore.Folder, justAdded: Boolean, onDismiss: () -> Unit) =
+    StyleDialog(f.name, f.title, f.icon, f.color, FolderStyle.defaultIcon(f), defaultKey = if (f.ref.isNotEmpty()) "folder" else null,
+        defaultColor = null, justAdded = justAdded, onDismiss = onDismiss) { name, icon, color -> LanStore.customizeFolder(f.key, name, icon, color) }
+
+/** Personnaliser une ambiance favorite : nom, icône, couleur (par défaut celles de l'Ambiance). */
+@Composable
+internal fun PresetStyleDialog(p: com.rollandostudio.universaltvcast.cast.Ambiance.Preset, onDismiss: () -> Unit) =
+    StyleDialog(p.name, p.name, p.icon, p.color, androidx.compose.material.icons.Icons.Rounded.AutoAwesome, defaultKey = "ambiance",
+        defaultColor = AMBIANCE_COLOR, justAdded = false, onDismiss = onDismiss) { name, icon, color ->
+        com.rollandostudio.universaltvcast.cast.Ambiance.customizePreset(p.id, name, icon, color)
+    }
+
+/**
+ * Personnaliser un favori : son nom, une icône (film, série, enfants…) et une couleur. [defaultColor] : la couleur
+ * « d'origine » (la première pastille ; null = celle de l'appli). Tout reste facultatif.
+ */
+@Composable
+private fun StyleDialog(
+    initialName: String, fallback: String, initialIcon: String?, initialColor: Long?, defaultIcon: ImageVector, defaultKey: String?,
+    defaultColor: Long?, justAdded: Boolean, onDismiss: () -> Unit, onSave: (String, String?, Long?) -> Unit,
+) {
     val c = MaterialTheme.colorScheme
-    var name by remember { mutableStateOf(f.name) }
-    var icon by remember { mutableStateOf(f.icon) }
-    var color by remember { mutableStateOf(f.color) }
-    val tint = color?.let { Color(it) } ?: c.primary
+    var name by remember { mutableStateOf(initialName) }
+    var icon by remember { mutableStateOf(initialIcon) }
+    var color by remember { mutableStateOf(initialColor) }
+    val base = defaultColor?.let { Color(it) } ?: c.primary
+    val tint = color?.let { Color(it) } ?: base
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (justAdded) R.string.fav_added_title else R.string.fav_customize_title)) },
@@ -102,11 +127,11 @@ internal fun FolderStyleDialog(f: LanStore.Folder, justAdded: Boolean, onDismiss
                 // Aperçu de la tuile, comme sur l'accueil.
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(52.dp).clip(RoundedCornerShape(15.dp)).background(tint.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-                        Icon(FolderStyle.icons.firstOrNull { it.first == icon }?.second ?: FolderStyle.defaultIcon(f), null,
+                        Icon(FolderStyle.icons.firstOrNull { it.first == icon }?.second ?: defaultIcon, null,
                             tint = tint, modifier = Modifier.size(28.dp))
                     }
                     Spacer(Modifier.width(12.dp))
-                    Text(name.ifBlank { f.title }, style = MaterialTheme.typography.titleMedium, maxLines = 2)
+                    Text(name.ifBlank { fallback }, style = MaterialTheme.typography.titleMedium, maxLines = 2)
                 }
                 val focus = androidx.compose.ui.platform.LocalFocusManager.current
                 // Champ au style des tuiles de l'appli : fond plein arrondi, sans contour.
@@ -123,7 +148,7 @@ internal fun FolderStyleDialog(f: LanStore.Folder, justAdded: Boolean, onDismiss
                 Text(stringResource(R.string.fav_icon), style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     FolderStyle.icons.forEach { (key, img, label) ->
-                        val on = icon == key || (icon == null && key == "folder" && f.ref.isNotEmpty())
+                        val on = icon == key || (icon == null && key == defaultKey)
                         val desc = stringResource(label)
                         Box(
                             Modifier.size(44.dp).clip(RoundedCornerShape(12.dp))
@@ -138,7 +163,7 @@ internal fun FolderStyleDialog(f: LanStore.Folder, justAdded: Boolean, onDismiss
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     FolderStyle.colors.forEach { col ->
                         val on = col == color
-                        val shown = col?.let { Color(it) } ?: c.primary
+                        val shown = col?.let { Color(it) } ?: base
                         Box(
                             Modifier.size(34.dp).clip(CircleShape).background(shown)
                                 .then(if (on) Modifier.border(3.dp, c.onSurface, CircleShape) else Modifier)
@@ -152,9 +177,7 @@ internal fun FolderStyleDialog(f: LanStore.Folder, justAdded: Boolean, onDismiss
             }
         },
         confirmButton = {
-            TextButton(onClick = { LanStore.customizeFolder(f.key, name, icon, color); onDismiss() }) {
-                Text(stringResource(R.string.action_save))
-            }
+            TextButton(onClick = { onSave(name, icon, color); onDismiss() }) { Text(stringResource(R.string.action_save)) }
         },
         // À l'ajout, le favori est déjà enregistré tel quel : seul « Enregistrer » a un sens. Ensuite, on peut annuler.
         dismissButton = if (justAdded) null else ({ TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }),

@@ -196,7 +196,7 @@
     <string name="amb_music_note">Lus dans le désordre, en boucle. MP3 ou AAC (m4a) ; les morceaux d’un autre format sont laissés de côté.</string>
     <string name="amb_add_radio">Ajouter</string>
     <string name="amb_add_radio_first">Ajouter ma radio</string>
-    <string name="amb_styles">Styles</string>
+    <string name="amb_styles">Radios par style</string>
     <string name="amb_manage">Gérer</string>
     <string name="amb_presets">Mes ambiances</string>
     <string name="amb_save_preset">Garder cette ambiance</string>

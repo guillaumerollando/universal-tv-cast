@@ -560,7 +560,7 @@
     <string name="amb_music_note">यादृच्छिक क्रम में, लगातार चलते हैं। MP3 या AAC (m4a); अन्य फ़ॉर्मैट के गाने छोड़ दिए जाते हैं।</string>
     <string name="amb_add_radio">जोड़ें</string>
     <string name="amb_add_radio_first">मेरा रेडियो जोड़ें</string>
-    <string name="amb_styles">शैलियाँ</string>
+    <string name="amb_styles">शैली के अनुसार रेडियो</string>
     <string name="amb_manage">प्रबंधित करें</string>
     <string name="amb_presets">मेरे माहौल</string>
     <string name="amb_save_preset">यह माहौल रखें</string>

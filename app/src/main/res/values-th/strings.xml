@@ -560,7 +560,7 @@
     <string name="amb_music_note">เล่นแบบสุ่มวนซ้ำ MP3 หรือ AAC (m4a) เพลงรูปแบบอื่นจะถูกข้าม</string>
     <string name="amb_add_radio">เพิ่ม</string>
     <string name="amb_add_radio_first">เพิ่มวิทยุของฉัน</string>
-    <string name="amb_styles">สไตล์</string>
+    <string name="amb_styles">วิทยุตามสไตล์</string>
     <string name="amb_manage">จัดการ</string>
     <string name="amb_presets">บรรยากาศของฉัน</string>
     <string name="amb_save_preset">เก็บบรรยากาศนี้</string>

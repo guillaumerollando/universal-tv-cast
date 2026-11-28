@@ -228,7 +228,7 @@ S = {
 "amb_music_note": ["Played shuffled, on a loop. MP3 or AAC (m4a); tracks in another format are skipped.", "Lus dans le désordre, en boucle. MP3 ou AAC (m4a) ; les morceaux d’un autre format sont laissés de côté.", "Se reproducen en orden aleatorio y en bucle. MP3 o AAC (m4a); las canciones en otro formato se omiten.", "Zufällig und in Schleife abgespielt. MP3 oder AAC (m4a); Titel in anderem Format werden übersprungen.", "Riprodotti in ordine casuale, a ciclo. MP3 o AAC (m4a); i brani in altro formato vengono saltati.", "Willekeurig en herhaald afgespeeld. MP3 of AAC (m4a); nummers in een ander formaat worden overgeslagen.", "Tocadas em ordem aleatória, em loop. MP3 ou AAC (m4a); músicas em outro formato são ignoradas."],
 "amb_add_radio": ["Add", "Ajouter", "Añadir", "Hinzufügen", "Aggiungi", "Toevoegen", "Adicionar"],
 "amb_add_radio_first": ["Add my radio", "Ajouter ma radio", "Añadir mi radio", "Mein Radio hinzufügen", "Aggiungi la mia radio", "Mijn radio toevoegen", "Adicionar minha rádio"],
-"amb_styles": ["Styles", "Styles", "Estilos", "Stile", "Stili", "Stijlen", "Estilos"],
+"amb_styles": ["Radios by style", "Radios par style", "Radios por estilo", "Radios nach Stil", "Radio per stile", "Radio’s per stijl", "Rádios por estilo"],
 "amb_manage": ["Manage", "Gérer", "Gestionar", "Verwalten", "Gestisci", "Beheren", "Gerenciar"],
 "amb_presets": ["My ambiances", "Mes ambiances", "Mis ambientes", "Meine Ambiente", "Le mie atmosfere", "Mijn sferen", "Meus ambientes"],
 "amb_save_preset": ["Keep this ambiance", "Garder cette ambiance", "Guardar este ambiente", "Dieses Ambiente behalten", "Salva questa atmosfera", "Deze sfeer bewaren", "Guardar este ambiente"],

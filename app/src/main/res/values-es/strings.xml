@@ -196,7 +196,7 @@
     <string name="amb_music_note">Se reproducen en orden aleatorio y en bucle. MP3 o AAC (m4a); las canciones en otro formato se omiten.</string>
     <string name="amb_add_radio">Añadir</string>
     <string name="amb_add_radio_first">Añadir mi radio</string>
-    <string name="amb_styles">Estilos</string>
+    <string name="amb_styles">Radios por estilo</string>
     <string name="amb_manage">Gestionar</string>
     <string name="amb_presets">Mis ambientes</string>
     <string name="amb_save_preset">Guardar este ambiente</string>

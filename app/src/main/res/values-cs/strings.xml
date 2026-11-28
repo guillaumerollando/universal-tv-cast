@@ -560,7 +560,7 @@
     <string name="amb_music_note">Přehrává se náhodně a dokola. MP3 nebo AAC (m4a); skladby v jiném formátu se přeskočí.</string>
     <string name="amb_add_radio">Přidat</string>
     <string name="amb_add_radio_first">Přidat moje rádio</string>
-    <string name="amb_styles">Styly</string>
+    <string name="amb_styles">Rádia podle stylu</string>
     <string name="amb_manage">Spravovat</string>
     <string name="amb_presets">Moje atmosféry</string>
     <string name="amb_save_preset">Uložit tuto atmosféru</string>

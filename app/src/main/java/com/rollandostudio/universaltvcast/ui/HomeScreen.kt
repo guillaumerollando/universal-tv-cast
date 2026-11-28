@@ -110,9 +110,13 @@ fun HomeScreen(
     val favChannels by Library.favChannels.collectAsState()
     // « Mes favoris » : un seul ordre pour dossiers du réseau, chaînes et sites ; le dernier ajouté à gauche.
     val order by Library.favOrder.collectAsState()
-    val favs = remember(folders, favChannels, sites, order) {
+    // Ambiances favorites (pack soutien) : des favoris comme les autres.
+    val presetsAll by com.rollandostudio.universaltvcast.cast.Ambiance.presets.collectAsState()
+    val packOn by com.rollandostudio.universaltvcast.data.Supporter.unlocked.collectAsState()
+    val presets = if (packOn) presetsAll else emptyList()
+    val favs = remember(folders, favChannels, sites, order, presets) {
         val raw = folders.map { "f:" + it.key to (it as Any) } + favChannels.map { "c:" + it.url to (it as Any) } +
-            sites.map { "s:" + it.id to (it as Any) }
+            sites.map { "s:" + it.id to (it as Any) } + presets.map { "a:" + it.id to (it as Any) }
         if (order.isEmpty()) raw // premier affichage : l'ordre d'avant, enregistré juste après
         else raw.filter { it.first !in order }.reversed() + raw.filter { it.first in order }.sortedBy { order.indexOf(it.first) }
     }
@@ -136,6 +140,7 @@ fun HomeScreen(
             is com.rollandostudio.universaltvcast.lan.LanStore.Folder -> FolderTile(x, extraMenu = moves)
             is Library.FavChannel -> FavChannelTile(x, onBrowse, moves)
             is SiteItem -> SiteTile(x, extraMenu = moves, tile = true) { onBrowse(it) }
+            is com.rollandostudio.universaltvcast.cast.Ambiance.Preset -> PresetTile(x, moves)
         }
     }
     // « Tout voir » : 1 = tout « Reprendre », 2 = tous les favoris.
@@ -178,7 +183,7 @@ fun HomeScreen(
 
     // Habitué (des séries en cours, des sites en favori, un abonnement) : ce qu'il regarde d'abord, les façons de
     // caster en une rangée compacte. Nouveau venu : la présentation et les grandes tuiles.
-    if (resume.isNotEmpty() || sites.isNotEmpty() || channels.isNotEmpty() || folders.isNotEmpty() || favChannels.isNotEmpty() || vodAccounts.isNotEmpty() || openOn.isNotEmpty()) {
+    if (resume.isNotEmpty() || sites.isNotEmpty() || channels.isNotEmpty() || folders.isNotEmpty() || favChannels.isNotEmpty() || vodAccounts.isNotEmpty() || openOn.isNotEmpty() || presets.isNotEmpty()) {
         // « Coller un lien » de la carte des chaînes gratuites : l'accueil remonte jusqu'à la tuile « Lien » et la fait
         // briller, comme pour un nouveau venu (on saura où la trouver la prochaine fois).
         val guideScope = androidx.compose.runtime.rememberCoroutineScope()
@@ -202,9 +207,9 @@ fun HomeScreen(
                 }
             }
             // « Mes favoris » juste sous « Reprendre » : dossiers du réseau mis en ★ (NAS, ordinateur), chaînes en ★, sites.
-            if (sites.isNotEmpty() || folders.isNotEmpty() || favChannels.isNotEmpty()) item {
+            if (favs.isNotEmpty()) item {
                 Column {
-                    SectionHeader(stringResource(if (folders.isEmpty() && favChannels.isEmpty()) R.string.home_sites else R.string.home_favorites), null) {}
+                    SectionHeader(stringResource(if (folders.isEmpty() && favChannels.isEmpty() && presets.isEmpty()) R.string.home_sites else R.string.home_favorites), null) {}
                     // Même rangée que les chaînes : tuiles 16:10 serrées ; un favori déplacé glisse à sa nouvelle place.
                     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(ChannelTiles.gap)) {
                         items(minOf(favs.size, ROW_MAX), key = { favs[it].first }) { i -> Box(Modifier.animateItem()) { favTile(i) } }
@@ -344,9 +349,6 @@ fun HomeScreen(
                 item { ActionTile(Icons.Rounded.LiveTv, stringResource(R.string.home_lists_tile), ActionColors.LISTS) { Nav.iptv.value = "" } }
                 item { ActionTile(Icons.Rounded.FolderOpen, stringResource(R.string.home_files_tile), ActionColors.FILES, onClick = onPickFile) }
                 item { AmbianceTile() }
-                val presets = com.rollandostudio.universaltvcast.cast.Ambiance.presets.value
-                if (com.rollandostudio.universaltvcast.data.Supporter.unlocked.value)
-                    items(presets.size, key = { "p" + presets[it].name }) { i -> PresetTile(presets[i]) }
             }
         }
 
@@ -637,13 +639,11 @@ private fun CastActionsRow(
     // Ambiance (pack soutien) : en deuxième pour qui a le pack (c'est son petit plaisir) ; sinon après les façons de
     // caster du quotidien, avec un cadenas.
     val unlocked by com.rollandostudio.universaltvcast.data.Supporter.unlocked.collectAsState()
-    val presets by com.rollandostudio.universaltvcast.cast.Ambiance.presets.collectAsState()
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(ChannelTiles.gap)) {
         // Pas de « Sites web » ici : l'onglet Navigateur est là pour ça (il reste dans les grandes tuiles du nouveau venu).
         item { ActionTile(Icons.Rounded.PhotoLibrary, stringResource(R.string.home_photos), ActionColors.ALBUM, onClick = onPickPhotos) }
         if (unlocked) item(key = "amb") { AmbianceTile() }
         // Ambiances favorites, juste après : un toucher et elles partent sur la télé.
-        if (unlocked) items(presets.size, key = { "p" + presets[it].name }) { i -> PresetTile(presets[i]) }
         item { ActionTile(Icons.Rounded.Lan, stringResource(R.string.home_network), ActionColors.NETWORK, onClick = onNetwork) }
         item { ActionTile(Icons.Rounded.Link, stringResource(R.string.home_link_tile), ActionColors.LINK, highlight = highlightLink, onClick = onPasteLink) }
         if (!unlocked) item(key = "amb") { AmbianceTile() }
@@ -665,16 +665,21 @@ private fun ActionTile(icon: ImageVector, label: String, color: Long, highlight:
 
 /** Une ambiance favorite : sa tuile à la couleur de l'Ambiance ; sans télé choisie, on la choisit d'abord. */
 @Composable
-private fun PresetTile(p: com.rollandostudio.universaltvcast.cast.Ambiance.Preset) {
+private fun PresetTile(p: com.rollandostudio.universaltvcast.cast.Ambiance.Preset, extraMenu: List<Pair<String, () -> Unit>> = emptyList()) {
     val A = com.rollandostudio.universaltvcast.cast.Ambiance
-    // Le nom en entier (sur deux lignes) : c'est lui qui distingue les ambiances. Appui long : la retirer.
-    FavTileFrame(p.name, listOf(stringResource(R.string.amb_radio_forget) to { A.deletePreset(p) }), onClick = {
+    var edit by remember { mutableStateOf(false) }
+    if (edit) PresetStyleDialog(p) { edit = false }
+    // Le nom en entier (sur deux lignes) : c'est lui qui distingue les ambiances. Appui long : personnaliser, déplacer, retirer.
+    val menu = listOf(stringResource(R.string.fav_customize) to { edit = true }) + extraMenu +
+        listOf(stringResource(R.string.cd_bookmark_remove) to { A.deletePreset(p) })
+    FavTileFrame(p.name, menu, onClick = {
         if (TvCast.state.value.renderer == null) { A.applyPreset(p, start = false); Nav.tvs.value = true }
         else { A.applyPreset(p, start = true); Nav.tab.value = Tab.PLAYER }
-    }, background = favBrush(Color(AMBIANCE_COLOR)), showLabel = false) {
+    }, background = favBrush(Color(p.color ?: AMBIANCE_COLOR)), showLabel = false) {
         Column(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center) {
-            Icon(Icons.Rounded.AutoAwesome, null, tint = Color.White.copy(alpha = 0.85f), modifier = Modifier.size(16.dp))
+            Icon(FolderStyle.icons.firstOrNull { it.first == p.icon }?.second ?: Icons.Rounded.AutoAwesome, null,
+                tint = Color.White.copy(alpha = 0.85f), modifier = Modifier.size(16.dp))
             Spacer(Modifier.height(3.dp))
             Text(p.name, style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, lineHeight = 13.sp),
                 color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)

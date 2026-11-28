@@ -560,7 +560,7 @@
     <string name="amb_music_note">シャッフルでくり返し再生。MP3またはAAC（m4a）。ほかの形式の曲はスキップされます。</string>
     <string name="amb_add_radio">追加</string>
     <string name="amb_add_radio_first">マイラジオを追加</string>
-    <string name="amb_styles">スタイル</string>
+    <string name="amb_styles">スタイル別ラジオ</string>
     <string name="amb_manage">管理</string>
     <string name="amb_presets">マイアンビエンス</string>
     <string name="amb_save_preset">このアンビエンスを保存</string>

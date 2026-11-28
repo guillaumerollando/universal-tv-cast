@@ -196,7 +196,7 @@
     <string name="amb_music_note">Zufällig und in Schleife abgespielt. MP3 oder AAC (m4a); Titel in anderem Format werden übersprungen.</string>
     <string name="amb_add_radio">Hinzufügen</string>
     <string name="amb_add_radio_first">Mein Radio hinzufügen</string>
-    <string name="amb_styles">Stile</string>
+    <string name="amb_styles">Radios nach Stil</string>
     <string name="amb_manage">Verwalten</string>
     <string name="amb_presets">Meine Ambiente</string>
     <string name="amb_save_preset">Dieses Ambiente behalten</string>

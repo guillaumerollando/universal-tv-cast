@@ -560,7 +560,7 @@
     <string name="amb_music_note">Spelas i slumpvis ordning, i loop. MP3 eller AAC (m4a); låtar i annat format hoppas över.</string>
     <string name="amb_add_radio">Lägg till</string>
     <string name="amb_add_radio_first">Lägg till min radio</string>
-    <string name="amb_styles">Stilar</string>
+    <string name="amb_styles">Radio efter stil</string>
     <string name="amb_manage">Hantera</string>
     <string name="amb_presets">Mina stämningar</string>
     <string name="amb_save_preset">Spara den här stämningen</string>

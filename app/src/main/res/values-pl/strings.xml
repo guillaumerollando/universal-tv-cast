@@ -560,7 +560,7 @@
     <string name="amb_music_note">Odtwarzane losowo, w pętli. MP3 lub AAC (m4a); utwory w innym formacie są pomijane.</string>
     <string name="amb_add_radio">Dodaj</string>
     <string name="amb_add_radio_first">Dodaj moje radio</string>
-    <string name="amb_styles">Style</string>
+    <string name="amb_styles">Radia według stylu</string>
     <string name="amb_manage">Zarządzaj</string>
     <string name="amb_presets">Moje klimaty</string>
     <string name="amb_save_preset">Zachowaj ten klimat</string>

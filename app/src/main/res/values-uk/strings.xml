@@ -560,7 +560,7 @@
     <string name="amb_music_note">Грають упереміш і по колу. MP3 або AAC (m4a); треки в іншому форматі пропускаються.</string>
     <string name="amb_add_radio">Додати</string>
     <string name="amb_add_radio_first">Додати моє радіо</string>
-    <string name="amb_styles">Стилі</string>
+    <string name="amb_styles">Радіо за стилем</string>
     <string name="amb_manage">Керувати</string>
     <string name="amb_presets">Мої атмосфери</string>
     <string name="amb_save_preset">Зберегти цю атмосферу</string>

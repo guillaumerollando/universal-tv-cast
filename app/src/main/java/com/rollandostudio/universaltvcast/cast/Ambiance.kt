@@ -92,7 +92,9 @@ object Ambiance {
     val myRadios: StateFlow<List<Radio.Station>> = _myRadios
 
     /** Une ambiance gardée en favori : photos, musique (et la radio), heure, durée des photos, sous un nom. */
-    data class Preset(val name: String, val theme: Theme, val mood: Mood, val radio: Radio.Station?, val clock: Boolean, val seconds: Int)
+    data class Preset(val name: String, val theme: Theme, val mood: Mood, val radio: Radio.Station?, val clock: Boolean, val seconds: Int,
+                      /** Identifiant stable (ordre des favoris), icône et couleur choisies (null : celles de l'Ambiance). */
+                      val id: String = java.lang.Long.toHexString(System.nanoTime()), val icon: String? = null, val color: Long? = null)
     private val _presets = MutableStateFlow<List<Preset>>(emptyList())
     val presets: StateFlow<List<Preset>> = _presets
 
@@ -104,6 +106,12 @@ object Ambiance {
         val p = Preset(name.trim().ifEmpty { suggestedName() }.take(40), theme.value, mood.value, myRadio.value.takeIf { mood.value == Mood.MY_RADIO },
             clock.value, seconds.value)
         _presets.value = (_presets.value.filter { it.name != p.name } + p).take(12)
+        writePresets()
+    }
+
+    /** Personnalise une ambiance favorite (nom, icône, couleur), comme les autres favoris. */
+    fun customizePreset(id: String, name: String, icon: String?, color: Long?) {
+        _presets.value = _presets.value.map { if (it.id == id) it.copy(name = name.trim().ifEmpty { it.name }.take(40), icon = icon, color = color) else it }
         writePresets()
     }
 
@@ -120,7 +128,7 @@ object Ambiance {
         val a = org.json.JSONArray()
         _presets.value.forEach { p ->
             a.put(org.json.JSONObject().put("n", p.name).put("t", p.theme.name).put("m", p.mood.name).put("c", p.clock).put("s", p.seconds)
-                .put("rn", p.radio?.name ?: "").put("ru", p.radio?.url ?: ""))
+                .put("rn", p.radio?.name ?: "").put("ru", p.radio?.url ?: "").put("id", p.id).put("i", p.icon ?: "").put("col", p.color ?: 0L))
         }
         prefs.edit().putString("presets", a.toString()).apply()
     }
@@ -166,7 +174,8 @@ object Ambiance {
                 val o = a.getJSONObject(i)
                 runCatching {
                     Preset(o.getString("n"), Theme.valueOf(o.getString("t")), Mood.valueOf(o.getString("m")),
-                        o.optString("ru").takeIf { it.isNotEmpty() }?.let { Radio.Station(o.optString("rn"), it) }, o.optBoolean("c", true), o.optInt("s", 60))
+                        o.optString("ru").takeIf { it.isNotEmpty() }?.let { Radio.Station(o.optString("rn"), it) }, o.optBoolean("c", true), o.optInt("s", 60),
+                        id = o.optString("id").ifEmpty { "p$i" }, icon = o.optString("i").ifEmpty { null }, color = o.optLong("col").takeIf { it != 0L })
                 }.getOrNull()
             }
         }

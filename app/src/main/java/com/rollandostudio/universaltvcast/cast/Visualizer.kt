@@ -469,39 +469,51 @@ class Visualizer(private val spectrum: Spectrum) {
 
     // ---- Version carte graphique (AGSL) : chaque point de l'écran est calculé par la carte, à chaque image.
     private var gpuFailed = false
-    private var gpuShader: Any? = null
-    private val gpuPaint = Paint()
-    /** 0..1 : fondu au noir entre deux plongées. */
-    private var gpuFade = 0f
-    private var gpuSwitching = false
 
+    /** Une plongée en cours (carte graphique) : son coin, sa profondeur, et son propre calcul. */
+    private class Dive(val target: Int, var depth: Double, val shader: Any, val paint: Paint = Paint())
+    private val dives = ArrayList<Dive>(2)
+    private var nextTarget = 0
+
+    /**
+     * Un voyage sans fin : le zoom avance toujours (plus vite sur les basses). Quand une plongée approche de la limite
+     * de précision, la suivante, déjà en train de zoomer dans un autre coin riche, apparaît par-dessus en fondu
+     * enchaîné : le mouvement ne s'arrête jamais, seul le paysage se transforme. Environ une minute par coin.
+     */
     @androidx.annotation.RequiresApi(33)
     private fun fractalGpu(c: Canvas) {
-        val sh = (gpuShader as? android.graphics.RuntimeShader) ?: android.graphics.RuntimeShader(MANDEL_AGSL).also { gpuShader = it }
-        val speed = (0.2 + bass * 0.4 + pulse * 0.12) / 25.0
-        fracRot += 0.04 / 25.0
-        // Précision des nombres de la carte graphique : la plongée s'arrête vers une profondeur de 9 (×8 000).
-        val maxD = kotlin.math.min(FRAC_TARGETS[fracTarget][2], GPU_MAX_DEPTH)
-        if (!gpuSwitching) {
-            fracDepth += speed
-            gpuFade = kotlin.math.min(1f, gpuFade + 1f / 25f)
-            if (fracDepth >= maxD) gpuSwitching = true
-        } else {
-            fracDepth += speed
-            gpuFade -= 1f / 25f
-            if (gpuFade <= 0f) { gpuFade = 0f; gpuSwitching = false; fracTarget = (fracTarget + 1) % FRAC_TARGETS.size; fracDepth = 0.0 }
+        fun newDive(): Dive {
+            val t = nextTarget; nextTarget = (nextTarget + 1) % FRAC_TARGETS.size
+            return Dive(t, GPU_START_DEPTH, android.graphics.RuntimeShader(MANDEL_AGSL))
         }
-        val tg = FRAC_TARGETS[fracTarget]
-        val d = kotlin.math.min(fracDepth, GPU_MAX_DEPTH + 0.3)
-        sh.setFloatUniform("res", W, H)
-        sh.setFloatUniform("center", tg[0].toFloat(), tg[1].toFloat())
-        sh.setFloatUniform("scale", (1.6 * kotlin.math.exp(-d)).toFloat())
-        sh.setFloatUniform("rot", kotlin.math.cos(fracRot).toFloat(), kotlin.math.sin(fracRot).toFloat())
-        sh.setFloatUniform("maxIt", (80 + 38 * d).toFloat().coerceAtMost(900f))
-        sh.setFloatUniform("hue", (((hueNow % 360f) + 360f) % 360f))
-        sh.setFloatUniform("fade", gpuFade)
-        gpuPaint.shader = sh
-        c.drawRect(0f, 0f, W, H, gpuPaint)
+        if (dives.isEmpty()) dives += newDive()
+        val step = (0.07 + bass * 0.16 + pulse * 0.05) / 25.0
+        fracRot += 0.025 / 25.0
+        for (d in dives) d.depth += step
+        val first = dives[0]
+        if (dives.size == 1 && first.depth >= GPU_MAX_DEPTH - GPU_FADE_DEPTH) dives += newDive()
+        if (first.depth >= GPU_MAX_DEPTH && dives.size > 1) dives.removeAt(0)
+        val hue = ((hueNow % 360f) + 360f) % 360f
+        for ((n, d) in dives.withIndex()) {
+            val a = if (n == 0) 1f else ((dives[0].depth - (GPU_MAX_DEPTH - GPU_FADE_DEPTH)) / GPU_FADE_DEPTH).toFloat().coerceIn(0f, 1f)
+            // Fondu adouci (lent au début et à la fin).
+            val e = a * a * (3 - 2 * a)
+            val sh = d.shader as android.graphics.RuntimeShader
+            val tg = FRAC_TARGETS[d.target]
+            val depth = kotlin.math.min(d.depth, GPU_MAX_DEPTH + 0.2)
+            sh.setFloatUniform("res", W, H)
+            sh.setFloatUniform("center", tg[0].toFloat(), tg[1].toFloat())
+            sh.setFloatUniform("scale", (1.6 * kotlin.math.exp(-depth)).toFloat())
+            // Chaque plongée tourne un peu différemment (elles ne se superposent pas à l'identique pendant le fondu).
+            val r = fracRot + d.target * 0.9
+            sh.setFloatUniform("rot", kotlin.math.cos(r).toFloat(), kotlin.math.sin(r).toFloat())
+            sh.setFloatUniform("maxIt", (80 + 38 * depth).toFloat().coerceAtMost(900f))
+            sh.setFloatUniform("hue", hue)
+            sh.setFloatUniform("glow", (0.6f + bass * 0.4f + pulse * 0.3f).coerceAtMost(1.2f))
+            d.paint.shader = sh
+            d.paint.alpha = (e * 255).toInt()
+            if (d.paint.alpha > 0) c.drawRect(0f, 0f, W, H, d.paint)
+        }
     }
 
     /** La dernière image calculée, zoomée et tournée pour l'instant présent ([depth]). */
@@ -619,6 +631,10 @@ class Visualizer(private val spectrum: Spectrum) {
             doubleArrayOf(-0.7746806106269039, -0.1374168856037867, 14.0), // spirales
         )
         const val GPU_MAX_DEPTH = 9.0
+        /** Une plongée commence déjà dans les détails (pas sur la vue d'ensemble). */
+        const val GPU_START_DEPTH = 2.5
+        /** Durée du fondu enchaîné, en profondeur (≈ 5 à 8 s). */
+        const val GPU_FADE_DEPTH = 0.7
         /** Mandelbrot sur la carte graphique : mêmes couleurs que le calcul sur le processeur. */
         const val MANDEL_AGSL = """
             uniform float2 res;
@@ -627,7 +643,7 @@ class Visualizer(private val spectrum: Spectrum) {
             uniform float2 rot;
             uniform float maxIt;
             uniform float hue;
-            uniform float fade;
+            uniform float glow;
             half3 hsv(float h, float s, float v) {
                 float3 p = abs(fract(float3(h) + float3(1.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0);
                 return half3(v * mix(float3(1.0), clamp(p - 1.0, 0.0, 1.0), s));
@@ -645,11 +661,15 @@ class Visualizer(private val spectrum: Spectrum) {
                     r2 = dot(z, z);
                     if (r2 > 256.0) { break; }
                 }
-                if (r2 <= 256.0) { return half4(half3(0.024, 0.031, 0.055) * half(fade), 1.0); }
+                // Intérieur : pas un aplat noir, mais un fond sombre et velouté aux couleurs du moment.
+                if (r2 <= 256.0) {
+                    float t = clamp(length(z) * 0.5, 0.0, 1.0);
+                    return half4(hsv(fract(hue / 360.0 + 0.55 + t * 0.15), 0.55, (0.07 + 0.13 * t) * glow), 1.0);
+                }
                 float mu = k + 1.0 - log(log(sqrt(r2))) / log(2.0);
                 float f = fract(mu * 0.8 / 64.0);
                 half3 col = hsv(fract(hue / 360.0 + f * 160.0 / 360.0), 0.62, 0.3 + 0.6 * (0.5 - 0.5 * cos(f * 6.2831853)));
-                return half4(col * half(fade), 1.0);
+                return half4(col, 1.0);
             }
         """
         /** Tailles de calcul (largeur, hauteur) : grossière, normale, fine. */

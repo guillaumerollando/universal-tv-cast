@@ -9,4 +9,4 @@ gain automatique ; mêmes lissages de basses, battement et teinte que `Visualize
 - `styles/base.py` (ici `base.py`) : états image par image et encodage ; un fichier par style, lancé depuis le
   dossier parent du script (`python3 synthwave.py` écrit `styles/out/synthwave.mp4`).
 - Styles : synthwave, pixel (ville 8 bits), disco, memphis, neons, vagues (mer japonaise), matisse (papiers
-  découpés), vitrail, kaleido, hifi, aurore, lava (lampe à lave), lucioles, meduses. Planche : `docs/visualiseurs/propositions.png`.
+  découpés), vitrail, kaleido, hifi, aurore, lava (lampe à lave), lucioles, meduses ; nuages, pompons, feu (`camp` ou `wall`), slimes (`bounce` ou `drip`). Planches : `docs/visualiseurs/propositions.png` et `propositions-2.png`.

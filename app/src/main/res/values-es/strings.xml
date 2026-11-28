@@ -226,6 +226,7 @@
     <string name="amb_viz_need_music">El visualizador necesita música: elige una radio o tu música.</string>
     <string name="viz_next">Siguiente visualizador</string>
     <string name="amb_preview_style">Escuchar %1$s</string>
+    <string name="amb_preview_failed">Esta radio no responde ahora. Prueba otra.</string>
     <string name="action_dont_show">No volver a mostrar</string>
     <string name="help_section">Solución de problemas</string>
     <string name="state_expanded">abierto</string>

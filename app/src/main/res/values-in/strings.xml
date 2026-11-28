@@ -590,6 +590,7 @@
     <string name="amb_viz_need_music">Visualizer butuh musik: pilih radio atau musik Anda.</string>
     <string name="viz_next">Visualizer berikutnya</string>
     <string name="amb_preview_style">Dengarkan %1$s</string>
+    <string name="amb_preview_failed">Radio ini sedang tidak merespons. Coba yang lain.</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>

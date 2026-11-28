@@ -112,6 +112,12 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var radioPicker by remember { mutableStateOf(false) }
     var manage by remember { mutableStateOf(false) }
+    // Une radio qui ne se laisse pas écouter : on le dit (au lieu d'un bouton qui ne fait rien).
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        com.rollandostudio.universaltvcast.cast.RadioPreview.failed.collect {
+            android.widget.Toast.makeText(ctx, R.string.amb_preview_failed, android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
     var saving by remember { mutableStateOf(false) }
     if (saving) SavePresetDialog(onDismiss = { saving = false })
     if (manage) ManageMusicDialog(onDismiss = { manage = false }, onAddRadio = { manage = false; radioPicker = true })

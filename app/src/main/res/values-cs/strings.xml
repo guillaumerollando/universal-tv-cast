@@ -590,6 +590,7 @@
     <string name="amb_viz_need_music">Vizualizér potřebuje hudbu: vyberte rádio nebo svou hudbu.</string>
     <string name="viz_next">Další vizualizér</string>
     <string name="amb_preview_style">Poslechnout %1$s</string>
+    <string name="amb_preview_failed">Toto rádio teď neodpovídá. Zkuste jiné.</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="few">%d videa</item>

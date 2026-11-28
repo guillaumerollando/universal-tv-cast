@@ -590,6 +590,7 @@
     <string name="amb_viz_need_music">ビジュアライザーには音楽が必要です：ラジオかマイミュージックを選んでください。</string>
     <string name="viz_next">次のビジュアライザー</string>
     <string name="amb_preview_style">%1$sを試聴</string>
+    <string name="amb_preview_failed">このラジオは今応答しません。別のラジオをお試しください。</string>
     <plurals name="browser_found">
         <item quantity="other">%d 本の動画</item>
     </plurals>

@@ -176,6 +176,7 @@ object Ambiance {
         app = ctx.applicationContext
         val p = prefs
         MyMusic.init(app)
+        RadioPreview.init(app)
         _vizStyle.value = runCatching { Visualizer.Style.valueOf(p.getString("viz", "BARS")!!) }.getOrDefault(Visualizer.Style.BARS)
         runCatching {
             val a = org.json.JSONArray(p.getString("presets", "[]"))

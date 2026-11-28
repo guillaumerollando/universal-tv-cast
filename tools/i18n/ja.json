@@ -588,7 +588,8 @@
   "amb_viz_battery": "スマホが映像をリアルタイムで描くため電池を多く使います。長く使うときは充電を。",
   "amb_viz_need_music": "ビジュアライザーには音楽が必要です：ラジオかマイミュージックを選んでください。",
   "viz_next": "次のビジュアライザー",
-  "amb_preview_style": "%1$sを試聴"
+  "amb_preview_style": "%1$sを試聴",
+  "amb_preview_failed": "このラジオは今応答しません。別のラジオをお試しください。"
  },
  "plurals": {
   "browser_found": {

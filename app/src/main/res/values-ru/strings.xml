@@ -590,6 +590,7 @@
     <string name="amb_viz_need_music">Визуализатору нужна музыка: выбери радио или свою музыку.</string>
     <string name="viz_next">Следующий визуализатор</string>
     <string name="amb_preview_style">Послушать: %1$s</string>
+    <string name="amb_preview_failed">Это радио сейчас не отвечает. Попробуй другое.</string>
     <plurals name="browser_found">
         <item quantity="one">%d видео</item>
         <item quantity="few">%d видео</item>

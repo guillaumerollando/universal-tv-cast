@@ -597,8 +597,8 @@
     <string name="viz_mandala">มันดาลา</string>
     <string name="viz_tunnel_desc">คึกคัก: แสงไฟพุ่งผ่านในอุโมงค์ที่คดเคี้ยว เร็วขึ้นตามเสียงเบส</string>
     <string name="viz_mandala_desc">กลางๆ: ลายดอกไม้ที่หมุนช้าๆ และเบ่งบานตามเพลง</string>
-    <string name="viz_fractal">แฟร็กทัล</string>
-    <string name="viz_fractal_desc">คึกคัก: ดำดิ่งไม่รู้จบสู่แฟร็กทัลมานเดลโบรต เร็วขึ้นตามเสียงเบส ใช้แบตเตอรี่มากขึ้น</string>
+    <string name="viz_groovy">Groovy</string>
+    <string name="viz_groovy_desc">คึกคัก: ดวงอาทิตย์สไตล์ยุค 70 ที่คลื่นสีไหลเข้าหาคุณตามจังหวะเพลง</string>
     <plurals name="browser_found">
         <item quantity="other">%d วิดีโอ</item>
     </plurals>

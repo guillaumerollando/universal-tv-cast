@@ -28,7 +28,7 @@ class Visualizer(private val spectrum: Spectrum) {
         WAVE(R.string.viz_wave, R.string.viz_wave_desc), STARS(R.string.viz_stars, R.string.viz_stars_desc),
         TUNNEL(R.string.viz_tunnel, R.string.viz_tunnel_desc),
         RINGS(R.string.viz_rings, R.string.viz_rings_desc), MANDALA(R.string.viz_mandala, R.string.viz_mandala_desc),
-        FRACTAL(R.string.viz_fractal, R.string.viz_fractal_desc),
+        GROOVY(R.string.viz_groovy, R.string.viz_groovy_desc),
         HILLS(R.string.viz_hills, R.string.viz_hills_desc),
         LIGHTS(R.string.viz_lights, R.string.viz_lights_desc),
         /** Change de style à chaque « photo » (durée choisie). */
@@ -114,7 +114,7 @@ class Visualizer(private val spectrum: Spectrum) {
             Style.RINGS -> rings(c, second)
             Style.TUNNEL -> tunnel(c)
             Style.MANDALA -> mandala(c)
-            Style.FRACTAL -> fractal(c)
+            Style.GROOVY -> groovy(c)
             Style.LIGHTS, Style.AUTO -> lights(c, second)
         }
     }
@@ -418,190 +418,71 @@ class Visualizer(private val spectrum: Spectrum) {
     }
 
     /**
-     * 10. Fractale : une plongée sans fin dans l'ensemble de Mandelbrot, vers des coins riches en détails (vallée des
-     * hippocampes, de l'éléphant…), plus vite sur les basses ; au bout de chaque plongée, fondu vers la suivante.
+     * 10. Groovy : un soleil années 70, avec ses langues de couleur cernées d'encre qui ondulent et s'écoulent vers
+     * soi pendant qu'on plonge dedans, sans fin. Les vagues se creusent et le zoom accélère sur les basses ; le
+     * soleil bat avec la musique. Calculé point par point par la carte graphique (Android 13+), sinon en petit sur
+     * le processeur.
      *
-     * Le calcul est lourd : il tourne sur des fils à part, en petit (192 à 320 px de large selon la vitesse du
-     * téléphone), puis l'image est agrandie (rendu doux). Entre deux calculs, la dernière image est zoomée et tournée
-     * à l'instant présent : la plongée reste fluide même si le téléphone ne calcule que dix images par seconde.
+     * Le motif est périodique (2π) dans la profondeur et dans le temps : on les replie, le zoom dure à l'infini
+     * sans perte de précision.
      */
-    private class FracFrame(val bmp: android.graphics.Bitmap, val depth: Double, val rot: Double, val target: Int)
-    @Volatile private var fracFront: FracFrame? = null
-    private var fracOld: FracFrame? = null
-    private var fracOldDepth = 0.0
-    private var fracOldAlpha = 0f
-    @Volatile private var fracDepth = 0.0
-    @Volatile private var fracRot = 0.0
-    @Volatile private var fracTarget = 0
-    @Volatile private var fracHue = 0f
-    @Volatile private var fracUsed = 0L
-    private var fracWorker: Thread? = null
-    private val fracPaint = Paint(Paint.FILTER_BITMAP_FLAG)
-    private val fracRect = android.graphics.RectF()
+    private var grooveZ = 0f
+    private var grooveT = 0f
+    private var grooveFailed = false
+    private var grooveShader: Any? = null
+    private val groovePaint = Paint(Paint.FILTER_BITMAP_FLAG)
+    private var grooveBmp: android.graphics.Bitmap? = null
+    private var groovePx: IntArray? = null
+    private val grooveRect = android.graphics.RectF()
 
-    private fun fractal(c: Canvas) {
-        // Android 13 et plus : calcul par la carte graphique, en pleine définition (net, et léger pour le processeur).
-        if (android.os.Build.VERSION.SDK_INT >= 33 && c.isHardwareAccelerated && gpuFailed.not()) {
-            if (runCatching { fractalGpu(c) }.onFailure { gpuFailed = true; android.util.Log.i("TvCastViz", "fractale GPU impossible : ${it.message}") }.isSuccess) return
+    private fun groovy(c: Canvas) {
+        val tau = 2 * PI.toFloat()
+        grooveZ = (grooveZ + (0.22f + bass * 0.55f + pulse * 0.2f) / 25f) % tau
+        grooveT = (grooveT + 1f / 25f) % (5 * tau) // sin(0,8 t) et sin(t) reviennent ensemble tous les 10π
+        val amp = 0.32f + bass * 0.25f + pulse * 0.15f
+        val sun = 0.10f + bass * 0.025f + pulse * 0.02f
+        if (android.os.Build.VERSION.SDK_INT >= 33 && c.isHardwareAccelerated && !grooveFailed) {
+            val ok = runCatching {
+                val sh = (grooveShader as? android.graphics.RuntimeShader) ?: android.graphics.RuntimeShader(GROOVY_AGSL).also { grooveShader = it }
+                sh.setFloatUniform("res", W, H)
+                sh.setFloatUniform("z", grooveZ)
+                sh.setFloatUniform("t", grooveT)
+                sh.setFloatUniform("amp", amp)
+                sh.setFloatUniform("sun", sun)
+                groovePaint.shader = sh
+                c.drawRect(0f, 0f, W, H, groovePaint)
+            }.onFailure { grooveFailed = true; android.util.Log.i("TvCastViz", "groovy GPU impossible : ${it.message}") }.isSuccess
+            if (ok) return
         }
-        fracUsed = System.currentTimeMillis()
-        fracHue = hueNow
-        val speed = (0.2 + bass * 0.4 + pulse * 0.12) / 25.0
-        fracDepth += speed
-        fracRot += 0.04 / 25.0
-        if (fracDepth >= FRAC_TARGETS[fracTarget][2]) {
-            // Bout de la plongée : la suivante commence, la dernière image s'efface par-dessus.
-            fracFront?.let { fracOld = it; fracOldDepth = fracDepth; fracOldAlpha = 1f }
-            fracTarget = (fracTarget + 1) % FRAC_TARGETS.size
-            fracDepth = 0.0
-        }
-        if (fracWorker?.isAlive != true) startFracWorker()
-        val front = fracFront
-        val ready = front != null && front.target == fracTarget
-        if (ready) drawFrac(c, front!!, fracDepth, 255)
-        fracOld?.let { o ->
-            fracOldDepth += speed
-            drawFrac(c, o, fracOldDepth, (fracOldAlpha * 255).toInt())
-            if (ready) fracOldAlpha -= 1f / 40f
-            if (fracOldAlpha <= 0f) fracOld = null
-        }
-    }
-
-    // ---- Version carte graphique (AGSL) : chaque point de l'écran est calculé par la carte, à chaque image.
-    private var gpuFailed = false
-
-    /** Une plongée en cours (carte graphique) : son coin, sa profondeur, et son propre calcul. */
-    private class Dive(val target: Int, var depth: Double, val shader: Any, val paint: Paint = Paint())
-    private val dives = ArrayList<Dive>(2)
-    private var nextTarget = 0
-
-    /**
-     * Un voyage sans fin : le zoom avance toujours (plus vite sur les basses). Quand une plongée approche de la limite
-     * de précision, la suivante, déjà en train de zoomer dans un autre coin riche, apparaît par-dessus en fondu
-     * enchaîné : le mouvement ne s'arrête jamais, seul le paysage se transforme. Environ une minute par coin.
-     */
-    @androidx.annotation.RequiresApi(33)
-    private fun fractalGpu(c: Canvas) {
-        fun newDive(): Dive {
-            val t = nextTarget; nextTarget = (nextTarget + 1) % FRAC_TARGETS.size
-            return Dive(t, GPU_START_DEPTH, android.graphics.RuntimeShader(MANDEL_AGSL))
-        }
-        if (dives.isEmpty()) dives += newDive()
-        val step = (0.07 + bass * 0.16 + pulse * 0.05) / 25.0
-        fracRot += 0.025 / 25.0
-        for (d in dives) d.depth += step
-        val first = dives[0]
-        if (dives.size == 1 && first.depth >= GPU_MAX_DEPTH - GPU_FADE_DEPTH) dives += newDive()
-        if (first.depth >= GPU_MAX_DEPTH && dives.size > 1) dives.removeAt(0)
-        val hue = ((hueNow % 360f) + 360f) % 360f
-        for ((n, d) in dives.withIndex()) {
-            val a = if (n == 0) 1f else ((dives[0].depth - (GPU_MAX_DEPTH - GPU_FADE_DEPTH)) / GPU_FADE_DEPTH).toFloat().coerceIn(0f, 1f)
-            // Fondu adouci (lent au début et à la fin).
-            val e = a * a * (3 - 2 * a)
-            val sh = d.shader as android.graphics.RuntimeShader
-            val tg = FRAC_TARGETS[d.target]
-            val depth = kotlin.math.min(d.depth, GPU_MAX_DEPTH + 0.2)
-            sh.setFloatUniform("res", W, H)
-            sh.setFloatUniform("center", tg[0].toFloat(), tg[1].toFloat())
-            sh.setFloatUniform("scale", (1.6 * kotlin.math.exp(-depth)).toFloat())
-            // Chaque plongée tourne un peu différemment (elles ne se superposent pas à l'identique pendant le fondu).
-            val r = fracRot + d.target * 0.9
-            sh.setFloatUniform("rot", kotlin.math.cos(r).toFloat(), kotlin.math.sin(r).toFloat())
-            sh.setFloatUniform("maxIt", (80 + 38 * depth).toFloat().coerceAtMost(900f))
-            sh.setFloatUniform("hue", hue)
-            sh.setFloatUniform("glow", (0.6f + bass * 0.4f + pulse * 0.3f).coerceAtMost(1.2f))
-            d.paint.shader = sh
-            d.paint.alpha = (e * 255).toInt()
-            if (d.paint.alpha > 0) c.drawRect(0f, 0f, W, H, d.paint)
-        }
-    }
-
-    /** La dernière image calculée, zoomée et tournée pour l'instant présent ([depth]). */
-    private fun drawFrac(c: Canvas, f: FracFrame, depth: Double, a: Int) {
-        val k = kotlin.math.exp(depth - f.depth).toFloat().coerceIn(1f, 6f)
-        val dr = ((fracRot - f.rot) * 180.0 / PI).toFloat()
-        val s = H / f.bmp.height
-        c.save()
-        c.translate(W / 2, H / 2)
-        c.rotate(-dr)
-        c.scale(k, k)
-        fracRect.set(-f.bmp.width * s / 2, -H / 2, f.bmp.width * s / 2, H / 2)
-        fracPaint.alpha = a.coerceIn(0, 255)
-        c.drawBitmap(f.bmp, null, fracRect, fracPaint)
-        c.restore()
-    }
-
-    private fun startFracWorker() {
-        fracWorker = Thread({
-            val threads = (Runtime.getRuntime().availableProcessors() - 2).coerceIn(2, 6)
-            val pool = java.util.concurrent.Executors.newFixedThreadPool(threads)
-            var level = 1
-            var frames = 0
-            try {
-                // S'arrête tout seul deux secondes après la dernière image dessinée (autre visualiseur, ambiance finie).
-                while (System.currentTimeMillis() - fracUsed < 2000) {
-                    val w = FRAC_SIZES[level * 2]; val h = FRAC_SIZES[level * 2 + 1]
-                    val d = fracDepth; val rot = fracRot; val tg = fracTarget
-                    val t0 = System.nanoTime()
-                    val px = IntArray(w * h)
-                    mandel(px, w, h, FRAC_TARGETS[tg], d, rot, fracHue, pool, threads)
-                    // Agrandie ×4 ici, en lissant (l'agrandissement final de la télé, lui, peut se faire sans lissage).
-                    val small = android.graphics.Bitmap.createBitmap(px, w, h, android.graphics.Bitmap.Config.ARGB_8888)
-                    fracFront = FracFrame(android.graphics.Bitmap.createScaledBitmap(small, w * 4, h * 4, true), d, rot, tg)
-                    small.recycle()
-                    val ms = (System.nanoTime() - t0) / 1_000_000
-                    if (++frames % 150 == 0) android.util.Log.i("TvCastViz", "fractale : ${w}×$h en $ms ms, profondeur ${"%.1f".format(d)}")
-                    // Taille du calcul selon le téléphone : plus fin s'il suit, plus grossier s'il peine (le zoom entre deux calculs
-                    // garde la plongée fluide même à dix calculs par seconde : on privilégie la finesse).
-                    if (ms > 110 && level > 0) level-- else if (ms < 45 && level < 2) level++
-                    if (ms < 40) Thread.sleep(40 - ms)
-                }
-            } catch (e: Exception) {
-                android.util.Log.i("TvCastViz", "fractale : ${e.message}")
-            } finally { pool.shutdownNow() }
-        }, "viz-fractal").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1; start() }
-    }
-
-    private fun mandel(px: IntArray, w: Int, h: Int, tg: DoubleArray, depth: Double, rot: Double, hue: Float,
-                       pool: java.util.concurrent.ExecutorService, parts: Int) {
-        val scale = 1.6 * kotlin.math.exp(-depth)
-        val maxIt = (80 + 38 * depth).toInt()
-        val cs = kotlin.math.cos(rot); val sn = kotlin.math.sin(rot)
-        val cx = tg[0]; val cy = tg[1]
-        // Palette douce (pas de fourmillement) qui suit la couleur vivante du moment.
-        val lut = IntArray(64) { k ->
-            val f = k / 64f
-            Color.HSVToColor(floatArrayOf(((hue + f * 160f) % 360f + 360f) % 360f, 0.62f, 0.3f + 0.6f * (0.5f - 0.5f * cos(f * PI.toFloat() * 2))))
-        }
-        val inside = 0xFF06080E.toInt()
-        val ln2 = kotlin.math.ln(2.0)
-        val half = h / 2.0
-        val eps = scale / half * 1e-3
-        pool.invokeAll((0 until parts).map { b ->
-            java.util.concurrent.Callable {
-                for (y in b * h / parts until (b + 1) * h / parts) {
-                    val yy = (y - half) / half * scale
-                    var o = y * w
-                    for (x in 0 until w) {
-                        val xx = (x - w / 2.0) / half * scale
-                        val cr = cx + xx * cs - yy * sn; val ci = cy + xx * sn + yy * cs
-                        var zr = 0.0; var zi = 0.0; var zr2 = 0.0; var zi2 = 0.0; var k = 0
-                        // Points de l'intérieur : la suite finit par boucler ; on le repère (méthode de Brent) au lieu
-                        // de calculer jusqu'au bout (c'est là que part l'essentiel du temps).
-                        var sr = 0.0; var si = 0.0; var lap = 8; var step = 0
-                        while (k < maxIt && zr2 + zi2 < 256.0) {
-                            zi = 2 * zr * zi + ci; zr = zr2 - zi2 + cr; zr2 = zr * zr; zi2 = zi * zi; k++
-                            if (kotlin.math.abs(zr - sr) < eps && kotlin.math.abs(zi - si) < eps) { k = maxIt; break }
-                            if (++step == lap) { step = 0; lap *= 2; sr = zr; si = zi }
-                        }
-                        px[o++] = if (k >= maxIt) inside else {
-                            val mu = k + 1 - kotlin.math.ln(kotlin.math.ln(kotlin.math.sqrt(zr2 + zi2))) / ln2
-                            lut[((mu * 0.8).toInt() % 64 + 64) % 64]
-                        }
-                    }
-                }
+        // Repli (Android 12 et moins) : même calcul, en 256 × 144, agrandi en lissant.
+        val gw = 256; val gh = 144
+        val px = groovePx ?: IntArray(gw * gh).also { groovePx = it }
+        val bmp = grooveBmp ?: android.graphics.Bitmap.createBitmap(gw, gh, android.graphics.Bitmap.Config.ARGB_8888).also { grooveBmp = it }
+        var o = 0
+        for (y in 0 until gh) {
+            val yy = (y - gh * 0.47f) / (gh / 2f)
+            for (x in 0 until gw) {
+                val xx = (x - gw / 2f) / (gh / 2f)
+                px[o++] = grooveColor(xx, yy, grooveZ, grooveT, amp, sun)
             }
-        })
+        }
+        bmp.setPixels(px, 0, gw, 0, 0, gw, gh)
+        groovePaint.shader = null
+        grooveRect.set(0f, 0f, W, H)
+        c.drawBitmap(bmp, null, grooveRect, groovePaint)
+    }
+
+    /** Couleur d'un point (repli processeur) : même formule que [GROOVY_AGSL]. */
+    private fun grooveColor(x: Float, y: Float, z: Float, t: Float, amp: Float, sun: Float): Int {
+        val r = kotlin.math.sqrt(x * x + y * y)
+        if (r < sun) return if (r > sun - 0.012f) GROOVE_INK else GROOVE_PAL[4]
+        val u = kotlin.math.ln(r) - z
+        val th = kotlin.math.atan2(y, x)
+        val s = (th + amp * sin(3f * u - t * 0.8f) + 0.18f * sin(7f * u + 2f * th + t)) * 10f / (2 * PI.toFloat()) + 0.35f * sin(5f * u + 3f * th)
+        val f = s - kotlin.math.floor(s)
+        val w = 0.07f + 0.03f * (1f - min(1f, r))
+        if (f < w || f > 1f - w) return GROOVE_INK
+        return GROOVE_PAL[((kotlin.math.floor(s).toInt() % 5) + 5) % 5]
     }
 
     private fun alpha(c: Int, a: Int) = (c and 0x00FFFFFF) or (a.coerceIn(0, 255) shl 24)
@@ -622,57 +503,45 @@ class Visualizer(private val spectrum: Spectrum) {
     }
 
     private companion object {
-        /** Points de plongée (x, y, profondeur maximale) : des coins qui restent riches en détails jusqu'au bout. */
-        val FRAC_TARGETS = arrayOf(
-            doubleArrayOf(-0.743643887037158704752191506114774, 0.131825904205311970493132056385139, 13.5), // hippocampes
-            doubleArrayOf(0.281717921930775, 0.5771052841488505, 14.0), // éléphants
-            doubleArrayOf(-1.25066, 0.02012, 13.0), // antenne
-            doubleArrayOf(-1.768778833, -0.001738996, 14.0), // pointe
-            doubleArrayOf(-0.7746806106269039, -0.1374168856037867, 14.0), // spirales
-        )
-        const val GPU_MAX_DEPTH = 9.0
-        /** Une plongée commence déjà dans les détails (pas sur la vue d'ensemble). */
-        const val GPU_START_DEPTH = 2.5
-        /** Durée du fondu enchaîné, en profondeur (≈ 5 à 8 s). */
-        const val GPU_FADE_DEPTH = 0.7
-        /** Mandelbrot sur la carte graphique : mêmes couleurs que le calcul sur le processeur. */
-        const val MANDEL_AGSL = """
+        /** Couleurs de l'affiche groovy : rose, pervenche, turquoise, jaune, orange ; et l'encre des contours. */
+        val GROOVE_PAL = intArrayOf(0xFFE87AAC.toInt(), 0xFF8094F0.toInt(), 0xFF6CBEB4.toInt(), 0xFFF4BE34.toInt(), 0xFFE2842C.toInt())
+        val GROOVE_INK = 0xFF241A2E.toInt()
+        /** Soleil groovy sur la carte graphique ; contours lissés (largeur d'un point à l'écran). */
+        const val GROOVY_AGSL = """
             uniform float2 res;
-            uniform float2 center;
-            uniform float scale;
-            uniform float2 rot;
-            uniform float maxIt;
-            uniform float hue;
-            uniform float glow;
-            half3 hsv(float h, float s, float v) {
-                float3 p = abs(fract(float3(h) + float3(1.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0);
-                return half3(v * mix(float3(1.0), clamp(p - 1.0, 0.0, 1.0), s));
+            uniform float z;
+            uniform float t;
+            uniform float amp;
+            uniform float sun;
+            half3 palette(float k) {
+                if (k < 0.5) { return half3(0.910, 0.478, 0.675); }
+                if (k < 1.5) { return half3(0.502, 0.580, 0.941); }
+                if (k < 2.5) { return half3(0.424, 0.745, 0.706); }
+                if (k < 3.5) { return half3(0.957, 0.745, 0.204); }
+                return half3(0.886, 0.518, 0.173);
             }
             half4 main(float2 fc) {
-                float2 p = (fc - res * 0.5) / (res.y * 0.5) * scale;
-                float2 c = center + float2(p.x * rot.x - p.y * rot.y, p.x * rot.y + p.y * rot.x);
-                float2 z = float2(0.0);
-                float k = 0.0;
-                float r2 = 0.0;
-                for (int i = 0; i < 900; i++) {
-                    if (k >= maxIt) { break; }
-                    z = float2(z.x * z.x - z.y * z.y, 2.0 * z.x * z.y) + c;
-                    k += 1.0;
-                    r2 = dot(z, z);
-                    if (r2 > 256.0) { break; }
+                half3 ink = half3(0.141, 0.102, 0.180);
+                float2 p = (fc - float2(res.x * 0.5, res.y * 0.47)) / (res.y * 0.5);
+                float r = length(p);
+                float px = 2.0 / res.y;
+                if (r < sun + px) {
+                    float e = smoothstep(sun - 0.012 - px, sun - 0.012 + px, r);
+                    return half4(mix(palette(4.0), ink, half(e)), 1.0);
                 }
-                // Intérieur : pas un aplat noir, mais un fond sombre et velouté aux couleurs du moment.
-                if (r2 <= 256.0) {
-                    float t = clamp(length(z) * 0.5, 0.0, 1.0);
-                    return half4(hsv(fract(hue / 360.0 + 0.55 + t * 0.15), 0.55, (0.07 + 0.13 * t) * glow), 1.0);
-                }
-                float mu = k + 1.0 - log(log(sqrt(r2))) / log(2.0);
-                float f = fract(mu * 0.8 / 64.0);
-                half3 col = hsv(fract(hue / 360.0 + f * 160.0 / 360.0), 0.62, 0.3 + 0.6 * (0.5 - 0.5 * cos(f * 6.2831853)));
-                return half4(col, 1.0);
+                float u = log(r) - z;
+                float th = atan(p.y, p.x);
+                float s = (th + amp * sin(3.0 * u - t * 0.8) + 0.18 * sin(7.0 * u + 2.0 * th + t)) * 10.0 / 6.2831853
+                        + 0.35 * sin(5.0 * u + 3.0 * th);
+                float f = fract(s);
+                float w = 0.07 + 0.03 * (1.0 - min(1.0, r));
+                // Largeur d'un point de l'écran mesurée en « bandes » (le motif se resserre vers le centre).
+                float e = 1.6 * 10.0 / 6.2831853 * px / r;
+                float edge = min(f, 1.0 - f);
+                float inkAmt = 1.0 - smoothstep(w - e, w + e, edge);
+                half3 col = palette(mod(floor(s), 5.0));
+                return half4(mix(col, ink, half(inkAmt)), 1.0);
             }
         """
-        /** Tailles de calcul (largeur, hauteur) : grossière, normale, fine. */
-        val FRAC_SIZES = intArrayOf(192, 108, 256, 144, 320, 180)
     }
 }

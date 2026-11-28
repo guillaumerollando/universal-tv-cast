@@ -597,8 +597,8 @@
     <string name="viz_mandala">Mandala</string>
     <string name="viz_tunnel_desc">Živý: světla ubíhají v zatáčkovitém tunelu, rychleji s basy.</string>
     <string name="viz_mandala_desc">Něco mezi: pomalu se otáčející rozeta, která se otevírá s hudbou.</string>
-    <string name="viz_fractal">Fraktál</string>
-    <string name="viz_fractal_desc">Živý: nekonečný ponor do Mandelbrotova fraktálu, rychleji s basy. Spotřebuje víc baterie.</string>
+    <string name="viz_groovy">Groovy</string>
+    <string name="viz_groovy_desc">Živý: slunce ze 70. let, jehož barevné vlny proudí k tobě v rytmu hudby.</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="few">%d videa</item>

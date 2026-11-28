@@ -233,8 +233,8 @@
     <string name="viz_mandala">Mandala</string>
     <string name="viz_tunnel_desc">Vif : des lumières qui défilent dans un tunnel qui tourne, plus vite sur les basses.</string>
     <string name="viz_mandala_desc">Entre les deux : une rosace qui tourne lentement et s’ouvre avec la musique.</string>
-    <string name="viz_fractal">Fractale</string>
-    <string name="viz_fractal_desc">Vif : une plongée sans fin dans la fractale de Mandelbrot, plus vite sur les basses. Demande plus de batterie.</string>
+    <string name="viz_groovy">Groovy</string>
+    <string name="viz_groovy_desc">Vif : un soleil années 70 dont les vagues de couleur s’écoulent vers toi, au rythme de la musique.</string>
     <string name="action_dont_show">Ne plus afficher</string>
     <string name="help_section">Dépannage</string>
     <string name="state_expanded">ouvert</string>

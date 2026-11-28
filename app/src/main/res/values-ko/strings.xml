@@ -597,8 +597,8 @@
     <string name="viz_mandala">만다라</string>
     <string name="viz_tunnel_desc">경쾌함: 굽이진 터널 속을 빛이 스쳐 지나가요. 베이스에 맞춰 더 빠르게.</string>
     <string name="viz_mandala_desc">중간: 천천히 돌며 음악과 함께 피어나는 장미창.</string>
-    <string name="viz_fractal">프랙털</string>
-    <string name="viz_fractal_desc">경쾌함: 망델브로 프랙털 속으로 끝없이 빠져들어요. 베이스에 맞춰 더 빠르게. 배터리를 더 써요.</string>
+    <string name="viz_groovy">Groovy</string>
+    <string name="viz_groovy_desc">경쾌함: 70년대 스타일의 태양에서 색의 물결이 음악에 맞춰 흘러와요.</string>
     <plurals name="browser_found">
         <item quantity="other">동영상 %d개</item>
     </plurals>

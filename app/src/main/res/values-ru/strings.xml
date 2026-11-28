@@ -597,8 +597,8 @@
     <string name="viz_mandala">Мандала</string>
     <string name="viz_tunnel_desc">Живо: огни проносятся по извилистому тоннелю, быстрее на басах.</string>
     <string name="viz_mandala_desc">Посередине: медленно вращающаяся розетка, раскрывающаяся с музыкой.</string>
-    <string name="viz_fractal">Фрактал</string>
-    <string name="viz_fractal_desc">Живо: бесконечное погружение во фрактал Мандельброта, быстрее на басах. Тратит больше заряда.</string>
+    <string name="viz_groovy">Groovy</string>
+    <string name="viz_groovy_desc">Живо: солнце в стиле 70-х, волны цвета которого текут к тебе в ритме музыки.</string>
     <plurals name="browser_found">
         <item quantity="one">%d видео</item>
         <item quantity="few">%d видео</item>

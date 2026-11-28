@@ -597,8 +597,8 @@
     <string name="viz_mandala">マンダラ</string>
     <string name="viz_tunnel_desc">にぎやか：曲がりくねったトンネルを光が駆け抜ける。低音で速くなる。</string>
     <string name="viz_mandala_desc">中間：ゆっくり回り、音楽とともに開くロゼット。</string>
-    <string name="viz_fractal">フラクタル</string>
-    <string name="viz_fractal_desc">にぎやか：マンデルブロ集合へ終わりなく潜っていく。低音で速くなる。電池を多く使います。</string>
+    <string name="viz_groovy">Groovy</string>
+    <string name="viz_groovy_desc">にぎやか：70年代風の太陽。色の波が音楽に合わせてこちらへ流れてくる。</string>
     <plurals name="browser_found">
         <item quantity="other">%d 本の動画</item>
     </plurals>

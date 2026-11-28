@@ -596,8 +596,8 @@
   "viz_mandala": "Mandala",
   "viz_tunnel_desc": "Živý: světla ubíhají v zatáčkovitém tunelu, rychleji s basy.",
   "viz_mandala_desc": "Něco mezi: pomalu se otáčející rozeta, která se otevírá s hudbou.",
-  "viz_fractal": "Fraktál",
-  "viz_fractal_desc": "Živý: nekonečný ponor do Mandelbrotova fraktálu, rychleji s basy. Spotřebuje víc baterie."
+  "viz_groovy": "Groovy",
+  "viz_groovy_desc": "Živý: slunce ze 70. let, jehož barevné vlny proudí k tobě v rytmu hudby."
  },
  "plurals": {
   "browser_found": {

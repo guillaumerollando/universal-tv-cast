@@ -597,8 +597,8 @@
     <string name="viz_mandala">Mandala</string>
     <string name="viz_tunnel_desc">Canlı: kıvrımlı bir tünelde akıp giden ışıklar, baslarda daha hızlı.</string>
     <string name="viz_mandala_desc">Arada: yavaşça dönen ve müzikle açılan bir rozet.</string>
-    <string name="viz_fractal">Fraktal</string>
-    <string name="viz_fractal_desc">Canlı: Mandelbrot fraktalının içine bitmeyen bir dalış, baslarda daha hızlı. Daha çok pil harcar.</string>
+    <string name="viz_groovy">Groovy</string>
+    <string name="viz_groovy_desc">Canlı: renk dalgaları müziğin ritmiyle sana doğru akan 70\'ler tarzı bir güneş.</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d video</item>

@@ -597,8 +597,8 @@
     <string name="viz_mandala">曼陀罗</string>
     <string name="viz_tunnel_desc">活泼：光点在蜿蜒的隧道中飞驰，低音越强越快。</string>
     <string name="viz_mandala_desc">适中：缓缓旋转、随音乐绽放的花窗。</string>
-    <string name="viz_fractal">分形</string>
-    <string name="viz_fractal_desc">活泼：无止境地潜入曼德博分形，低音越强越快。较耗电。</string>
+    <string name="viz_groovy">Groovy</string>
+    <string name="viz_groovy_desc">活泼：七十年代风格的太阳，彩色波浪随着音乐朝你流来。</string>
     <plurals name="browser_found">
         <item quantity="other">%d 个视频</item>
     </plurals>

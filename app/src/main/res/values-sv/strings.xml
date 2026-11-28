@@ -597,8 +597,8 @@
     <string name="viz_mandala">Mandala</string>
     <string name="viz_tunnel_desc">Livlig: ljus som susar förbi i en slingrande tunnel, snabbare på basen.</string>
     <string name="viz_mandala_desc">Mittemellan: en långsamt roterande rosett som öppnar sig med musiken.</string>
-    <string name="viz_fractal">Fraktal</string>
-    <string name="viz_fractal_desc">Livlig: en ändlös dykning in i Mandelbrot-fraktalen, snabbare på basen. Drar mer batteri.</string>
+    <string name="viz_groovy">Groovy</string>
+    <string name="viz_groovy_desc">Livlig: en 70-talssol vars färgvågor flödar mot dig i takt med musiken.</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d videor</item>

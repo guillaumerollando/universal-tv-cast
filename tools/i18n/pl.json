@@ -596,8 +596,8 @@
   "viz_mandala": "Mandala",
   "viz_tunnel_desc": "Żywy: światła mkną w krętym tunelu, szybciej przy basie.",
   "viz_mandala_desc": "Pośrodku: powoli obracająca się rozeta, która otwiera się z muzyką.",
-  "viz_fractal": "Fraktal",
-  "viz_fractal_desc": "Żywy: niekończące się zanurzenie we fraktal Mandelbrota, szybciej przy basie. Zużywa więcej baterii."
+  "viz_groovy": "Groovy",
+  "viz_groovy_desc": "Żywy: słońce z lat 70., którego kolorowe fale płyną ku tobie w rytm muzyki."
  },
  "plurals": {
   "browser_found": {

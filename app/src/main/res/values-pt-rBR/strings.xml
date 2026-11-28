@@ -233,8 +233,8 @@
     <string name="viz_mandala">Mandala</string>
     <string name="viz_tunnel_desc">Vivo: luzes passando num túnel cheio de curvas, mais rápido nos graves.</string>
     <string name="viz_mandala_desc">Meio-termo: uma rosácea que gira devagar e se abre com a música.</string>
-    <string name="viz_fractal">Fractal</string>
-    <string name="viz_fractal_desc">Vivo: um mergulho sem fim no fractal de Mandelbrot, mais rápido nos graves. Gasta mais bateria.</string>
+    <string name="viz_groovy">Groovy</string>
+    <string name="viz_groovy_desc">Vivo: um sol dos anos 70 cujas ondas de cor fluem até você no ritmo da música.</string>
     <string name="action_dont_show">Não mostrar de novo</string>
     <string name="help_section">Solução de problemas</string>
     <string name="state_expanded">aberto</string>

@@ -596,8 +596,8 @@
   "viz_mandala": "Mandala",
   "viz_tunnel_desc": "Sôi động: ánh đèn lướt qua trong đường hầm uốn lượn, nhanh hơn theo tiếng bass.",
   "viz_mandala_desc": "Ở giữa: một hoa văn xoay chậm và nở ra cùng âm nhạc.",
-  "viz_fractal": "Fractal",
-  "viz_fractal_desc": "Sôi động: lặn mãi vào fractal Mandelbrot, nhanh hơn theo tiếng bass. Tốn pin hơn."
+  "viz_groovy": "Groovy",
+  "viz_groovy_desc": "Sôi động: mặt trời phong cách thập niên 70 với những làn sóng màu trôi về phía bạn theo nhịp nhạc."
  },
  "plurals": {
   "browser_found": {

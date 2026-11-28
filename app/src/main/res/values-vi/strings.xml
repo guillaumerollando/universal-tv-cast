@@ -597,8 +597,8 @@
     <string name="viz_mandala">Mandala</string>
     <string name="viz_tunnel_desc">Sôi động: ánh đèn lướt qua trong đường hầm uốn lượn, nhanh hơn theo tiếng bass.</string>
     <string name="viz_mandala_desc">Ở giữa: một hoa văn xoay chậm và nở ra cùng âm nhạc.</string>
-    <string name="viz_fractal">Fractal</string>
-    <string name="viz_fractal_desc">Sôi động: lặn mãi vào fractal Mandelbrot, nhanh hơn theo tiếng bass. Tốn pin hơn.</string>
+    <string name="viz_groovy">Groovy</string>
+    <string name="viz_groovy_desc">Sôi động: mặt trời phong cách thập niên 70 với những làn sóng màu trôi về phía bạn theo nhịp nhạc.</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>

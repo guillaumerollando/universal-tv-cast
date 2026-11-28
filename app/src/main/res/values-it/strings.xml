@@ -233,8 +233,8 @@
     <string name="viz_mandala">Mandala</string>
     <string name="viz_tunnel_desc">Vivace: luci che sfrecciano in un tunnel pieno di curve, più veloci sui bassi.</string>
     <string name="viz_mandala_desc">Via di mezzo: un rosone che gira piano e si apre con la musica.</string>
-    <string name="viz_fractal">Frattale</string>
-    <string name="viz_fractal_desc">Vivace: un tuffo senza fine nel frattale di Mandelbrot, più veloce sui bassi. Consuma più batteria.</string>
+    <string name="viz_groovy">Groovy</string>
+    <string name="viz_groovy_desc">Vivace: un sole anni ’70 le cui onde di colore scorrono verso di te a ritmo di musica.</string>
     <string name="action_dont_show">Non mostrare più</string>
     <string name="help_section">Risoluzione dei problemi</string>
     <string name="state_expanded">aperto</string>

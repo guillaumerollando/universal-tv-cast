@@ -596,8 +596,8 @@
   "viz_mandala": "Mandala",
   "viz_tunnel_desc": "Livlig: ljus som susar förbi i en slingrande tunnel, snabbare på basen.",
   "viz_mandala_desc": "Mittemellan: en långsamt roterande rosett som öppnar sig med musiken.",
-  "viz_fractal": "Fraktal",
-  "viz_fractal_desc": "Livlig: en ändlös dykning in i Mandelbrot-fraktalen, snabbare på basen. Drar mer batteri."
+  "viz_groovy": "Groovy",
+  "viz_groovy_desc": "Livlig: en 70-talssol vars färgvågor flödar mot dig i takt med musiken."
  },
  "plurals": {
   "browser_found": {

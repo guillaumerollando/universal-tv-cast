@@ -596,8 +596,8 @@
   "viz_mandala": "マンダラ",
   "viz_tunnel_desc": "にぎやか：曲がりくねったトンネルを光が駆け抜ける。低音で速くなる。",
   "viz_mandala_desc": "中間：ゆっくり回り、音楽とともに開くロゼット。",
-  "viz_fractal": "フラクタル",
-  "viz_fractal_desc": "にぎやか：マンデルブロ集合へ終わりなく潜っていく。低音で速くなる。電池を多く使います。"
+  "viz_groovy": "Groovy",
+  "viz_groovy_desc": "にぎやか：70年代風の太陽。色の波が音楽に合わせてこちらへ流れてくる。"
  },
  "plurals": {
   "browser_found": {

@@ -31,9 +31,26 @@ class Visualizer(private val spectrum: Spectrum) {
         GROOVY(R.string.viz_groovy, R.string.viz_groovy_desc),
         HILLS(R.string.viz_hills, R.string.viz_hills_desc),
         LIGHTS(R.string.viz_lights, R.string.viz_lights_desc),
+        // Scènes (voir VizScenes.kt et VizShaders.kt) : rétro et fête, art et motifs, nature, fluffy, flammes,
+        // slimes, nuages de lumière.
+        SYNTHWAVE(R.string.viz_synthwave, R.string.viz_synthwave_desc), PIXEL_CITY(R.string.viz_pixel, R.string.viz_pixel_desc),
+        DISCO(R.string.viz_disco, R.string.viz_disco_desc), MEMPHIS(R.string.viz_memphis, R.string.viz_memphis_desc),
+        NEONS(R.string.viz_neons, R.string.viz_neons_desc), JAPAN_SEA(R.string.viz_japan, R.string.viz_japan_desc),
+        CUTOUTS(R.string.viz_cutouts, R.string.viz_cutouts_desc), STAINED_GLASS(R.string.viz_glass, R.string.viz_glass_desc),
+        KALEIDO(R.string.viz_kaleido, R.string.viz_kaleido_desc), HIFI(R.string.viz_hifi, R.string.viz_hifi_desc),
+        AURORA(R.string.viz_aurora, R.string.viz_aurora_desc), LAVA(R.string.viz_lava, R.string.viz_lava_desc),
+        FIREFLIES(R.string.viz_fireflies, R.string.viz_fireflies_desc), JELLYFISH(R.string.viz_jelly, R.string.viz_jelly_desc),
+        CLOUDS(R.string.viz_clouds, R.string.viz_clouds_desc), POMPOMS(R.string.viz_pompoms, R.string.viz_pompoms_desc),
+        CAMPFIRE(R.string.viz_campfire, R.string.viz_campfire_desc), MAGIC_FIRE(R.string.viz_magicfire, R.string.viz_magicfire_desc),
+        SLIMES(R.string.viz_slimes, R.string.viz_slimes_desc), SLIME_DRIP(R.string.viz_slimedrip, R.string.viz_slimedrip_desc),
+        NEBULA(R.string.viz_nebula, R.string.viz_nebula_desc), LIGHT_INK(R.string.viz_ink, R.string.viz_ink_desc),
+        LIGHT_HEART(R.string.viz_heart, R.string.viz_heart_desc), LIGHT_DANCE(R.string.viz_dance, R.string.viz_dance_desc),
         /** Change de style à chaque « photo » (durée choisie). */
         AUTO(R.string.viz_auto, R.string.viz_auto_desc),
     }
+
+    private val snd = Snd(Spectrum.BANDS)
+    private val scenes = HashMap<Style, Scene?>()
 
     @Volatile var style = Style.BARS
     @Volatile var accent: Int = 0xFF16A3B8.toInt()
@@ -116,6 +133,17 @@ class Visualizer(private val spectrum: Spectrum) {
             Style.MANDALA -> mandala(c)
             Style.GROOVY -> groovy(c)
             Style.LIGHTS, Style.AUTO -> lights(c, second)
+            else -> {
+                softSpectrum()
+                snd.t = (System.currentTimeMillis() - start) / 1000f; snd.bass = bass; snd.pulse = pulse; snd.kick = kick
+                snd.level = level; snd.hue = ((hueNow % 360f) + 360f) % 360f; System.arraycopy(soft, 0, snd.soft, 0, n)
+                val scene = if (scenes.containsKey(st)) scenes[st] else VizScenes.make(st).also { scenes[st] = it }
+                // Une scène calculée par la carte graphique, sur un téléphone qui ne sait pas : les lumières à la place.
+                if (scene == null || !runCatching { scene.draw(c, snd) }.onFailure { android.util.Log.i("TvCastViz", "scène $st : ${it.message}") }.getOrDefault(false)) {
+                    if (scene != null) scenes[st] = null
+                    lights(c, second)
+                }
+            }
         }
     }
 

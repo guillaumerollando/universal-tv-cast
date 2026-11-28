@@ -591,6 +591,10 @@
     <string name="viz_next">วิชวลไลเซอร์ถัดไป</string>
     <string name="amb_preview_style">ฟัง %1$s</string>
     <string name="amb_preview_failed">วิทยุนี้ไม่ตอบสนองในขณะนี้ ลองสถานีอื่น</string>
+    <string name="viz_tunnel">อุโมงค์</string>
+    <string name="viz_mandala">มันดาลา</string>
+    <string name="viz_tunnel_desc">มีชีวิตชีวา: วงแหวนพุ่งเข้าหาคุณ เร็วขึ้นตามเบส</string>
+    <string name="viz_mandala_desc">กลางๆ: ลายดอกไม้ที่หมุนช้าๆ และเบ่งบานตามเพลง</string>
     <plurals name="browser_found">
         <item quantity="other">%d วิดีโอ</item>
     </plurals>

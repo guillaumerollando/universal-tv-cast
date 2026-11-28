@@ -185,7 +185,7 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
         synchronized(lock) { if (segStartPts >= 0) seg.write(packets) }
         for (q in subscribers) {
             if (q in waiting) continue // un nouveau client commence sur une image clé
-            if (!q.offer(packets)) { subscribers.remove(q); q.clear(); q.offer(ByteArray(0)) }
+            if (!q.offer(packets)) { q.clear(); waiting.add(q) } // en retard : rattrape à la prochaine image clé
         }
     }
 
@@ -223,7 +223,10 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
         val live = if (tables != null) tables + packets else packets
         for (q in subscribers) {
             if (q in waiting) { if (!key) continue; waiting.remove(q) } // un nouveau client commence sur une image clé
-            if (!q.offer(live)) { subscribers.remove(q); q.clear(); q.offer(ByteArray(0)) } // client trop lent
+            // Client en retard (la télé lit un peu moins vite que le temps réel : l'écart s'accumule, surtout avec le
+            // visualiseur dont les images sont lourdes) : on ne coupe plus ; on vide son retard et il reprend à la
+            // prochaine image clé (un petit saut, au lieu d'un arrêt au bout d'une demi-heure).
+            if (!q.offer(live)) { q.clear(); waiting.add(q); Log.i(TAG, "client en retard : on rattrape le direct") }
         }
     }
 
@@ -253,7 +256,8 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
     fun segment(n: Int): ByteArray? = synchronized(lock) { segments.firstOrNull { it.first == n }?.second }
 
     /** Flux continu : les paquets arrivent dans la file, en commençant à la prochaine image clé. Fin = tableau vide. */
-    fun subscribe(): BlockingQueue<ByteArray> = ArrayBlockingQueue<ByteArray>(400).also { waiting += it; subscribers += it }
+    // Environ 30 s de marge (images et trames son) avant de devoir rattraper le direct.
+    fun subscribe(): BlockingQueue<ByteArray> = ArrayBlockingQueue<ByteArray>(2000).also { waiting += it; subscribers += it }
     fun unsubscribe(q: BlockingQueue<ByteArray>) { subscribers.remove(q) }
     val alive: Boolean get() = running
 }

@@ -589,7 +589,11 @@
   "amb_viz_need_music": "Wizualizer potrzebuje muzyki: wybierz radio lub swoją muzykę.",
   "viz_next": "Następny wizualizer",
   "amb_preview_style": "Posłuchaj: %1$s",
-  "amb_preview_failed": "To radio teraz nie odpowiada. Spróbuj innego."
+  "amb_preview_failed": "To radio teraz nie odpowiada. Spróbuj innego.",
+  "viz_tunnel": "Tunel",
+  "viz_mandala": "Mandala",
+  "viz_tunnel_desc": "Żywy: pierścienie pędzące ku tobie, szybsze na basie.",
+  "viz_mandala_desc": "Pośrodku: powoli obracająca się rozeta, która otwiera się z muzyką."
  },
  "plurals": {
   "browser_found": {

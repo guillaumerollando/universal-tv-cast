@@ -589,7 +589,11 @@
   "amb_viz_need_music": "Görselleştirici müziğe ihtiyaç duyar: bir radyo veya müziğinizi seçin.",
   "viz_next": "Sonraki görselleştirici",
   "amb_preview_style": "%1$s dinle",
-  "amb_preview_failed": "Bu radyo şu anda yanıt vermiyor. Başka birini deneyin."
+  "amb_preview_failed": "Bu radyo şu anda yanıt vermiyor. Başka birini deneyin.",
+  "viz_tunnel": "Tünel",
+  "viz_mandala": "Mandala",
+  "viz_tunnel_desc": "Canlı: size doğru hızla gelen halkalar, baslarda daha hızlı.",
+  "viz_mandala_desc": "Arada: yavaşça dönen ve müzikle açılan bir rozet."
  },
  "plurals": {
   "browser_found": {

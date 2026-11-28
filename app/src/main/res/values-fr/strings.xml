@@ -227,6 +227,10 @@
     <string name="viz_next">Visualiseur suivant</string>
     <string name="amb_preview_style">Écouter %1$s</string>
     <string name="amb_preview_failed">Cette radio ne répond pas pour le moment. Essaie-en une autre.</string>
+    <string name="viz_tunnel">Tunnel</string>
+    <string name="viz_mandala">Mandala</string>
+    <string name="viz_tunnel_desc">Vif : des anneaux qui foncent vers toi, plus vite sur les basses.</string>
+    <string name="viz_mandala_desc">Entre les deux : une rosace qui tourne lentement et s’ouvre avec la musique.</string>
     <string name="action_dont_show">Ne plus afficher</string>
     <string name="help_section">Dépannage</string>
     <string name="state_expanded">ouvert</string>

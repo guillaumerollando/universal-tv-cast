@@ -228,6 +228,10 @@
     <string name="viz_next">Next visualizer</string>
     <string name="amb_preview_style">Listen to %1$s</string>
     <string name="amb_preview_failed">This radio isn’t responding right now. Try another one.</string>
+    <string name="viz_tunnel">Tunnel</string>
+    <string name="viz_mandala">Mandala</string>
+    <string name="viz_tunnel_desc">Lively: rings rushing towards you, faster on the bass.</string>
+    <string name="viz_mandala_desc">In between: a slowly turning rosette that opens with the music.</string>
     <string name="action_dont_show">Don’t show again</string>
     <string name="help_section">Troubleshooting</string>
     <string name="state_expanded">expanded</string>

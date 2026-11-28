@@ -591,6 +591,10 @@
     <string name="viz_next">Nästa visualiserare</string>
     <string name="amb_preview_style">Lyssna på %1$s</string>
     <string name="amb_preview_failed">Den här radion svarar inte just nu. Prova en annan.</string>
+    <string name="viz_tunnel">Tunnel</string>
+    <string name="viz_mandala">Mandala</string>
+    <string name="viz_tunnel_desc">Livlig: ringar som rusar mot dig, snabbare på basen.</string>
+    <string name="viz_mandala_desc">Mittemellan: en långsamt roterande rosett som öppnar sig med musiken.</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d videor</item>

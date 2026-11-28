@@ -25,7 +25,9 @@ class Visualizer(private val spectrum: Spectrum) {
     enum class Style(@param:StringRes val label: Int, @param:StringRes val desc: Int) {
         BARS(R.string.viz_bars, R.string.viz_bars_desc), CIRCLE(R.string.viz_circle, R.string.viz_circle_desc),
         WAVE(R.string.viz_wave, R.string.viz_wave_desc), STARS(R.string.viz_stars, R.string.viz_stars_desc),
-        RINGS(R.string.viz_rings, R.string.viz_rings_desc), HILLS(R.string.viz_hills, R.string.viz_hills_desc),
+        TUNNEL(R.string.viz_tunnel, R.string.viz_tunnel_desc),
+        RINGS(R.string.viz_rings, R.string.viz_rings_desc), MANDALA(R.string.viz_mandala, R.string.viz_mandala_desc),
+        HILLS(R.string.viz_hills, R.string.viz_hills_desc),
         LIGHTS(R.string.viz_lights, R.string.viz_lights_desc),
         /** Change de style à chaque « photo » (durée choisie). */
         AUTO(R.string.viz_auto, R.string.viz_auto_desc),
@@ -46,6 +48,8 @@ class Visualizer(private val spectrum: Spectrum) {
     private var phase = 0f
     private val start = System.currentTimeMillis()
     private var bassAvg = 0f
+    /** Le battement, adouci (monte vite mais pas d'un coup, redescend lentement) : pour ce qui ne doit pas sursauter. */
+    private var pulse = 0f
     /** 0..1 : un battement vient de tomber (retombe vite). */
     private var kick = 0f
     private var hue = 0f
@@ -86,6 +90,7 @@ class Visualizer(private val spectrum: Spectrum) {
         val raw = (0 until 5).sumOf { (f?.bands?.get(it) ?: 0f).toDouble() }.toFloat() / 5f
         bassAvg += (raw - bassAvg) * 0.04f
         kick = max(kick * 0.86f, ((raw - bassAvg * 1.18f) * 4f).coerceIn(0f, 1f))
+        pulse += (kick - pulse) * (if (kick > pulse) 0.3f else 0.08f)
         // Couleurs vivantes : la teinte de départ (celle de l'appli) dérive doucement, saute un peu à chaque battement,
         // et penche vers le chaud (basses) ou le froid (aigus) selon où se trouve l'énergie du son.
         var num = 0f; var den = 0f
@@ -96,7 +101,7 @@ class Visualizer(private val spectrum: Spectrum) {
         hueNow = hue + (centroid - 0.4f) * 120f
         colA = pal(0f); colB = pal(1f)
         val second = colB
-        val st = if (style == Style.AUTO) Style.entries[(((System.currentTimeMillis() - start) / max(10_000L, autoMs)) % 7).toInt()] else style
+        val st = if (style == Style.AUTO) Style.entries[(((System.currentTimeMillis() - start) / max(10_000L, autoMs)) % (Style.entries.size - 1)).toInt()] else style
         background(c, second)
         when (st) {
             Style.BARS -> bars(c, second)
@@ -105,6 +110,8 @@ class Visualizer(private val spectrum: Spectrum) {
             Style.HILLS -> hills(c, second)
             Style.STARS -> starfield(c, second)
             Style.RINGS -> rings(c, second)
+            Style.TUNNEL -> tunnel(c)
+            Style.MANDALA -> mandala(c)
             Style.LIGHTS, Style.AUTO -> lights(c, second)
         }
     }
@@ -146,7 +153,8 @@ class Visualizer(private val spectrum: Spectrum) {
     /** 2. Cercle : les bandes en rayons autour d'un disque qui bat avec les basses. */
     private fun circle(c: Canvas, second: Int) {
         val cx = W / 2; val cy = H * 0.46f
-        val r = 140f + bass * 110f + kick * 90f
+        // Cœur : il respire avec les basses et gonfle doucement sur les battements (plus de sursaut).
+        val r = 150f + bass * 70f + pulse * 45f
         glow(c, cx, cy, r, alpha(colA, 150))
         p.style = Paint.Style.FILL
         p.shader = RadialGradient(cx, cy, r, intArrayOf(alpha(second, 220), alpha(colA, 230)), null, Shader.TileMode.CLAMP)
@@ -291,6 +299,80 @@ class Visualizer(private val spectrum: Spectrum) {
                 floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
             c.drawCircle(x, y, r, glowP)
         }
+    }
+
+    /**
+     * 8. Tunnel : des anneaux qui foncent vers soi (plus vite sur les basses), chacun à sa couleur ; les anneaux
+     * proches s'élargissent avec le son. Vif.
+     */
+    private val tunnelZ = FloatArray(18) { it / 18f }
+    private fun tunnel(c: Canvas) {
+        val cx = W / 2 + sin(phase * 0.3f) * 60f; val cy = H * 0.46f + cos(phase * 0.23f) * 40f
+        val speed = 0.004f + bass * 0.02f + pulse * 0.01f
+        p.style = Paint.Style.STROKE
+        p.strokeJoin = Paint.Join.ROUND
+        // Du plus lointain au plus proche.
+        val order = tunnelZ.indices.sortedByDescending { tunnelZ[it] }
+        for (k in order) {
+            tunnelZ[k] -= speed
+            if (tunnelZ[k] <= 0.02f) tunnelZ[k] += 1f
+            val z = tunnelZ[k]
+            val band = smooth[(k * 5) % n]
+            val r = (60f / z) * (1f + band * 0.25f)
+            if (r > W) continue
+            val sides = 6
+            path.reset()
+            for (i in 0..sides) {
+                val a = i * 2 * PI.toFloat() / sides + phase * 0.12f + k * 0.08f
+                val x = cx + cos(a) * r; val y = cy + sin(a) * r
+                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            }
+            val near = (1f - z).coerceIn(0f, 1f)
+            p.strokeWidth = 2f + near * 14f + band * 8f
+            p.color = alpha(pal(z), (40 + near * 200).toInt())
+            c.drawPath(path, p)
+        }
+        p.style = Paint.Style.FILL
+        glow(c, cx, cy, 30f + bass * 30f, alpha(pal(0f), 120))
+    }
+
+    /**
+     * 9. Mandala : une rosace à huit branches dont chaque pétale suit une partie du spectre ; elle tourne lentement et
+     * s'ouvre avec la musique. Entre deux : vivant mais posé.
+     */
+    private fun mandala(c: Canvas) {
+        val cx = W / 2; val cy = H * 0.46f
+        val sym = 8
+        val layers = 5
+        for (l in layers - 1 downTo 0) {
+            val base = 70f + l * 62f
+            path.reset()
+            val steps = 192
+            for (i in 0..steps) {
+                val th = i * 2 * PI.toFloat() / steps
+                // Position dans une branche (0..1, symétrique) → une bande du spectre.
+                val u = ((th * sym / (2 * PI.toFloat())) % 1f).let { if (it > 0.5f) 1f - it else it } * 2f
+                // Bande interpolée (pétales arrondis, pas hérissés).
+                val pos = ((u * 0.8f + l * 0.05f) * (n - 1)).coerceIn(0f, n - 1f)
+                val i0 = pos.toInt().coerceAtMost(n - 2); val fr = pos - i0
+                val band = smooth[i0] * (1 - fr) + smooth[i0 + 1] * fr
+                val rr = base * (1f + band * (0.55f + l * 0.05f)) + sin(th * sym + phase * (0.4f + l * 0.1f)) * (8f + band * 14f)
+                val a = th + phase * (if (l % 2 == 0) 0.05f else -0.05f)
+                val x = cx + cos(a) * rr; val y = cy + sin(a) * rr
+                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            }
+            path.close()
+            val col = pal(l / (layers - 1f))
+            p.style = Paint.Style.FILL
+            p.color = alpha(col, 34 + (bass * 30).toInt())
+            c.drawPath(path, p)
+            p.style = Paint.Style.STROKE
+            p.strokeWidth = 3f + bass * 4f
+            p.color = alpha(mix(col, Color.WHITE, 0.25f), 210)
+            c.drawPath(path, p)
+        }
+        p.style = Paint.Style.FILL
+        glow(c, cx, cy, 36f + pulse * 30f, alpha(Color.WHITE, (80 + bass * 120).toInt()))
     }
 
     private fun alpha(c: Int, a: Int) = (c and 0x00FFFFFF) or (a.coerceIn(0, 255) shl 24)

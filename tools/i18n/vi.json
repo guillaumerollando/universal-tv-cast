@@ -589,7 +589,11 @@
   "amb_viz_need_music": "Trình hiển thị cần nhạc: hãy chọn radio hoặc nhạc của bạn.",
   "viz_next": "Hiển thị tiếp theo",
   "amb_preview_style": "Nghe thử %1$s",
-  "amb_preview_failed": "Đài này hiện không phản hồi. Hãy thử đài khác."
+  "amb_preview_failed": "Đài này hiện không phản hồi. Hãy thử đài khác.",
+  "viz_tunnel": "Đường hầm",
+  "viz_mandala": "Mandala",
+  "viz_tunnel_desc": "Sôi động: những vòng tròn lao về phía bạn, nhanh hơn theo bass.",
+  "viz_mandala_desc": "Ở giữa: một hoa văn xoay chậm và nở ra cùng âm nhạc."
  },
  "plurals": {
   "browser_found": {

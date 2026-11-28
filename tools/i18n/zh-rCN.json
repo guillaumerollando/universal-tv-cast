@@ -589,7 +589,11 @@
   "amb_viz_need_music": "可视化需要音乐：请选择电台或你的音乐。",
   "viz_next": "下一个效果",
   "amb_preview_style": "试听%1$s",
-  "amb_preview_failed": "该电台暂时无响应，请换一个试试。"
+  "amb_preview_failed": "该电台暂时无响应，请换一个试试。",
+  "viz_tunnel": "隧道",
+  "viz_mandala": "曼陀罗",
+  "viz_tunnel_desc": "动感：光环向你飞来，低音越强越快。",
+  "viz_mandala_desc": "适中：缓缓旋转、随音乐绽放的花窗。"
  },
  "plurals": {
   "browser_found": {

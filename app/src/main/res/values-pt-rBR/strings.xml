@@ -227,6 +227,10 @@
     <string name="viz_next">Próximo visualizador</string>
     <string name="amb_preview_style">Ouvir %1$s</string>
     <string name="amb_preview_failed">Esta rádio não está respondendo agora. Tente outra.</string>
+    <string name="viz_tunnel">Túnel</string>
+    <string name="viz_mandala">Mandala</string>
+    <string name="viz_tunnel_desc">Vivo: anéis que correm em sua direção, mais rápido nos graves.</string>
+    <string name="viz_mandala_desc">Meio-termo: uma rosácea que gira devagar e se abre com a música.</string>
     <string name="action_dont_show">Não mostrar de novo</string>
     <string name="help_section">Solução de problemas</string>
     <string name="state_expanded">aberto</string>

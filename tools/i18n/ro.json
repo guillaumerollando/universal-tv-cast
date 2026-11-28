@@ -589,7 +589,11 @@
   "amb_viz_need_music": "Vizualizatorul are nevoie de muzică: alege un radio sau muzica ta.",
   "viz_next": "Vizualizatorul următor",
   "amb_preview_style": "Ascultă %1$s",
-  "amb_preview_failed": "Acest radio nu răspunde acum. Încearcă altul."
+  "amb_preview_failed": "Acest radio nu răspunde acum. Încearcă altul.",
+  "viz_tunnel": "Tunel",
+  "viz_mandala": "Mandala",
+  "viz_tunnel_desc": "Viu: inele care se năpustesc spre tine, mai repede pe bas.",
+  "viz_mandala_desc": "Între cele două: o rozetă care se rotește încet și se deschide cu muzica."
  },
  "plurals": {
   "browser_found": {

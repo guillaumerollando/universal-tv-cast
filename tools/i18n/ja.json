@@ -589,7 +589,11 @@
   "amb_viz_need_music": "ビジュアライザーには音楽が必要です：ラジオかマイミュージックを選んでください。",
   "viz_next": "次のビジュアライザー",
   "amb_preview_style": "%1$sを試聴",
-  "amb_preview_failed": "このラジオは今応答しません。別のラジオをお試しください。"
+  "amb_preview_failed": "このラジオは今応答しません。別のラジオをお試しください。",
+  "viz_tunnel": "トンネル",
+  "viz_mandala": "マンダラ",
+  "viz_tunnel_desc": "躍動的：こちらへ迫ってくるリング。低音で加速。",
+  "viz_mandala_desc": "中間：ゆっくり回り、音楽とともに開くロゼット。"
  },
  "plurals": {
   "browser_found": {

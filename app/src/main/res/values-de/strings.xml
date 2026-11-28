@@ -227,6 +227,10 @@
     <string name="viz_next">Nächster Visualizer</string>
     <string name="amb_preview_style">%1$s anhören</string>
     <string name="amb_preview_failed">Dieses Radio antwortet gerade nicht. Probier ein anderes.</string>
+    <string name="viz_tunnel">Tunnel</string>
+    <string name="viz_mandala">Mandala</string>
+    <string name="viz_tunnel_desc">Lebendig: Ringe, die auf dich zurasen, schneller beim Bass.</string>
+    <string name="viz_mandala_desc">Dazwischen: eine langsam drehende Rosette, die sich mit der Musik öffnet.</string>
     <string name="action_dont_show">Nicht mehr anzeigen</string>
     <string name="help_section">Fehlerbehebung</string>
     <string name="state_expanded">aufgeklappt</string>

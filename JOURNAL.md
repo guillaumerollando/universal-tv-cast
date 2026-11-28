@@ -1948,3 +1948,11 @@ restent dans `docs/design/` pour mémoire. Gardé : tuile claire du widget pour 
 - Écoute des radios (aperçu) passée de MediaPlayer à ExoPlayer (plus sûr avec les flux radio), délai de 15 s puis message « Cette radio ne répond pas » au lieu d'un bouton muet. Sur le téléphone de Guillaume (Xiaomi, HyperOS), l'aperçu ne donnait rien ; non reproduit sur émulateur (MediaPlayer marchait), journal du téléphone sans trace. Vérifié sur émulateur avec la version du téléphone : son réellement joué (piste audio « started ») pour un style et pour FIP.
 - Visualiseurs plus colorés : palette vivante qui part de la couleur de l'appli, dérive (~4°/s), saute à chaque battement (détection du « kick » sur les basses) et penche chaud/froid selon le son ; Cercle et Anneaux réagissent bien plus (battements, amplitude) ; Onde : 6 rubans plus vifs et amples (retours de Guillaume). Aperçu : docs/visualiseurs/couleurs.png.
 - Visualiseur qui « s'arrête au bout d'un moment » (Guillaume ; journal du téléphone déjà effacé) : l'analyse du son refait son décodeur s'il bute (trame abîmée après une coupure) au lieu de s'arrêter pour de bon ; la radio de l'Ambiance coupée pour de bon est remplacée (même radio, puis d'autres du style, même format). Test d'endurance sur émulateur : l'image bouge encore après 7 min.
+- **Arrêt du visualiseur après ~30 min, cause trouvée dans le code** : la file vers la télé (400 entrées ≈ 6 s, images
+  et trames son) débordait quand la télé lit un peu moins vite que le temps réel (l'écart d'horloge s'accumule) ; on
+  coupait alors la télé. Avec les photos, images légères, la télé encaissait des heures ; le visualiseur, images
+  lourdes, débordait en une demi-heure. Désormais : file de 2000 (~30 s) et, si elle déborde, on vide le retard et on
+  reprend à la prochaine image clé (petit saut) au lieu de couper. Testé : client limité à 250 ko/s pendant 70 s →
+  « on rattrape le direct », reste connecté, vidéo lisible (2 erreurs au saut seulement).
+- Cercle : cœur adouci (battement lissé). Deux nouveaux visualiseurs : **Tunnel** (anneaux hexagonaux qui foncent vers
+  soi, plus vite sur les basses) et **Mandala** (rosace à 8 branches qui s'ouvre avec la musique, pétales interpolés).

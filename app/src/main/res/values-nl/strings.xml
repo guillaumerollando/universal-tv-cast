@@ -227,6 +227,10 @@
     <string name="viz_next">Volgende visualizer</string>
     <string name="amb_preview_style">%1$s beluisteren</string>
     <string name="amb_preview_failed">Deze radio reageert nu niet. Probeer een andere.</string>
+    <string name="viz_tunnel">Tunnel</string>
+    <string name="viz_mandala">Mandala</string>
+    <string name="viz_tunnel_desc">Levendig: ringen die op je afstormen, sneller op de bas.</string>
+    <string name="viz_mandala_desc">Daartussenin: een langzaam draaiende rozet die opengaat met de muziek.</string>
     <string name="action_dont_show">Niet meer tonen</string>
     <string name="help_section">Problemen oplossen</string>
     <string name="state_expanded">uitgevouwen</string>

@@ -591,6 +591,10 @@
     <string name="viz_next">다음 비주얼라이저</string>
     <string name="amb_preview_style">%1$s 듣기</string>
     <string name="amb_preview_failed">이 라디오가 지금 응답하지 않습니다. 다른 라디오를 시도해 보세요.</string>
+    <string name="viz_tunnel">터널</string>
+    <string name="viz_mandala">만다라</string>
+    <string name="viz_tunnel_desc">역동적: 다가오는 링, 베이스에서 더 빠르게.</string>
+    <string name="viz_mandala_desc">중간: 천천히 돌며 음악과 함께 피어나는 장미창.</string>
     <plurals name="browser_found">
         <item quantity="other">동영상 %d개</item>
     </plurals>

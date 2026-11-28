@@ -591,6 +591,10 @@
     <string name="viz_next">次のビジュアライザー</string>
     <string name="amb_preview_style">%1$sを試聴</string>
     <string name="amb_preview_failed">このラジオは今応答しません。別のラジオをお試しください。</string>
+    <string name="viz_tunnel">トンネル</string>
+    <string name="viz_mandala">マンダラ</string>
+    <string name="viz_tunnel_desc">躍動的：こちらへ迫ってくるリング。低音で加速。</string>
+    <string name="viz_mandala_desc">中間：ゆっくり回り、音楽とともに開くロゼット。</string>
     <plurals name="browser_found">
         <item quantity="other">%d 本の動画</item>
     </plurals>

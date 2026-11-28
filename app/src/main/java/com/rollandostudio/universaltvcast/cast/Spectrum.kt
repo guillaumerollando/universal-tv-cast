@@ -68,49 +68,61 @@ class Spectrum(private val streamType: Int) {
         return MediaCodec.createDecoderByType(mime).apply { configure(f, null, null, 0); start() }
     }
 
+    /**
+     * Décode le son au fil de l'eau. Un décodeur qui bute (trame abîmée après une coupure de la radio, changement de
+     * format) est refait aussitôt : l'analyse ne doit jamais s'arrêter tant que l'ambiance tourne.
+     */
     private fun loop() {
-        try {
-            val c = open().also { codec = it }
-            val info = MediaCodec.BufferInfo()
-            while (running) {
-                val (data, pts) = input.take()
-                if (!running || pts < 0) break
-                val inIdx = c.dequeueInputBuffer(20_000)
-                if (inIdx >= 0) {
-                    val buf = c.getInputBuffer(inIdx)!!
-                    buf.clear()
-                    val n = min(data.size, buf.remaining())
-                    buf.put(data, 0, n)
-                    // L'heure du flux (90 kHz) passe dans le décodeur sous forme de µs.
-                    c.queueInputBuffer(inIdx, 0, n, pts * 100 / 9, 0)
-                }
-                while (true) {
-                    val out = c.dequeueOutputBuffer(info, 0)
-                    if (out == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
-                        val of = c.outputFormat
-                        rate = of.getInteger(MediaFormat.KEY_SAMPLE_RATE)
-                        channels = of.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
-                        continue
+        val info = MediaCodec.BufferInfo()
+        var failures = 0
+        while (running) {
+            val c = runCatching { open() }.getOrElse { Log.i(TAG, "décodeur indisponible : ${it.message}"); Thread.sleep(1000); continue }
+            codec = c
+            try {
+                while (running) {
+                    val (data, pts) = input.take()
+                    if (!running || pts < 0) break
+                    val inIdx = c.dequeueInputBuffer(20_000)
+                    if (inIdx >= 0) {
+                        val buf = c.getInputBuffer(inIdx)!!
+                        buf.clear()
+                        val n = min(data.size, buf.remaining())
+                        buf.put(data, 0, n)
+                        // L'heure du flux (90 kHz) passe dans le décodeur sous forme de µs.
+                        c.queueInputBuffer(inIdx, 0, n, pts * 100 / 9, 0)
                     }
-                    if (out < 0) break
-                    val ob = c.getOutputBuffer(out)!!
-                    ob.position(info.offset); ob.limit(info.offset + info.size)
-                    val pcm = ob.asShortBuffer()
-                    val samples = pcm.remaining() / max(1, channels)
-                    for (i in 0 until samples) {
-                        var s = 0f
-                        for (ch in 0 until channels) s += pcm.get(i * channels + ch)
-                        ring[ringPos] = s / (channels * 32768f)
-                        ringPos = (ringPos + 1) % N
+                    while (true) {
+                        val out = c.dequeueOutputBuffer(info, 0)
+                        if (out == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                            val of = c.outputFormat
+                            rate = of.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+                            channels = of.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+                            continue
+                        }
+                        if (out < 0) break
+                        val ob = c.getOutputBuffer(out)!!
+                        ob.position(info.offset); ob.limit(info.offset + info.size)
+                        val pcm = ob.asShortBuffer()
+                        val samples = pcm.remaining() / max(1, channels)
+                        for (i in 0 until samples) {
+                            var s = 0f
+                            for (ch in 0 until channels) s += pcm.get(i * channels + ch)
+                            ring[ringPos] = s / (channels * 32768f)
+                            ringPos = (ringPos + 1) % N
+                        }
+                        c.releaseOutputBuffer(out, false)
+                        analyse(info.presentationTimeUs * 9 / 100)
+                        failures = 0
                     }
-                    c.releaseOutputBuffer(out, false)
-                    analyse(info.presentationTimeUs * 9 / 100)
                 }
+            } catch (e: Exception) {
+                if (running) Log.i(TAG, "décodeur refait après : ${e.message}")
+                failures++
+                if (failures > 3) Thread.sleep(500L * min(failures, 10))
+            } finally {
+                runCatching { c.stop() }; runCatching { c.release() }
+                codec = null
             }
-        } catch (e: Exception) {
-            if (running) Log.i(TAG, "analyse du son arrêtée : ${e.message}")
-        } finally {
-            runCatching { codec?.stop() }; runCatching { codec?.release() }
         }
     }
 

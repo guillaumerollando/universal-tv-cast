@@ -315,7 +315,30 @@ object Ambiance {
             TvCast._state.update { it.copy(phase = Phase.IDLE, ambiance = null, notice = Notice(R.string.amb_failed, null, true)) }
             return@exec
         }
-        feed?.let { fd -> Thread({ fd.run(st) }, "ambiance-radio").start() }
+        feed?.let { first ->
+            // La radio tourne tant que l'ambiance tourne : coupée pour de bon (elle abandonne après plusieurs essais),
+            // on reprend la même puis d'autres radios du même style, au même format (la vidéo n'a qu'une piste son).
+            Thread({
+                var fd = first
+                var tries = 0
+                while (st.alive && current === st) {
+                    fd.run(st)
+                    if (!st.alive || current !== st || md == Mood.MY_MUSIC) break
+                    Log.i(TAG, "radio coupée : on en cherche une autre")
+                    Thread.sleep(2000)
+                    val candidates = when (md) {
+                        Mood.MY_RADIO -> listOfNotNull(myRadio.value)
+                        else -> listOf(fd.station) + Radio.stations(md.tags).filter { it.url != fd.station.url }.take(8)
+                    }
+                    val next = candidates.asSequence().mapNotNull { Radio.Feed.open(it) }.firstOrNull { it.streamType == first.streamType }
+                    if (next == null) { if (++tries > 20) break; Thread.sleep(15_000); continue }
+                    tries = 0
+                    next.onTitle = fd.onTitle
+                    feed = next; fd = next
+                    TvCast._state.update { s -> if (s.ambiance != null) s.copy(ambiance = s.ambiance.copy(station = next.station.name)) else s }
+                }
+            }, "ambiance-radio").start()
+        }
         CastService.start(app)
         TvCast._state.update { it.copy(phase = Phase.PLAYING, ambiance = Now(th, md, f?.station?.name, credit, track)) }
         Log.i(TAG, "ambiance sur ${chosen.name} : ${th.name}, radio ${f?.station?.name ?: "aucune"}")

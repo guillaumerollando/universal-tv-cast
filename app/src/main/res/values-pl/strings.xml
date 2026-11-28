@@ -589,6 +589,7 @@
     <string name="amb_viz_battery">Telefon rysuje obraz na żywo: zużywa więcej baterii. Podłącz go przy długim słuchaniu.</string>
     <string name="amb_viz_need_music">Wizualizer potrzebuje muzyki: wybierz radio lub swoją muzykę.</string>
     <string name="viz_next">Następny wizualizer</string>
+    <string name="amb_preview_style">Posłuchaj: %1$s</string>
     <plurals name="browser_found">
         <item quantity="one">%d wideo</item>
         <item quantity="few">%d wideo</item>

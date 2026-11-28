@@ -589,6 +589,7 @@
     <string name="amb_viz_battery">Điện thoại vẽ hình trực tiếp: tốn pin hơn. Hãy cắm sạc khi nghe lâu.</string>
     <string name="amb_viz_need_music">Trình hiển thị cần nhạc: hãy chọn radio hoặc nhạc của bạn.</string>
     <string name="viz_next">Hiển thị tiếp theo</string>
+    <string name="amb_preview_style">Nghe thử %1$s</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>

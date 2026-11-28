@@ -587,7 +587,8 @@
   "viz_auto_desc": "Un vizualizator nou la fiecare durată de „fotografie”.",
   "amb_viz_battery": "Telefonul desenează imaginea în direct: consumă mai multă baterie. Pune-l la încărcat pentru sesiuni lungi.",
   "amb_viz_need_music": "Vizualizatorul are nevoie de muzică: alege un radio sau muzica ta.",
-  "viz_next": "Vizualizatorul următor"
+  "viz_next": "Vizualizatorul următor",
+  "amb_preview_style": "Ascultă %1$s"
  },
  "plurals": {
   "browser_found": {

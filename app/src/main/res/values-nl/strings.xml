@@ -225,6 +225,7 @@
     <string name="amb_viz_battery">De telefoon tekent het beeld live: dat kost meer batterij. Sluit hem aan voor lang luisteren.</string>
     <string name="amb_viz_need_music">De visualizer heeft muziek nodig: kies een radio of je eigen muziek.</string>
     <string name="viz_next">Volgende visualizer</string>
+    <string name="amb_preview_style">%1$s beluisteren</string>
     <string name="action_dont_show">Niet meer tonen</string>
     <string name="help_section">Problemen oplossen</string>
     <string name="state_expanded">uitgevouwen</string>

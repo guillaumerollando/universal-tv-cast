@@ -589,6 +589,7 @@
     <string name="amb_viz_battery">휴대전화가 화면을 실시간으로 그려 배터리를 더 씁니다. 오래 쓸 때는 충전하세요.</string>
     <string name="amb_viz_need_music">비주얼라이저에는 음악이 필요합니다: 라디오나 내 음악을 고르세요.</string>
     <string name="viz_next">다음 비주얼라이저</string>
+    <string name="amb_preview_style">%1$s 듣기</string>
     <plurals name="browser_found">
         <item quantity="other">동영상 %d개</item>
     </plurals>

@@ -589,6 +589,7 @@
     <string name="amb_viz_battery">手機即時繪製畫面，會更耗電。長時間使用請接上充電器。</string>
     <string name="amb_viz_need_music">視覺化需要音樂：請選擇電台或你的音樂。</string>
     <string name="viz_next">下一個效果</string>
+    <string name="amb_preview_style">試聽%1$s</string>
     <plurals name="browser_found">
         <item quantity="other">%d 部影片</item>
     </plurals>

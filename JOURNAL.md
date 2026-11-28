@@ -1943,3 +1943,4 @@ restent dans `docs/design/` pour mémoire. Gardé : tuile claire du widget pour 
 - Vérifié sur émulateur (fausse télé, radio « Dance ») : les 7 dessinés et réactifs (planche
   `docs/visualiseurs/apercu.png`) ; 25 images/s tenues (200 images en 8 s) même sans carte graphique.
 - Pas vérifié : sur un vrai téléphone (consommation réelle) et sur la vraie télé.
+- Écouter aussi un **style** avant de lancer : « ▶ Écouter Chill » à côté de « Radios par style » (la première radio du style qui répond, sur le téléphone ; arrêt en changeant de style ou en fermant). Vérifié sur émulateur.

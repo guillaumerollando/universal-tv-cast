@@ -587,7 +587,8 @@
   "viz_auto_desc": "En ny visualiserare varje ”foto”-tid.",
   "amb_viz_battery": "Telefonen ritar bilden i realtid: den drar mer batteri. Koppla in laddaren för långa pass.",
   "amb_viz_need_music": "Visualiseraren behöver musik: välj en radio eller din musik.",
-  "viz_next": "Nästa visualiserare"
+  "viz_next": "Nästa visualiserare",
+  "amb_preview_style": "Lyssna på %1$s"
  },
  "plurals": {
   "browser_found": {

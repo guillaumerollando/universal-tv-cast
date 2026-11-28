@@ -587,7 +587,8 @@
   "viz_auto_desc": "Visualizer baru setiap durasi «foto».",
   "amb_viz_battery": "Ponsel menggambar gambar secara langsung: lebih boros baterai. Colokkan untuk sesi panjang.",
   "amb_viz_need_music": "Visualizer butuh musik: pilih radio atau musik Anda.",
-  "viz_next": "Visualizer berikutnya"
+  "viz_next": "Visualizer berikutnya",
+  "amb_preview_style": "Dengarkan %1$s"
  },
  "plurals": {
   "browser_found": {

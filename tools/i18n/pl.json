@@ -587,7 +587,8 @@
   "viz_auto_desc": "Nowy wizualizer po każdym czasie „zdjęcia”.",
   "amb_viz_battery": "Telefon rysuje obraz na żywo: zużywa więcej baterii. Podłącz go przy długim słuchaniu.",
   "amb_viz_need_music": "Wizualizer potrzebuje muzyki: wybierz radio lub swoją muzykę.",
-  "viz_next": "Następny wizualizer"
+  "viz_next": "Następny wizualizer",
+  "amb_preview_style": "Posłuchaj: %1$s"
  },
  "plurals": {
   "browser_found": {

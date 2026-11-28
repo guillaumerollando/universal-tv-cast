@@ -220,8 +220,12 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
                             leadingIcon = { Icon(Icons.Rounded.Add, null, Modifier.size(16.dp)) },
                             label = { Text(stringResource(if (mine.isEmpty()) R.string.amb_add_radio_first else R.string.amb_add_radio)) })
                     }
-                    Text(stringResource(R.string.amb_styles), style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 6.dp))
+                    // « Radios par style » ; ▶ fait écouter le style choisi sur le téléphone (sans lancer la télé).
+                    Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.amb_styles), style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant,
+                            modifier = Modifier.weight(1f))
+                        if (mood.tags.isNotEmpty()) StylePreviewButton(mood)
+                    }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Ambiance.Mood.entries.filter { it != Ambiance.Mood.MY_RADIO && it !in hidden }.forEach { m ->
                             FilterChip(selected = mood == m, onClick = {
@@ -574,5 +578,25 @@ private fun PreviewButton(url: String) {
             playing == url -> Icon(Icons.Rounded.Stop, stringResource(R.string.amb_preview_stop), tint = c.primary)
             else -> Icon(Icons.Rounded.PlayArrow, stringResource(R.string.amb_preview))
         }
+    }
+}
+
+
+/** Écouter le style choisi (une de ses radios) sur le téléphone : ▶ / ■, avec son nom. */
+@Composable
+private fun StylePreviewButton(m: Ambiance.Mood) {
+    val playing by com.rollandostudio.universaltvcast.cast.RadioPreview.playing.collectAsState()
+    val loading by com.rollandostudio.universaltvcast.cast.RadioPreview.loading.collectAsState()
+    val key = "style:" + m.name
+    val c = MaterialTheme.colorScheme
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { com.rollandostudio.universaltvcast.cast.RadioPreview.stop() } }
+    androidx.compose.material3.TextButton(onClick = { com.rollandostudio.universaltvcast.cast.RadioPreview.toggleStyle(key, m.tags) }) {
+        when {
+            loading == key -> androidx.compose.material3.CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+            playing == key -> Icon(Icons.Rounded.Stop, null, Modifier.size(18.dp), tint = c.primary)
+            else -> Icon(Icons.Rounded.PlayArrow, null, Modifier.size(18.dp))
+        }
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(if (playing == key) R.string.amb_preview_stop else R.string.amb_preview_style, stringResource(m.label)))
     }
 }

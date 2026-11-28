@@ -589,6 +589,7 @@
     <string name="amb_viz_battery">Telefonen ritar bilden i realtid: den drar mer batteri. Koppla in laddaren för långa pass.</string>
     <string name="amb_viz_need_music">Visualiseraren behöver musik: välj en radio eller din musik.</string>
     <string name="viz_next">Nästa visualiserare</string>
+    <string name="amb_preview_style">Lyssna på %1$s</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d videor</item>

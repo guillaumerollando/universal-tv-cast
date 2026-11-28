@@ -589,6 +589,7 @@
     <string name="amb_viz_battery">Telefonul desenează imaginea în direct: consumă mai multă baterie. Pune-l la încărcat pentru sesiuni lungi.</string>
     <string name="amb_viz_need_music">Vizualizatorul are nevoie de muzică: alege un radio sau muzica ta.</string>
     <string name="viz_next">Vizualizatorul următor</string>
+    <string name="amb_preview_style">Ascultă %1$s</string>
     <plurals name="browser_found">
         <item quantity="one">%d videoclip</item>
         <item quantity="few">%d videoclipuri</item>

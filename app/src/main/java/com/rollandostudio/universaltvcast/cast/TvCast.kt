@@ -1440,6 +1440,44 @@ object TvCast {
         if (r.cast) CastControl.setVolume(v) else Dlna.setVolume(r, v)
     }
 
+    /** Vrai si la télé se laisse régler le son depuis l'appli (Cast, ou DLNA avec le service de rendu). */
+    fun canSetVolume(): Boolean = target()?.let { it.cast || it.rcUrl != null } == true
+
+    /** Lit le volume de la télé une fois (pour placer le curseur), sans message si elle ne répond pas. */
+    fun loadVolume() {
+        if (_state.value.volume != null) return
+        val r = target() ?: return
+        scope.launch {
+            runCatching { if (r.cast) CastControl.volume() else Dlna.getVolume(r) }
+                .onSuccess { v -> _state.update { it.copy(volume = v) } }
+        }
+    }
+
+    /**
+     * Curseur de volume : la valeur affichée suit le doigt tout de suite ; la télé ne reçoit que la dernière demandée
+     * (une seule commande à la fois, les intermédiaires sont sautées).
+     */
+    @Volatile private var wantedVolume = -1
+    @Volatile private var volumeSending = false
+    fun setVolume(v: Int) {
+        val x = v.coerceIn(0, 100)
+        _state.update { it.copy(volume = x) }
+        wantedVolume = x
+        if (volumeSending) return
+        val r = target() ?: return
+        volumeSending = true
+        scope.launch {
+            try {
+                var sent = -1
+                while (wantedVolume != sent) {
+                    sent = wantedVolume
+                    runCatching { if (r.cast) CastControl.setVolume(sent) else Dlna.setVolume(r, sent) }
+                        .onFailure { Log.i("TvCast", "volume refusé : ${it.message}") }
+                }
+            } finally { volumeSending = false }
+        }
+    }
+
     fun setContinuous(on: Boolean) = exec {
         Library.setContinuous(on)
         val s = _state.value

@@ -225,6 +225,8 @@
     <string name="amb_viz_battery">O celular desenha a imagem ao vivo: gasta mais bateria. Deixe carregando em sessões longas.</string>
     <string name="amb_viz_need_music">O visualizador precisa de música: escolha uma rádio ou suas músicas.</string>
     <string name="viz_next">Próximo visualizador</string>
+    <string name="cd_volume_down">Diminuir o volume da TV</string>
+    <string name="cd_volume_up">Aumentar o volume da TV</string>
     <string name="amb_preview_style">Ouvir %1$s</string>
     <string name="amb_preview_failed">Esta rádio não está respondendo agora. Tente outra.</string>
     <string name="viz_tunnel">Túnel</string>

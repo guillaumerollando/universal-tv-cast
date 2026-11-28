@@ -376,6 +376,7 @@ fun AmbiancePlayer(state: CastState) {
             }
         }
         now.credit?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+        TvVolume(state)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             FilledTonalButton(onClick = { Ambiance.skip() }, modifier = Modifier.weight(1f).height(52.dp)) {
                 Icon(Icons.Rounded.SkipNext, null)

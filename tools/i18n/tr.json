@@ -588,6 +588,8 @@
   "amb_viz_battery": "Telefon görüntüyü canlı çizer: daha çok pil harcar. Uzun dinlemelerde şarja takın.",
   "amb_viz_need_music": "Görselleştirici müziğe ihtiyaç duyar: bir radyo veya müziğinizi seçin.",
   "viz_next": "Sonraki görselleştirici",
+  "cd_volume_down": "TV sesini azalt",
+  "cd_volume_up": "TV sesini artır",
   "amb_preview_style": "%1$s dinle",
   "amb_preview_failed": "Bu radyo şu anda yanıt vermiyor. Başka birini deneyin.",
   "viz_tunnel": "Tünel",

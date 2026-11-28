@@ -225,6 +225,8 @@
     <string name="amb_viz_battery">Das Handy zeichnet das Bild live: Es braucht mehr Akku. Für lange Sessions ans Ladegerät.</string>
     <string name="amb_viz_need_music">Der Visualizer braucht Musik: Wähle ein Radio oder deine Musik.</string>
     <string name="viz_next">Nächster Visualizer</string>
+    <string name="cd_volume_down">Fernseher leiser</string>
+    <string name="cd_volume_up">Fernseher lauter</string>
     <string name="amb_preview_style">%1$s anhören</string>
     <string name="amb_preview_failed">Dieses Radio antwortet gerade nicht. Probier ein anderes.</string>
     <string name="viz_tunnel">Tunnel</string>

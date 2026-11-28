@@ -589,6 +589,8 @@
     <string name="amb_viz_battery">Telefonul desenează imaginea în direct: consumă mai multă baterie. Pune-l la încărcat pentru sesiuni lungi.</string>
     <string name="amb_viz_need_music">Vizualizatorul are nevoie de muzică: alege un radio sau muzica ta.</string>
     <string name="viz_next">Vizualizatorul următor</string>
+    <string name="cd_volume_down">Volumul televizorului mai încet</string>
+    <string name="cd_volume_up">Volumul televizorului mai tare</string>
     <string name="amb_preview_style">Ascultă %1$s</string>
     <string name="amb_preview_failed">Acest radio nu răspunde acum. Încearcă altul.</string>
     <string name="viz_tunnel">Tunel</string>

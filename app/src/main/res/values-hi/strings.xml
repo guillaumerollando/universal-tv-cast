@@ -589,6 +589,8 @@
     <string name="amb_viz_battery">फ़ोन छवि लाइव बनाता है: बैटरी ज़्यादा खर्च होती है। लंबे समय के लिए चार्ज पर लगाएँ।</string>
     <string name="amb_viz_need_music">विज़ुअलाइज़र को संगीत चाहिए: रेडियो या अपना संगीत चुनें।</string>
     <string name="viz_next">अगला विज़ुअलाइज़र</string>
+    <string name="cd_volume_down">टीवी की आवाज़ कम करें</string>
+    <string name="cd_volume_up">टीवी की आवाज़ बढ़ाएँ</string>
     <string name="amb_preview_style">%1$s सुनें</string>
     <string name="amb_preview_failed">यह रेडियो अभी जवाब नहीं दे रहा। कोई दूसरा आज़माएँ।</string>
     <string name="viz_tunnel">सुरंग</string>

@@ -588,6 +588,8 @@
   "amb_viz_battery": "Telefonul desenează imaginea în direct: consumă mai multă baterie. Pune-l la încărcat pentru sesiuni lungi.",
   "amb_viz_need_music": "Vizualizatorul are nevoie de muzică: alege un radio sau muzica ta.",
   "viz_next": "Vizualizatorul următor",
+  "cd_volume_down": "Volumul televizorului mai încet",
+  "cd_volume_up": "Volumul televizorului mai tare",
   "amb_preview_style": "Ascultă %1$s",
   "amb_preview_failed": "Acest radio nu răspunde acum. Încearcă altul.",
   "viz_tunnel": "Tunel",

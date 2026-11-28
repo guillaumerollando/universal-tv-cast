@@ -589,6 +589,8 @@
     <string name="amb_viz_battery">الهاتف يرسم الصورة مباشرةً: يستهلك بطارية أكثر. اشحنه للجلسات الطويلة.</string>
     <string name="amb_viz_need_music">يحتاج المصوّر إلى موسيقى: اختر راديو أو موسيقاك.</string>
     <string name="viz_next">المصوّر التالي</string>
+    <string name="cd_volume_down">خفض صوت التلفاز</string>
+    <string name="cd_volume_up">رفع صوت التلفاز</string>
     <string name="amb_preview_style">استمع إلى %1$s</string>
     <string name="amb_preview_failed">هذا الراديو لا يستجيب الآن. جرّب غيره.</string>
     <string name="viz_tunnel">نفق</string>

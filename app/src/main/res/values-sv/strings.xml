@@ -589,6 +589,8 @@
     <string name="amb_viz_battery">Telefonen ritar bilden i realtid: den drar mer batteri. Koppla in laddaren för långa pass.</string>
     <string name="amb_viz_need_music">Visualiseraren behöver musik: välj en radio eller din musik.</string>
     <string name="viz_next">Nästa visualiserare</string>
+    <string name="cd_volume_down">Sänk tv:ns volym</string>
+    <string name="cd_volume_up">Höj tv:ns volym</string>
     <string name="amb_preview_style">Lyssna på %1$s</string>
     <string name="amb_preview_failed">Den här radion svarar inte just nu. Prova en annan.</string>
     <string name="viz_tunnel">Tunnel</string>

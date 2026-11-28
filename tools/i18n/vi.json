@@ -588,6 +588,8 @@
   "amb_viz_battery": "Điện thoại vẽ hình trực tiếp: tốn pin hơn. Hãy cắm sạc khi nghe lâu.",
   "amb_viz_need_music": "Trình hiển thị cần nhạc: hãy chọn radio hoặc nhạc của bạn.",
   "viz_next": "Hiển thị tiếp theo",
+  "cd_volume_down": "Giảm âm lượng TV",
+  "cd_volume_up": "Tăng âm lượng TV",
   "amb_preview_style": "Nghe thử %1$s",
   "amb_preview_failed": "Đài này hiện không phản hồi. Hãy thử đài khác.",
   "viz_tunnel": "Đường hầm",

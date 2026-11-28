@@ -589,6 +589,8 @@
     <string name="amb_viz_battery">手机实时绘制画面，会更耗电。长时间使用请接上充电器。</string>
     <string name="amb_viz_need_music">可视化需要音乐：请选择电台或你的音乐。</string>
     <string name="viz_next">下一个效果</string>
+    <string name="cd_volume_down">电视音量调低</string>
+    <string name="cd_volume_up">电视音量调高</string>
     <string name="amb_preview_style">试听%1$s</string>
     <string name="amb_preview_failed">该电台暂时无响应，请换一个试试。</string>
     <string name="viz_tunnel">隧道</string>

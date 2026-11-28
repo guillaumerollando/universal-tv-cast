@@ -226,6 +226,8 @@
     <string name="amb_viz_battery">The phone draws the image live: it uses more battery. Plug it in for long sessions.</string>
     <string name="amb_viz_need_music">The visualizer needs music: choose a radio or your music.</string>
     <string name="viz_next">Next visualizer</string>
+    <string name="cd_volume_down">TV volume down</string>
+    <string name="cd_volume_up">TV volume up</string>
     <string name="amb_preview_style">Listen to %1$s</string>
     <string name="amb_preview_failed">This radio isn’t responding right now. Try another one.</string>
     <string name="viz_tunnel">Tunnel</string>

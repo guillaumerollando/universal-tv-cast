@@ -17,7 +17,8 @@ import kotlin.math.sin
 
 /**
  * Visualiseurs de musique de l'ambiance (pack soutien), dessinés à chaque image du flux envoyé à la télé, à partir du
- * [Spectrum] du son. Couleurs : celle de l'appli (accent) et sa complémentaire, sur fond sombre.
+ * [Spectrum] du son. Couleurs : une palette vivante qui part de la couleur de l'appli, dérive avec le temps, saute
+ * un peu à chaque battement et penche vers le chaud ou le froid selon le son ; sur fond sombre.
  */
 class Visualizer(private val spectrum: Spectrum) {
     /** Du plus réactif (qui bat au rythme) au plus calme (une ambiance lumineuse qui respire avec la musique). */
@@ -44,6 +45,17 @@ class Visualizer(private val spectrum: Spectrum) {
     private var level = 0f
     private var phase = 0f
     private val start = System.currentTimeMillis()
+    private var bassAvg = 0f
+    /** 0..1 : un battement vient de tomber (retombe vite). */
+    private var kick = 0f
+    private var hue = 0f
+    private var hueReady = false
+    private var hueNow = hue
+    private var colA = accent
+    private var colB = accent
+
+    /** Couleur de la palette du moment : [t] de 0 (teinte principale) à 1 (140° plus loin), vive et lumineuse. */
+    private fun pal(t: Float): Int = Color.HSVToColor(floatArrayOf(((hueNow + t * 140f) % 360f + 360f) % 360f, 0.72f, 1f))
 
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val glowP = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -70,7 +82,20 @@ class Visualizer(private val spectrum: Spectrum) {
         bass = if (b > bass) bass + (b - bass) * 0.5f else bass - (bass - b) * 0.12f
         level = level + ((f?.level ?: 0f) - level) * 0.2f
         phase += dt * (0.4f + bass * 2.5f)
-        val second = complement(accent)
+        // Battement (« kick ») : les basses passent nettement au-dessus de leur moyenne récente.
+        val raw = (0 until 5).sumOf { (f?.bands?.get(it) ?: 0f).toDouble() }.toFloat() / 5f
+        bassAvg += (raw - bassAvg) * 0.04f
+        kick = max(kick * 0.86f, ((raw - bassAvg * 1.18f) * 4f).coerceIn(0f, 1f))
+        // Couleurs vivantes : la teinte de départ (celle de l'appli) dérive doucement, saute un peu à chaque battement,
+        // et penche vers le chaud (basses) ou le froid (aigus) selon où se trouve l'énergie du son.
+        var num = 0f; var den = 0f
+        for (i in 0 until n) { num += smooth[i] * i; den += smooth[i] }
+        val centroid = if (den > 0.01f) num / den / n else 0.5f
+        if (!hueReady) { val h = FloatArray(3); Color.colorToHSV(accent, h); hue = h[0]; hueReady = true }
+        hue = (hue + dt * 4f + kick * 1.2f) % 360f // ~4°/s, et ~8° de plus à chaque battement
+        hueNow = hue + (centroid - 0.4f) * 120f
+        colA = pal(0f); colB = pal(1f)
+        val second = colB
         val st = if (style == Style.AUTO) Style.entries[(((System.currentTimeMillis() - start) / max(10_000L, autoMs)) % 7).toInt()] else style
         background(c, second)
         when (st) {
@@ -88,23 +113,23 @@ class Visualizer(private val spectrum: Spectrum) {
     private fun background(c: Canvas, second: Int) {
         c.drawColor(0xFF07080C.toInt())
         p.shader = RadialGradient(W / 2, H * 0.55f, W * (0.55f + bass * 0.25f),
-            intArrayOf(alpha(accent, (40 + 70 * bass).toInt()), alpha(second, 18), 0), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+            intArrayOf(alpha(colA, (40 + 70 * bass).toInt()), alpha(second, 18), 0), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
         c.drawRect(0f, 0f, W, H, p)
         p.shader = null
     }
 
-    /** 1. Barres : le spectre en colonnes arrondies, dégradé accent → complémentaire, reflet au sol, crêtes. */
+    /** 1. Barres : le spectre en colonnes arrondies, dégradé colA → complémentaire, reflet au sol, crêtes. */
     private fun bars(c: Canvas, second: Int) {
         val floor = H * 0.64f
         val gap = 10f
         val bw = (W - 240f - gap * (n - 1)) / n
-        p.shader = LinearGradient(0f, floor - H * 0.55f, 0f, floor, second, accent, Shader.TileMode.CLAMP)
+        p.shader = LinearGradient(0f, floor - H * 0.55f, 0f, floor, second, colA, Shader.TileMode.CLAMP)
         for (i in 0 until n) {
             val x = 120f + i * (bw + gap)
             val h = 8f + smooth[i] * H * 0.55f
             c.drawRoundRect(x, floor - h, x + bw, floor, bw / 2, bw / 2, p)
         }
-        p.shader = LinearGradient(0f, floor, 0f, floor + H * 0.2f, alpha(accent, 90), 0, Shader.TileMode.CLAMP)
+        p.shader = LinearGradient(0f, floor, 0f, floor + H * 0.2f, alpha(colA, 90), 0, Shader.TileMode.CLAMP)
         for (i in 0 until n) {
             val x = 120f + i * (bw + gap)
             val h = (8f + smooth[i] * H * 0.55f) * 0.35f
@@ -121,20 +146,20 @@ class Visualizer(private val spectrum: Spectrum) {
     /** 2. Cercle : les bandes en rayons autour d'un disque qui bat avec les basses. */
     private fun circle(c: Canvas, second: Int) {
         val cx = W / 2; val cy = H * 0.46f
-        val r = 170f + bass * 70f
-        glow(c, cx, cy, r, alpha(accent, 150))
+        val r = 140f + bass * 110f + kick * 90f
+        glow(c, cx, cy, r, alpha(colA, 150))
         p.style = Paint.Style.FILL
-        p.shader = RadialGradient(cx, cy, r, intArrayOf(alpha(second, 220), alpha(accent, 230)), null, Shader.TileMode.CLAMP)
+        p.shader = RadialGradient(cx, cy, r, intArrayOf(alpha(second, 220), alpha(colA, 230)), null, Shader.TileMode.CLAMP)
         c.drawCircle(cx, cy, r * 0.92f, p)
         p.shader = null
         p.strokeCap = Paint.Cap.ROUND
         val rays = n * 2
         for (k in 0 until rays) {
             val i = if (k < n) k else rays - 1 - k // symétrique
-            val a = (k.toFloat() / rays) * 2 * PI.toFloat() - PI.toFloat() / 2 + phase * 0.15f
-            val len = 20f + smooth[i] * 260f
-            p.strokeWidth = 12f
-            p.color = mix(accent, second, i.toFloat() / n)
+            val a = (k.toFloat() / rays) * 2 * PI.toFloat() - PI.toFloat() / 2 + phase * 0.25f
+            val len = 16f + Math.pow(smooth[i].toDouble(), 0.8).toFloat() * 360f + kick * 50f
+            p.strokeWidth = 13f
+            p.color = pal(i.toFloat() / n)
             c.drawLine(cx + cos(a) * (r + 18f), cy + sin(a) * (r + 18f), cx + cos(a) * (r + 18f + len), cy + sin(a) * (r + 18f + len), p)
         }
     }
@@ -143,24 +168,25 @@ class Visualizer(private val spectrum: Spectrum) {
      * 3. Onde : des rubans lumineux qui ondulent (basses, médiums, aigus : un ruban chacun), effilés sur les bords.
      * Pas l'onde brute du son (elle change du tout au tout 25 fois par seconde) : une ondulation douce qui la suit.
      */
-    private val waveAmp = FloatArray(4)
+    private val waveAmp = FloatArray(6)
     private fun wave(c: Canvas, w: FloatArray?, second: Int) {
         val mid = H * 0.44f
         // Énergie de quatre parties du spectre, lissée encore (le ruban ne doit pas trembler).
-        for (k in 0 until 4) {
-            val i0 = k * n / 4; val i1 = (k + 1) * n / 4
+        val R = waveAmp.size
+        for (k in 0 until R) {
+            val i0 = k * n / R; val i1 = (k + 1) * n / R
             var v = 0f; for (i in i0 until i1) v += smooth[i]; v /= (i1 - i0)
-            waveAmp[k] += (v - waveAmp[k]) * 0.15f
+            waveAmp[k] += (v - waveAmp[k]) * (if (v > waveAmp[k]) 0.45f else 0.12f)
         }
         val t = (System.currentTimeMillis() - start) / 1000f
         p.style = Paint.Style.STROKE
         p.strokeCap = Paint.Cap.ROUND; p.strokeJoin = Paint.Join.ROUND
         val steps = 160
-        for (k in 3 downTo 0) {
-            val freq = 1.4f + k * 0.9f
-            val speed = 0.6f + k * 0.35f
-            val amp = H * (0.05f + kotlin.math.sqrt(waveAmp[k]) * (0.32f - k * 0.04f))
-            val col = mix(accent, second, k / 3f)
+        for (k in R - 1 downTo 0) {
+            val freq = 1.2f + k * 0.7f
+            val speed = 0.7f + k * 0.45f
+            val amp = H * (0.03f + kotlin.math.sqrt(waveAmp[k]) * (0.40f - k * 0.035f) + kick * 0.05f)
+            val col = pal(k / (R - 1f))
             for (layer in 1 downTo 0) {
                 path.reset()
                 for (i in 0..steps) {
@@ -200,7 +226,7 @@ class Visualizer(private val spectrum: Spectrum) {
             }
             path.lineTo(W, py); path.lineTo(W, H); path.close()
             p.shader = LinearGradient(0f, base - H * 0.45f, 0f, H,
-                alpha(mix(mix(accent, second, l / 2f), Color.WHITE, 0.15f), 255 - l * 40), alpha(mix(accent, 0xFF07080C.toInt(), 0.85f), 255), Shader.TileMode.CLAMP)
+                alpha(mix(pal(l / 2f), Color.WHITE, 0.15f), 255 - l * 40), alpha(mix(colA, 0xFF07080C.toInt(), 0.85f), 255), Shader.TileMode.CLAMP)
             c.drawPath(path, p)
         }
         p.shader = null
@@ -222,10 +248,10 @@ class Visualizer(private val spectrum: Spectrum) {
             if (x < 0 || x > W || y < 0 || y > H) continue
             val bright = (0.25f + (1f - s[2]) * (0.9f + treble * 0.6f)).coerceIn(0f, 1f)
             p.strokeWidth = 2f + (1f - s[2]) * 6f
-            p.color = alpha(mix(Color.WHITE, if (s[0] > 0) accent else second, 0.35f), (bright * 255).toInt())
+            p.color = alpha(mix(Color.WHITE, if (s[0] > 0) colA else second, 0.35f), (bright * 255).toInt())
             c.drawLine(x0, y0, x, y, p)
         }
-        glow(c, cx, cy, 60f + bass * 90f, alpha(accent, (60 + bass * 120).toInt()))
+        glow(c, cx, cy, 60f + bass * 90f, alpha(colA, (60 + bass * 120).toInt()))
     }
 
     /** 6. Anneaux : des cercles concentriques, chacun nourri par une partie du spectre, qui s'élargissent. */
@@ -237,9 +263,9 @@ class Visualizer(private val spectrum: Spectrum) {
             var v = 0f
             for (i in g * n / groups until (g + 1) * n / groups) v += smooth[i]
             v /= (n / groups)
-            val r = 60f + g * 62f + v * 70f + sin(phase * 1.3f + g) * 6f
-            p.strokeWidth = 6f + v * 26f
-            p.color = alpha(mix(accent, second, g / (groups - 1f)), (90 + v * 165).toInt())
+            val r = 50f + g * 60f + v * 130f + kick * (50f - g * 4f) + sin(phase * 1.3f + g) * 8f
+            p.strokeWidth = 5f + v * 36f + kick * 6f
+            p.color = alpha(pal(g / (groups - 1f)), (90 + v * 165).toInt())
             c.drawCircle(cx, cy, r, p)
         }
         p.style = Paint.Style.FILL
@@ -260,7 +286,7 @@ class Visualizer(private val spectrum: Spectrum) {
             val x = W * (l[0] + 0.12f * sin(t * l[3] + l[2]))
             val y = H * (l[1] + 0.10f * cos(t * l[3] * 1.3f + l[2]))
             val r = H * (0.28f + v * 0.25f)
-            val col = mix(accent, second, k / (lightsPos.size - 1f))
+            val col = pal(k / (lightsPos.size - 1f))
             glowP.shader = RadialGradient(x, y, r, intArrayOf(alpha(col, (50 + v * 150).toInt()), alpha(col, (20 + v * 50).toInt()), 0),
                 floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
             c.drawCircle(x, y, r, glowP)

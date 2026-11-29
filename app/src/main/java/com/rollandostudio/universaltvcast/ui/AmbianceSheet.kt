@@ -272,20 +272,32 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
                 // Durée de chaque photo : des choix tout faits, ou « Autre » (de 10 s à 1 h).
                 val presets = listOf(30, 60, 120, 300)
                 var custom by remember { mutableStateOf(false) }
+                // Visualiseur : la durée sert à passer d'un visualiseur à l'autre (« Jamais » : on garde celui choisi).
+                val vizMode = theme == Ambiance.Theme.VISUALIZER
+                val vizNow by Ambiance.vizStyle.collectAsState()
+                val rotating = !vizMode || vizNow == com.rollandostudio.universaltvcast.cast.Visualizer.Style.AUTO
+                fun pick(v: Int) {
+                    Ambiance.setSeconds(v)
+                    if (vizMode && !rotating) Ambiance.setVizStyle(com.rollandostudio.universaltvcast.cast.Visualizer.Style.AUTO)
+                }
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(stringResource(R.string.amb_each), style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(if (vizMode) R.string.amb_viz_switch else R.string.amb_each), style = MaterialTheme.typography.bodyLarge)
                     androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (vizMode) item {
+                            FilterChip(selected = !rotating, onClick = { if (rotating) Ambiance.setVizStyle(Ambiance.lastFixedViz()) },
+                                label = { Text(stringResource(R.string.amb_never)) })
+                        }
                         items(presets.size) { i ->
                             val v = presets[i]
-                            FilterChip(selected = seconds == v, onClick = { Ambiance.setSeconds(v) }, label = { Text(durationLabel(v)) })
+                            FilterChip(selected = rotating && seconds == v, onClick = { pick(v) }, label = { Text(durationLabel(v)) })
                         }
                         item {
-                            FilterChip(selected = seconds !in presets, onClick = { custom = true },
-                                label = { Text(if (seconds in presets) stringResource(R.string.amb_custom) else durationLabel(seconds)) })
+                            FilterChip(selected = rotating && seconds !in presets, onClick = { custom = true },
+                                label = { Text(if (seconds in presets || !rotating) stringResource(R.string.amb_custom) else durationLabel(seconds)) })
                         }
                     }
                 }
-                if (custom) DurationDialog(seconds, onDismiss = { custom = false }) { Ambiance.setSeconds(it); custom = false }
+                if (custom) DurationDialog(seconds, onDismiss = { custom = false }) { pick(it); custom = false }
             }
             item {
                 if (unlocked) {

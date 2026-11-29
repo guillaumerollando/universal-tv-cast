@@ -23,11 +23,8 @@ internal object VizShaders {
     fun make(st: Visualizer.Style): Scene? = when (st) {
         Visualizer.Style.STAINED_GLASS -> Gpu(GLASS)
         Visualizer.Style.KALEIDO -> Gpu(KALEIDO)
-        Visualizer.Style.AURORA -> Gpu(AURORA)
         Visualizer.Style.LAVA -> Gpu(LAVA)
-        Visualizer.Style.CAMPFIRE -> Gpu(CAMPFIRE, Embers(camp = true))
         Visualizer.Style.MAGIC_FIRE -> Gpu(MAGIC_FIRE, Embers(camp = false))
-        Visualizer.Style.SLIME_DRIP -> Gpu(SLIME_DRIP)
         Visualizer.Style.NEBULA -> Gpu(FLUID.replace("KIND", "0.0"), flow = 1f)
         Visualizer.Style.LIGHT_INK -> Gpu(FLUID.replace("KIND", "1.0"), flow = 0.7f)
         Visualizer.Style.LIGHT_HEART -> Gpu(HEART, flow = 1.2f)
@@ -58,8 +55,8 @@ internal object VizShaders {
             // Temps du « fluide » : le courant avance plus vite sur les basses.
             ft += (0.25f + s.bass * 1.1f + s.pulse * 0.4f) * flow / 25f
             sh.setFloatUniform("res", OUT_W, OUT_H)
-            sh.setFloatUniform("t", s.t % 3600f)
-            sh.setFloatUniform("ft", ft % 2000f)
+            sh.setFloatUniform("t", s.t % 7200f)
+            sh.setFloatUniform("ft", ft)
             sh.setFloatUniform("bass", s.bass)
             sh.setFloatUniform("pulse", s.pulse)
             sh.setFloatUniform("kick", s.kick)
@@ -118,7 +115,9 @@ internal object VizShaders {
         float hash(float2 p) { p = fract(p * float2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
         float vnoise(float2 p) {
             float2 i = floor(p); float2 f = fract(p); float2 u = f * f * (3.0 - 2.0 * f);
-            float a = hash(i); float b = hash(i + float2(1.0, 0.0)); float c = hash(i + float2(0.0, 1.0)); float d = hash(i + float2(1.0, 1.0));
+            // Coins du treillis ramenés dans [0, 289) : le hasard reste précis même loin de l'origine (sinon : des traits).
+            float2 i0 = mod(i, 289.0); float2 i1 = mod(i + 1.0, 289.0);
+            float a = hash(i0); float b = hash(float2(i1.x, i0.y)); float c = hash(float2(i0.x, i1.y)); float d = hash(i1);
             return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
         }
         float fbm(float2 p) {
@@ -165,7 +164,7 @@ internal object VizShaders {
             float3 c;
             if (r > 0.965) {
                 float g = max(0.0, 1.0 - (r - 0.93) / 1.2);
-                c = float3(16.0 + 34.0 * g * flash, 14.0 + 22.0 * g * flash, 22.0 + 30.0 * g * flash) / 255.0;
+                c = float3(22.0 + 70.0 * g * flash, 18.0 + 46.0 * g * flash, 30.0 + 60.0 * g * flash) / 255.0;
             } else if (r > 0.93) {
                 c = float3(22.0, 18.0, 26.0) / 255.0;
             } else {
@@ -182,14 +181,16 @@ internal object VizShaders {
                     c = float3(20.0 + 30.0 * (1.0 - lead), 18.0 + 26.0 * (1.0 - lead), 24.0 + 30.0 * (1.0 - lead)) / 255.0;
                 } else {
                     float ri = floor(id / 1000.0); float jj = id - ri * 1000.0;
-                    float lum = 0.5 + 0.85 * band(ri / 5.0 * 0.9 + mod(jj, 4.0) * 0.02);
+                    float lum = 0.85 + 0.9 * band(ri / 5.0 * 0.9 + mod(jj, 4.0) * 0.02);
                     float wave = exp(-pow((r - beat * 1.4) / 0.07, 2.0)) * exp(-beat * 1.2);
                     float ray = exp(-pow((p.x * 0.8 + p.y * 0.6) - 1.6 * sin(t * 0.07), 2.0) / 0.05) * 0.35;
                     lum += wave * 0.9 + ray;
                     float k = lum * flash * (1.05 - 0.45 * min(1.0, d1 / 0.16));
                     float2 q = fc * 640.0 / res.x;
                     k *= 0.85 + 0.15 * sin(q.x * 0.21 + q.y * 0.17) * sin(q.y * 0.13 - q.x * 0.07);
-                    c = ringCol(ri, mod(jj, 2.0)) * k;
+                    // Verre éclairé par derrière : couleur vive, et un cœur plus clair (la lumière qui le traverse).
+                    float3 g = ringCol(ri, mod(jj, 2.0));
+                    c = g * k * 1.15 + float3(0.18) * max(0.0, k - 1.0) + g * 0.08;
                 }
             }
             return half4(half3(c), 1.0);
@@ -234,46 +235,6 @@ internal object VizShaders {
                 }
             }
             c += float3(1.0, 0.95, 0.9) * exp(-pow((r - beat * 1.6) / 0.05, 2.0)) * exp(-beat * 1.5) * 0.35;
-            return half4(half3(c), 1.0);
-        }
-    """
-
-    /** Aurore boréale au-dessus des montagnes, reflétée dans un lac. */
-    private const val AURORA = """
-        float mountain(float x) { return 0.78 + 0.05 * sin(x * 2.3 + 1.0) + 0.03 * sin(x * 5.7) + 0.015 * sin(x * 13.1); }
-        float3 ribbon(float x, float y, float h, float ph, float k) {
-            float base = h + 0.07 * sin(x * 4.1 + t * 0.22 + ph) + 0.035 * sin(x * 9.3 - t * 0.35 + ph * 2.0);
-            float dy = base - y;
-            if (dy <= -0.03) { return float3(0.0); }
-            float bi = band(x);
-            float height = 0.12 + 0.16 * bi + bass * 0.05;
-            float prof = dy > 0.0 ? exp(-dy / height) : exp(dy / 0.008);
-            float s = sin(x * 140.0 + 4.0 * sin(x * 11.0 + t * 0.6 + ph));
-            float rays = 0.35 + 0.65 * s * s;
-            float gaps = pow(max(0.0, 0.5 + 0.7 * sin(x * 2.7 + t * 0.12 + ph * 1.7)), 1.5);
-            float surge = 1.0 + 0.8 * exp(-pow((x - beat * 0.9) / 0.1, 2.0)) * exp(-beat * 0.8);
-            float inten = k * prof * rays * gaps * (0.3 + 0.8 * bi + 0.2 * pulse) * surge;
-            float m = clamp(max(0.0, dy) / (height * 1.4), 0.0, 1.0);
-            return mix(float3(70.0, 255.0, 150.0), float3(190.0, 70.0, 220.0), m) / 255.0 * inten;
-        }
-        float3 sky(float x, float y) {
-            float3 c = float3(8.0 + 14.0 * y, 12.0 + 30.0 * y, 32.0 + 46.0 * y) / 255.0;
-            float hs = hash(floor(float2(x * 640.0, y * 360.0)));
-            if (hs > 0.9965 && y < 0.7) { c += float3(180.0, 180.0, 200.0) / 255.0 * (0.5 + 0.5 * sin(t * 3.0 + hs * 100.0)); }
-            return c + ribbon(x, y, 0.50, 0.0, 0.75) + ribbon(x, y, 0.60, 2.1, 0.6) + ribbon(x, y, 0.42, 4.0, 0.45);
-        }
-        half4 main(float2 fc) {
-            float x = fc.x / res.x; float y = fc.y / res.y;
-            float lake = 0.88;
-            float3 c;
-            if (y < lake) {
-                c = y > mountain(x) ? float3(6.0, 8.0, 16.0) / 255.0 : sky(x, y);
-            } else {
-                float ry = 0.66 - (y - lake - 0.03) * 3.0;
-                float rx = x + 0.004 * sin(y * 300.0 + t * 2.0);
-                if (y - lake < 0.03 + 0.01 * sin(x * 9.0)) { c = float3(5.0, 7.0, 14.0) / 255.0; }
-                else { c = sky(rx, max(0.0, ry)) * float3(0.55, 0.55, 0.6) + float3(4.0, 6.0, 10.0) / 255.0; }
-            }
             return half4(half3(c), 1.0);
         }
     """
@@ -324,27 +285,6 @@ internal object VizShaders {
         }
     """
 
-    /** Feu de camp : les flammes montent plus haut sur les basses (braises et bûches dessinées par-dessus). */
-    private const val CAMPFIRE = RAMPS + """
-        half4 main(float2 fc) {
-            float u = (fc.x - res.x * 0.5) / res.y * 0.72; float py = fc.y / res.y; float v = (0.82 - py) * 0.8;
-            float hmax = 0.42 + bass * 0.22 + pulse * 0.08 + 0.08 * exp(-beat * 4.0);
-            float gl = pow(max(0.0, 1.0 - length(float2(u * 0.8, (py - 0.75) * 1.4)) / 0.8), 2.0) * (0.55 + bass * 0.3);
-            float3 bg = float3(10.0 + 120.0 * gl, 8.0 + 50.0 * gl, 16.0 + 14.0 * gl) / 255.0;
-            float hs = hash(floor(fc / 3.0));
-            if (hs > 0.997 && py < 0.6) { bg += float3(0.7, 0.7, 0.8) * (0.4 + 0.6 * max(0.0, sin(t * 2.0 + hs * 40.0))) * (1.0 - gl); }
-            if (v < -0.02 || v > hmax * 1.4 || abs(u) > 0.45) { return half4(half3(bg), 1.0); }
-            float n = fbm(float2(u * 6.0, v * 5.0 - t * 3.2));
-            float vv = max(0.0, v);
-            float width = 0.20 * pow(max(0.0, 1.0 - vv / hmax), 0.6) + 0.02;
-            float side = max(0.0, 1.0 - abs(u + (n - 0.5) * 0.12 * vv * 3.0) / width);
-            float f = side * max(0.0, 1.0 - vv / hmax) * 1.5 + (n - 0.5) * 0.9 * side;
-            f -= max(0.0, vv / hmax - 0.6) * 0.8;
-            f = max(0.0, f);
-            return half4(half3(mix(bg, fireRamp(f), min(1.0, f * 4.0))), 1.0);
-        }
-    """
-
     /** Flammes magiques : un mur de flammes violettes et bleues dont chaque endroit monte avec sa partie du spectre. */
     private const val MAGIC_FIRE = RAMPS + """
         half4 main(float2 fc) {
@@ -356,45 +296,12 @@ internal object VizShaders {
             float n2 = fbm(float2(x * 7.0 + 10.0, v * 2.0 - t * 1.6));
             float tongue = 0.5 + 0.5 * sin(x * 70.0 + (n2 - 0.5) * 8.0);
             float f = max(0.0, (1.0 - v / (h * (0.75 + 0.5 * tongue))) + (n - 0.5) * 0.8);
-            return half4(half3(mix(bg, magicRamp(f), min(1.0, f * 4.0))), 1.0);
-        }
-    """
-
-    /** Slime fluo qui dégouline : gouttes qui s'étirent, tombent et forment une flaque qui ondule. */
-    private const val SLIME_DRIP = """
-        half4 main(float2 fc) {
-            float x = fc.x / res.y; float y = fc.y / res.y; float W = res.x / res.y;
-            float f = pow(0.06 / max(0.005, y), 2.0);
-            for (int i = 0; i < 11; i++) {
-                float fi = float(i);
-                float dx0 = (0.04 + 0.92 * h2(fi, 1.0)) * W; float ph = h2(fi, 2.0); float per = 3.0 + 3.0 * h2(fi, 3.0);
-                float w = (0.025 + 0.025 * h2(fi, 4.0)) * (1.0 + band(h2(fi, 5.0)) * 0.5);
-                float q = fract(t / per + ph);
-                float ln; float by; float br;
-                if (q < 0.6) { ln = 0.08 + pow(q / 0.6, 1.6) * 0.38; by = ln; br = w * 1.5; }
-                else { float k = (q - 0.6) / 0.4; ln = 0.08 + (1.0 - k) * 0.1; by = 0.46 + k * k; br = w * 1.4; }
-                float kk = 1.0 - y / ln;
-                if (kk > 0.0) { float ddx = x - dx0; float ww = w * (0.45 + 0.55 * kk); f += ww * ww / (ddx * ddx + 0.0001) * 0.5 * min(1.0, kk * 4.0); }
-                float2 d = float2(x - dx0, y - by); f += br * br / (dot(d, d) + 0.0001);
-            }
-            float surf = 0.83 - bass * 0.06 + 0.025 * exp(-beat * 2.5) * sin(x * 30.0 - beat * 18.0) + 0.015 * sin(x * 14.0 + t * 2.5) + 0.01 * sin(x * 31.0 - t * 3.3) - pulse * 0.02;
-            float dp = y - surf;
-            if (dp < 0.02) { f += pow(max(0.0, (dp + 0.04) / 0.04), 2.0); } else { f += 10.0; }
-            float3 bg = float3(32.0 + 30.0 * y, 18.0 + 10.0 * y, 52.0 + 30.0 * y) / 255.0;
-            float a = clamp((f - 0.92) / 0.16, 0.0, 1.0);
-            float3 c;
-            if (a > 0.0) {
-                float core = clamp((f - 1.0) / 3.0, 0.0, 1.0);
-                float ff = f;
-                if (y > surf + 0.02) { core = max(0.0, 0.9 - (y - surf) * 4.0); ff = 1.5 + 0.4 * (0.5 + 0.5 * sin(x * 60.0 + sin(y * 40.0 - t * 2.0) * 3.0)); }
-                float rim = max(0.0, 1.0 - abs(ff - 1.25) / 0.3);
-                float3 col = float3(60.0 + 80.0 * core + 120.0 * rim, 220.0 + 30.0 * core + 30.0 * rim, 70.0 + 40.0 * core + 140.0 * rim) / 255.0;
-                c = mix(bg, col, a);
-            } else {
-                float g = pow(max(0.0, (f - 0.5) / 0.42), 2.0) * 0.3;
-                c = bg + float3(40.0, 120.0, 50.0) / 255.0 * g;
-            }
-            return half4(half3(c), 1.0);
+            // Couleur : la rampe « magique » tournée selon la teinte vivante (elle dérive avec la musique).
+            float3 col = magicRamp(f);
+            float sh = hue / 360.0 - 0.75 + x * 0.15;
+            float3 tinted = hsv(sh + f * 0.3, 0.85 * (1.0 - pow(clamp(f, 0.0, 1.0), 3.0)), min(1.0, f * 1.7)) + float3(1.0) * pow(max(0.0, f - 0.8), 2.0) * 3.0;
+            col = mix(col, tinted, 0.75);
+            return half4(half3(mix(bg, col, min(1.0, f * 4.0))), 1.0);
         }
     """
 

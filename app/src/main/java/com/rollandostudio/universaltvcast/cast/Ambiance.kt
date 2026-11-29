@@ -91,7 +91,13 @@ object Ambiance {
     private val _vizStyle = MutableStateFlow(Visualizer.Style.BARS)
     val vizStyle: StateFlow<Visualizer.Style> = _vizStyle
     @Volatile private var viz: Visualizer? = null
-    fun setVizStyle(v: Visualizer.Style) { _vizStyle.value = v; prefs.edit().putString("viz", v.name).apply(); viz?.style = v }
+    fun setVizStyle(v: Visualizer.Style) {
+        _vizStyle.value = v
+        prefs.edit().putString("viz", v.name).apply { if (v != Visualizer.Style.AUTO) putString("viz_fixed", v.name) }.apply()
+        viz?.style = v
+    }
+    /** Le dernier style choisi à la main (pour revenir de « Tour à tour » avec « Jamais »). */
+    fun lastFixedViz(): Visualizer.Style = runCatching { Visualizer.Style.valueOf(prefs.getString("viz_fixed", "BARS")!!) }.getOrDefault(Visualizer.Style.BARS)
 
     // ---- Mes radios : celle choisie, et les dernières ajoutées (pour en changer d'un toucher).
     private val _myRadio = MutableStateFlow<Radio.Station?>(null)
@@ -205,7 +211,7 @@ object Ambiance {
     fun setTheme(t: Theme) { _theme.value = t; prefs.edit().putString("theme", t.name).apply() }
     fun setMood(m: Mood) { _mood.value = m; prefs.edit().putString("mood", m.name).apply() }
     fun setClock(on: Boolean) { _clock.value = on; prefs.edit().putBoolean("clock", on).apply() }
-    fun setSeconds(s0: Int) { val s = s0.coerceIn(10, 3600); _seconds.value = s; prefs.edit().putInt("seconds", s).apply(); current?.slideMs = s * 1000L }
+    fun setSeconds(s0: Int) { val s = s0.coerceIn(10, 3600); _seconds.value = s; prefs.edit().putInt("seconds", s).apply(); current?.slideMs = s * 1000L; viz?.autoMs = s * 1000L }
 
     @Volatile private var current: SlideStream? = null
     @Volatile private var feed: Radio.Feed? = null

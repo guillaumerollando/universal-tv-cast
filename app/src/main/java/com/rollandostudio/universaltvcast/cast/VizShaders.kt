@@ -132,7 +132,10 @@ internal object VizShaders {
         float h2(float a, float b) { return hash(float2(a * 7.13 + 0.5, b * 3.71 + 0.25)); }
     """
 
-    /** Vitrail : rosace dont chaque morceau de verre s'allume avec sa partie de la musique ; anneaux en sens contraires. */
+    /**
+     * Vitrail : rosace éclairée par derrière, dont chaque morceau de verre s'allume avec sa partie de la musique, et qui
+     * projette de grands faisceaux colorés dans une pièce brumeuse (plus forts sur les basses, éclat au battement).
+     */
     private const val GLASS = """
         float3 ringCol(float ri, float par) {
             if (ri < 0.5) { return float3(240.0, 200.0, 80.0) / 255.0; }
@@ -157,42 +160,77 @@ internal object VizShaders {
                 if (dd < d1) { d2 = d1; d1 = dd; id = ri * 1000.0 + mod(j, cnt); } else if (dd < d2) { d2 = dd; }
             }
         }
+        // Couleur d'un anneau de la rosace vu dans la direction ang (sans le plomb) : pour les faisceaux.
+        float3 ringLight(float ang, float cnt, float sp, float off, float ri) {
+            float x = (ang - t * sp) / 6.2831853 * cnt - off + 0.5;
+            float j = mod(floor(x), cnt);
+            float gap = smoothstep(0.5, 0.38, abs(fract(x) - 0.5));
+            float lum = 0.85 + 0.9 * band(ri / 5.0 * 0.9 + mod(j, 4.0) * 0.02);
+            return ringCol(ri, mod(j, 2.0)) * lum * gap;
+        }
+        float3 glass(float2 p, float flash) {
+            float r = length(p);
+            if (r > 0.965) { return float3(0.0); }
+            if (r > 0.93) { return float3(22.0, 18.0, 26.0) / 255.0; }
+            float d1 = 9.0; float d2 = 9.0; float id = 0.0;
+            ring(p, 0.0, 1.0, 0.0, 0.0, 0.0, d1, d2, id);
+            ring(p, 0.17, 8.0, 0.05, 0.0, 1.0, d1, d2, id);
+            ring(p, 0.33, 8.0, -0.04, 0.5, 2.0, d1, d2, id);
+            ring(p, 0.47, 16.0, 0.03, 0.0, 3.0, d1, d2, id);
+            ring(p, 0.63, 16.0, -0.025, 0.5, 4.0, d1, d2, id);
+            ring(p, 0.80, 24.0, 0.02, 0.0, 5.0, d1, d2, id);
+            float edge = d2 - d1;
+            if (edge < 0.018) {
+                float lead = 1.0 - edge / 0.018;
+                return float3(20.0 + 30.0 * (1.0 - lead), 18.0 + 26.0 * (1.0 - lead), 24.0 + 30.0 * (1.0 - lead)) / 255.0;
+            }
+            float ri = floor(id / 1000.0); float jj = id - ri * 1000.0;
+            float lum = 0.85 + 0.9 * band(ri / 5.0 * 0.9 + mod(jj, 4.0) * 0.02);
+            float wave = exp(-pow((r - beat * 1.4) / 0.07, 2.0)) * exp(-beat * 1.2);
+            lum += wave * 0.9;
+            float k = lum * flash * (1.05 - 0.45 * min(1.0, d1 / 0.16));
+            float2 q = p * 300.0;
+            k *= 0.85 + 0.15 * sin(q.x * 0.21 + q.y * 0.17) * sin(q.y * 0.13 - q.x * 0.07);
+            float3 g = ringCol(ri, mod(jj, 2.0));
+            return (g * k * 1.15 + float3(0.18) * max(0.0, k - 1.0) + g * 0.08) * 1.15;
+        }
         half4 main(float2 fc) {
             float2 p = (fc - res * 0.5) / (res.y * 0.5);
             float r = length(p);
             float flash = 1.0 + kick * 0.25 + bass * 0.15;
-            float3 c;
-            if (r > 0.965) {
-                float g = max(0.0, 1.0 - (r - 0.93) / 1.2);
-                c = float3(22.0 + 70.0 * g * flash, 18.0 + 46.0 * g * flash, 30.0 + 60.0 * g * flash) / 255.0;
-            } else if (r > 0.93) {
-                c = float3(22.0, 18.0, 26.0) / 255.0;
-            } else {
-                float d1 = 9.0; float d2 = 9.0; float id = 0.0;
-                ring(p, 0.0, 1.0, 0.0, 0.0, 0.0, d1, d2, id);
-                ring(p, 0.17, 8.0, 0.05, 0.0, 1.0, d1, d2, id);
-                ring(p, 0.33, 8.0, -0.04, 0.5, 2.0, d1, d2, id);
-                ring(p, 0.47, 16.0, 0.03, 0.0, 3.0, d1, d2, id);
-                ring(p, 0.63, 16.0, -0.025, 0.5, 4.0, d1, d2, id);
-                ring(p, 0.80, 24.0, 0.02, 0.0, 5.0, d1, d2, id);
-                float edge = d2 - d1;
-                if (edge < 0.018) {
-                    float lead = 1.0 - edge / 0.018;
-                    c = float3(20.0 + 30.0 * (1.0 - lead), 18.0 + 26.0 * (1.0 - lead), 24.0 + 30.0 * (1.0 - lead)) / 255.0;
-                } else {
-                    float ri = floor(id / 1000.0); float jj = id - ri * 1000.0;
-                    float lum = 0.85 + 0.9 * band(ri / 5.0 * 0.9 + mod(jj, 4.0) * 0.02);
-                    float wave = exp(-pow((r - beat * 1.4) / 0.07, 2.0)) * exp(-beat * 1.2);
-                    float ray = exp(-pow((p.x * 0.8 + p.y * 0.6) - 1.6 * sin(t * 0.07), 2.0) / 0.05) * 0.35;
-                    lum += wave * 0.9 + ray;
-                    float k = lum * flash * (1.05 - 0.45 * min(1.0, d1 / 0.16));
-                    float2 q = fc * 640.0 / res.x;
-                    k *= 0.85 + 0.15 * sin(q.x * 0.21 + q.y * 0.17) * sin(q.y * 0.13 - q.x * 0.07);
-                    // Verre éclairé par derrière : couleur vive, et un cœur plus clair (la lumière qui le traverse).
-                    float3 g = ringCol(ri, mod(jj, 2.0));
-                    c = g * k * 1.15 + float3(0.18) * max(0.0, k - 1.0) + g * 0.08;
-                }
+            const float W = 0.62;   // rayon de la rosace (la lumière a la place de remplir la pièce)
+            if (r < W * 0.965) { return half4(half3(glass(p / W, flash)), 1.0); }
+            // Faisceaux : la lumière de chaque anneau, vue dans cette direction, qui s'éloigne et s'étale.
+            float ang = atan(p.y, p.x);
+            float3 L = float3(240.0, 200.0, 80.0) / 255.0 * 0.6;
+            L += ringLight(ang, 8.0, 0.05, 0.0, 1.0);
+            L += ringLight(ang, 8.0, -0.04, 0.5, 2.0);
+            L += ringLight(ang, 16.0, 0.03, 0.0, 3.0);
+            L += ringLight(ang, 16.0, -0.025, 0.5, 4.0);
+            L += ringLight(ang, 24.0, 0.02, 0.0, 5.0) * 1.3;
+            L *= 1.0 / 5.0;
+            // Quelques grands faisceaux plus nets qui tournent lentement.
+            float m = 0.3 + 0.7 * pow(0.5 + 0.5 * sin(ang * 5.0 + t * 0.25), 2.0) + 0.3 * pow(max(0.0, sin(ang * 9.0 - t * 0.4)), 4.0);
+            float gain = 0.55 + bass * 0.7 + 0.9 * exp(-beat * 4.0);
+            float d = r - W;
+            float fall = exp(-d * 1.1) * (W / r);
+            // Brume : la lumière accroche une fumée qui dérive.
+            float haze = 0.65 + 0.7 * fbm(p * 2.2 + float2(ft * 0.05, -ft * 0.03));
+            float3 c = float3(10.0, 8.0, 16.0) / 255.0 + L * m * gain * fall * haze * 1.5;
+            // Halo autour du verre.
+            c += L * exp(-d * 9.0) * 0.55 * flash;
+            // Poussières qui scintillent dans la lumière.
+            float2 g = p * 90.0 + float2(0.0, t * 3.0);
+            float2 gi = floor(g);
+            float h = hash(mod(gi, 289.0));
+            if (h > 0.985) {
+                float2 o = float2(hash(mod(gi + 7.0, 289.0)), hash(mod(gi + 13.0, 289.0)));
+                float dd = length(fract(g) - o);
+                float tw = 0.5 + 0.5 * sin(t * 3.0 + h * 60.0);
+                c += float3(1.0, 0.95, 0.85) * smoothstep(0.18, 0.0, dd) * tw * min(1.0, dot(L * m * gain * fall, float3(0.8)));
             }
+            // Bord du vitrail : cerclage sombre.
+            if (r < W) { c = float3(22.0, 18.0, 26.0) / 255.0; }
             return half4(half3(c), 1.0);
         }
     """

@@ -2026,3 +2026,8 @@ ambiances suggérées (ex. ambient + forêt, hip-hop + visualiseurs qui vont bie
   - « Retour » hors de l'accueil (lecture, recherche, navigateur sans page précédente) ramène à l'accueil au lieu de
     quitter l'appli ; le cast continue.
   APK remplacé sur le Drive. Pas vérifié sur appareil.
+- « Même problème » (Guillaume) : la fenêtre descendait encore en glissant sur les puces de radios. Cause vue dans
+  le code de Material 3 (1.3.2) : en plus du défilement imbriqué, toute la surface de `ModalBottomSheet` a son propre
+  `draggable` ; un glissement que la liste n'a pas pris le tirait. Désormais un `pointerInput` sur la liste prend pour
+  lui tout mouvement au-delà du seuil de glissement (après la liste et les rangées), sauf le geste vers le bas commencé
+  page tout en haut ; les simples touchers ne sont pas pris (puces cliquables). APK remplacé. Pas vérifié sur appareil.

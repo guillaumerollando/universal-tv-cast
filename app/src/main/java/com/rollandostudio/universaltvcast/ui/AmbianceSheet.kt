@@ -162,6 +162,24 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
                     awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
                     keep.atTop = !list.canScrollBackward
                 }
+            }.pointerInput(keep) {
+                // Toute la surface de la fenêtre se laisse aussi tirer au doigt (en plus du défilement) : un glissement
+                // que la liste ou une rangée n'a pas pris (puces de radios, cartes d'ambiance) la faisait descendre.
+                // On prend pour nous chaque mouvement, après la liste et les rangées (elles l'ont déjà vu), sauf le
+                // geste vers le bas commencé page tout en haut.
+                // Un simple toucher (sous le seuil de glissement) n'est pas pris : les puces restent cliquables.
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    var dragging = false
+                    do {
+                        val e = awaitPointerEvent()
+                        e.changes.forEach { ch ->
+                            if (!dragging && (ch.position - down.position).getDistance() > viewConfiguration.touchSlop) dragging = true
+                            val dy = ch.position.y - ch.previousPosition.y
+                            if (dragging && ch.pressed && !(keep.atTop && dy > 0f)) ch.consume()
+                        }
+                    } while (e.changes.any { it.pressed })
+                }
             }.nestedScroll(keep), state = list, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {

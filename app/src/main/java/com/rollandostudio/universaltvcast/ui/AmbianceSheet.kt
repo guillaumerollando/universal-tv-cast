@@ -487,7 +487,7 @@ private fun VizPicker(set: List<Visualizer.Style>, needMusic: Boolean) {
                 leadingIcon = if (on) ({ Icon(Icons.Rounded.Check, null, Modifier.size(16.dp)) }) else null)
         }
     }
-    Text(stringResource(last.label) + " : " + stringResource(last.desc), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+    Text(stringResource(last.label) + " · " + stringResource(last.desc), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.tertiaryContainer.copy(alpha = 0.5f)).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Rounded.BatteryAlert, null, tint = c.tertiary, modifier = Modifier.size(22.dp))

@@ -2031,3 +2031,8 @@ ambiances suggérées (ex. ambient + forêt, hip-hop + visualiseurs qui vont bie
   `draggable` ; un glissement que la liste n'a pas pris le tirait. Désormais un `pointerInput` sur la liste prend pour
   lui tout mouvement au-delà du seuil de glissement (après la liste et les rangées), sauf le geste vers le bas commencé
   page tout en haut ; les simples touchers ne sont pas pris (puces cliquables). APK remplacé. Pas vérifié sur appareil.
+- Vérifié sur émulateur (tiiz-recent, autres sessions prévenues, éteint après) : appui prolongé sur une puce (radios,
+  visualiseurs) ou une carte d'idée puis glissement vers le haut ou le bas en milieu de page → la page défile, la
+  fenêtre ne bouge pas ; les touchers sur les puces marchent ; geste vers le bas commencé page tout en haut → la
+  fenêtre descend et se ferme (voulu) ; « Retour » depuis le navigateur → accueil. Description du visualiseur :
+  « Barres · Très vif : … » (plus de double deux-points).

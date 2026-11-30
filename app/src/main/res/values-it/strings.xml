@@ -273,7 +273,7 @@
     <string name="help_tv_title">La mia TV non compare</string>
     <string name="help_tv_body">Accendi la TV e usa la stessa rete Wi-Fi del telefono (non una rete ospite). Disattiva la VPN. Ancora niente? Aggiungila tramite indirizzo IP (Scegli una TV → Aggiungi tramite IP).</string>
     <string name="help_freeze_title">Il video si blocca quando vado avanti</string>
-    <string name="help_freeze_body">Android ha sospeso l’app che fornisce il video: consentile di funzionare in background (stato qui sotto). Con un torrent, la parte scelta deve anche essere scaricata: attendi qualche secondo.</string>
+    <string name="help_freeze_body">Android ha sospeso l’app che fornisce il video: consentile di funzionare in background (stato qui sotto).</string>
     <string name="help_format_title">«File non supportato» sulla TV</string>
     <string name="help_format_body">La TV non legge questo formato: spesso HEVC/x265 (quello di molti video girati col telefono), audio DTS o MKV sulle TV più vecchie. Prova un’altra fonte o qualità; per i tuoi video, registra in modalità «H.264» o «Più compatibile».</string>
     <string name="help_subs_title">Niente sottotitoli</string>

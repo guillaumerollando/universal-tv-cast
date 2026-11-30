@@ -274,7 +274,7 @@
     <string name="help_tv_title">My TV doesn’t show up</string>
     <string name="help_tv_body">Turn the TV on and use the same Wi-Fi as the phone (not a guest network). Turn off any VPN. Still nothing? Add it by its IP address (Choose a TV → Add a TV by IP address).</string>
     <string name="help_freeze_title">The video freezes when I skip ahead</string>
-    <string name="help_freeze_body">The app serving the video was put to sleep by Android: let it run in the background (status below). With a torrent, the part you jump to must also be downloaded first: give it a few seconds.</string>
+    <string name="help_freeze_body">The app serving the video was put to sleep by Android: let it run in the background (status below).</string>
     <string name="help_format_title">“File not supported” on the TV</string>
     <string name="help_format_body">The TV can’t read this format: often HEVC/x265 (the format of many phone videos), DTS sound or MKV on older TVs. Try another source or quality; for phone videos, film in “H.264” or “Most compatible” mode.</string>
     <string name="help_subs_title">No subtitles</string>

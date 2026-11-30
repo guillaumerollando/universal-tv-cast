@@ -50,6 +50,15 @@ commencer » ont été retirés (« Ne plus proposer ») pour ne montrer aucune 
 
 ## Encore à faire avant la publication
 
-- Registre des fiches : cs, ro, ru, uk vouvoient (registre poli des fiches de ces pays) alors que l'appli tutoie ;
-  pl tutoie. À changer si on veut coller à l'appli.
-- Créer `pack_soutien` dans la Console, mettre à jour la page de confidentialité, envoyer l'AAB.
+Fait le 2026-11-30 : fiches cs, ro, ru, uk au tutoiement (comme l'appli) ; capture 5 refaite (nouvelle fenêtre
+Ambiance) ; pages légales écrites (`~/Dev/site/universal-tv-cast/`, à mettre en ligne) ; clé d'envoi créée
+(`~/Dev/Infra/projets/universal-tv-cast.md`) ; mot « torrent » retiré de l'interface (examen Google).
+
+- **AAB à envoyer** : `source ~/Dev/Utils/keystore/universal-tv-cast-upload.env && ./gradlew :app:bundlePlayRelease`
+  → `app/build/outputs/bundle/playRelease/app-play-release.aab` (signé par la clé d'envoi ; activer Play App Signing).
+- **Pages légales** (une fois le site poussé) : https://guillaumerollando.github.io/universal-tv-cast/confidentialite
+  (et `/privacy`, `/conditions`, `/terms`) ; l'URL de confidentialité va dans la Console.
+- **Guillaume** : profil de paiement (IBAN), créer l'appli dans la Console (compte Organisation : pas de test fermé),
+  créer `pack_soutien` (2,99 €), remplir les formulaires ci-dessus, envoyer l'AAB en production.
+- Interface : certaines chaînes cs / ro / ru / uk vouvoient encore (ex. `amb_failed`) alors que d'autres tutoient ;
+  à harmoniser un jour (relevé le 2026-11-30).

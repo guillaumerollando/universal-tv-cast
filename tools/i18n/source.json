@@ -149,8 +149,8 @@
    "fr": "La vidéo se fige quand j’avance"
   },
   "help_freeze_body": {
-   "en": "The app serving the video was put to sleep by Android: let it run in the background (status below). With a torrent, the part you jump to must also be downloaded first: give it a few seconds.",
-   "fr": "L’appli qui sert la vidéo a été mise en veille par Android : autorise-la à tourner en arrière-plan (état ci-dessous). Avec un torrent, le passage demandé doit aussi être téléchargé : patiente quelques secondes."
+   "en": "The app serving the video was put to sleep by Android: let it run in the background (status below).",
+   "fr": "L’appli qui sert la vidéo a été mise en veille par Android : autorise-la à tourner en arrière-plan (état ci-dessous)."
   },
   "help_format_title": {
    "en": "“File not supported” on the TV",

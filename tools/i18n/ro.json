@@ -37,7 +37,7 @@
   "help_tv_title": "Televizorul meu nu apare",
   "help_tv_body": "Pornește televizorul și folosește aceeași rețea Wi-Fi ca telefonul (nu o rețea pentru oaspeți). Dezactivează orice VPN. Tot nimic? Adaugă-l după adresa IP (Alege un TV → Adaugă un TV după adresa IP).",
   "help_freeze_title": "Videoclipul îngheață când derulez înainte",
-  "help_freeze_body": "Aplicația care furnizează videoclipul a fost pusă în repaus de Android: las-o să ruleze în fundal (starea mai jos). La un torrent, partea la care sari trebuie mai întâi descărcată: acordă-i câteva secunde.",
+  "help_freeze_body": "Aplicația care furnizează videoclipul a fost pusă în repaus de Android: las-o să ruleze în fundal (starea mai jos).",
   "help_format_title": "„Fișier neacceptat” pe TV",
   "help_format_body": "Televizorul nu poate citi acest format: de obicei HEVC/x265 (formatul multor videoclipuri de pe telefon), sunet DTS sau MKV pe televizoarele mai vechi. Încearcă altă sursă sau altă calitate; pentru videoclipurile de pe telefon, filmează în modul „H.264” sau „Cel mai compatibil”.",
   "help_subs_title": "Fără subtitrări",

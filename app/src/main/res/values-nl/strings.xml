@@ -273,7 +273,7 @@
     <string name="help_tv_title">Mijn tv verschijnt niet</string>
     <string name="help_tv_body">Zet de tv aan en gebruik hetzelfde wifi als de telefoon (geen gastnetwerk). Zet een eventuele vpn uit. Nog steeds niets? Voeg hem toe via zijn IP-adres (Kies een tv → Tv toevoegen via IP-adres).</string>
     <string name="help_freeze_title">De video bevriest bij doorspoelen</string>
-    <string name="help_freeze_body">Android heeft de app die de video levert gepauzeerd: laat hem op de achtergrond draaien (status hieronder). Bij een torrent moet het gekozen stuk ook eerst gedownload worden: geef het een paar seconden.</string>
+    <string name="help_freeze_body">Android heeft de app die de video levert gepauzeerd: laat hem op de achtergrond draaien (status hieronder).</string>
     <string name="help_format_title">‘Bestand niet ondersteund’ op de tv</string>
     <string name="help_format_body">De tv kan dit formaat niet lezen: vaak HEVC/x265 (het formaat van veel telefoonvideo’s), DTS-geluid of MKV op oudere tv’s. Probeer een andere bron of kwaliteit; film je eigen video’s in ‘H.264’ of ‘Meest compatibel’.</string>
     <string name="help_subs_title">Geen ondertiteling</string>

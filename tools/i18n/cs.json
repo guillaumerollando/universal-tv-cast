@@ -37,7 +37,7 @@
   "help_tv_title": "Moje televize se nezobrazuje",
   "help_tv_body": "Zapni televizi a připoj ji ke stejné Wi-Fi jako telefon (ne k síti pro hosty). Vypni VPN. Pořád nic? Přidej ji podle IP adresy (Vybrat TV → Přidat TV podle IP adresy).",
   "help_freeze_title": "Video zamrzne, když přeskočím dál",
-  "help_freeze_body": "Aplikaci, která video poskytuje, uspal Android: nech ji běžet na pozadí (stav níže). U torrentu se navíc musí část, na kterou skočíš, nejdřív stáhnout: dej tomu pár sekund.",
+  "help_freeze_body": "Aplikaci, která video poskytuje, uspal Android: nech ji běžet na pozadí (stav níže).",
   "help_format_title": "„Soubor není podporován“ na televizi",
   "help_format_body": "Televize neumí přečíst tento formát: často jde o HEVC/x265 (formát mnoha videí z telefonu), zvuk DTS nebo MKV na starších televizích. Zkus jiný zdroj nebo kvalitu; videa v telefonu natáčej v režimu „H.264“ nebo „Nejkompatibilnější“.",
   "help_subs_title": "Žádné titulky",

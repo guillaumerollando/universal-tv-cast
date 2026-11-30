@@ -38,7 +38,7 @@
     <string name="help_tv_title">TV\'m görünmüyor</string>
     <string name="help_tv_body">TV\'yi açın ve telefonla aynı Wi-Fi ağını kullanın (misafir ağı değil). Varsa VPN\'i kapatın. Hâlâ görünmüyor mu? IP adresiyle ekleyin (TV seç → IP adresiyle TV ekle).</string>
     <string name="help_freeze_title">İleri sarınca video donuyor</string>
-    <string name="help_freeze_body">Videoyu sunan uygulama Android tarafından uyku moduna alındı: arka planda çalışmasına izin verin (durum aşağıda). Torrent kullanıyorsanız atladığınız kısmın önce inmesi de gerekir: birkaç saniye bekleyin.</string>
+    <string name="help_freeze_body">Videoyu sunan uygulama Android tarafından uyku moduna alındı: arka planda çalışmasına izin verin (durum aşağıda).</string>
     <string name="help_format_title">TV\'de “Dosya desteklenmiyor”</string>
     <string name="help_format_body">TV bu formatı okuyamıyor: çoğunlukla HEVC/x265 (birçok telefon videosunun formatı), DTS ses ya da eski TV\'lerde MKV. Başka bir kaynak veya kalite deneyin; telefon videoları için “H.264” veya “En uyumlu” modunda çekin.</string>
     <string name="help_subs_title">Altyazı yok</string>

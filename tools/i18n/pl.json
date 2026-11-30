@@ -37,7 +37,7 @@
   "help_tv_title": "Mój telewizor się nie pojawia",
   "help_tv_body": "Włącz telewizor i podłącz go do tej samej sieci Wi-Fi co telefon (nie do sieci gościa). Wyłącz VPN. Nadal nic? Dodaj go przez adres IP (Wybierz TV → Dodaj TV przez adres IP).",
   "help_freeze_title": "Wideo zawiesza się przy przewijaniu",
-  "help_freeze_body": "Android uśpił aplikację, która udostępnia wideo: pozwól jej działać w tle (stan poniżej). W przypadku torrenta fragment, do którego skaczesz, musi się najpierw pobrać: daj mu kilka sekund.",
+  "help_freeze_body": "Android uśpił aplikację, która udostępnia wideo: pozwól jej działać w tle (stan poniżej).",
   "help_format_title": "„Plik nieobsługiwany” na telewizorze",
   "help_format_body": "Telewizor nie potrafi odczytać tego formatu: często to HEVC/x265 (format wielu filmów z telefonu), dźwięk DTS lub MKV na starszych telewizorach. Spróbuj innego źródła lub jakości; filmy telefonem nagrywaj w trybie „H.264” lub „Najbardziej zgodny”.",
   "help_subs_title": "Brak napisów",

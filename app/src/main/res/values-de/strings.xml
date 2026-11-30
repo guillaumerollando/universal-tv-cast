@@ -273,7 +273,7 @@
     <string name="help_tv_title">Mein Fernseher erscheint nicht</string>
     <string name="help_tv_body">Schalte den Fernseher ein und nutze dasselbe WLAN wie das Handy (kein Gastnetz). Schalte ein VPN aus. Immer noch nichts? Füge ihn per IP-Adresse hinzu (Fernseher wählen → Per IP-Adresse hinzufügen).</string>
     <string name="help_freeze_title">Das Video friert beim Vorspulen ein</string>
-    <string name="help_freeze_body">Android hat die App pausiert, die das Video liefert: erlaube ihr, im Hintergrund zu laufen (Status unten). Bei Torrents muss die gewählte Stelle erst geladen werden: ein paar Sekunden Geduld.</string>
+    <string name="help_freeze_body">Android hat die App pausiert, die das Video liefert: erlaube ihr, im Hintergrund zu laufen (Status unten).</string>
     <string name="help_format_title">„Datei nicht unterstützt“ am Fernseher</string>
     <string name="help_format_body">Der Fernseher kann dieses Format nicht lesen: oft HEVC/x265 (das Format vieler Handyvideos), DTS-Ton oder MKV bei älteren Geräten. Probier eine andere Quelle oder Qualität; filme eigene Videos im Modus „H.264“ oder „Am kompatibelsten“.</string>
     <string name="help_subs_title">Keine Untertitel</string>

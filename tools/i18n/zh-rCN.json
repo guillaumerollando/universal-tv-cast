@@ -37,7 +37,7 @@
   "help_tv_title": "找不到我的电视",
   "help_tv_body": "打开电视，并使用与手机相同的 Wi-Fi（不要用访客网络）。关闭 VPN。仍然不行？通过 IP 地址添加（选择电视 → 通过 IP 地址添加电视）。",
   "help_freeze_title": "快进时视频卡住",
-  "help_freeze_body": "提供视频的应用被 Android 休眠了：请允许它在后台运行（状态见下方）。如果是种子视频，跳转到的部分也需要先下载：请稍等几秒。",
+  "help_freeze_body": "提供视频的应用被 Android 休眠了：请允许它在后台运行（状态见下方）。",
   "help_format_title": "电视提示“不支持此文件”",
   "help_format_body": "电视无法播放此格式：常见原因是 HEVC/x265（很多手机拍摄视频的格式）、DTS 音频，或旧电视上的 MKV。请尝试其他来源或画质；手机拍摄时可选择“H.264”或“兼容性最佳”模式。",
   "help_subs_title": "没有字幕",

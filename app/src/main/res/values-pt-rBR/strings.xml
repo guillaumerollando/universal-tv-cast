@@ -273,7 +273,7 @@
     <string name="help_tv_title">Minha TV não aparece</string>
     <string name="help_tv_body">Ligue a TV e use o mesmo Wi-Fi do celular (não uma rede de convidados). Desligue a VPN. Ainda nada? Adicione pelo endereço IP (Escolher uma TV → Adicionar TV pelo endereço IP).</string>
     <string name="help_freeze_title">O vídeo trava quando avanço</string>
-    <string name="help_freeze_body">O Android suspendeu o app que fornece o vídeo: deixe-o rodar em segundo plano (status abaixo). Com torrent, o trecho escolhido também precisa ser baixado: aguarde alguns segundos.</string>
+    <string name="help_freeze_body">O Android suspendeu o app que fornece o vídeo: deixe-o rodar em segundo plano (status abaixo).</string>
     <string name="help_format_title">“Arquivo não suportado” na TV</string>
     <string name="help_format_body">A TV não lê este formato: geralmente HEVC/x265 (o formato de muitos vídeos gravados no celular), som DTS ou MKV em TVs antigas. Tente outra fonte ou qualidade; para seus vídeos, grave no modo “H.264” ou “Mais compatível”.</string>
     <string name="help_subs_title">Sem legendas</string>

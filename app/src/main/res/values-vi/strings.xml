@@ -38,7 +38,7 @@
     <string name="help_tv_title">TV của tôi không xuất hiện</string>
     <string name="help_tv_body">Bật TV và dùng cùng mạng Wi-Fi với điện thoại (không phải mạng khách). Tắt VPN nếu có. Vẫn không thấy? Thêm TV bằng địa chỉ IP (Chọn TV → Thêm TV bằng địa chỉ IP).</string>
     <string name="help_freeze_title">Video bị đứng khi tôi tua tới</string>
-    <string name="help_freeze_body">Ứng dụng cung cấp video đã bị Android cho ngủ: hãy cho phép ứng dụng chạy nền (trạng thái bên dưới). Với torrent, đoạn bạn tua tới cũng cần được tải về trước: chờ vài giây nhé.</string>
+    <string name="help_freeze_body">Ứng dụng cung cấp video đã bị Android cho ngủ: hãy cho phép ứng dụng chạy nền (trạng thái bên dưới).</string>
     <string name="help_format_title">“Tệp không được hỗ trợ” trên TV</string>
     <string name="help_format_body">TV không đọc được định dạng này: thường là HEVC/x265 (định dạng của nhiều video quay bằng điện thoại), âm thanh DTS hoặc MKV trên TV đời cũ. Hãy thử nguồn hoặc chất lượng khác; với video quay bằng điện thoại, hãy quay ở chế độ “H.264” hoặc “Tương thích nhất”.</string>
     <string name="help_subs_title">Không có phụ đề</string>

@@ -40,13 +40,25 @@ android {
         )
     }
 
+    // Clé d'envoi Google Play (hors du dépôt : ~/Dev/Utils/keystore/universal-tv-cast-upload.{jks,env}) : prise si
+    // l'environnement la donne (`source …/universal-tv-cast-upload.env`), sauf pour les versions de test du téléphone
+    // de Guillaume (-PtestUnlock), qui restent sur la clé de debug pour s'installer par-dessus les précédentes.
+    val upload = System.getenv("UTC_UPLOAD_STORE_FILE")?.takeIf { project.findProperty("testUnlock") != "true" }
+    signingConfigs {
+        if (upload != null) create("upload") {
+            storeFile = file(upload)
+            storePassword = System.getenv("UTC_UPLOAD_STORE_PASSWORD")
+            keyAlias = System.getenv("UTC_UPLOAD_KEY_ALIAS")
+            keyPassword = System.getenv("UTC_UPLOAD_KEY_PASSWORD")
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Signature de debug en attendant la clé du studio (appli de test perso).
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (upload != null) "upload" else "debug")
         }
     }
     // Deux versions tirées du même code :

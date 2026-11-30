@@ -2032,3 +2032,17 @@ ambiances suggérées (ex. ambient + forêt, hip-hop + visualiseurs qui vont bie
   - Description du visualiseur : « Barres · Très vif : … » (plus de double deux-points).
   - APK de test : un seul fichier sur le Drive, `Projets/Universal TV Cast/UniversalTVCast.apk`, remplacé à chaque version.
 - Guillaume, après essai : « c'est beaucoup mieux franchement ». Tout poussé sur main avec son accord.
+
+## 2026-11-30 (fin d'après-midi) — Préparation de la publication
+**Fait** (commité ; site légal commité dans `~/Dev/site`, pas encore poussé)
+- Clé d'envoi Google Play créée (`~/Dev/Utils/keystore/universal-tv-cast-upload.{jks,env}`, fiche
+  `~/Dev/Infra/projets/universal-tv-cast.md` avec les empreintes) ; `build.gradle.kts` signe la version Play avec elle
+  quand l'environnement la donne (les versions de test restent sur la clé de debug). AAB construit et signé (vérifié).
+- Politique de confidentialité et conditions FR + EN (`~/Dev/site/universal-tv-cast/`), d'après le code : rien vers
+  l'éditeur, services publics listés, sauvegarde Android, navigateur, Google Cast, pack soutien ; conditions : aucun
+  contenu fourni, code libre GPL v3 (pas d'interdiction de copier), pack soutien et rétractation.
+- Fiches store cs / ro / ru / uk passées au tutoiement ; capture 5 (fenêtre Ambiance) refaite en fr et en, sur la
+  version du jour (vérifiée sur l'émulateur avant capture).
+- « torrent » retiré du texte d'aide `help_freeze_body` (23 langues), par prudence pour l'examen Google.
+**Pas fait** : pousser le site (accord de Guillaume) ; actions Console (Guillaume) ; harmoniser le registre de
+quelques chaînes cs / ro / ru / uk de l'interface.

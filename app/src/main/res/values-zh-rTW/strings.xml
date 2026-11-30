@@ -38,7 +38,7 @@
     <string name="help_tv_title">找不到我的電視</string>
     <string name="help_tv_body">請開啟電視，並使用與手機相同的 Wi-Fi（不要用訪客網路）。關閉 VPN。還是不行？用 IP 位址新增（選擇電視 → 用 IP 位址新增電視）。</string>
     <string name="help_freeze_title">快轉時影片卡住</string>
-    <string name="help_freeze_body">提供影片的應用程式被 Android 休眠了：請允許它在背景執行（狀態見下方）。如果是種子影片，跳轉到的片段也需要先下載：請稍等幾秒。</string>
+    <string name="help_freeze_body">提供影片的應用程式被 Android 休眠了：請允許它在背景執行（狀態見下方）。</string>
     <string name="help_format_title">電視顯示「不支援此檔案」</string>
     <string name="help_format_body">電視無法播放此格式：常見原因是 HEVC/x265（許多手機拍攝影片的格式）、DTS 音訊，或舊電視上的 MKV。請試試其他來源或畫質；用手機拍攝時可選擇「H.264」或「最相容」模式。</string>
     <string name="help_subs_title">沒有字幕</string>

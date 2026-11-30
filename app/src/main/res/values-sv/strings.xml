@@ -38,7 +38,7 @@
     <string name="help_tv_title">Min tv syns inte</string>
     <string name="help_tv_body">Slå på tv:n och använd samma Wi-Fi som telefonen (inte ett gästnätverk). Stäng av eventuell VPN. Fortfarande inget? Lägg till den med IP-adressen (Välj en tv → Lägg till en tv med IP-adress).</string>
     <string name="help_freeze_title">Videon fryser när jag spolar framåt</string>
-    <string name="help_freeze_body">Appen som levererar videon har försatts i viloläge av Android: låt den köras i bakgrunden (status nedan). Med en torrent måste delen du hoppar till också laddas ner först: ge det några sekunder.</string>
+    <string name="help_freeze_body">Appen som levererar videon har försatts i viloläge av Android: låt den köras i bakgrunden (status nedan).</string>
     <string name="help_format_title">”Filen stöds inte” på tv:n</string>
     <string name="help_format_body">Tv:n kan inte läsa det här formatet: ofta HEVC/x265 (formatet för många mobilvideor), DTS-ljud eller MKV på äldre tv-apparater. Prova en annan källa eller kvalitet; för mobilvideor, filma i läget ”H.264” eller ”Mest kompatibel”.</string>
     <string name="help_subs_title">Inga undertexter</string>

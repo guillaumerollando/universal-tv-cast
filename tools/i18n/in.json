@@ -37,7 +37,7 @@
   "help_tv_title": "TV saya tidak muncul",
   "help_tv_body": "Nyalakan TV dan gunakan Wi-Fi yang sama dengan ponsel (bukan jaringan tamu). Matikan VPN jika ada. Masih belum muncul? Tambahkan lewat alamat IP-nya (Pilih TV → Tambahkan TV lewat alamat IP).",
   "help_freeze_title": "Video macet saat saya melompat ke depan",
-  "help_freeze_body": "Aplikasi yang menyajikan video ditidurkan oleh Android: izinkan aplikasi itu berjalan di latar belakang (status di bawah). Untuk torrent, bagian yang Anda tuju juga harus diunduh dulu: tunggu beberapa detik.",
+  "help_freeze_body": "Aplikasi yang menyajikan video ditidurkan oleh Android: izinkan aplikasi itu berjalan di latar belakang (status di bawah).",
   "help_format_title": "“File tidak didukung” di TV",
   "help_format_body": "TV tidak bisa membaca format ini: sering kali HEVC/x265 (format banyak video ponsel), audio DTS, atau MKV di TV lama. Coba sumber atau kualitas lain; untuk video ponsel, rekam dalam mode “H.264” atau “Paling kompatibel”.",
   "help_subs_title": "Tidak ada subtitle",

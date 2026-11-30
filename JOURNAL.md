@@ -1956,3 +1956,61 @@ restent dans `docs/design/` pour mémoire. Gardé : tuile claire du widget pour 
   « on rattrape le direct », reste connecté, vidéo lisible (2 erreurs au saut seulement).
 - Cercle : cœur adouci (battement lissé). Deux nouveaux visualiseurs : **Tunnel** (anneaux hexagonaux qui foncent vers
   soi, plus vite sur les basses) et **Mandala** (rosace à 8 branches qui s'ouvre avec la musique, pétales interpolés).
+
+## 2026-11-29 — Visualiseurs : tri, Vitrail à faisceaux, début du choix multiple
+**Fait** (poussé sur main, installé sur le téléphone)
+- Tri de Guillaume : 10 visualiseurs retirés (ville en pixels, néons, hi-fi, aurore, lucioles, nuages, pompons, feu de
+  camp, slimes, slime qui dégouline). Méduses vues de plus loin, flammes magiques sans traits et aux couleurs qui changent.
+- « Changer de visualiseur : Jamais / 30 s / 1 min… » ; corrigé : une durée changée en cours d'ambiance est prise en compte.
+- Nouveau Vitrail (f78d45e) : rosace plus petite qui projette de grands faisceaux colorés dans une pièce brumeuse,
+  plus forts sur les basses, qui éclatent au battement, avec des poussières qui scintillent. Vérifié sur émulateur.
+- Essais refusés : peintures qui se mélangent (coulée, papier marbré, aquarelle) ; fractales. Scripts gardés dans
+  `tools/visualiseurs-essais/`.
+- Place : les 24 visualiseurs pèsent moins de 0,1 Mo (APK release 7,02 → 7,11 Mo) ; pas besoin de trier pour la place.
+
+**En cours (terminé le 2026-11-30, voir plus bas)** (modifs dans `cast/Visualizer.kt` et `cast/Ambiance.kt`)
+Demande de Guillaume : une interface plus simple pour les visualiseurs, en choisir plusieurs qui s'alternent, et des
+ambiances suggérées (ex. ambient + forêt, hip-hop + visualiseurs qui vont bien) pour montrer ce qui est possible.
+- Fait : `Visualizer` prend une liste `playlist` (un seul style : fixe ; plusieurs : à tour de rôle toutes les
+  `autoMs`), `current`, `next()` ; `Style.AUTO` supprimé ; constructeur avec une source de son `(Long) -> Frame?`
+  (pour des aperçus avec un faux son). `Ambiance` : `vizSet` / `setVizSet` / `toggleViz` (réglage `viz_set` ; l'ancien
+  `viz` = AUTO devient « tous »), les favoris gardent leurs visualiseurs (`v`), « Suivant » avance dans la liste.
+- Reste :
+  1. `ui/AmbianceSheet.kt` utilise encore `vizStyle` / `setVizStyle` / `lastFixedViz` / `Style.AUTO` (lignes ~180-300) :
+     le remplacer par une grille de tuiles avec aperçu animé en direct (un `Visualizer` par tuile, faux son au tempo
+     commun, `Canvas` Compose mis à l'échelle de 1920 × 1080 ; seulement les rangées visibles, une rangée par item du
+     LazyColumn), case cochée pour chaque visualiseur, boutons « Tous » / « Aucun ». Durée « Changer toutes les… »
+     seulement quand plusieurs sont cochés (plus de « Jamais »).
+  2. Ambiances suggérées en haut de la fenêtre : cartes d'un toucher (thème + style de musique + visualiseurs), ex.
+     Forêt + Ambient, Villes + Jazz, Montagnes + Classique, Soirée hip-hop (Synthwave, Disco, Memphis, Barres),
+     Lounge rétro (Groovy, Lampe à lave, Mer japonaise), Lo-fi (Papiers découpés, Mer japonaise, Lampe à lave, Méduses),
+     Électro (Tunnel, Kaléidoscope, Flammes magiques, Lumières dansantes, Nébuleuse). Sans le pack : elles règlent
+     sans lancer.
+  3. Textes dans les 23 langues (`tools/strings.py`, `tools/i18n/*.json`) ; retirer `viz_auto` / `viz_auto_desc`.
+  4. Vérifier sur émulateur (fausse télé : `tools/test-tele/faketv.py` ; musique de démo à pousser dans
+     `files/test/` de l'appli), pousser, installer avec `-PtestUnlock=true`.
+
+## 2026-11-30 — Radios qui répondent toujours, fenêtre Ambiance refaite, choix multiple des visualiseurs
+**Fait** (commité, pas poussé ; APK sur le Drive `Projets/Universal TV Cast/`)
+- Retour de Guillaume : « la radio électro ne répond pas ». Depuis le PC, les radios électro de l'annuaire répondaient
+  toutes ; causes possibles sur le téléphone : serveur de l'annuaire en panne (« all » en tire un au hasard), radio qui
+  répond « 200 » sans son, attente de 20 s par radio muette. Désormais :
+  - chaque style a 2 ou 3 radios sûres choisies à la main (Radio France : FIP Electro, FIP Jazz, FIP Hip-Hop, Mouv',
+    France Musique ; SomaFM : Groove Salad, Drone Zone, Beat Blender…), MP3 128 kb/s en https, vérifiées le 30/11,
+    essayées en premier et toujours là si l'annuaire ne répond pas (`Ambiance.Mood.safe`) ;
+  - l'annuaire essaie plusieurs serveurs (all, de1, de2, fi1) et garde ses réponses 6 h ;
+  - `Radio.openFirst` : trois radios essayées à la fois, gardée la première qui envoie vraiment du MP3/AAC ;
+  - aperçu « ▶ Écouter le style » : même choix, et si le téléphone n'arrive pas à la lire, il passe à la suivante.
+- Fenêtre Ambiance refaite, même allure partout : 4 cartes (pastille d'icône à la couleur de l'ambiance + titre) :
+  Mes ambiances (cartes en dégradé, comme l'accueil) + « Idées à essayer » (Forêts + Ambient, Villes + Jazz,
+  Montagnes + Classique, Lacs + Piano, Espace + Lounge, Visualiseur + Hip-hop / Lo-fi / Électro avec leurs
+  visualiseurs) ; Photos (et les visualiseurs) ; Musique ; Affichage (heure + durée). « Garder cette ambiance » est
+  passé sous « Lancer sur la télé ».
+- Durée : seulement le curseur (10 s à 1 h) qui était dans « Autre… », directement dans la fenêtre (demande de Guillaume).
+- Visualiseurs : en cocher un (fixe) ou plusieurs (à tour de rôle), « Tous » / « Un seul » ; la durée n'apparaît que
+  quand plusieurs sont cochés. « Tour à tour » et « Jamais » retirés. 5 textes nouveaux dans les 23 langues.
+
+**Pas fait / pas vérifié**
+- Pas d'essai sur émulateur ni sur le téléphone (pas d'émulateur sans accord) : compilation et APK seulement.
+  À regarder : l'allure de la fenêtre, et l'aperçu radio électro sur le Xiaomi.
+- Aperçus animés des visualiseurs dans la fenêtre (idée d'hier) : pas faits, la liste reste en puces.

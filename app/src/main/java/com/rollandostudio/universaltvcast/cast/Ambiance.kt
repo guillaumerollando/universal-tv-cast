@@ -51,21 +51,28 @@ object Ambiance {
         VISUALIZER(null, R.string.amb_theme_visualizer),
     }
 
-    /** Style de musique (étiquettes de l'annuaire de radios), ou pas de musique. */
-    enum class Mood(val tags: List<String>, @param:StringRes val label: Int) {
+    /**
+     * Style de musique (étiquettes de l'annuaire de radios), ou pas de musique. [safe] : des radios sûres (Radio France,
+     * SomaFM : sans pub, MP3 en https, stables depuis des années), essayées en premier et toujours là si l'annuaire de
+     * radios ne répond pas : un style a toujours de la musique.
+     */
+    enum class Mood(val tags: List<String>, @param:StringRes val label: Int, val safe: List<Radio.Station> = emptyList()) {
         NONE(emptyList(), R.string.amb_mood_none),
-        LOUNGE(listOf("chillout", "lounge"), R.string.amb_mood_lounge),
-        JAZZ(listOf("smooth jazz", "jazz"), R.string.amb_mood_jazz),
-        CLASSICAL(listOf("classical"), R.string.amb_mood_classical),
-        LOFI(listOf("lofi", "lo-fi"), R.string.amb_mood_lofi),
-        AMBIENT(listOf("ambient"), R.string.amb_mood_ambient),
-        PIANO(listOf("piano"), R.string.amb_mood_piano),
-        HIPHOP(listOf("hiphop", "hip-hop", "rap"), R.string.amb_mood_hiphop),
-        ELECTRO(listOf("electronic", "electro"), R.string.amb_mood_electro),
+        LOUNGE(listOf("chillout", "lounge"), R.string.amb_mood_lounge, listOf(soma("Groove Salad", "groovesalad"), soma("Illinois Street Lounge", "illstreet"))),
+        JAZZ(listOf("smooth jazz", "jazz"), R.string.amb_mood_jazz, listOf(rf("FIP Jazz", "fipjazz"), soma("Sonic Universe", "sonicuniverse"))),
+        CLASSICAL(listOf("classical"), R.string.amb_mood_classical, listOf(rf("France Musique Classique Plus", "francemusiqueclassiqueplus"), rf("France Musique Baroque", "francemusiquebaroque"))),
+        LOFI(listOf("lofi", "lo-fi"), R.string.amb_mood_lofi, listOf(soma("Fluid", "fluid"), soma("Groove Salad", "groovesalad"))),
+        AMBIENT(listOf("ambient"), R.string.amb_mood_ambient, listOf(soma("Drone Zone", "dronezone"), soma("Deep Space One", "deepspaceone"))),
+        PIANO(listOf("piano"), R.string.amb_mood_piano, listOf(rf("France Musique Piano Zen", "francemusiquepianozen"), rf("France Musique Easy Classique", "francemusiqueeasyclassique"))),
+        HIPHOP(listOf("hiphop", "hip-hop", "rap"), R.string.amb_mood_hiphop, listOf(rf("FIP Hip-Hop", "fiphiphop"), rf("Mouv'", "mouv"))),
+        ELECTRO(listOf("electronic", "electro"), R.string.amb_mood_electro, listOf(rf("FIP Electro", "fipelectro"), soma("Beat Blender", "beatblender"), soma("Space Station Soma", "spacestation"))),
         /** La radio choisie par l'utilisateur (« Mes radios »). */
         MY_RADIO(emptyList(), R.string.amb_mood_myradio),
         /** Les morceaux du téléphone (« Ma musique »). */
-        MY_MUSIC(emptyList(), R.string.amb_mood_mymusic),
+        MY_MUSIC(emptyList(), R.string.amb_mood_mymusic);
+
+        /** Les radios à essayer pour ce style, les sûres d'abord. */
+        fun stations(): List<Radio.Station> = Radio.stations(tags, safe)
     }
 
     /** Ce qui passe en ce moment (pour l'écran de lecture). */
@@ -87,17 +94,22 @@ object Ambiance {
     private val _preview = MutableStateFlow<Bitmap?>(null)
     val preview: StateFlow<Bitmap?> = _preview
 
-    // ---- Visualiseur : son style (enregistré), et celui qui tourne (pour en changer en direct).
-    private val _vizStyle = MutableStateFlow(Visualizer.Style.BARS)
-    val vizStyle: StateFlow<Visualizer.Style> = _vizStyle
+    // ---- Visualiseur : ceux choisis (enregistrés, dans l'ordre de la liste), et celui qui tourne (pour en changer en direct).
+    private val _vizSet = MutableStateFlow(listOf(Visualizer.Style.BARS))
+    /** Les visualiseurs choisis : un seul reste affiché, plusieurs passent à tour de rôle (durée choisie). */
+    val vizSet: StateFlow<List<Visualizer.Style>> = _vizSet
     @Volatile private var viz: Visualizer? = null
-    fun setVizStyle(v: Visualizer.Style) {
-        _vizStyle.value = v
-        prefs.edit().putString("viz", v.name).apply { if (v != Visualizer.Style.AUTO) putString("viz_fixed", v.name) }.apply()
-        viz?.style = v
+    fun setVizSet(v: Collection<Visualizer.Style>) {
+        val list = Visualizer.Style.entries.filter { it in v }.ifEmpty { listOf(Visualizer.Style.BARS) }
+        _vizSet.value = list
+        prefs.edit().putString("viz_set", list.joinToString(",") { it.name }).apply()
+        viz?.playlist = list
     }
-    /** Le dernier style choisi à la main (pour revenir de « Tour à tour » avec « Jamais »). */
-    fun lastFixedViz(): Visualizer.Style = runCatching { Visualizer.Style.valueOf(prefs.getString("viz_fixed", "BARS")!!) }.getOrDefault(Visualizer.Style.BARS)
+    /** Coche ou décoche un visualiseur (il en reste toujours un). */
+    fun toggleViz(v: Visualizer.Style) {
+        val cur = _vizSet.value
+        if (v in cur) { if (cur.size > 1) setVizSet(cur - v) } else setVizSet(cur + v)
+    }
 
     // ---- Mes radios : celle choisie, et les dernières ajoutées (pour en changer d'un toucher).
     private val _myRadio = MutableStateFlow<Radio.Station?>(null)
@@ -108,7 +120,9 @@ object Ambiance {
     /** Une ambiance gardée en favori : photos, musique (et la radio), heure, durée des photos, sous un nom. */
     data class Preset(val name: String, val theme: Theme, val mood: Mood, val radio: Radio.Station?, val clock: Boolean, val seconds: Int,
                       /** Identifiant stable (ordre des favoris), icône et couleur choisies (null : celles de l'Ambiance). */
-                      val id: String = java.lang.Long.toHexString(System.nanoTime()), val icon: String? = null, val color: Long? = null)
+                      val id: String = java.lang.Long.toHexString(System.nanoTime()), val icon: String? = null, val color: Long? = null,
+                      /** Les visualiseurs choisis (thème Visualiseur), null : ceux du moment. */
+                      val viz: List<Visualizer.Style>? = null)
     private val _presets = MutableStateFlow<List<Preset>>(emptyList())
     val presets: StateFlow<List<Preset>> = _presets
 
@@ -118,7 +132,7 @@ object Ambiance {
 
     fun savePreset(name: String) {
         val p = Preset(name.trim().ifEmpty { suggestedName() }.take(40), theme.value, mood.value, myRadio.value.takeIf { mood.value == Mood.MY_RADIO },
-            clock.value, seconds.value)
+            clock.value, seconds.value, viz = vizSet.value.takeIf { theme.value == Theme.VISUALIZER })
         _presets.value = (_presets.value.filter { it.name != p.name } + p).take(12)
         writePresets()
     }
@@ -134,6 +148,7 @@ object Ambiance {
     /** Remet les réglages de [p] (et lance l'ambiance si [start]). */
     fun applyPreset(p: Preset, start: Boolean) {
         setTheme(p.theme); setClock(p.clock); setSeconds(p.seconds)
+        p.viz?.let { setVizSet(it) }
         if (p.mood == Mood.MY_RADIO && p.radio != null) useRadio(p.radio) else setMood(p.mood)
         if (start) start()
     }
@@ -142,7 +157,8 @@ object Ambiance {
         val a = org.json.JSONArray()
         _presets.value.forEach { p ->
             a.put(org.json.JSONObject().put("n", p.name).put("t", p.theme.name).put("m", p.mood.name).put("c", p.clock).put("s", p.seconds)
-                .put("rn", p.radio?.name ?: "").put("ru", p.radio?.url ?: "").put("id", p.id).put("i", p.icon ?: "").put("col", p.color ?: 0L))
+                .put("rn", p.radio?.name ?: "").put("ru", p.radio?.url ?: "").put("id", p.id).put("i", p.icon ?: "").put("col", p.color ?: 0L)
+                .put("v", p.viz?.joinToString(",") { it.name } ?: ""))
         }
         prefs.edit().putString("presets", a.toString()).apply()
     }
@@ -183,7 +199,10 @@ object Ambiance {
         val p = prefs
         MyMusic.init(app)
         RadioPreview.init(app)
-        _vizStyle.value = runCatching { Visualizer.Style.valueOf(p.getString("viz", "BARS")!!) }.getOrDefault(Visualizer.Style.BARS)
+        // Liste des visualiseurs ; avant, un seul style (ou « Tour à tour » : tous).
+        _vizSet.value = p.getString("viz_set", null)?.split(",")?.mapNotNull { n -> Visualizer.Style.entries.firstOrNull { it.name == n } }?.ifEmpty { null }
+            ?: p.getString("viz", "BARS").let { old -> if (old == "AUTO") Visualizer.Style.entries.toList()
+                else listOf(Visualizer.Style.entries.firstOrNull { it.name == old } ?: Visualizer.Style.BARS) }
         runCatching {
             val a = org.json.JSONArray(p.getString("presets", "[]"))
             _presets.value = (0 until a.length()).mapNotNull { i ->
@@ -191,7 +210,8 @@ object Ambiance {
                 runCatching {
                     Preset(o.getString("n"), Theme.valueOf(o.getString("t")), Mood.valueOf(o.getString("m")),
                         o.optString("ru").takeIf { it.isNotEmpty() }?.let { Radio.Station(o.optString("rn"), it) }, o.optBoolean("c", true), o.optInt("s", 60),
-                        id = o.optString("id").ifEmpty { "p$i" }, icon = o.optString("i").ifEmpty { null }, color = o.optLong("col").takeIf { it != 0L })
+                        id = o.optString("id").ifEmpty { "p$i" }, icon = o.optString("i").ifEmpty { null }, color = o.optLong("col").takeIf { it != 0L },
+                        viz = o.optString("v").split(",").mapNotNull { n -> Visualizer.Style.entries.firstOrNull { it.name == n } }.ifEmpty { null })
                 }.getOrNull()
             }
         }
@@ -271,7 +291,7 @@ object Ambiance {
                 Mood.NONE -> null
                 Mood.MY_RADIO -> myRadio.value?.let { Radio.Feed.open(it) }
                 Mood.MY_MUSIC -> MyMusic.feed(app)
-                else -> Radio.stations(md.tags).asSequence().take(8).mapNotNull { Radio.Feed.open(it) }.firstOrNull()
+                else -> Radio.openFirst(md.stations().take(10))
             }
         }
         if (f != null) {
@@ -295,7 +315,7 @@ object Ambiance {
             val sp = Spectrum(f.streamType)
             st.spectrum = sp
             viz = Visualizer(sp).also {
-                it.style = vizStyle.value
+                it.playlist = vizSet.value
                 it.accent = com.rollandostudio.universaltvcast.data.Look.accentNow().argb.toInt()
                 it.autoMs = st.slideMs
                 st.visual = it
@@ -334,9 +354,9 @@ object Ambiance {
                     Thread.sleep(2000)
                     val candidates = when (md) {
                         Mood.MY_RADIO -> listOfNotNull(myRadio.value)
-                        else -> listOf(fd.station) + Radio.stations(md.tags).filter { it.url != fd.station.url }.take(8)
+                        else -> listOf(fd.station) + md.stations().filter { it.url != fd.station.url }.take(10)
                     }
-                    val next = candidates.asSequence().mapNotNull { Radio.Feed.open(it) }.firstOrNull { it.streamType == first.streamType }
+                    val next = Radio.openFirst(candidates) { it.streamType == first.streamType }
                     if (next == null) { if (++tries > 20) break; Thread.sleep(15_000); continue }
                     tries = 0
                     next.onTitle = fd.onTitle
@@ -378,9 +398,10 @@ object Ambiance {
     fun skip() {
         // Visualiseur : « suivant » passe au style suivant.
         if (current?.visual != null) {
-            val all = Visualizer.Style.entries.filter { it != Visualizer.Style.AUTO }
-            val cur = viz?.style ?: Visualizer.Style.BARS
-            setVizStyle(all[(all.indexOf(cur) + 1).mod(all.size)])
+            val v = viz ?: return
+            // Plusieurs choisis : le suivant de la liste ; un seul : on passe au style suivant (qui devient le choix).
+            if (v.playlist.size > 1) v.next()
+            else { val all = Visualizer.Style.entries; setVizSet(listOf(all[(all.indexOf(v.current) + 1).mod(all.size)])) }
             return
         }
         current?.let { st -> TvCast.scope.launch(Dispatchers.IO) { Images(theme.value).next()?.let { showImage(st, it) } } }
@@ -509,3 +530,8 @@ object Ambiance {
         Image(bmp, listOf(artist, license, "Wikimedia Commons").filter { it.isNotBlank() }.joinToString(" · "))
     }.onFailure { Log.i(TAG, "image $title : ${it.message}") }.getOrNull()
 }
+
+/** Une radio SomaFM (flux MP3 128 kb/s). */
+private fun soma(name: String, id: String) = Radio.Station("SomaFM $name", "https://ice1.somafm.com/$id-128-mp3")
+/** Une radio de Radio France (flux MP3 128 kb/s). */
+private fun rf(name: String, id: String) = Radio.Station(name, "https://icecast.radiofrance.fr/$id-midfi.mp3")

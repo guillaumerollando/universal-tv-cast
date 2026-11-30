@@ -72,8 +72,12 @@
     <string name="amb_mood_piano">Piano</string>
     <string name="amb_clock">Tijd tonen</string>
     <string name="amb_each">Elke foto</string>
+    <string name="amb_display">Weergave</string>
+    <string name="amb_ideas">Ideeën om te proberen</string>
+    <string name="amb_viz_hint">Vink er één aan om hem te houden, of meerdere om af te wisselen.</string>
+    <string name="amb_viz_all">Alle</string>
+    <string name="amb_viz_one">Eén</string>
     <string name="amb_viz_switch">Van visualizer wisselen</string>
-    <string name="amb_never">Nooit</string>
     <string name="amb_start">Starten op de tv</string>
     <string name="amb_next">Volgende foto</string>
     <string name="amb_radio">Radio · %1$s</string>
@@ -178,7 +182,6 @@
     <string name="clock_bg_glow">Gloed</string>
     <string name="clock_bg_gradient">Verloop</string>
     <string name="clock_bg_black">Zwart</string>
-    <string name="amb_custom">Anders…</string>
     <string name="sources_added_title">Bron toegevoegd</string>
     <string name="sources_added_body">De films en video’s staan op Start en bij Zoeken. Later een bron toevoegen of verwijderen: Zoeken (icoon rechtsboven) of Instellingen › Bronnen.</string>
     <string name="sources_added_ok">Begrepen</string>
@@ -215,7 +218,6 @@
     <string name="viz_rings">Ringen</string>
     <string name="viz_hills">Heuvels</string>
     <string name="viz_lights">Lichten</string>
-    <string name="viz_auto">Afwisselend</string>
     <string name="viz_bars_desc">Heel levendig: het spectrum in kolommen die op de maat springen.</string>
     <string name="viz_circle_desc">Levendig: een schijf die meeklopt met de bas, stralen rondom.</string>
     <string name="viz_wave_desc">Levendig: de geluidsgolf zelf, als lichtlijn.</string>
@@ -223,7 +225,6 @@
     <string name="viz_rings_desc">Rustig: lichtringen die meeademen met de muziek.</string>
     <string name="viz_hills_desc">Rustig: zachte heuvels die rijzen en golven.</string>
     <string name="viz_lights_desc">Het rustigst: zachte lichten die langzaam drijven, als sfeerverlichting.</string>
-    <string name="viz_auto_desc">Een nieuwe visualizer na elke ‘foto’-duur.</string>
     <string name="amb_viz_battery">De telefoon tekent het beeld live: dat kost meer batterij. Sluit hem aan voor lang luisteren.</string>
     <string name="amb_viz_need_music">De visualizer heeft muziek nodig: kies een radio of je eigen muziek.</string>
     <string name="viz_next">Volgende visualizer</string>

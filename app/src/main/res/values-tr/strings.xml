@@ -474,7 +474,6 @@
     <string name="amb_clock">Saati göster</string>
     <string name="amb_each">Her fotoğraf</string>
     <string name="amb_viz_switch">Görselleştiriciyi değiştir</string>
-    <string name="amb_never">Asla</string>
     <string name="amb_start">TV\'de başlat</string>
     <string name="amb_next">Sonraki fotoğraf</string>
     <string name="amb_radio">Radyo · %1$s</string>
@@ -542,7 +541,6 @@
     <string name="clock_bg_glow">Işıltı</string>
     <string name="clock_bg_gradient">Geçiş</string>
     <string name="clock_bg_black">Siyah</string>
-    <string name="amb_custom">Diğer…</string>
     <string name="sources_added_title">Kaynak eklendi</string>
     <string name="sources_added_body">Filmleri ve videoları Ana sayfa\'da ve Ara\'da. Daha sonra kaynak eklemek veya kaldırmak için: Ara (sağ üstteki simge) ya da Ayarlar › Kaynaklar.</string>
     <string name="sources_added_ok">Anladım</string>
@@ -579,7 +577,6 @@
     <string name="viz_rings">Halkalar</string>
     <string name="viz_hills">Tepeler</string>
     <string name="viz_lights">Işıklar</string>
-    <string name="viz_auto">Sırayla</string>
     <string name="viz_bars_desc">Çok canlı: ritimle zıplayan sütunlarda spektrum.</string>
     <string name="viz_circle_desc">Canlı: baslarla atan bir disk, etrafında ışınlar.</string>
     <string name="viz_wave_desc">Canlı: sesin dalgasının kendisi, ışık çizgisi olarak.</string>
@@ -587,7 +584,6 @@
     <string name="viz_rings_desc">Sakin: müzikle nefes alan ışık halkaları.</string>
     <string name="viz_hills_desc">Sakin: yükselip dalgalanan yumuşak tepeler.</string>
     <string name="viz_lights_desc">En sakin: ortam ışığı gibi yavaşça süzülen yumuşak ışıklar.</string>
-    <string name="viz_auto_desc">Her «fotoğraf» süresinde yeni bir görselleştirici.</string>
     <string name="amb_viz_battery">Telefon görüntüyü canlı çizer: daha çok pil harcar. Uzun dinlemelerde şarja takın.</string>
     <string name="amb_viz_need_music">Görselleştirici müziğe ihtiyaç duyar: bir radyo veya müziğinizi seçin.</string>
     <string name="viz_next">Sonraki görselleştirici</string>
@@ -629,6 +625,11 @@
     <string name="viz_heart_desc">Orta: baslarla atan bir ışık yıldızı.</string>
     <string name="viz_dance">Dans eden ışıklar</string>
     <string name="viz_dance_desc">Orta: tüm ekranda akan renkli ışık perdeleri.</string>
+    <string name="amb_display">Görünüm</string>
+    <string name="amb_ideas">Denenecek fikirler</string>
+    <string name="amb_viz_hint">Sabit kalması için birini, sırayla gelmeleri için birkaçını işaretle.</string>
+    <string name="amb_viz_all">Tümü</string>
+    <string name="amb_viz_one">Yalnızca biri</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d video</item>

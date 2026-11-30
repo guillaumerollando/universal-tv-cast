@@ -21,7 +21,9 @@ import kotlin.math.sin
  * [Spectrum] du son. Couleurs : une palette vivante qui part de la couleur de l'appli, dérive avec le temps, saute
  * un peu à chaque battement et penche vers le chaud ou le froid selon le son ; sur fond sombre.
  */
-class Visualizer(private val spectrum: Spectrum) {
+class Visualizer(private val source: (Long) -> Spectrum.Frame?) {
+    constructor(spectrum: Spectrum) : this(spectrum::at)
+
     /** Du plus réactif (qui bat au rythme) au plus calme (une ambiance lumineuse qui respire avec la musique). */
     enum class Style(@param:StringRes val label: Int, @param:StringRes val desc: Int) {
         BARS(R.string.viz_bars, R.string.viz_bars_desc), CIRCLE(R.string.viz_circle, R.string.viz_circle_desc),
@@ -39,21 +41,28 @@ class Visualizer(private val spectrum: Spectrum) {
         JELLYFISH(R.string.viz_jelly, R.string.viz_jelly_desc), MAGIC_FIRE(R.string.viz_magicfire, R.string.viz_magicfire_desc),
         NEBULA(R.string.viz_nebula, R.string.viz_nebula_desc), LIGHT_INK(R.string.viz_ink, R.string.viz_ink_desc),
         LIGHT_HEART(R.string.viz_heart, R.string.viz_heart_desc), LIGHT_DANCE(R.string.viz_dance, R.string.viz_dance_desc),
-        /** Change de style à chaque « photo » (durée choisie). */
-        AUTO(R.string.viz_auto, R.string.viz_auto_desc),
     }
 
     private val snd = Snd(Spectrum.BANDS)
     private val scenes = HashMap<Style, Scene?>()
 
-    /** Style affiché ; passer en « Tour à tour » repart du style en cours, puis change à chaque [autoMs]. */
-    @Volatile var style = Style.BARS
+    /**
+     * Les visualiseurs choisis : un seul reste affiché ; plusieurs passent à tour de rôle, un toutes les [autoMs].
+     * Changer la liste repart du premier style choisi qui suit celui affiché (pas de saut en arrière).
+     */
+    @Volatile var playlist: List<Style> = listOf(Style.BARS)
         set(v) {
-            if (v == Style.AUTO && field != Style.AUTO) { autoBase = field.ordinal; autoStart = System.currentTimeMillis() }
-            field = v
+            val list = v.ifEmpty { listOf(Style.BARS) }
+            val cur = field.getOrNull(index)
+            index = list.indexOf(cur).takeIf { it >= 0 } ?: 0
+            field = list
         }
-    @Volatile private var autoBase = 0
-    @Volatile private var autoStart = System.currentTimeMillis()
+    @Volatile private var index = 0
+    @Volatile private var shownAt = System.currentTimeMillis()
+    /** Le style affiché en ce moment. */
+    val current: Style get() = playlist.let { it[index.mod(it.size)] }
+    /** Passe tout de suite au visualiseur suivant de la liste. */
+    fun next() { index = (index + 1).mod(playlist.size); shownAt = System.currentTimeMillis() }
     @Volatile var accent: Int = 0xFF16A3B8.toInt()
     @Volatile var autoMs = 60_000L
 
@@ -95,7 +104,7 @@ class Visualizer(private val spectrum: Spectrum) {
 
     /** Dessine l'image de l'instant [pts] (horloge du flux) ; [now] : l'heure, pour les mouvements. */
     fun draw(c: Canvas, pts: Long) {
-        val f = spectrum.at(pts)
+        val f = source(pts)
         val dt = 1f / 25f
         for (i in 0 until n) {
             val v = f?.bands?.get(i) ?: 0f
@@ -121,7 +130,8 @@ class Visualizer(private val spectrum: Spectrum) {
         hueNow = hue + (centroid - 0.4f) * 120f
         colA = pal(0f); colB = pal(1f)
         val second = colB
-        val st = if (style == Style.AUTO) Style.entries[((autoBase + (System.currentTimeMillis() - autoStart) / max(10_000L, autoMs)) % (Style.entries.size - 1)).toInt()] else style
+        if (playlist.size > 1 && System.currentTimeMillis() - shownAt >= max(10_000L, autoMs)) next()
+        val st = current
         background(c, second)
         when (st) {
             Style.BARS -> bars(c, second)
@@ -133,7 +143,7 @@ class Visualizer(private val spectrum: Spectrum) {
             Style.TUNNEL -> tunnel(c)
             Style.MANDALA -> mandala(c)
             Style.GROOVY -> groovy(c)
-            Style.LIGHTS, Style.AUTO -> lights(c, second)
+            Style.LIGHTS -> lights(c, second)
             else -> {
                 softSpectrum()
                 snd.beatAge = if (kick > 0.5f && snd.kick <= 0.5f) 0f else snd.beatAge + 1f / 25f

@@ -474,7 +474,6 @@
     <string name="amb_clock">顯示時間</string>
     <string name="amb_each">每張照片</string>
     <string name="amb_viz_switch">切換視覺效果</string>
-    <string name="amb_never">從不</string>
     <string name="amb_start">在電視上開始</string>
     <string name="amb_next">下一張照片</string>
     <string name="amb_radio">電台 · %1$s</string>
@@ -542,7 +541,6 @@
     <string name="clock_bg_glow">光暈</string>
     <string name="clock_bg_gradient">漸層</string>
     <string name="clock_bg_black">黑色</string>
-    <string name="amb_custom">其他…</string>
     <string name="sources_added_title">已新增來源</string>
     <string name="sources_added_body">它的電影和影片在首頁和「搜尋」中。之後要新增或移除來源：搜尋（右上角圖示）或 設定 › 來源。</string>
     <string name="sources_added_ok">知道了</string>
@@ -579,7 +577,6 @@
     <string name="viz_rings">光環</string>
     <string name="viz_hills">山丘</string>
     <string name="viz_lights">光影</string>
-    <string name="viz_auto">輪換</string>
     <string name="viz_bars_desc">非常動感：隨節奏跳動的頻譜柱。</string>
     <string name="viz_circle_desc">動感：隨低音跳動的圓盤與四周光線。</string>
     <string name="viz_wave_desc">動感：聲音波形本身，化作一道光線。</string>
@@ -587,7 +584,6 @@
     <string name="viz_rings_desc">舒緩：隨音樂呼吸的光環。</string>
     <string name="viz_hills_desc">舒緩：柔和起伏、輕輕蕩漾的山丘。</string>
     <string name="viz_lights_desc">最舒緩：緩緩漂移的柔光，如氛圍燈。</string>
-    <string name="viz_auto_desc">每個「照片」時長換一個視覺效果。</string>
     <string name="amb_viz_battery">手機即時繪製畫面，會更耗電。長時間使用請接上充電器。</string>
     <string name="amb_viz_need_music">視覺化需要音樂：請選擇電台或你的音樂。</string>
     <string name="viz_next">下一個效果</string>
@@ -629,6 +625,11 @@
     <string name="viz_heart_desc">適中：隨低音跳動的光之星，被渦旋圍繞。</string>
     <string name="viz_dance">舞動光影</string>
     <string name="viz_dance_desc">適中：彩色光幕在整個畫面流動。</string>
+    <string name="amb_display">顯示</string>
+    <string name="amb_ideas">試試這些搭配</string>
+    <string name="amb_viz_hint">勾選一個則固定顯示，勾選多個則輪流切換。</string>
+    <string name="amb_viz_all">全部</string>
+    <string name="amb_viz_one">只要一個</string>
     <plurals name="browser_found">
         <item quantity="other">%d 部影片</item>
     </plurals>

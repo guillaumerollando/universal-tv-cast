@@ -474,7 +474,6 @@
     <string name="amb_clock">Показывать время</string>
     <string name="amb_each">Каждое фото</string>
     <string name="amb_viz_switch">Менять визуализатор</string>
-    <string name="amb_never">Никогда</string>
     <string name="amb_start">Запустить на телевизоре</string>
     <string name="amb_next">Следующее фото</string>
     <string name="amb_radio">Радио · %1$s</string>
@@ -542,7 +541,6 @@
     <string name="clock_bg_glow">Свечение</string>
     <string name="clock_bg_gradient">Градиент</string>
     <string name="clock_bg_black">Чёрный</string>
-    <string name="amb_custom">Другое…</string>
     <string name="sources_added_title">Источник добавлен</string>
     <string name="sources_added_body">Его фильмы и видео — на главной и в Поиске. Чтобы потом добавить или убрать источник: Поиск (значок справа вверху) или Настройки › Источники.</string>
     <string name="sources_added_ok">Понятно</string>
@@ -579,7 +577,6 @@
     <string name="viz_rings">Кольца</string>
     <string name="viz_hills">Холмы</string>
     <string name="viz_lights">Огни</string>
-    <string name="viz_auto">По очереди</string>
     <string name="viz_bars_desc">Очень живо: спектр столбиками, прыгающими в ритм.</string>
     <string name="viz_circle_desc">Живо: диск, пульсирующий с басами, лучи вокруг.</string>
     <string name="viz_wave_desc">Живо: сама звуковая волна линией света.</string>
@@ -587,7 +584,6 @@
     <string name="viz_rings_desc">Спокойно: кольца света, дышащие с музыкой.</string>
     <string name="viz_hills_desc">Спокойно: мягкие холмы, которые поднимаются и колышутся.</string>
     <string name="viz_lights_desc">Самый спокойный: мягкие огни медленно плывут, как подсветка.</string>
-    <string name="viz_auto_desc">Новый визуализатор через каждую длительность «фото».</string>
     <string name="amb_viz_battery">Телефон рисует изображение в реальном времени: расходует больше батареи. Для долгого прослушивания подключи зарядку.</string>
     <string name="amb_viz_need_music">Визуализатору нужна музыка: выбери радио или свою музыку.</string>
     <string name="viz_next">Следующий визуализатор</string>
@@ -629,6 +625,11 @@
     <string name="viz_heart_desc">Посередине: звезда света пульсирует с басом.</string>
     <string name="viz_dance">Танцующие огни</string>
     <string name="viz_dance_desc">Посередине: цветные вуали света плывут по всему экрану.</string>
+    <string name="amb_display">Отображение</string>
+    <string name="amb_ideas">Идеи для пробы</string>
+    <string name="amb_viz_hint">Отметьте один, чтобы оставить его, или несколько — они будут сменяться.</string>
+    <string name="amb_viz_all">Все</string>
+    <string name="amb_viz_one">Только один</string>
     <plurals name="browser_found">
         <item quantity="one">%d видео</item>
         <item quantity="few">%d видео</item>

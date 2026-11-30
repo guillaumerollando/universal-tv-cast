@@ -72,8 +72,12 @@
     <string name="amb_mood_piano">Piano</string>
     <string name="amb_clock">Mostrar la hora</string>
     <string name="amb_each">Cada foto</string>
+    <string name="amb_display">Pantalla</string>
+    <string name="amb_ideas">Ideas para probar</string>
+    <string name="amb_viz_hint">Marca uno para dejarlo fijo, o varios para que se alternen.</string>
+    <string name="amb_viz_all">Todos</string>
+    <string name="amb_viz_one">Solo uno</string>
     <string name="amb_viz_switch">Cambiar de visualizador</string>
-    <string name="amb_never">Nunca</string>
     <string name="amb_start">Iniciar en la TV</string>
     <string name="amb_next">Foto siguiente</string>
     <string name="amb_radio">Radio · %1$s</string>
@@ -178,7 +182,6 @@
     <string name="clock_bg_glow">Halo</string>
     <string name="clock_bg_gradient">Degradado</string>
     <string name="clock_bg_black">Negro</string>
-    <string name="amb_custom">Otra…</string>
     <string name="sources_added_title">Fuente añadida</string>
     <string name="sources_added_body">Sus películas y vídeos están en Inicio y en Buscar. Para añadir o quitar una fuente más tarde: Buscar (icono arriba a la derecha) o Ajustes › Fuentes.</string>
     <string name="sources_added_ok">Entendido</string>
@@ -215,7 +218,6 @@
     <string name="viz_rings">Anillos</string>
     <string name="viz_hills">Colinas</string>
     <string name="viz_lights">Luces</string>
-    <string name="viz_auto">Alternar</string>
     <string name="viz_bars_desc">Muy vivo: el espectro en columnas que saltan al ritmo.</string>
     <string name="viz_circle_desc">Vivo: un disco que late con los graves, rayos alrededor.</string>
     <string name="viz_wave_desc">Vivo: la propia onda del sonido, como una línea de luz.</string>
@@ -223,7 +225,6 @@
     <string name="viz_rings_desc">Tranquilo: anillos de luz que respiran con la música.</string>
     <string name="viz_hills_desc">Tranquilo: suaves colinas que suben y ondulan.</string>
     <string name="viz_lights_desc">El más tranquilo: luces suaves que flotan, como una iluminación de ambiente.</string>
-    <string name="viz_auto_desc">Un visualizador nuevo en cada duración de «foto».</string>
     <string name="amb_viz_battery">El teléfono dibuja la imagen en directo: gasta más batería. Conéctalo para sesiones largas.</string>
     <string name="amb_viz_need_music">El visualizador necesita música: elige una radio o tu música.</string>
     <string name="viz_next">Siguiente visualizador</string>

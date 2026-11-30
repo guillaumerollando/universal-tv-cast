@@ -473,7 +473,6 @@
   "amb_clock": "Afișează ora",
   "amb_each": "Fiecare fotografie",
   "amb_viz_switch": "Schimbă vizualizatorul",
-  "amb_never": "Niciodată",
   "amb_start": "Pornește pe televizor",
   "amb_next": "Fotografia următoare",
   "amb_radio": "Radio · %1$s",
@@ -541,7 +540,6 @@
   "clock_bg_glow": "Strălucire",
   "clock_bg_gradient": "Degradeu",
   "clock_bg_black": "Negru",
-  "amb_custom": "Altul…",
   "sources_added_title": "Sursă adăugată",
   "sources_added_body": "Filmele și videoclipurile ei sunt pe Acasă și în Caută. Ca să adaugi sau să elimini o sursă mai târziu: Caută (pictograma din dreapta sus) sau Setări › Surse.",
   "sources_added_ok": "Am înțeles",
@@ -578,7 +576,6 @@
   "viz_rings": "Inele",
   "viz_hills": "Dealuri",
   "viz_lights": "Lumini",
-  "viz_auto": "Pe rând",
   "viz_bars_desc": "Foarte viu: spectrul în coloane care sar pe ritm.",
   "viz_circle_desc": "Viu: un disc ce pulsează cu basul, raze de jur împrejur.",
   "viz_wave_desc": "Viu: unda sunetului însăși, ca o linie de lumină.",
@@ -586,7 +583,6 @@
   "viz_rings_desc": "Calm: inele de lumină care respiră cu muzica.",
   "viz_hills_desc": "Calm: dealuri blânde care se ridică și unduiesc.",
   "viz_lights_desc": "Cel mai calm: lumini moi care plutesc încet, ca o lumină ambientală.",
-  "viz_auto_desc": "Un vizualizator nou la fiecare durată de „fotografie”.",
   "amb_viz_battery": "Telefonul desenează imaginea în direct: consumă mai multă baterie. Pune-l la încărcat pentru sesiuni lungi.",
   "amb_viz_need_music": "Vizualizatorul are nevoie de muzică: alege un radio sau muzica ta.",
   "viz_next": "Vizualizatorul următor",
@@ -627,7 +623,12 @@
   "viz_heart": "Inimă de lumină",
   "viz_heart_desc": "La mijloc: o stea de lumină care pulsează pe bas.",
   "viz_dance": "Lumini dansante",
-  "viz_dance_desc": "La mijloc: văluri de lumină colorată pe tot ecranul."
+  "viz_dance_desc": "La mijloc: văluri de lumină colorată pe tot ecranul.",
+  "amb_display": "Afișare",
+  "amb_ideas": "Idei de încercat",
+  "amb_viz_hint": "Bifează unul ca să rămână, sau mai multe ca să alterneze.",
+  "amb_viz_all": "Toate",
+  "amb_viz_one": "Doar unul"
  },
  "plurals": {
   "browser_found": {

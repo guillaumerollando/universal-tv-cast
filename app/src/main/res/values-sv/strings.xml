@@ -474,7 +474,6 @@
     <string name="amb_clock">Visa klockan</string>
     <string name="amb_each">Varje foto</string>
     <string name="amb_viz_switch">Byt visualiserare</string>
-    <string name="amb_never">Aldrig</string>
     <string name="amb_start">Starta på tv:n</string>
     <string name="amb_next">Nästa foto</string>
     <string name="amb_radio">Radio · %1$s</string>
@@ -542,7 +541,6 @@
     <string name="clock_bg_glow">Sken</string>
     <string name="clock_bg_gradient">Toning</string>
     <string name="clock_bg_black">Svart</string>
-    <string name="amb_custom">Annat…</string>
     <string name="sources_added_title">Källa tillagd</string>
     <string name="sources_added_body">Dess filmer och videor finns på Hem och under Sök. Lägg till eller ta bort en källa senare: Sök (ikonen uppe till höger) eller Inställningar › Källor.</string>
     <string name="sources_added_ok">Uppfattat</string>
@@ -579,7 +577,6 @@
     <string name="viz_rings">Ringar</string>
     <string name="viz_hills">Kullar</string>
     <string name="viz_lights">Ljus</string>
-    <string name="viz_auto">Växelvis</string>
     <string name="viz_bars_desc">Mycket livlig: spektrumet i staplar som hoppar i takt.</string>
     <string name="viz_circle_desc">Livlig: en skiva som pulserar med basen, strålar runt om.</string>
     <string name="viz_wave_desc">Livlig: själva ljudvågen som en ljuslinje.</string>
@@ -587,7 +584,6 @@
     <string name="viz_rings_desc">Lugn: ljusringar som andas med musiken.</string>
     <string name="viz_hills_desc">Lugn: mjuka kullar som stiger och böljar.</string>
     <string name="viz_lights_desc">Lugnast: mjuka ljus som sakta driver, som stämningsbelysning.</string>
-    <string name="viz_auto_desc">En ny visualiserare varje ”foto”-tid.</string>
     <string name="amb_viz_battery">Telefonen ritar bilden i realtid: den drar mer batteri. Koppla in laddaren för långa pass.</string>
     <string name="amb_viz_need_music">Visualiseraren behöver musik: välj en radio eller din musik.</string>
     <string name="viz_next">Nästa visualiserare</string>
@@ -629,6 +625,11 @@
     <string name="viz_heart_desc">Mittemellan: en ljusstjärna som pulserar med basen.</string>
     <string name="viz_dance">Dansande ljus</string>
     <string name="viz_dance_desc">Mittemellan: slöjor av färgat ljus över hela skärmen.</string>
+    <string name="amb_display">Visning</string>
+    <string name="amb_ideas">Idéer att testa</string>
+    <string name="amb_viz_hint">Bocka för en som ska stå kvar, eller flera som turas om.</string>
+    <string name="amb_viz_all">Alla</string>
+    <string name="amb_viz_one">Bara en</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d videor</item>

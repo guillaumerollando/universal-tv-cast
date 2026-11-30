@@ -474,7 +474,6 @@
     <string name="amb_clock">Zobrazit čas</string>
     <string name="amb_each">Každá fotka</string>
     <string name="amb_viz_switch">Měnit vizualizér</string>
-    <string name="amb_never">Nikdy</string>
     <string name="amb_start">Spustit na televizi</string>
     <string name="amb_next">Další fotka</string>
     <string name="amb_radio">Rádio · %1$s</string>
@@ -542,7 +541,6 @@
     <string name="clock_bg_glow">Záře</string>
     <string name="clock_bg_gradient">Přechod</string>
     <string name="clock_bg_black">Černá</string>
-    <string name="amb_custom">Jiné…</string>
     <string name="sources_added_title">Zdroj přidán</string>
     <string name="sources_added_body">Jeho filmy a videa najdete na Domů a v Hledat. Zdroj později přidáte nebo odeberete v Hledat (ikona vpravo nahoře) nebo v Nastavení › Zdroje.</string>
     <string name="sources_added_ok">Rozumím</string>
@@ -579,7 +577,6 @@
     <string name="viz_rings">Prstence</string>
     <string name="viz_hills">Kopce</string>
     <string name="viz_lights">Světla</string>
-    <string name="viz_auto">Střídavě</string>
     <string name="viz_bars_desc">Velmi živé: spektrum ve sloupcích skákajících do rytmu.</string>
     <string name="viz_circle_desc">Živé: kotouč pulzující s basy, paprsky kolem.</string>
     <string name="viz_wave_desc">Živé: samotná zvuková vlna jako světelná čára.</string>
@@ -587,7 +584,6 @@
     <string name="viz_rings_desc">Klidné: světelné prstence dýchající s hudbou.</string>
     <string name="viz_hills_desc">Klidné: jemné kopce, které se zvedají a vlní.</string>
     <string name="viz_lights_desc">Nejklidnější: měkká světla pomalu plující jako náladové osvětlení.</string>
-    <string name="viz_auto_desc">Nový vizualizér po každé době „fotky“.</string>
     <string name="amb_viz_battery">Telefon kreslí obraz živě: spotřebuje víc baterie. Na dlouhý poslech ho připojte k nabíječce.</string>
     <string name="amb_viz_need_music">Vizualizér potřebuje hudbu: vyberte rádio nebo svou hudbu.</string>
     <string name="viz_next">Další vizualizér</string>
@@ -629,6 +625,11 @@
     <string name="viz_heart_desc">Mezi tím: hvězda světla pulzuje s basy.</string>
     <string name="viz_dance">Tančící světla</string>
     <string name="viz_dance_desc">Mezi tím: barevné závoje světla plují po celé obrazovce.</string>
+    <string name="amb_display">Zobrazení</string>
+    <string name="amb_ideas">Nápady k vyzkoušení</string>
+    <string name="amb_viz_hint">Zaškrtni jeden, aby zůstal, nebo víc, aby se střídaly.</string>
+    <string name="amb_viz_all">Vše</string>
+    <string name="amb_viz_one">Jen jeden</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="few">%d videa</item>

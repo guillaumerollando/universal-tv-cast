@@ -1919,6 +1919,26 @@
   "audio_language": {
    "en": "Language",
    "fr": "Langue"
+  },
+  "amb_display": {
+   "en": "Display",
+   "fr": "Affichage"
+  },
+  "amb_ideas": {
+   "en": "Ideas to try",
+   "fr": "Idées à essayer"
+  },
+  "amb_viz_hint": {
+   "en": "Tick one to keep it, or several to take turns.",
+   "fr": "Coche-en un pour le garder, ou plusieurs pour qu’ils alternent."
+  },
+  "amb_viz_all": {
+   "en": "All",
+   "fr": "Tous"
+  },
+  "amb_viz_one": {
+   "en": "Just one",
+   "fr": "Un seul"
   }
  },
  "plurals": {

@@ -473,7 +473,6 @@
   "amb_clock": "Tampilkan jam",
   "amb_each": "Setiap foto",
   "amb_viz_switch": "Ganti visualizer",
-  "amb_never": "Tidak pernah",
   "amb_start": "Mulai di TV",
   "amb_next": "Foto berikutnya",
   "amb_radio": "Radio · %1$s",
@@ -541,7 +540,6 @@
   "clock_bg_glow": "Pendar",
   "clock_bg_gradient": "Gradasi",
   "clock_bg_black": "Hitam",
-  "amb_custom": "Lainnya…",
   "sources_added_title": "Sumber ditambahkan",
   "sources_added_body": "Film dan videonya ada di Beranda dan Cari. Untuk menambah atau menghapus sumber nanti: Cari (ikon kanan atas) atau Setelan › Sumber.",
   "sources_added_ok": "Mengerti",
@@ -578,7 +576,6 @@
   "viz_rings": "Cincin",
   "viz_hills": "Bukit",
   "viz_lights": "Cahaya",
-  "viz_auto": "Bergantian",
   "viz_bars_desc": "Sangat hidup: spektrum berupa kolom yang melompat mengikuti irama.",
   "viz_circle_desc": "Hidup: cakram yang berdenyut dengan bass, sinar di sekelilingnya.",
   "viz_wave_desc": "Hidup: gelombang suara itu sendiri, sebagai garis cahaya.",
@@ -586,7 +583,6 @@
   "viz_rings_desc": "Tenang: cincin cahaya yang bernapas bersama musik.",
   "viz_hills_desc": "Tenang: bukit lembut yang naik dan bergelombang.",
   "viz_lights_desc": "Paling tenang: cahaya lembut yang melayang pelan, seperti lampu suasana.",
-  "viz_auto_desc": "Visualizer baru setiap durasi «foto».",
   "amb_viz_battery": "Ponsel menggambar gambar secara langsung: lebih boros baterai. Colokkan untuk sesi panjang.",
   "amb_viz_need_music": "Visualizer butuh musik: pilih radio atau musik Anda.",
   "viz_next": "Visualizer berikutnya",
@@ -627,7 +623,12 @@
   "viz_heart": "Hati cahaya",
   "viz_heart_desc": "Sedang: bintang cahaya berdenyut mengikuti bass.",
   "viz_dance": "Cahaya menari",
-  "viz_dance_desc": "Sedang: tirai cahaya berwarna mengalir di seluruh layar."
+  "viz_dance_desc": "Sedang: tirai cahaya berwarna mengalir di seluruh layar.",
+  "amb_display": "Tampilan",
+  "amb_ideas": "Ide untuk dicoba",
+  "amb_viz_hint": "Centang satu agar tetap, atau beberapa agar bergantian.",
+  "amb_viz_all": "Semua",
+  "amb_viz_one": "Satu saja"
  },
  "plurals": {
   "browser_found": {

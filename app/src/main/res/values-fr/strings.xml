@@ -72,8 +72,12 @@
     <string name="amb_mood_piano">Piano</string>
     <string name="amb_clock">Afficher l’heure</string>
     <string name="amb_each">Chaque photo</string>
+    <string name="amb_display">Affichage</string>
+    <string name="amb_ideas">Idées à essayer</string>
+    <string name="amb_viz_hint">Coche-en un pour le garder, ou plusieurs pour qu’ils alternent.</string>
+    <string name="amb_viz_all">Tous</string>
+    <string name="amb_viz_one">Un seul</string>
     <string name="amb_viz_switch">Changer de visualiseur</string>
-    <string name="amb_never">Jamais</string>
     <string name="amb_start">Lancer sur la télé</string>
     <string name="amb_next">Photo suivante</string>
     <string name="amb_radio">Radio · %1$s</string>
@@ -178,7 +182,6 @@
     <string name="clock_bg_glow">Lueur</string>
     <string name="clock_bg_gradient">Dégradé</string>
     <string name="clock_bg_black">Noir</string>
-    <string name="amb_custom">Autre…</string>
     <string name="sources_added_title">Source ajoutée</string>
     <string name="sources_added_body">Ses films et vidéos sont sur l’accueil et dans Rechercher. Pour ajouter ou retirer une source plus tard : Rechercher (icône en haut à droite) ou Réglages › Sources.</string>
     <string name="sources_added_ok">Compris</string>
@@ -215,7 +218,6 @@
     <string name="viz_rings">Anneaux</string>
     <string name="viz_hills">Collines</string>
     <string name="viz_lights">Lumières</string>
-    <string name="viz_auto">Tour à tour</string>
     <string name="viz_bars_desc">Très vif : le spectre en colonnes qui sautent au rythme.</string>
     <string name="viz_circle_desc">Vif : un disque qui bat avec les basses, des rayons tout autour.</string>
     <string name="viz_wave_desc">Vif : l’onde du son elle-même, en trait de lumière.</string>
@@ -223,7 +225,6 @@
     <string name="viz_rings_desc">Calme : des anneaux de lumière qui respirent avec la musique.</string>
     <string name="viz_hills_desc">Calme : de douces collines qui montent et ondulent.</string>
     <string name="viz_lights_desc">Le plus calme : des lumières douces qui dérivent, comme un éclairage d’ambiance.</string>
-    <string name="viz_auto_desc">Un nouveau visualiseur à chaque durée de « photo ».</string>
     <string name="amb_viz_battery">Le téléphone dessine l’image en direct : il consomme plus de batterie. Branche-le pour une longue écoute.</string>
     <string name="amb_viz_need_music">Le visualiseur a besoin de musique : choisis une radio ou ta musique.</string>
     <string name="viz_next">Visualiseur suivant</string>

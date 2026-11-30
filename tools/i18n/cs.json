@@ -473,7 +473,6 @@
   "amb_clock": "Zobrazit čas",
   "amb_each": "Každá fotka",
   "amb_viz_switch": "Měnit vizualizér",
-  "amb_never": "Nikdy",
   "amb_start": "Spustit na televizi",
   "amb_next": "Další fotka",
   "amb_radio": "Rádio · %1$s",
@@ -541,7 +540,6 @@
   "clock_bg_glow": "Záře",
   "clock_bg_gradient": "Přechod",
   "clock_bg_black": "Černá",
-  "amb_custom": "Jiné…",
   "sources_added_title": "Zdroj přidán",
   "sources_added_body": "Jeho filmy a videa najdete na Domů a v Hledat. Zdroj později přidáte nebo odeberete v Hledat (ikona vpravo nahoře) nebo v Nastavení › Zdroje.",
   "sources_added_ok": "Rozumím",
@@ -578,7 +576,6 @@
   "viz_rings": "Prstence",
   "viz_hills": "Kopce",
   "viz_lights": "Světla",
-  "viz_auto": "Střídavě",
   "viz_bars_desc": "Velmi živé: spektrum ve sloupcích skákajících do rytmu.",
   "viz_circle_desc": "Živé: kotouč pulzující s basy, paprsky kolem.",
   "viz_wave_desc": "Živé: samotná zvuková vlna jako světelná čára.",
@@ -586,7 +583,6 @@
   "viz_rings_desc": "Klidné: světelné prstence dýchající s hudbou.",
   "viz_hills_desc": "Klidné: jemné kopce, které se zvedají a vlní.",
   "viz_lights_desc": "Nejklidnější: měkká světla pomalu plující jako náladové osvětlení.",
-  "viz_auto_desc": "Nový vizualizér po každé době „fotky“.",
   "amb_viz_battery": "Telefon kreslí obraz živě: spotřebuje víc baterie. Na dlouhý poslech ho připojte k nabíječce.",
   "amb_viz_need_music": "Vizualizér potřebuje hudbu: vyberte rádio nebo svou hudbu.",
   "viz_next": "Další vizualizér",
@@ -627,7 +623,12 @@
   "viz_heart": "Světelné srdce",
   "viz_heart_desc": "Mezi tím: hvězda světla pulzuje s basy.",
   "viz_dance": "Tančící světla",
-  "viz_dance_desc": "Mezi tím: barevné závoje světla plují po celé obrazovce."
+  "viz_dance_desc": "Mezi tím: barevné závoje světla plují po celé obrazovce.",
+  "amb_display": "Zobrazení",
+  "amb_ideas": "Nápady k vyzkoušení",
+  "amb_viz_hint": "Zaškrtni jeden, aby zůstal, nebo víc, aby se střídaly.",
+  "amb_viz_all": "Vše",
+  "amb_viz_one": "Jen jeden"
  },
  "plurals": {
   "browser_found": {

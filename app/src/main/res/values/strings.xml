@@ -73,8 +73,12 @@
     <string name="amb_mood_piano">Piano</string>
     <string name="amb_clock">Show the time</string>
     <string name="amb_each">Each photo</string>
+    <string name="amb_display">Display</string>
+    <string name="amb_ideas">Ideas to try</string>
+    <string name="amb_viz_hint">Tick one to keep it, or several to take turns.</string>
+    <string name="amb_viz_all">All</string>
+    <string name="amb_viz_one">Just one</string>
     <string name="amb_viz_switch">Switch visualizer</string>
-    <string name="amb_never">Never</string>
     <string name="amb_start">Start on the TV</string>
     <string name="amb_next">Next photo</string>
     <string name="amb_radio">Radio · %1$s</string>
@@ -179,7 +183,6 @@
     <string name="clock_bg_glow">Glow</string>
     <string name="clock_bg_gradient">Gradient</string>
     <string name="clock_bg_black">Black</string>
-    <string name="amb_custom">Other…</string>
     <string name="sources_added_title">Source added</string>
     <string name="sources_added_body">Its films and videos are on Home and in Search. To add or remove a source later: Search (icon at the top right) or Settings › Sources.</string>
     <string name="sources_added_ok">Got it</string>
@@ -216,7 +219,6 @@
     <string name="viz_rings">Rings</string>
     <string name="viz_hills">Hills</string>
     <string name="viz_lights">Lights</string>
-    <string name="viz_auto">Rotate</string>
     <string name="viz_bars_desc">Very lively: the spectrum in columns that jump to the beat.</string>
     <string name="viz_circle_desc">Lively: a disc that beats with the bass, rays all around.</string>
     <string name="viz_wave_desc">Lively: the sound wave itself, as a line of light.</string>
@@ -224,7 +226,6 @@
     <string name="viz_rings_desc">Calm: rings of light that breathe with the music.</string>
     <string name="viz_hills_desc">Calm: soft hills that rise and ripple gently.</string>
     <string name="viz_lights_desc">The calmest: soft lights drifting slowly, like mood lighting.</string>
-    <string name="viz_auto_desc">A new visualizer every “photo” duration.</string>
     <string name="amb_viz_battery">The phone draws the image live: it uses more battery. Plug it in for long sessions.</string>
     <string name="amb_viz_need_music">The visualizer needs music: choose a radio or your music.</string>
     <string name="viz_next">Next visualizer</string>

@@ -39,9 +39,25 @@ object Radio {
     private fun fold(s: String) = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD)
         .replace(Regex("\\p{M}+"), "").lowercase()
 
+    /**
+     * L'annuaire a plusieurs serveurs ; « all » en tire un au hasard, parfois en panne : on essaie les autres avant
+     * de renoncer. Null si aucun ne répond.
+     */
+    private val MIRRORS = listOf("all.api.radio-browser.info", "de1.api.radio-browser.info", "de2.api.radio-browser.info", "fi1.api.radio-browser.info")
+    @Volatile private var goodMirror = MIRRORS[0]
+    private fun api(path: String): JSONArray? {
+        for (h in listOf(goodMirror) + MIRRORS.filter { it != goodMirror }) {
+            val a = runCatching {
+                val c = Http.open("https://$h/json/$path", mapOf("User-Agent" to UA), connectTimeout = 5000, readTimeout = 8000)
+                try { JSONArray(c.inputStream.use { String(it.readBytes()) }) } finally { c.disconnect() }
+            }.onFailure { Log.i(TAG, "annuaire $h : ${it.message}") }.getOrNull()
+            if (a != null) { goodMirror = h; return a }
+        }
+        return null
+    }
+
     private fun query(path: String): List<Station> = runCatching {
-        val c = Http.open("https://all.api.radio-browser.info/json/$path", mapOf("User-Agent" to UA), connectTimeout = 8000, readTimeout = 10_000)
-        val a = try { JSONArray(c.inputStream.use { String(it.readBytes()) }) } finally { c.disconnect() }
+        val a = api(path) ?: return@runCatching emptyList()
         (0 until a.length()).mapNotNull { i ->
             val o = a.getJSONObject(i)
             val codec = o.optString("codec").uppercase()
@@ -52,14 +68,22 @@ object Radio {
         }
     }.onFailure { Log.i(TAG, "annuaire : ${it.message}") }.getOrDefault(emptyList())
 
-    /** Les radios les plus écoutées d'un style (MP3 ou AAC, au moins 96 kb/s), sans les flux signalés en panne. */
-    fun stations(tags: List<String>): List<Station> {
+    /** Les réponses de l'annuaire par style, gardées 6 h (relancer l'ambiance ne repasse pas par l'annuaire). */
+    private val byTag = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, List<Station>>>()
+
+    /**
+     * Les radios d'un style : d'abord [safe] (des radios sûres, choisies à la main), puis les plus écoutées de
+     * l'annuaire (MP3 ou AAC, au moins 96 kb/s, sans les flux signalés en panne). L'annuaire injoignable : [safe] seules.
+     */
+    fun stations(tags: List<String>, safe: List<Station> = emptyList()): List<Station> {
         val out = LinkedHashMap<String, Station>()
+        safe.forEach { out[it.name.lowercase()] = it }
         for (tag in tags) {
-            runCatching {
-                val c = Http.open("https://all.api.radio-browser.info/json/stations/bytag/${java.net.URLEncoder.encode(tag, "UTF-8")}" +
-                    "?order=clickcount&reverse=true&limit=40&hidebroken=true", mapOf("User-Agent" to UA), connectTimeout = 8000, readTimeout = 10_000)
-                val a = try { JSONArray(c.inputStream.use { String(it.readBytes()) }) } finally { c.disconnect() }
+            val cached = byTag[tag]?.takeIf { System.currentTimeMillis() - it.first < 6 * 3600_000L }?.second
+            val found = cached ?: runCatching {
+                val a = api("stations/bytag/${java.net.URLEncoder.encode(tag, "UTF-8")}?order=clickcount&reverse=true&limit=40&hidebroken=true")
+                    ?: return@runCatching null
+                val list = ArrayList<Station>()
                 for (i in 0 until a.length()) {
                     val o = a.getJSONObject(i)
                     val codec = o.optString("codec").uppercase()
@@ -69,11 +93,38 @@ object Radio {
                     if (!url.startsWith("http")) continue
                     val name = o.optString("name").trim().ifBlank { continue }
                     if (name.contains("christmas", true) || name.contains("xmas", true)) continue
-                    out.putIfAbsent(name.lowercase(), Station(name, url))
+                    // Les « TOP 100 », « # … » : des compilations bruyantes, pas une ambiance.
+                    if (Regex("^[#_\\-\\s*]").containsMatchIn(name)) continue
+                    list += Station(name, url)
                 }
-            }.onFailure { Log.i(TAG, "annuaire ($tag) : ${it.message}") }
+                list.also { byTag[tag] = System.currentTimeMillis() to it }
+            }.onFailure { Log.i(TAG, "annuaire ($tag) : ${it.message}") }.getOrNull().orEmpty()
+            found.forEach { out.putIfAbsent(it.name.lowercase(), it) }
         }
         return out.values.toList()
+    }
+
+    /**
+     * La première radio de [candidates] qui envoie vraiment du son (MP3 ou AAC reconnu, pas seulement « 200 OK ») et
+     * qu'[accept] veut bien : trois essais à la fois, dans l'ordre de la liste, pour ne pas attendre une radio muette
+     * 20 s avant de passer à la suivante. Les autres connexions ouvertes sont refermées. Null si aucune ne répond.
+     */
+    fun openFirst(candidates: List<Station>, accept: (Feed) -> Boolean = { true }): Feed? {
+        if (candidates.isEmpty()) return null
+        val winner = java.util.concurrent.atomic.AtomicReference<Feed?>(null)
+        val left = java.util.concurrent.atomic.AtomicInteger(candidates.size)
+        val done = java.util.concurrent.CountDownLatch(1)
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(3) { r -> Thread(r, "radio-open").apply { isDaemon = true } }
+        for (st in candidates) pool.execute {
+            if (winner.get() == null) {
+                val f = Feed.open(st)?.let { f -> if (accept(f)) f else { f.stop(); null } }
+                if (f != null && !winner.compareAndSet(null, f)) f.stop()
+            }
+            if (winner.get() != null || left.decrementAndGet() == 0) done.countDown()
+        }
+        done.await(90, java.util.concurrent.TimeUnit.SECONDS)
+        pool.shutdown()
+        return winner.get()
     }
 
     /**

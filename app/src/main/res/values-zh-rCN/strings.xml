@@ -474,7 +474,6 @@
     <string name="amb_clock">显示时间</string>
     <string name="amb_each">每张照片</string>
     <string name="amb_viz_switch">切换视觉效果</string>
-    <string name="amb_never">从不</string>
     <string name="amb_start">在电视上开始</string>
     <string name="amb_next">下一张照片</string>
     <string name="amb_radio">电台 · %1$s</string>
@@ -542,7 +541,6 @@
     <string name="clock_bg_glow">光晕</string>
     <string name="clock_bg_gradient">渐变</string>
     <string name="clock_bg_black">黑色</string>
-    <string name="amb_custom">其他…</string>
     <string name="sources_added_title">已添加来源</string>
     <string name="sources_added_body">它的电影和视频在首页和“搜索”中。之后要添加或移除来源：搜索（右上角图标）或 设置 › 来源。</string>
     <string name="sources_added_ok">知道了</string>
@@ -579,7 +577,6 @@
     <string name="viz_rings">光环</string>
     <string name="viz_hills">山丘</string>
     <string name="viz_lights">光影</string>
-    <string name="viz_auto">轮换</string>
     <string name="viz_bars_desc">非常动感：随节奏跳动的频谱柱。</string>
     <string name="viz_circle_desc">动感：随低音跳动的圆盘与四周光线。</string>
     <string name="viz_wave_desc">动感：声音波形本身，化作一道光线。</string>
@@ -587,7 +584,6 @@
     <string name="viz_rings_desc">舒缓：随音乐呼吸的光环。</string>
     <string name="viz_hills_desc">舒缓：柔和起伏、轻轻荡漾的山丘。</string>
     <string name="viz_lights_desc">最舒缓：缓缓漂移的柔光，如氛围灯。</string>
-    <string name="viz_auto_desc">每个「照片」时长换一个可视化效果。</string>
     <string name="amb_viz_battery">手机实时绘制画面，会更耗电。长时间使用请接上充电器。</string>
     <string name="amb_viz_need_music">可视化需要音乐：请选择电台或你的音乐。</string>
     <string name="viz_next">下一个效果</string>
@@ -629,6 +625,11 @@
     <string name="viz_heart_desc">适中：随低音跳动的光之星，被涡旋围绕。</string>
     <string name="viz_dance">舞动光影</string>
     <string name="viz_dance_desc">适中：彩色光幕在整个画面流动。</string>
+    <string name="amb_display">显示</string>
+    <string name="amb_ideas">试试这些搭配</string>
+    <string name="amb_viz_hint">勾选一个则固定显示，勾选多个则轮流切换。</string>
+    <string name="amb_viz_all">全部</string>
+    <string name="amb_viz_one">只要一个</string>
     <plurals name="browser_found">
         <item quantity="other">%d 个视频</item>
     </plurals>

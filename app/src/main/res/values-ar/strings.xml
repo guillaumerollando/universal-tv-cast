@@ -474,7 +474,6 @@
     <string name="amb_clock">عرض الوقت</string>
     <string name="amb_each">كل صورة</string>
     <string name="amb_viz_switch">تبديل المصوّر</string>
-    <string name="amb_never">أبدًا</string>
     <string name="amb_start">التشغيل على التلفاز</string>
     <string name="amb_next">الصورة التالية</string>
     <string name="amb_radio">راديو · %1$s</string>
@@ -542,7 +541,6 @@
     <string name="clock_bg_glow">توهج</string>
     <string name="clock_bg_gradient">تدرج</string>
     <string name="clock_bg_black">أسود</string>
-    <string name="amb_custom">أخرى…</string>
     <string name="sources_added_title">تمت إضافة المصدر</string>
     <string name="sources_added_body">أفلامه وفيديوهاته في الصفحة الرئيسية وفي البحث. لإضافة مصدر أو إزالته لاحقًا: البحث (الأيقونة أعلى اليمين) أو الإعدادات › المصادر.</string>
     <string name="sources_added_ok">فهمت</string>
@@ -579,7 +577,6 @@
     <string name="viz_rings">حلقات</string>
     <string name="viz_hills">تلال</string>
     <string name="viz_lights">أضواء</string>
-    <string name="viz_auto">بالتناوب</string>
     <string name="viz_bars_desc">حيوي جدًا: الطيف أعمدة تقفز مع الإيقاع.</string>
     <string name="viz_circle_desc">حيوي: قرص ينبض مع الجهير وأشعة حوله.</string>
     <string name="viz_wave_desc">حيوي: موجة الصوت نفسها خطًّا من الضوء.</string>
@@ -587,7 +584,6 @@
     <string name="viz_rings_desc">هادئ: حلقات ضوء تتنفس مع الموسيقى.</string>
     <string name="viz_hills_desc">هادئ: تلال ناعمة ترتفع وتتموج.</string>
     <string name="viz_lights_desc">الأهدأ: أضواء ناعمة تنجرف ببطء كإضاءة أجواء.</string>
-    <string name="viz_auto_desc">مصوّر جديد في كل مدة «صورة».</string>
     <string name="amb_viz_battery">الهاتف يرسم الصورة مباشرةً: يستهلك بطارية أكثر. اشحنه للجلسات الطويلة.</string>
     <string name="amb_viz_need_music">يحتاج المصوّر إلى موسيقى: اختر راديو أو موسيقاك.</string>
     <string name="viz_next">المصوّر التالي</string>
@@ -629,6 +625,11 @@
     <string name="viz_heart_desc">متوسط: نجمة ضوء تنبض مع الإيقاع المنخفض.</string>
     <string name="viz_dance">أضواء راقصة</string>
     <string name="viz_dance_desc">متوسط: ستائر من الضوء الملون تتموج على الشاشة كلها.</string>
+    <string name="amb_display">العرض</string>
+    <string name="amb_ideas">أفكار للتجربة</string>
+    <string name="amb_viz_hint">اختر واحدًا ليبقى، أو عدة ليتناوبوا.</string>
+    <string name="amb_viz_all">الكل</string>
+    <string name="amb_viz_one">واحد فقط</string>
     <plurals name="browser_found">
         <item quantity="zero">%d فيديو</item>
         <item quantity="one">%d فيديو</item>

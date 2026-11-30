@@ -473,7 +473,6 @@
   "amb_clock": "Visa klockan",
   "amb_each": "Varje foto",
   "amb_viz_switch": "Byt visualiserare",
-  "amb_never": "Aldrig",
   "amb_start": "Starta på tv:n",
   "amb_next": "Nästa foto",
   "amb_radio": "Radio · %1$s",
@@ -541,7 +540,6 @@
   "clock_bg_glow": "Sken",
   "clock_bg_gradient": "Toning",
   "clock_bg_black": "Svart",
-  "amb_custom": "Annat…",
   "sources_added_title": "Källa tillagd",
   "sources_added_body": "Dess filmer och videor finns på Hem och under Sök. Lägg till eller ta bort en källa senare: Sök (ikonen uppe till höger) eller Inställningar › Källor.",
   "sources_added_ok": "Uppfattat",
@@ -578,7 +576,6 @@
   "viz_rings": "Ringar",
   "viz_hills": "Kullar",
   "viz_lights": "Ljus",
-  "viz_auto": "Växelvis",
   "viz_bars_desc": "Mycket livlig: spektrumet i staplar som hoppar i takt.",
   "viz_circle_desc": "Livlig: en skiva som pulserar med basen, strålar runt om.",
   "viz_wave_desc": "Livlig: själva ljudvågen som en ljuslinje.",
@@ -586,7 +583,6 @@
   "viz_rings_desc": "Lugn: ljusringar som andas med musiken.",
   "viz_hills_desc": "Lugn: mjuka kullar som stiger och böljar.",
   "viz_lights_desc": "Lugnast: mjuka ljus som sakta driver, som stämningsbelysning.",
-  "viz_auto_desc": "En ny visualiserare varje ”foto”-tid.",
   "amb_viz_battery": "Telefonen ritar bilden i realtid: den drar mer batteri. Koppla in laddaren för långa pass.",
   "amb_viz_need_music": "Visualiseraren behöver musik: välj en radio eller din musik.",
   "viz_next": "Nästa visualiserare",
@@ -627,7 +623,12 @@
   "viz_heart": "Ljushjärta",
   "viz_heart_desc": "Mittemellan: en ljusstjärna som pulserar med basen.",
   "viz_dance": "Dansande ljus",
-  "viz_dance_desc": "Mittemellan: slöjor av färgat ljus över hela skärmen."
+  "viz_dance_desc": "Mittemellan: slöjor av färgat ljus över hela skärmen.",
+  "amb_display": "Visning",
+  "amb_ideas": "Idéer att testa",
+  "amb_viz_hint": "Bocka för en som ska stå kvar, eller flera som turas om.",
+  "amb_viz_all": "Alla",
+  "amb_viz_one": "Bara en"
  },
  "plurals": {
   "browser_found": {

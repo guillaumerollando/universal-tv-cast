@@ -474,7 +474,6 @@
     <string name="amb_clock">Afișează ora</string>
     <string name="amb_each">Fiecare fotografie</string>
     <string name="amb_viz_switch">Schimbă vizualizatorul</string>
-    <string name="amb_never">Niciodată</string>
     <string name="amb_start">Pornește pe televizor</string>
     <string name="amb_next">Fotografia următoare</string>
     <string name="amb_radio">Radio · %1$s</string>
@@ -542,7 +541,6 @@
     <string name="clock_bg_glow">Strălucire</string>
     <string name="clock_bg_gradient">Degradeu</string>
     <string name="clock_bg_black">Negru</string>
-    <string name="amb_custom">Altul…</string>
     <string name="sources_added_title">Sursă adăugată</string>
     <string name="sources_added_body">Filmele și videoclipurile ei sunt pe Acasă și în Caută. Ca să adaugi sau să elimini o sursă mai târziu: Caută (pictograma din dreapta sus) sau Setări › Surse.</string>
     <string name="sources_added_ok">Am înțeles</string>
@@ -579,7 +577,6 @@
     <string name="viz_rings">Inele</string>
     <string name="viz_hills">Dealuri</string>
     <string name="viz_lights">Lumini</string>
-    <string name="viz_auto">Pe rând</string>
     <string name="viz_bars_desc">Foarte viu: spectrul în coloane care sar pe ritm.</string>
     <string name="viz_circle_desc">Viu: un disc ce pulsează cu basul, raze de jur împrejur.</string>
     <string name="viz_wave_desc">Viu: unda sunetului însăși, ca o linie de lumină.</string>
@@ -587,7 +584,6 @@
     <string name="viz_rings_desc">Calm: inele de lumină care respiră cu muzica.</string>
     <string name="viz_hills_desc">Calm: dealuri blânde care se ridică și unduiesc.</string>
     <string name="viz_lights_desc">Cel mai calm: lumini moi care plutesc încet, ca o lumină ambientală.</string>
-    <string name="viz_auto_desc">Un vizualizator nou la fiecare durată de „fotografie”.</string>
     <string name="amb_viz_battery">Telefonul desenează imaginea în direct: consumă mai multă baterie. Pune-l la încărcat pentru sesiuni lungi.</string>
     <string name="amb_viz_need_music">Vizualizatorul are nevoie de muzică: alege un radio sau muzica ta.</string>
     <string name="viz_next">Vizualizatorul următor</string>
@@ -629,6 +625,11 @@
     <string name="viz_heart_desc">La mijloc: o stea de lumină care pulsează pe bas.</string>
     <string name="viz_dance">Lumini dansante</string>
     <string name="viz_dance_desc">La mijloc: văluri de lumină colorată pe tot ecranul.</string>
+    <string name="amb_display">Afișare</string>
+    <string name="amb_ideas">Idei de încercat</string>
+    <string name="amb_viz_hint">Bifează unul ca să rămână, sau mai multe ca să alterneze.</string>
+    <string name="amb_viz_all">Toate</string>
+    <string name="amb_viz_one">Doar unul</string>
     <plurals name="browser_found">
         <item quantity="one">%d videoclip</item>
         <item quantity="few">%d videoclipuri</item>

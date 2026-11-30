@@ -473,7 +473,6 @@
   "amb_clock": "시간 표시",
   "amb_each": "사진마다",
   "amb_viz_switch": "비주얼라이저 바꾸기",
-  "amb_never": "안 함",
   "amb_start": "TV에서 시작",
   "amb_next": "다음 사진",
   "amb_radio": "라디오 · %1$s",
@@ -541,7 +540,6 @@
   "clock_bg_glow": "글로우",
   "clock_bg_gradient": "그라데이션",
   "clock_bg_black": "검정",
-  "amb_custom": "기타…",
   "sources_added_title": "소스가 추가되었습니다",
   "sources_added_body": "영화와 동영상은 홈과 검색에 있습니다. 나중에 소스를 추가하거나 삭제하려면: 검색(오른쪽 위 아이콘) 또는 설정 › 소스.",
   "sources_added_ok": "확인",
@@ -578,7 +576,6 @@
   "viz_rings": "링",
   "viz_hills": "언덕",
   "viz_lights": "빛",
-  "viz_auto": "순환",
   "viz_bars_desc": "아주 역동적: 리듬에 맞춰 뛰는 막대 스펙트럼.",
   "viz_circle_desc": "역동적: 베이스에 맞춰 뛰는 원반과 주변 광선.",
   "viz_wave_desc": "역동적: 소리의 파형 그 자체를 빛의 선으로.",
@@ -586,7 +583,6 @@
   "viz_rings_desc": "잔잔함: 음악과 함께 숨 쉬는 빛의 링.",
   "viz_hills_desc": "잔잔함: 부드럽게 솟고 일렁이는 언덕.",
   "viz_lights_desc": "가장 잔잔함: 천천히 떠다니는 부드러운 빛, 무드등처럼.",
-  "viz_auto_desc": "«사진» 시간마다 새로운 비주얼라이저.",
   "amb_viz_battery": "휴대전화가 화면을 실시간으로 그려 배터리를 더 씁니다. 오래 쓸 때는 충전하세요.",
   "amb_viz_need_music": "비주얼라이저에는 음악이 필요합니다: 라디오나 내 음악을 고르세요.",
   "viz_next": "다음 비주얼라이저",
@@ -627,7 +623,12 @@
   "viz_heart": "빛의 심장",
   "viz_heart_desc": "중간: 베이스에 맞춰 뛰는 빛의 별과 소용돌이.",
   "viz_dance": "춤추는 빛",
-  "viz_dance_desc": "중간: 색색의 빛의 베일이 화면 가득 흘러요."
+  "viz_dance_desc": "중간: 색색의 빛의 베일이 화면 가득 흘러요.",
+  "amb_display": "표시",
+  "amb_ideas": "추천 조합",
+  "amb_viz_hint": "하나를 고르면 그대로, 여러 개를 고르면 번갈아 나옵니다.",
+  "amb_viz_all": "모두",
+  "amb_viz_one": "하나만"
  },
  "plurals": {
   "browser_found": {

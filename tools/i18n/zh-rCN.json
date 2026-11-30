@@ -473,7 +473,6 @@
   "amb_clock": "显示时间",
   "amb_each": "每张照片",
   "amb_viz_switch": "切换视觉效果",
-  "amb_never": "从不",
   "amb_start": "在电视上开始",
   "amb_next": "下一张照片",
   "amb_radio": "电台 · %1$s",
@@ -541,7 +540,6 @@
   "clock_bg_glow": "光晕",
   "clock_bg_gradient": "渐变",
   "clock_bg_black": "黑色",
-  "amb_custom": "其他…",
   "sources_added_title": "已添加来源",
   "sources_added_body": "它的电影和视频在首页和“搜索”中。之后要添加或移除来源：搜索（右上角图标）或 设置 › 来源。",
   "sources_added_ok": "知道了",
@@ -578,7 +576,6 @@
   "viz_rings": "光环",
   "viz_hills": "山丘",
   "viz_lights": "光影",
-  "viz_auto": "轮换",
   "viz_bars_desc": "非常动感：随节奏跳动的频谱柱。",
   "viz_circle_desc": "动感：随低音跳动的圆盘与四周光线。",
   "viz_wave_desc": "动感：声音波形本身，化作一道光线。",
@@ -586,7 +583,6 @@
   "viz_rings_desc": "舒缓：随音乐呼吸的光环。",
   "viz_hills_desc": "舒缓：柔和起伏、轻轻荡漾的山丘。",
   "viz_lights_desc": "最舒缓：缓缓漂移的柔光，如氛围灯。",
-  "viz_auto_desc": "每个「照片」时长换一个可视化效果。",
   "amb_viz_battery": "手机实时绘制画面，会更耗电。长时间使用请接上充电器。",
   "amb_viz_need_music": "可视化需要音乐：请选择电台或你的音乐。",
   "viz_next": "下一个效果",
@@ -627,7 +623,12 @@
   "viz_heart": "光之心",
   "viz_heart_desc": "适中：随低音跳动的光之星，被涡旋围绕。",
   "viz_dance": "舞动光影",
-  "viz_dance_desc": "适中：彩色光幕在整个画面流动。"
+  "viz_dance_desc": "适中：彩色光幕在整个画面流动。",
+  "amb_display": "显示",
+  "amb_ideas": "试试这些搭配",
+  "amb_viz_hint": "勾选一个则固定显示，勾选多个则轮流切换。",
+  "amb_viz_all": "全部",
+  "amb_viz_one": "只要一个"
  },
  "plurals": {
   "browser_found": {

@@ -473,7 +473,6 @@
   "amb_clock": "時刻を表示",
   "amb_each": "写真の間隔",
   "amb_viz_switch": "ビジュアライザーを切り替え",
-  "amb_never": "しない",
   "amb_start": "テレビで開始",
   "amb_next": "次の写真",
   "amb_radio": "ラジオ · %1$s",
@@ -541,7 +540,6 @@
   "clock_bg_glow": "グロー",
   "clock_bg_gradient": "グラデーション",
   "clock_bg_black": "黒",
-  "amb_custom": "その他…",
   "sources_added_title": "ソースを追加しました",
   "sources_added_body": "映画や動画はホームと検索に表示されます。あとでソースを追加・削除するには：検索（右上のアイコン）または設定 › ソース。",
   "sources_added_ok": "OK",
@@ -578,7 +576,6 @@
   "viz_rings": "リング",
   "viz_hills": "丘",
   "viz_lights": "ライト",
-  "viz_auto": "ローテーション",
   "viz_bars_desc": "とても躍動的：リズムに合わせて跳ねる柱のスペクトラム。",
   "viz_circle_desc": "躍動的：低音で脈打つ円と周囲の光線。",
   "viz_wave_desc": "躍動的：音の波そのものを光の線で。",
@@ -586,7 +583,6 @@
   "viz_rings_desc": "穏やか：音楽とともに呼吸する光のリング。",
   "viz_hills_desc": "穏やか：ゆるやかに盛り上がり波打つ丘。",
   "viz_lights_desc": "いちばん穏やか：ゆっくり漂うやわらかな光、間接照明のように。",
-  "viz_auto_desc": "「写真」の時間ごとに新しいビジュアライザー。",
   "amb_viz_battery": "スマホが映像をリアルタイムで描くため電池を多く使います。長く使うときは充電を。",
   "amb_viz_need_music": "ビジュアライザーには音楽が必要です：ラジオかマイミュージックを選んでください。",
   "viz_next": "次のビジュアライザー",
@@ -627,7 +623,12 @@
   "viz_heart": "光の心臓",
   "viz_heart_desc": "中間：低音で脈打つ光の星と渦。",
   "viz_dance": "踊る光",
-  "viz_dance_desc": "中間：色とりどりの光のヴェールが画面いっぱいに流れる。"
+  "viz_dance_desc": "中間：色とりどりの光のヴェールが画面いっぱいに流れる。",
+  "amb_display": "表示",
+  "amb_ideas": "おすすめの組み合わせ",
+  "amb_viz_hint": "1つ選ぶとそのまま、複数選ぶと順番に切り替わります。",
+  "amb_viz_all": "すべて",
+  "amb_viz_one": "1つだけ"
  },
  "plurals": {
   "browser_found": {

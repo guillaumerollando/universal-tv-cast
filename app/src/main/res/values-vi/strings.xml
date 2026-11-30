@@ -474,7 +474,6 @@
     <string name="amb_clock">Hiện giờ</string>
     <string name="amb_each">Mỗi ảnh</string>
     <string name="amb_viz_switch">Đổi hiển thị</string>
-    <string name="amb_never">Không bao giờ</string>
     <string name="amb_start">Phát trên TV</string>
     <string name="amb_next">Ảnh tiếp theo</string>
     <string name="amb_radio">Radio · %1$s</string>
@@ -542,7 +541,6 @@
     <string name="clock_bg_glow">Phát sáng</string>
     <string name="clock_bg_gradient">Chuyển màu</string>
     <string name="clock_bg_black">Đen</string>
-    <string name="amb_custom">Khác…</string>
     <string name="sources_added_title">Đã thêm nguồn</string>
     <string name="sources_added_body">Phim và video của nguồn có ở Trang chủ và Tìm kiếm. Để thêm hoặc xóa nguồn sau này: Tìm kiếm (biểu tượng góc trên phải) hoặc Cài đặt › Nguồn.</string>
     <string name="sources_added_ok">Đã hiểu</string>
@@ -579,7 +577,6 @@
     <string name="viz_rings">Vòng</string>
     <string name="viz_hills">Đồi</string>
     <string name="viz_lights">Ánh sáng</string>
-    <string name="viz_auto">Luân phiên</string>
     <string name="viz_bars_desc">Rất sôi động: phổ âm thành cột nhảy theo nhịp.</string>
     <string name="viz_circle_desc">Sôi động: một đĩa đập theo tiếng bass, tia sáng xung quanh.</string>
     <string name="viz_wave_desc">Sôi động: chính sóng âm, như một đường ánh sáng.</string>
@@ -587,7 +584,6 @@
     <string name="viz_rings_desc">Êm dịu: những vòng sáng thở cùng âm nhạc.</string>
     <string name="viz_hills_desc">Êm dịu: những ngọn đồi mềm mại nhô lên và gợn sóng.</string>
     <string name="viz_lights_desc">Êm dịu nhất: ánh sáng mềm trôi chậm, như đèn trang trí.</string>
-    <string name="viz_auto_desc">Một trình hiển thị mới sau mỗi khoảng thời gian «ảnh».</string>
     <string name="amb_viz_battery">Điện thoại vẽ hình trực tiếp: tốn pin hơn. Hãy cắm sạc khi nghe lâu.</string>
     <string name="amb_viz_need_music">Trình hiển thị cần nhạc: hãy chọn radio hoặc nhạc của bạn.</string>
     <string name="viz_next">Hiển thị tiếp theo</string>
@@ -629,6 +625,11 @@
     <string name="viz_heart_desc">Vừa phải: ngôi sao ánh sáng đập theo bass.</string>
     <string name="viz_dance">Ánh sáng nhảy múa</string>
     <string name="viz_dance_desc">Vừa phải: những màn ánh sáng màu trôi khắp màn hình.</string>
+    <string name="amb_display">Hiển thị</string>
+    <string name="amb_ideas">Ý tưởng để thử</string>
+    <string name="amb_viz_hint">Chọn một để giữ nguyên, hoặc nhiều để thay phiên nhau.</string>
+    <string name="amb_viz_all">Tất cả</string>
+    <string name="amb_viz_one">Chỉ một</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>

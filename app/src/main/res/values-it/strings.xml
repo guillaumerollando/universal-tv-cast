@@ -72,8 +72,12 @@
     <string name="amb_mood_piano">Pianoforte</string>
     <string name="amb_clock">Mostra l’ora</string>
     <string name="amb_each">Ogni foto</string>
+    <string name="amb_display">Visualizzazione</string>
+    <string name="amb_ideas">Idee da provare</string>
+    <string name="amb_viz_hint">Spunta uno per tenerlo, o più di uno perché si alternino.</string>
+    <string name="amb_viz_all">Tutti</string>
+    <string name="amb_viz_one">Solo uno</string>
     <string name="amb_viz_switch">Cambia visualizzatore</string>
-    <string name="amb_never">Mai</string>
     <string name="amb_start">Avvia sulla TV</string>
     <string name="amb_next">Foto successiva</string>
     <string name="amb_radio">Radio · %1$s</string>
@@ -178,7 +182,6 @@
     <string name="clock_bg_glow">Bagliore</string>
     <string name="clock_bg_gradient">Sfumato</string>
     <string name="clock_bg_black">Nero</string>
-    <string name="amb_custom">Altro…</string>
     <string name="sources_added_title">Fonte aggiunta</string>
     <string name="sources_added_body">I suoi film e video sono nella Home e in Cerca. Per aggiungere o togliere una fonte in seguito: Cerca (icona in alto a destra) o Impostazioni › Fonti.</string>
     <string name="sources_added_ok">Ho capito</string>
@@ -215,7 +218,6 @@
     <string name="viz_rings">Anelli</string>
     <string name="viz_hills">Colline</string>
     <string name="viz_lights">Luci</string>
-    <string name="viz_auto">A rotazione</string>
     <string name="viz_bars_desc">Molto vivace: lo spettro in colonne che saltano a ritmo.</string>
     <string name="viz_circle_desc">Vivace: un disco che pulsa con i bassi, raggi tutt’intorno.</string>
     <string name="viz_wave_desc">Vivace: l’onda del suono stessa, come linea di luce.</string>
@@ -223,7 +225,6 @@
     <string name="viz_rings_desc">Calmo: anelli di luce che respirano con la musica.</string>
     <string name="viz_hills_desc">Calmo: dolci colline che salgono e ondeggiano.</string>
     <string name="viz_lights_desc">Il più calmo: luci morbide che fluttuano, come un’illuminazione d’atmosfera.</string>
-    <string name="viz_auto_desc">Un nuovo visualizzatore a ogni durata «foto».</string>
     <string name="amb_viz_battery">Il telefono disegna l’immagine in diretta: consuma più batteria. Collegalo per lunghi ascolti.</string>
     <string name="amb_viz_need_music">Il visualizzatore ha bisogno di musica: scegli una radio o la tua musica.</string>
     <string name="viz_next">Visualizzatore successivo</string>

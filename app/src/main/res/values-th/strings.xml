@@ -474,7 +474,6 @@
     <string name="amb_clock">แสดงเวลา</string>
     <string name="amb_each">แต่ละภาพ</string>
     <string name="amb_viz_switch">เปลี่ยนวิชวลไลเซอร์</string>
-    <string name="amb_never">ไม่เปลี่ยน</string>
     <string name="amb_start">เริ่มบนทีวี</string>
     <string name="amb_next">ภาพถัดไป</string>
     <string name="amb_radio">วิทยุ · %1$s</string>
@@ -542,7 +541,6 @@
     <string name="clock_bg_glow">เรืองแสง</string>
     <string name="clock_bg_gradient">ไล่สี</string>
     <string name="clock_bg_black">ดำ</string>
-    <string name="amb_custom">อื่นๆ…</string>
     <string name="sources_added_title">เพิ่มแหล่งแล้ว</string>
     <string name="sources_added_body">ภาพยนตร์และวิดีโออยู่ที่หน้าแรกและในค้นหา หากต้องการเพิ่มหรือลบแหล่งภายหลัง: ค้นหา (ไอคอนมุมขวาบน) หรือ การตั้งค่า › แหล่งที่มา</string>
     <string name="sources_added_ok">เข้าใจแล้ว</string>
@@ -579,7 +577,6 @@
     <string name="viz_rings">วงแหวน</string>
     <string name="viz_hills">เนินเขา</string>
     <string name="viz_lights">แสงไฟ</string>
-    <string name="viz_auto">สลับกัน</string>
     <string name="viz_bars_desc">มีชีวิตชีวามาก: สเปกตรัมเป็นแท่งที่กระโดดตามจังหวะ</string>
     <string name="viz_circle_desc">มีชีวิตชีวา: แผ่นวงกลมเต้นตามเสียงเบส มีรัศมีรอบตัว</string>
     <string name="viz_wave_desc">มีชีวิตชีวา: คลื่นเสียงจริงเป็นเส้นแสง</string>
@@ -587,7 +584,6 @@
     <string name="viz_rings_desc">สงบ: วงแหวนแสงที่หายใจไปกับเพลง</string>
     <string name="viz_hills_desc">สงบ: เนินเขานุ่มนวลที่ยกตัวและพลิ้วไหว</string>
     <string name="viz_lights_desc">สงบที่สุด: แสงนุ่มที่ลอยช้าๆ เหมือนไฟบรรยากาศ</string>
-    <string name="viz_auto_desc">วิชวลไลเซอร์ใหม่ทุกช่วงเวลา «รูป»</string>
     <string name="amb_viz_battery">โทรศัพท์วาดภาพแบบสด ใช้แบตเตอรี่มากขึ้น เสียบชาร์จไว้หากฟังนาน</string>
     <string name="amb_viz_need_music">วิชวลไลเซอร์ต้องมีเพลง: เลือกวิทยุหรือเพลงของคุณ</string>
     <string name="viz_next">วิชวลไลเซอร์ถัดไป</string>
@@ -629,6 +625,11 @@
     <string name="viz_heart_desc">กลางๆ: ดาวแสงเต้นตามเสียงเบส ล้อมด้วยวังวน</string>
     <string name="viz_dance">แสงเต้นรำ</string>
     <string name="viz_dance_desc">กลางๆ: ม่านแสงสีไหลทั่วทั้งจอ</string>
+    <string name="amb_display">การแสดงผล</string>
+    <string name="amb_ideas">ไอเดียให้ลอง</string>
+    <string name="amb_viz_hint">เลือกหนึ่งอันเพื่อแสดงค้างไว้ หรือหลายอันเพื่อสลับกัน</string>
+    <string name="amb_viz_all">ทั้งหมด</string>
+    <string name="amb_viz_one">อันเดียว</string>
     <plurals name="browser_found">
         <item quantity="other">%d วิดีโอ</item>
     </plurals>

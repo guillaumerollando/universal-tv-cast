@@ -34,24 +34,25 @@ object RadioPreview {
     }
 
     /**
-     * Écoute un style (les radios les plus écoutées de ces étiquettes) : la première qui répond. [key] identifie
-     * l'aperçu (pour le bouton ▶ / ■).
+     * Écoute un style : la première de ses radios qui envoie vraiment du son (les sûres d'abord). Si le téléphone
+     * n'arrive pas à la lire, on passe à la suivante. [key] identifie l'aperçu (pour le bouton ▶ / ■).
      */
-    fun toggleStyle(key: String, tags: List<String>) {
+    fun toggleStyle(key: String, mood: Ambiance.Mood) {
         if (_playing.value == key || _loading.value == key) { stop(); return }
         stop()
         _loading.value = key
+        tryStyle(key, mood.stations().take(10))
+    }
+
+    private fun tryStyle(key: String, left: List<Radio.Station>) {
         Thread({
-            val url = Radio.stations(tags).asSequence().take(6).firstOrNull { st ->
-                runCatching {
-                    val c = com.rollandostudio.universaltvcast.net.Http.open(st.url, emptyMap(), connectTimeout = 6000, readTimeout = 6000)
-                    try { c.responseCode in 200..299 } finally { c.disconnect() }
-                }.getOrDefault(false)
-            }?.url
-            android.os.Handler(android.os.Looper.getMainLooper()).post {
+            val f = Radio.openFirst(left)
+            f?.stop()
+            main.post {
                 if (_loading.value != key) return@post
-                if (url == null) { fail(); return@post }
-                start(url, key)
+                if (f == null) { fail(); return@post }
+                val rest = left.filter { it.url != f.station.url }
+                start(f.station.url, key, onError = if (rest.isEmpty()) null else ({ tryStyle(key, rest) }))
             }
         }, "radio-preview").apply { isDaemon = true }.start()
     }
@@ -60,7 +61,7 @@ object RadioPreview {
      * Lecture par ExoPlayer (le lecteur des vidéos de l'appli) : plus sûr que MediaPlayer avec les flux radio (ICY,
      * HE-AAC, redirections). Délai de 15 s : au-delà, la radio est jugée muette et on le dit.
      */
-    private fun start(url: String, key: String) {
+    private fun start(url: String, key: String, onError: (() -> Unit)? = null) {
         val ctx = app ?: return stop()
         val p = ExoPlayer.Builder(ctx).build()
         player = p
@@ -71,22 +72,32 @@ object RadioPreview {
             }
             override fun onPlayerError(error: PlaybackException) {
                 Log.i("TvCastRadio", "aperçu impossible : ${error.errorCodeName} ${error.message}")
-                fail()
+                if (onError != null && _loading.value == key) { release(); onError() } else fail()
             }
         })
         p.setMediaItem(MediaItem.fromUri(url))
         p.playWhenReady = true
         p.prepare()
-        main.postDelayed({ if (_loading.value == key) { Log.i("TvCastRadio", "aperçu : pas de son après 15 s"); fail() } }, 15_000)
+        main.postDelayed({
+            if (_loading.value == key && player === p) {
+                Log.i("TvCastRadio", "aperçu : pas de son après 15 s")
+                if (onError != null) { release(); onError() } else fail()
+            }
+        }, 15_000)
     }
 
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
     private fun fail() { stop(); failed.tryEmit(Unit) }
 
-    fun stop() {
+    /** Libère le lecteur sans changer l'état (on passe à la radio suivante). */
+    private fun release() {
         main.removeCallbacksAndMessages(null)
         runCatching { player?.release() }
         player = null
+    }
+
+    fun stop() {
+        release()
         _playing.value = null
         _loading.value = null
     }

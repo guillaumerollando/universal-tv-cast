@@ -83,6 +83,7 @@ import com.rollandostudio.universaltvcast.cast.Phase
 import com.rollandostudio.universaltvcast.cast.TvCast
 import com.rollandostudio.universaltvcast.cast.Visualizer
 import androidx.compose.foundation.border
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Forest
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -144,8 +145,14 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
         scope.launch { withContext(Dispatchers.IO) { Look.setPhotos(uris) }; Ambiance.setTheme(Ambiance.Theme.MINE); busy = false }
     }
     val c = MaterialTheme.colorScheme
-    ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.statusBarsPadding()) {
-        LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    // Ouverte en entier (pas de demi-hauteur), et le contenu garde pour lui ses glissements : faire défiler la page ou
+    // les rangées d'ambiances ne fait plus descendre la fenêtre. On la ferme par la poignée, un toucher à côté,
+    // « retour » ou la croix.
+    val sheet = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val close: () -> Unit = { scope.launch { sheet.hide() }.invokeOnCompletion { onDismiss() } }
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, modifier = Modifier.statusBarsPadding()) {
+        LazyColumn(Modifier.nestedScroll(KeepScroll), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
                 // En-tête à la couleur de l'ambiance.
                 Column(
@@ -155,7 +162,11 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.AutoAwesome, null, tint = Color.White)
                         Spacer(Modifier.width(10.dp))
-                        Text(stringResource(R.string.amb_title), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = Color.White)
+                        Text(stringResource(R.string.amb_title), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                            color = Color.White, modifier = Modifier.weight(1f))
+                        androidx.compose.material3.IconButton(onClick = close, modifier = Modifier.size(32.dp)) {
+                            Icon(Icons.Rounded.Close, stringResource(R.string.action_close), tint = Color.White)
+                        }
                     }
                     Text(stringResource(R.string.amb_sub), style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.9f))
                 }
@@ -311,6 +322,16 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
             item { AmbNote(stringResource(R.string.amb_credits_note)) }
         }
     }
+}
+
+/**
+ * Garde pour la page ce qui reste d'un glissement ou d'un lancer une fois en haut (ou en bas) de la liste : sans ça,
+ * la fenêtre le reçoit et descend.
+ */
+private val KeepScroll = object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+    override fun onPostScroll(consumed: androidx.compose.ui.geometry.Offset, available: androidx.compose.ui.geometry.Offset,
+                              source: androidx.compose.ui.input.nestedscroll.NestedScrollSource) = available.copy(x = 0f)
+    override suspend fun onPostFling(consumed: androidx.compose.ui.unit.Velocity, available: androidx.compose.ui.unit.Velocity) = available.copy(x = 0f)
 }
 
 /** Une rubrique de la fenêtre Ambiance : carte arrondie, pastille d'icône à la couleur de l'ambiance, titre, contenu. */

@@ -2014,3 +2014,7 @@ ambiances suggérées (ex. ambient + forêt, hip-hop + visualiseurs qui vont bie
 - Pas d'essai sur émulateur ni sur le téléphone (pas d'émulateur sans accord) : compilation et APK seulement.
   À regarder : l'allure de la fenêtre, et l'aperçu radio électro sur le Xiaomi.
 - Aperçus animés des visualiseurs dans la fenêtre (idée d'hier) : pas faits, la liste reste en puces.
+- Retour de Guillaume (test sur son téléphone : « ça fonctionne très bien ») : la fenêtre Ambiance descendait en
+  faisant défiler, surtout sur les radios et les idées d'ambiance. Corrigé : ouverte en entier (plus de demi-hauteur),
+  le contenu garde pour lui la fin de ses glissements et lancers (`KeepScroll`), croix pour fermer dans l'en-tête.
+  APK remplacé sur le Drive (un seul fichier : `UniversalTVCast.apk`). Pas vérifié sur appareil.

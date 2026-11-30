@@ -1991,7 +1991,7 @@ ambiances suggérées (ex. ambient + forêt, hip-hop + visualiseurs qui vont bie
      `files/test/` de l'appli), pousser, installer avec `-PtestUnlock=true`.
 
 ## 2026-11-30 — Radios qui répondent toujours, fenêtre Ambiance refaite, choix multiple des visualiseurs
-**Fait** (commité, pas poussé ; APK sur le Drive `Projets/Universal TV Cast/`)
+**Fait** (poussé sur main le 2026-11-30 ; APK sur le Drive `Projets/Universal TV Cast/`)
 - Retour de Guillaume : « la radio électro ne répond pas ». Depuis le PC, les radios électro de l'annuaire répondaient
   toutes ; causes possibles sur le téléphone : serveur de l'annuaire en panne (« all » en tire un au hasard), radio qui
   répond « 200 » sans son, attente de 20 s par radio muette. Désormais :
@@ -2031,3 +2031,4 @@ ambiances suggérées (ex. ambient + forêt, hip-hop + visualiseurs qui vont bie
     continue. Vérifié sur émulateur.
   - Description du visualiseur : « Barres · Très vif : … » (plus de double deux-points).
   - APK de test : un seul fichier sur le Drive, `Projets/Universal TV Cast/UniversalTVCast.apk`, remplacé à chaque version.
+- Guillaume, après essai : « c'est beaucoup mieux franchement ». Tout poussé sur main avec son accord.

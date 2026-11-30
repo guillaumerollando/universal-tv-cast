@@ -439,7 +439,8 @@ internal fun SourcesSheet(onDismiss: () -> Unit) {
     fun added(on: Boolean) { if (on && OpenSources.firstAdd()) hint = true }
     if (hint) SourceAddedDialog { hint = false }
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val list = androidx.compose.foundation.lazy.rememberLazyListState()
+        LazyColumn(Modifier.sheetScroll(list), state = list, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
                 Text(stringResource(R.string.sources_title), style = MaterialTheme.typography.titleLarge)
                 Text(stringResource(R.string.sources_sub), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)

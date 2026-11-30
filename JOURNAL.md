@@ -2015,11 +2015,16 @@ ambiances suggérées (ex. ambient + forêt, hip-hop + visualiseurs qui vont bie
   À regarder : l'allure de la fenêtre, et l'aperçu radio électro sur le Xiaomi.
 - Aperçus animés des visualiseurs dans la fenêtre (idée d'hier) : pas faits, la liste reste en puces.
 - Retours de Guillaume après essai sur son téléphone (« ça fonctionne très bien ») :
-  - la fenêtre Ambiance (une `ModalBottomSheet`) se fermait dès qu'on faisait défiler un peu fort, surtout après un
-    appui sur une puce ou une carte. Plusieurs rustines sur la fenêtre glissante n'ont pas suffi sur son téléphone ;
-    elle est devenue un **écran plein** (`Dialog` plein écran) qui ne se ferme que par la croix ou « retour ». Vérifié
-    sur émulateur avec des lancers et des appuis prolongés + glissements : l'écran reste ouvert ; croix et retour ferment.
-    Le « glisser vers le bas tout en haut pour fermer » qu'il avait demandé est abandonné avec la fenêtre glissante.
+  - les fenêtres glissantes (Ambiance, Réglages…) se fermaient en faisant défiler : la `ModalBottomSheet` de
+    Material 3 passe à la fenêtre l'élan d'un défilement qui arrive en haut de la page (défaut présent jusqu'à la
+    1.5.0), et un glissement après un appui sur un bouton peut tirer la fenêtre. Corrigé par `ui/SheetScroll.kt`
+    (`Modifier.sheetScroll(list)` sur la liste de chaque fenêtre qui défile : Ambiance, Réglages, Personnalisation,
+    Aide, Sources) : la fenêtre ne descend que pour un geste vers le bas commencé page tout en haut (ou par la poignée).
+    Fenêtre glissante standard gardée, pas de croix (demande de Guillaume ; un essai en écran plein a été refusé).
+    Vérifié sur émulateur avec des coups de doigt vifs (input swipe de 40-60 ms) : l'élan s'arrête en haut, la
+    fenêtre reste ; un glissement vers le bas depuis le haut la ferme.
+  - Version de test : `versionName` = `1.0.0-test-<jour.mois-heure>` (réglages, « À propos ») pour savoir quel APK
+    est sur le téléphone.
   - « je ne vois plus l'ambiance électro » : les 3 idées « Visualiseur » se ressemblaient ; leur titre est maintenant
     le style (« Électro », « Hip-hop », « Lo-fi »), « Visualiseur » en petit.
   - « Retour » hors de l'accueil (lecture, recherche, navigateur sans page précédente) ramène à l'accueil ; le cast

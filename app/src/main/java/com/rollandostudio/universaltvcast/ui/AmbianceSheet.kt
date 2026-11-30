@@ -16,12 +16,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
@@ -54,6 +52,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -104,7 +103,7 @@ import kotlinx.coroutines.withContext
 internal const val AMBIANCE_COLOR = 0xFF16A3B8
 
 /**
- * Mode Ambiance (pack soutien), en plein écran. Quatre rubriques de même allure (carte, pastille d'icône, titre) : les ambiances
+ * Mode Ambiance (pack soutien). Quatre rubriques de même allure (carte, pastille d'icône, titre) : les ambiances
  * (gardées et idées toutes faites), les images (photos ou visualiseurs), la musique, l'affichage (heure, durée) ; puis
  * « Garder cette ambiance » et « Lancer sur la télé ». Sans le pack : tout se voit, et l'invitation à soutenir
  * remplace le bouton.
@@ -145,14 +144,10 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
         scope.launch { withContext(Dispatchers.IO) { Look.setPhotos(uris) }; Ambiance.setTheme(Ambiance.Theme.MINE); busy = false }
     }
     val c = MaterialTheme.colorScheme
-    // Plein écran, pas une fenêtre qui glisse : un défilement un peu appuyé ne peut pas la fermer. On la quitte par
-    // la croix ou « retour ».
-    val close = onDismiss
-    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss,
-        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-    androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = c.surfaceContainerLow) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.WindowInsets.systemBars
-                .asPaddingValues().let { PaddingValues(start = 16.dp, end = 16.dp, top = it.calculateTopPadding() + 12.dp, bottom = it.calculateBottomPadding() + 32.dp) },
+    val sheet = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, modifier = Modifier.statusBarsPadding()) {
+        val list = androidx.compose.foundation.lazy.rememberLazyListState()
+        LazyColumn(Modifier.sheetScroll(list), state = list, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
                 // En-tête à la couleur de l'ambiance.
@@ -163,11 +158,7 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.AutoAwesome, null, tint = Color.White)
                         Spacer(Modifier.width(10.dp))
-                        Text(stringResource(R.string.amb_title), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                            color = Color.White, modifier = Modifier.weight(1f))
-                        androidx.compose.material3.IconButton(onClick = close, modifier = Modifier.size(32.dp)) {
-                            Icon(Icons.Rounded.Close, stringResource(R.string.action_close), tint = Color.White)
-                        }
+                        Text(stringResource(R.string.amb_title), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = Color.White)
                     }
                     Text(stringResource(R.string.amb_sub), style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.9f))
                 }
@@ -322,7 +313,6 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
             if (unlocked && tv.renderer == null) item { AmbNote(stringResource(R.string.notice_pick_tv)) }
             item { AmbNote(stringResource(R.string.amb_credits_note)) }
         }
-    }
     }
 }
 

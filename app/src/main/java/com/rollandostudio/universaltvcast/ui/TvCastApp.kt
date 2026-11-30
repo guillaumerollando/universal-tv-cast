@@ -623,7 +623,8 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
     var showStyle by remember { mutableStateOf(false) }
     if (showStyle) StyleSheet(onDismiss = { showStyle = false })
     ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.statusBarsPadding()) {
-        LazyColumn(contentPadding = PaddingValues(start = 8.dp, end = 8.dp, bottom = 32.dp)) {
+        val list = androidx.compose.foundation.lazy.rememberLazyListState()
+        LazyColumn(Modifier.sheetScroll(list), state = list, contentPadding = PaddingValues(start = 8.dp, end = 8.dp, bottom = 32.dp)) {
             item {
                 Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))

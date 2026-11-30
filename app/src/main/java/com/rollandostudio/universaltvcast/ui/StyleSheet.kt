@@ -115,7 +115,8 @@ fun StyleSheet(onDismiss: () -> Unit) {
     val dim = Modifier.alpha(if (enabled) 1f else 0.45f)
 
     ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.statusBarsPadding()) {
-        LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 40.dp),
+        val list = androidx.compose.foundation.lazy.rememberLazyListState()
+        LazyColumn(Modifier.sheetScroll(list), state = list, contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 40.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             item {
                 Text(stringResource(R.string.style_title), style = MaterialTheme.typography.titleLarge)

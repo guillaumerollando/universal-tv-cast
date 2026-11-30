@@ -175,7 +175,8 @@ fun HelpSheet(onDismiss: () -> Unit) {
     // Toujours ouvert en grand : déplier une réponse ne fait plus redescendre le panneau.
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, modifier = Modifier.statusBarsPadding()) {
-        LazyColumn(contentPadding = PaddingValues(bottom = 32.dp)) {
+        val list = androidx.compose.foundation.lazy.rememberLazyListState()
+        LazyColumn(Modifier.sheetScroll(list), state = list, contentPadding = PaddingValues(bottom = 32.dp)) {
             item {
                 Text(stringResource(R.string.help_title), style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp).semantics { heading() })

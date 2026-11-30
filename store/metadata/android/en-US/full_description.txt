@@ -1,9 +1,11 @@
-Your phone, your TV, nothing in between. Universal TV Cast sends videos, live TV channels, your photos and the films on your home network to your smart TV, with no ads and no paywall.
+Take back control of your TV.
+
+Your phone, your TV, nothing in between. Universal TV Cast sends videos, live TV channels, your photos and the films on your home network to your smart TV, with no ads and no paywall to cast.
 
 Free. No ads. No account. Open source.
 
 ★ Free, no ads, for real
-No ads, no pop-ups before casting, no video length limit, no subscription, no sign-up. Every feature is free. The code is open source (GPL-3.0) and public on GitHub: anyone can check what the app does. No tracking, no analytics.
+No ads, no pop-ups before casting, no video length limit, no subscription, no sign-up. Everything essential is free. The code is open source (GPL-3.0) and public on GitHub: anyone can check what the app does. No tracking, no analytics.
 
 ★ Works with almost any TV
 Most smart TVs understand DLNA / UPnP, and Google Cast devices are supported too. The app finds the TVs that are switched on by itself. No TV nearby? The video plays on your phone instead, full screen or in a small floating window.

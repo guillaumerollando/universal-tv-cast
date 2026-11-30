@@ -1,9 +1,11 @@
-Dein Handy, dein Fernseher, nichts dazwischen. Universal TV Cast schickt Videos, Live-TV-Sender, deine Fotos und die Filme aus deinem Heimnetz auf deinen Smart-TV – ohne Werbung und ohne Bezahlschranke.
+Hol dir die Kontrolle über deinen Fernseher zurück.
+
+Dein Handy, dein Fernseher, nichts dazwischen. Universal TV Cast schickt Videos, Live-TV-Sender, deine Fotos und die Filme aus deinem Heimnetz auf deinen Smart-TV – ohne Werbung und ohne Bezahlschranke beim Streamen.
 
 Gratis. Ohne Werbung. Ohne Konto. Open Source.
 
 ★ Gratis und werbefrei, wirklich
-Keine Werbung, keine Pop-ups vor dem Streamen, keine Längenbegrenzung, kein Abo, keine Anmeldung. Alle Funktionen sind kostenlos. Der Code ist Open Source (GPL-3.0) und öffentlich auf GitHub: Jeder kann nachprüfen, was die App macht. Kein Tracking, keine Analyse.
+Keine Werbung, keine Pop-ups vor dem Streamen, keine Längenbegrenzung, kein Abo, keine Anmeldung. Alles Wesentliche ist kostenlos. Der Code ist Open Source (GPL-3.0) und öffentlich auf GitHub: Jeder kann nachprüfen, was die App macht. Kein Tracking, keine Analyse.
 
 ★ Läuft mit fast jedem Fernseher
 Die meisten Smart-TVs verstehen DLNA / UPnP, und Geräte mit Google Cast werden ebenfalls unterstützt. Die App findet eingeschaltete Fernseher von selbst. Kein Fernseher in der Nähe? Dann läuft das Video auf dem Handy, im Vollbild oder in einem kleinen schwebenden Fenster.

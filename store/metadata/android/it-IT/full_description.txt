@@ -1,9 +1,11 @@
-Il tuo telefono, la tua TV, niente in mezzo. Universal TV Cast invia alla tua smart TV video, canali TV in diretta, le tue foto e i film della tua rete di casa, senza pubblicità e senza niente da pagare.
+Riprendi il controllo della tua TV.
+
+Il tuo telefono, la tua TV, niente in mezzo. Universal TV Cast invia alla tua smart TV video, canali TV in diretta, le tue foto e i film della tua rete di casa, senza pubblicità e senza niente da pagare per trasmettere.
 
 Gratis. Senza pubblicità. Senza account. Open source.
 
 ★ Gratis e senza pubblicità, davvero
-Niente pubblicità, niente pop-up prima di trasmettere, nessun limite di durata, nessun abbonamento, nessuna registrazione. Tutte le funzioni sono gratuite. Il codice è open source (GPL-3.0) e pubblico su GitHub: chiunque può verificare cosa fa l'app. Nessun tracciamento, nessuna statistica.
+Niente pubblicità, niente pop-up prima di trasmettere, nessun limite di durata, nessun abbonamento, nessuna registrazione. Tutto l'essenziale è gratuito. Il codice è open source (GPL-3.0) e pubblico su GitHub: chiunque può verificare cosa fa l'app. Nessun tracciamento, nessuna statistica.
 
 ★ Funziona con quasi tutte le TV
 La maggior parte delle smart TV capisce DLNA / UPnP, e sono supportati anche i dispositivi Google Cast. L'app trova da sola le TV accese. Nessuna TV vicino? Il video parte sul telefono, a schermo intero o in una piccola finestra mobile.

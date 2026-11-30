@@ -2048,3 +2048,7 @@ ambiances suggérées (ex. ambient + forêt, hip-hop + visualiseurs qui vont bie
 quelques chaînes cs / ro / ru / uk de l'interface.
 - Captures du store : l'Ambiance (fonction payante) n'en garde qu'une, l'écran de la télé, en dernier (décision de
   Guillaume) ; les captures 4 (Ambiance en cours) et 5 (réglages) sont retirées, les autres renumérotées 1 à 6.
+- Fiche store : accroche « Reprends le contrôle de ta télé » (choisie par Guillaume) en tête de la description
+  courte et de la description longue, en 24 langues ; « Tout est gratuit » / « rien de payant » corrigés en « tout
+  l'essentiel est gratuit » / « rien de payant pour caster » (l'Ambiance est payante). Pages légales en ligne :
+  https://guillaumerollando.github.io/universal-tv-cast/confidentialite (+ /privacy, /conditions, /terms).

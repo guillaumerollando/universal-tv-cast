@@ -1,9 +1,11 @@
-Ton téléphone, ta télé, rien entre les deux. Universal TV Cast envoie sur ta télé les vidéos, les chaînes en direct, tes photos et les films de ton réseau, sans pub et sans rien de payant pour s'en servir.
+Reprends le contrôle de ta télé.
+
+Ton téléphone, ta télé, rien entre les deux. Universal TV Cast envoie sur ta télé les vidéos, les chaînes en direct, tes photos et les films de ton réseau, sans pub et sans rien de payant pour caster.
 
 Gratuite. Sans pub. Sans compte. Open source.
 
 ★ Gratuite et sans pub, vraiment
-Pas de pub, pas de fenêtre avant chaque envoi, pas de limite de durée, pas d'abonnement, pas d'inscription. Tout est gratuit. Le code est open source (GPL-3.0) et public sur GitHub : chacun peut vérifier ce que fait l'appli. Aucun pistage, aucune mesure d'audience.
+Pas de pub, pas de fenêtre avant chaque envoi, pas de limite de durée, pas d'abonnement, pas d'inscription. Tout l'essentiel est gratuit. Le code est open source (GPL-3.0) et public sur GitHub : chacun peut vérifier ce que fait l'appli. Aucun pistage, aucune mesure d'audience.
 
 ★ Marche avec presque toutes les télés
 La plupart des télés connectées comprennent le DLNA / UPnP, et les appareils Google Cast sont pris en charge. L'appli trouve toute seule les télés allumées. Pas de télé à côté ? La vidéo se lit sur le téléphone, en plein écran ou dans une petite fenêtre.

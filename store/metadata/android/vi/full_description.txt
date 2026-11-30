@@ -1,9 +1,11 @@
-Điện thoại của bạn, TV của bạn, không gì ở giữa. Universal TV Cast gửi video, kênh TV trực tiếp, ảnh của bạn và phim trong mạng gia đình lên smart TV, không quảng cáo và không có gì phải trả phí.
+Giành lại quyền điều khiển TV của bạn.
+
+Điện thoại của bạn, TV của bạn, không gì ở giữa. Universal TV Cast gửi video, kênh TV trực tiếp, ảnh của bạn và phim trong mạng gia đình lên smart TV, không quảng cáo và không có gì phải trả phí để truyền.
 
 Miễn phí. Không quảng cáo. Không cần tài khoản. Mã nguồn mở.
 
 ★ Miễn phí, không quảng cáo, thật sự
-Không quảng cáo, không cửa sổ bật lên trước khi truyền, không giới hạn độ dài video, không gói thuê bao, không cần đăng ký. Mọi tính năng đều miễn phí. Mã nguồn mở (GPL-3.0) và công khai trên GitHub: ai cũng có thể kiểm tra ứng dụng làm gì. Không theo dõi, không thu thập thống kê.
+Không quảng cáo, không cửa sổ bật lên trước khi truyền, không giới hạn độ dài video, không gói thuê bao, không cần đăng ký. Mọi thứ thiết yếu đều miễn phí. Mã nguồn mở (GPL-3.0) và công khai trên GitHub: ai cũng có thể kiểm tra ứng dụng làm gì. Không theo dõi, không thu thập thống kê.
 
 ★ Dùng được với hầu hết TV
 Phần lớn smart TV hiểu DLNA / UPnP, và các thiết bị Google Cast cũng được hỗ trợ. Ứng dụng tự tìm các TV đang bật. Không có TV gần đó? Video sẽ phát trên điện thoại, toàn màn hình hoặc trong một cửa sổ nổi nhỏ.

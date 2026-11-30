@@ -1,9 +1,11 @@
-Je telefoon, je tv, niets ertussen. Universal TV Cast stuurt video's, live tv-zenders, je foto's en de films op je thuisnetwerk naar je smart-tv, zonder reclame en zonder betaalmuur.
+Neem de controle over je tv terug.
+
+Je telefoon, je tv, niets ertussen. Universal TV Cast stuurt video's, live tv-zenders, je foto's en de films op je thuisnetwerk naar je smart-tv, zonder reclame en zonder betaalmuur om te casten.
 
 Gratis. Geen reclame. Geen account. Open source.
 
 ★ Gratis en zonder reclame, echt waar
-Geen reclame, geen pop-ups voor het casten, geen tijdslimiet, geen abonnement, geen registratie. Alle functies zijn gratis. De code is open source (GPL-3.0) en openbaar op GitHub: iedereen kan nagaan wat de app doet. Geen tracking, geen statistieken.
+Geen reclame, geen pop-ups voor het casten, geen tijdslimiet, geen abonnement, geen registratie. Al het essentiële is gratis. De code is open source (GPL-3.0) en openbaar op GitHub: iedereen kan nagaan wat de app doet. Geen tracking, geen statistieken.
 
 ★ Werkt met bijna elke tv
 De meeste smart-tv's begrijpen DLNA / UPnP, en apparaten met Google Cast worden ook ondersteund. De app vindt zelf de tv's die aanstaan. Geen tv in de buurt? Dan speelt de video af op je telefoon, schermvullend of in een klein zwevend venster.

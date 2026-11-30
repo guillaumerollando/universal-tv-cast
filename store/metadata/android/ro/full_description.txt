@@ -1,9 +1,11 @@
-Telefonul, televizorul și nimic între ele. Universal TV Cast trimite pe televizorul tău smart videoclipuri, canale TV în direct, fotografiile tale și filmele din rețeaua de acasă, fără reclame și fără nimic de plătit.
+Preia din nou controlul televizorului tău.
+
+Telefonul, televizorul și nimic între ele. Universal TV Cast trimite pe televizorul tău smart videoclipuri, canale TV în direct, fotografiile tale și filmele din rețeaua de acasă, fără reclame și fără nimic de plătit pentru proiectare.
 
 Gratuit. Fără reclame. Fără cont. Open source.
 
 ★ Gratuit și fără reclame, cu adevărat
-Fără reclame, fără ferestre pop-up înainte de proiectare, fără limită de durată, fără abonament, fără înregistrare. Toate funcțiile sunt gratuite. Codul este open source (GPL-3.0) și public pe GitHub: oricine poate verifica ce face aplicația. Fără urmărire, fără statistici.
+Fără reclame, fără ferestre pop-up înainte de proiectare, fără limită de durată, fără abonament, fără înregistrare. Tot ce e esențial este gratuit. Codul este open source (GPL-3.0) și public pe GitHub: oricine poate verifica ce face aplicația. Fără urmărire, fără statistici.
 
 ★ Funcționează cu aproape orice televizor
 Majoritatea televizoarelor smart înțeleg DLNA / UPnP, iar dispozitivele Google Cast sunt și ele acceptate. Aplicația găsește singură televizoarele pornite. Niciun televizor în apropiere? Videoclipul rulează pe telefon, pe tot ecranul sau într-o fereastră mică plutitoare.

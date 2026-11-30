@@ -1,9 +1,11 @@
-Din mobil, din tv, inget emellan. Universal TV Cast skickar videor, tv-kanaler live, dina foton och filmerna i ditt hemnätverk till din smart-tv – utan reklam och utan betalvägg.
+Ta tillbaka kontrollen över din tv.
+
+Din mobil, din tv, inget emellan. Universal TV Cast skickar videor, tv-kanaler live, dina foton och filmerna i ditt hemnätverk till din smart-tv – utan reklam och utan betalvägg för att casta.
 
 Gratis. Ingen reklam. Inget konto. Öppen källkod.
 
 ★ Gratis och reklamfri, på riktigt
-Ingen reklam, inga popup-fönster innan du castar, ingen tidsgräns, ingen prenumeration, ingen registrering. Alla funktioner är gratis. Koden är öppen (GPL-3.0) och offentlig på GitHub: vem som helst kan kontrollera vad appen gör. Ingen spårning, ingen statistik.
+Ingen reklam, inga popup-fönster innan du castar, ingen tidsgräns, ingen prenumeration, ingen registrering. Allt det viktigaste är gratis. Koden är öppen (GPL-3.0) och offentlig på GitHub: vem som helst kan kontrollera vad appen gör. Ingen spårning, ingen statistik.
 
 ★ Fungerar med nästan alla tv-apparater
 De flesta smart-tv-apparater förstår DLNA / UPnP, och enheter med Google Cast stöds också. Appen hittar själv de tv-apparater som är påslagna. Ingen tv i närheten? Då spelas videon upp i mobilen, i helskärm eller i ett litet flytande fönster.

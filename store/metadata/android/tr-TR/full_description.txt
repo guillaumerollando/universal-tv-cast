@@ -1,9 +1,11 @@
-Telefonunuz, TV'niz ve arada hiçbir şey. Universal TV Cast; videoları, canlı TV kanallarını, fotoğraflarınızı ve ev ağınızdaki filmleri akıllı TV'nize gönderir. Reklam yok, ücretli duvar yok.
+TV'nizin kontrolünü geri alın.
+
+Telefonunuz, TV'niz ve arada hiçbir şey. Universal TV Cast; videoları, canlı TV kanallarını, fotoğraflarınızı ve ev ağınızdaki filmleri akıllı TV'nize gönderir. Reklam yok, yansıtmak için ücretli duvar yok.
 
 Ücretsiz. Reklamsız. Hesap gerekmez. Açık kaynak.
 
 ★ Gerçekten ücretsiz ve reklamsız
-Reklam yok, yansıtmadan önce açılır pencere yok, video süresi sınırı yok, abonelik yok, kayıt yok. Tüm özellikler ücretsiz. Kod açık kaynaklıdır (GPL-3.0) ve GitHub'da herkese açıktır: uygulamanın ne yaptığını herkes kontrol edebilir. İzleme yok, analiz yok.
+Reklam yok, yansıtmadan önce açılır pencere yok, video süresi sınırı yok, abonelik yok, kayıt yok. Temel olan her şey ücretsiz. Kod açık kaynaklıdır (GPL-3.0) ve GitHub'da herkese açıktır: uygulamanın ne yaptığını herkes kontrol edebilir. İzleme yok, analiz yok.
 
 ★ Neredeyse her TV ile çalışır
 Akıllı TV'lerin çoğu DLNA / UPnP'yi anlar; Google Cast cihazları da desteklenir. Uygulama açık olan TV'leri kendisi bulur. Yakında TV yok mu? Video telefonunuzda, tam ekran ya da küçük bir yüzen pencerede oynatılır.

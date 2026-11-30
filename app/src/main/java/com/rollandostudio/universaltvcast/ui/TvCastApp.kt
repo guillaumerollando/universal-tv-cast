@@ -372,6 +372,9 @@ fun TvCastApp() {
             .then(if (tab != Tab.BROWSER) Modifier.hazeSource(haze) else Modifier)
             .then(if (tab == Tab.BROWSER) Modifier.padding(bottom = bottom * browserBars) else Modifier)) {
             androidx.compose.runtime.CompositionLocalProvider(LocalBottomInset provides if (tab == Tab.BROWSER) 0.dp else bottom) {
+            // « Retour » ailleurs que sur l'accueil (lecture, recherche, navigateur sans page précédente) : on revient à
+            // l'accueil plutôt que de quitter l'appli. Le navigateur garde la priorité tant qu'il a une page précédente.
+            androidx.activity.compose.BackHandler(enabled = tab != Tab.HOME) { Nav.iptv.value = null; Nav.tab.value = Tab.HOME }
             when (tab) {
                 Tab.HOME -> HomeScreen(
                     onBrowse = { url -> url?.let { browser.load(it) }; Nav.tab.value = Tab.BROWSER },

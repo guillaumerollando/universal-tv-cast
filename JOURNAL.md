@@ -2018,3 +2018,11 @@ ambiances suggérées (ex. ambient + forêt, hip-hop + visualiseurs qui vont bie
   faisant défiler, surtout sur les radios et les idées d'ambiance. Corrigé : ouverte en entier (plus de demi-hauteur),
   le contenu garde pour lui la fin de ses glissements et lancers (`KeepScroll`), croix pour fermer dans l'en-tête.
   APK remplacé sur le Drive (un seul fichier : `UniversalTVCast.apk`). Pas vérifié sur appareil.
+- Retours suivants de Guillaume :
+  - glisser vers le bas tout en haut de la page ferme de nouveau la fenêtre Ambiance (seulement si le geste commence
+    page tout en haut ; au milieu d'un défilement, la fenêtre ne bouge toujours pas) ;
+  - « je ne vois plus l'ambiance électro » : les 3 idées « Visualiseur » se ressemblaient (titre « Visualiseur », style
+    en petit) ; leur titre est maintenant le style (« Électro », « Hip-hop », « Lo-fi »), « Visualiseur » en petit ;
+  - « Retour » hors de l'accueil (lecture, recherche, navigateur sans page précédente) ramène à l'accueil au lieu de
+    quitter l'appli ; le cast continue.
+  APK remplacé sur le Drive. Pas vérifié sur appareil.

@@ -84,6 +84,9 @@ import com.rollandostudio.universaltvcast.cast.TvCast
 import com.rollandostudio.universaltvcast.cast.Visualizer
 import androidx.compose.foundation.border
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Forest
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -146,12 +149,20 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
     }
     val c = MaterialTheme.colorScheme
     // Ouverte en entier (pas de demi-hauteur), et le contenu garde pour lui ses glissements : faire défiler la page ou
-    // les rangées d'ambiances ne fait plus descendre la fenêtre. On la ferme par la poignée, un toucher à côté,
-    // « retour » ou la croix.
+    // les rangées d'ambiances ne fait plus descendre la fenêtre, sauf un geste vers le bas commencé tout en haut de la
+    // page. On la ferme aussi par la poignée, un toucher à côté, « retour » ou la croix.
     val sheet = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val close: () -> Unit = { scope.launch { sheet.hide() }.invokeOnCompletion { onDismiss() } }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, modifier = Modifier.statusBarsPadding()) {
-        LazyColumn(Modifier.nestedScroll(KeepScroll), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
+        val list = androidx.compose.foundation.lazy.rememberLazyListState()
+        val keep = remember(list) { KeepScroll(list) }
+        LazyColumn(Modifier.pointerInput(keep) {
+                // Où en est la page quand le doigt se pose (vu avant que la liste ne bouge).
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                    keep.atTop = !list.canScrollBackward
+                }
+            }.nestedScroll(keep), state = list, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
                 // En-tête à la couleur de l'ambiance.
@@ -326,12 +337,17 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
 
 /**
  * Garde pour la page ce qui reste d'un glissement ou d'un lancer une fois en haut (ou en bas) de la liste : sans ça,
- * la fenêtre le reçoit et descend.
+ * la fenêtre le reçoit et descend au milieu d'un défilement. Seule exception : un geste vers le bas commencé alors que
+ * la page était déjà tout en haut ([atTop]) descend la fenêtre (pour la fermer).
  */
-private val KeepScroll = object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+private class KeepScroll(private val list: androidx.compose.foundation.lazy.LazyListState) : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+    @Volatile var atTop = true
+    private fun keep(dy: Float) = !(atTop && dy > 0f)
     override fun onPostScroll(consumed: androidx.compose.ui.geometry.Offset, available: androidx.compose.ui.geometry.Offset,
-                              source: androidx.compose.ui.input.nestedscroll.NestedScrollSource) = available.copy(x = 0f)
-    override suspend fun onPostFling(consumed: androidx.compose.ui.unit.Velocity, available: androidx.compose.ui.unit.Velocity) = available.copy(x = 0f)
+                              source: androidx.compose.ui.input.nestedscroll.NestedScrollSource) =
+        if (keep(available.y)) available.copy(x = 0f) else androidx.compose.ui.geometry.Offset.Zero
+    override suspend fun onPostFling(consumed: androidx.compose.ui.unit.Velocity, available: androidx.compose.ui.unit.Velocity) =
+        if (keep(available.y)) available.copy(x = 0f) else androidx.compose.ui.unit.Velocity.Zero
 }
 
 /** Une rubrique de la fenêtre Ambiance : carte arrondie, pastille d'icône à la couleur de l'ambiance, titre, contenu. */
@@ -411,7 +427,10 @@ private fun AmbTile(icon: androidx.compose.ui.graphics.vector.ImageVector, title
 
 @Composable
 private fun IdeaCard(idea: Idea, selected: Boolean, onClick: () -> Unit) =
-    AmbTile(themeIcon(idea.theme), stringResource(idea.theme.label), stringResource(idea.mood.label), selected = selected, onClick = onClick)
+    // Visualiseur : c'est la musique qui distingue les idées (« Électro », sous-titre « Visualiseur »).
+    if (idea.theme == Ambiance.Theme.VISUALIZER)
+        AmbTile(themeIcon(idea.theme), stringResource(idea.mood.label), stringResource(idea.theme.label), selected = selected, onClick = onClick)
+    else AmbTile(themeIcon(idea.theme), stringResource(idea.theme.label), stringResource(idea.mood.label), selected = selected, onClick = onClick)
 
 /** Une ambiance gardée : toucher la lance ; appui long propose de la retirer. */
 @Composable

@@ -16,10 +16,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
@@ -52,7 +54,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -83,10 +84,6 @@ import com.rollandostudio.universaltvcast.cast.Phase
 import com.rollandostudio.universaltvcast.cast.TvCast
 import com.rollandostudio.universaltvcast.cast.Visualizer
 import androidx.compose.foundation.border
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Forest
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -107,7 +104,7 @@ import kotlinx.coroutines.withContext
 internal const val AMBIANCE_COLOR = 0xFF16A3B8
 
 /**
- * Mode Ambiance (pack soutien). Quatre rubriques de même allure (carte, pastille d'icône, titre) : les ambiances
+ * Mode Ambiance (pack soutien), en plein écran. Quatre rubriques de même allure (carte, pastille d'icône, titre) : les ambiances
  * (gardées et idées toutes faites), les images (photos ou visualiseurs), la musique, l'affichage (heure, durée) ; puis
  * « Garder cette ambiance » et « Lancer sur la télé ». Sans le pack : tout se voit, et l'invitation à soutenir
  * remplace le bouton.
@@ -148,39 +145,14 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
         scope.launch { withContext(Dispatchers.IO) { Look.setPhotos(uris) }; Ambiance.setTheme(Ambiance.Theme.MINE); busy = false }
     }
     val c = MaterialTheme.colorScheme
-    // Ouverte en entier (pas de demi-hauteur), et le contenu garde pour lui ses glissements : faire défiler la page ou
-    // les rangées d'ambiances ne fait plus descendre la fenêtre, sauf un geste vers le bas commencé tout en haut de la
-    // page. On la ferme aussi par la poignée, un toucher à côté, « retour » ou la croix.
-    val sheet = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val close: () -> Unit = { scope.launch { sheet.hide() }.invokeOnCompletion { onDismiss() } }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, modifier = Modifier.statusBarsPadding()) {
-        val list = androidx.compose.foundation.lazy.rememberLazyListState()
-        val keep = remember(list) { KeepScroll(list) }
-        LazyColumn(Modifier.pointerInput(keep) {
-                // Où en est la page quand le doigt se pose (vu avant que la liste ne bouge).
-                awaitEachGesture {
-                    awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
-                    keep.atTop = !list.canScrollBackward
-                }
-            }.pointerInput(keep) {
-                // Toute la surface de la fenêtre se laisse aussi tirer au doigt (en plus du défilement) : un glissement
-                // que la liste ou une rangée n'a pas pris (puces de radios, cartes d'ambiance) la faisait descendre.
-                // On prend pour nous chaque mouvement, après la liste et les rangées (elles l'ont déjà vu), sauf le
-                // geste vers le bas commencé page tout en haut.
-                // Un simple toucher (sous le seuil de glissement) n'est pas pris : les puces restent cliquables.
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    var dragging = false
-                    do {
-                        val e = awaitPointerEvent()
-                        e.changes.forEach { ch ->
-                            if (!dragging && (ch.position - down.position).getDistance() > viewConfiguration.touchSlop) dragging = true
-                            val dy = ch.position.y - ch.previousPosition.y
-                            if (dragging && ch.pressed && !(keep.atTop && dy > 0f)) ch.consume()
-                        }
-                    } while (e.changes.any { it.pressed })
-                }
-            }.nestedScroll(keep), state = list, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
+    // Plein écran, pas une fenêtre qui glisse : un défilement un peu appuyé ne peut pas la fermer. On la quitte par
+    // la croix ou « retour ».
+    val close = onDismiss
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = c.surfaceContainerLow) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.WindowInsets.systemBars
+                .asPaddingValues().let { PaddingValues(start = 16.dp, end = 16.dp, top = it.calculateTopPadding() + 12.dp, bottom = it.calculateBottomPadding() + 32.dp) },
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
                 // En-tête à la couleur de l'ambiance.
@@ -351,21 +323,7 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
             item { AmbNote(stringResource(R.string.amb_credits_note)) }
         }
     }
-}
-
-/**
- * Garde pour la page ce qui reste d'un glissement ou d'un lancer une fois en haut (ou en bas) de la liste : sans ça,
- * la fenêtre le reçoit et descend au milieu d'un défilement. Seule exception : un geste vers le bas commencé alors que
- * la page était déjà tout en haut ([atTop]) descend la fenêtre (pour la fermer).
- */
-private class KeepScroll(private val list: androidx.compose.foundation.lazy.LazyListState) : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
-    @Volatile var atTop = true
-    private fun keep(dy: Float) = !(atTop && dy > 0f)
-    override fun onPostScroll(consumed: androidx.compose.ui.geometry.Offset, available: androidx.compose.ui.geometry.Offset,
-                              source: androidx.compose.ui.input.nestedscroll.NestedScrollSource) =
-        if (keep(available.y)) available.copy(x = 0f) else androidx.compose.ui.geometry.Offset.Zero
-    override suspend fun onPostFling(consumed: androidx.compose.ui.unit.Velocity, available: androidx.compose.ui.unit.Velocity) =
-        if (keep(available.y)) available.copy(x = 0f) else androidx.compose.ui.unit.Velocity.Zero
+    }
 }
 
 /** Une rubrique de la fenêtre Ambiance : carte arrondie, pastille d'icône à la couleur de l'ambiance, titre, contenu. */

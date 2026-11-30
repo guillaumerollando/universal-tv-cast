@@ -2014,25 +2014,15 @@ ambiances suggérées (ex. ambient + forêt, hip-hop + visualiseurs qui vont bie
 - Pas d'essai sur émulateur ni sur le téléphone (pas d'émulateur sans accord) : compilation et APK seulement.
   À regarder : l'allure de la fenêtre, et l'aperçu radio électro sur le Xiaomi.
 - Aperçus animés des visualiseurs dans la fenêtre (idée d'hier) : pas faits, la liste reste en puces.
-- Retour de Guillaume (test sur son téléphone : « ça fonctionne très bien ») : la fenêtre Ambiance descendait en
-  faisant défiler, surtout sur les radios et les idées d'ambiance. Corrigé : ouverte en entier (plus de demi-hauteur),
-  le contenu garde pour lui la fin de ses glissements et lancers (`KeepScroll`), croix pour fermer dans l'en-tête.
-  APK remplacé sur le Drive (un seul fichier : `UniversalTVCast.apk`). Pas vérifié sur appareil.
-- Retours suivants de Guillaume :
-  - glisser vers le bas tout en haut de la page ferme de nouveau la fenêtre Ambiance (seulement si le geste commence
-    page tout en haut ; au milieu d'un défilement, la fenêtre ne bouge toujours pas) ;
-  - « je ne vois plus l'ambiance électro » : les 3 idées « Visualiseur » se ressemblaient (titre « Visualiseur », style
-    en petit) ; leur titre est maintenant le style (« Électro », « Hip-hop », « Lo-fi »), « Visualiseur » en petit ;
-  - « Retour » hors de l'accueil (lecture, recherche, navigateur sans page précédente) ramène à l'accueil au lieu de
-    quitter l'appli ; le cast continue.
-  APK remplacé sur le Drive. Pas vérifié sur appareil.
-- « Même problème » (Guillaume) : la fenêtre descendait encore en glissant sur les puces de radios. Cause vue dans
-  le code de Material 3 (1.3.2) : en plus du défilement imbriqué, toute la surface de `ModalBottomSheet` a son propre
-  `draggable` ; un glissement que la liste n'a pas pris le tirait. Désormais un `pointerInput` sur la liste prend pour
-  lui tout mouvement au-delà du seuil de glissement (après la liste et les rangées), sauf le geste vers le bas commencé
-  page tout en haut ; les simples touchers ne sont pas pris (puces cliquables). APK remplacé. Pas vérifié sur appareil.
-- Vérifié sur émulateur (tiiz-recent, autres sessions prévenues, éteint après) : appui prolongé sur une puce (radios,
-  visualiseurs) ou une carte d'idée puis glissement vers le haut ou le bas en milieu de page → la page défile, la
-  fenêtre ne bouge pas ; les touchers sur les puces marchent ; geste vers le bas commencé page tout en haut → la
-  fenêtre descend et se ferme (voulu) ; « Retour » depuis le navigateur → accueil. Description du visualiseur :
-  « Barres · Très vif : … » (plus de double deux-points).
+- Retours de Guillaume après essai sur son téléphone (« ça fonctionne très bien ») :
+  - la fenêtre Ambiance (une `ModalBottomSheet`) se fermait dès qu'on faisait défiler un peu fort, surtout après un
+    appui sur une puce ou une carte. Plusieurs rustines sur la fenêtre glissante n'ont pas suffi sur son téléphone ;
+    elle est devenue un **écran plein** (`Dialog` plein écran) qui ne se ferme que par la croix ou « retour ». Vérifié
+    sur émulateur avec des lancers et des appuis prolongés + glissements : l'écran reste ouvert ; croix et retour ferment.
+    Le « glisser vers le bas tout en haut pour fermer » qu'il avait demandé est abandonné avec la fenêtre glissante.
+  - « je ne vois plus l'ambiance électro » : les 3 idées « Visualiseur » se ressemblaient ; leur titre est maintenant
+    le style (« Électro », « Hip-hop », « Lo-fi »), « Visualiseur » en petit.
+  - « Retour » hors de l'accueil (lecture, recherche, navigateur sans page précédente) ramène à l'accueil ; le cast
+    continue. Vérifié sur émulateur.
+  - Description du visualiseur : « Barres · Très vif : … » (plus de double deux-points).
+  - APK de test : un seul fichier sur le Drive, `Projets/Universal TV Cast/UniversalTVCast.apk`, remplacé à chaque version.

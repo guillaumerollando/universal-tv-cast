@@ -2046,3 +2046,5 @@ ambiances suggérées (ex. ambient + forêt, hip-hop + visualiseurs qui vont bie
 - « torrent » retiré du texte d'aide `help_freeze_body` (23 langues), par prudence pour l'examen Google.
 **Pas fait** : pousser le site (accord de Guillaume) ; actions Console (Guillaume) ; harmoniser le registre de
 quelques chaînes cs / ro / ru / uk de l'interface.
+- Captures du store : l'Ambiance (fonction payante) n'en garde qu'une, l'écran de la télé, en dernier (décision de
+  Guillaume) ; les captures 4 (Ambiance en cours) et 5 (réglages) sont retirées, les autres renumérotées 1 à 6.

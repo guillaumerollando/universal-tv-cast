@@ -9,10 +9,11 @@ Tout ce qu'il faut pour la fiche Play Store de **Universal TV Cast** (même nom 
   `es-419` (espagnol d'Amérique latine). Référence : `fr-FR` et `en-US` ; les autres sont traduites depuis `en-US`
   avec les mots de l'appli (« Reprendre », « Ambiance », « Pack soutien »…).
 - `screenshots/<langue>/` : captures téléphone 1080 × 2400 (`fr-FR`, `en-US` ; les autres langues reprennent
-  `en-US`), plus `08-tele-ambiance.png` en 1920 × 1080 : ce que la télé affiche en mode Ambiance.
+  `en-US`), plus `06-tele-ambiance.png` en 1920 × 1080 : ce que la télé affiche en mode Ambiance.
   1. accueil (Reprendre, favoris, Caster autre chose) ; 2. vidéothèque du réseau en affiches ; 3. lecture sur la télé ;
-  4. Ambiance en cours ; 5. réglages de l'Ambiance ; 6. Personnalisation ; 7. page d'accueil d'un nouveau venu (en) ;
-  8. l'écran de la télé en Ambiance.
+  4. Personnalisation ; 5. page d'accueil d'un nouveau venu (en seulement) ; 6. l'écran de la télé en Ambiance.
+  Une seule capture pour l'Ambiance, en dernier : c'est la fonction payante (pack soutien), l'appli gratuite fait le
+  reste (décision de Guillaume, 2026-11-30 : avant, 3 captures sur 8 lui étaient consacrées).
 - `icon-512.png` : icône haute résolution (512 × 512) ; `feature-graphic.png` : bannière (1024 × 500), sans texte.
 
 ## Comment les captures ont été faites
@@ -50,8 +51,7 @@ commencer » ont été retirés (« Ne plus proposer ») pour ne montrer aucune 
 
 ## Encore à faire avant la publication
 
-Fait le 2026-11-30 : fiches cs, ro, ru, uk au tutoiement (comme l'appli) ; capture 5 refaite (nouvelle fenêtre
-Ambiance) ; pages légales écrites (`~/Dev/site/universal-tv-cast/`, à mettre en ligne) ; clé d'envoi créée
+Fait le 2026-11-30 : fiches cs, ro, ru, uk au tutoiement (comme l'appli) ; captures Ambiance réduites à une seule (la télé) ; pages légales écrites (`~/Dev/site/universal-tv-cast/`, à mettre en ligne) ; clé d'envoi créée
 (`~/Dev/Infra/projets/universal-tv-cast.md`) ; mot « torrent » retiré de l'interface (examen Google).
 
 - **AAB à envoyer** : `source ~/Dev/Utils/keystore/universal-tv-cast-upload.env && ./gradlew :app:bundlePlayRelease`

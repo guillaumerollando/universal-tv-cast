@@ -168,6 +168,9 @@ class Visualizer(private val source: (Long) -> Spectrum.Frame?) {
     private fun background(c: Canvas, second: Int) {
         c.drawColor(0xFF07080C.toInt())
         bgBass += (bass - bgBass) * 0.04f
+        // Opaque et plein : avec un dégradé, Android garde la transparence de la dernière couleur du pinceau (le dernier
+        // point du Tunnel, souvent presque invisible) → la lueur disparaissait une image sur deux par moments : un flash.
+        p.color = Color.WHITE; p.style = Paint.Style.FILL
         p.shader = RadialGradient(W / 2, H * 0.55f, W * (0.55f + bgBass * 0.25f),
             intArrayOf(alpha(colA, (40 + 70 * bgBass).toInt()), alpha(second, 18), 0), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
         c.drawRect(0f, 0f, W, H, p)

@@ -64,7 +64,7 @@ object Ambiance {
         LOFI(listOf("lofi", "lo-fi"), R.string.amb_mood_lofi, listOf(soma("Fluid", "fluid"), soma("Groove Salad", "groovesalad"))),
         AMBIENT(listOf("ambient"), R.string.amb_mood_ambient, listOf(soma("Drone Zone", "dronezone"), soma("Deep Space One", "deepspaceone"))),
         PIANO(listOf("piano"), R.string.amb_mood_piano, listOf(rf("France Musique Piano Zen", "francemusiquepianozen"), rf("France Musique Easy Classique", "francemusiqueeasyclassique"))),
-        HIPHOP(listOf("hiphop", "hip-hop", "rap"), R.string.amb_mood_hiphop, listOf(rf("FIP Hip-Hop", "fiphiphop"), rf("Mouv'", "mouv"))),
+        HIPHOP(listOf("hiphop", "hip-hop", "rap"), R.string.amb_mood_hiphop, listOf(rf("FIP Hip-Hop", "fiphiphop"))),
         ELECTRO(listOf("electronic", "electro"), R.string.amb_mood_electro, listOf(rf("FIP Electro", "fipelectro"), soma("Beat Blender", "beatblender"), soma("Space Station Soma", "spacestation"))),
         /** La radio choisie par l'utilisateur (« Mes radios »). */
         MY_RADIO(emptyList(), R.string.amb_mood_myradio),
@@ -316,7 +316,7 @@ object Ambiance {
                 Mood.NONE -> null
                 Mood.MY_RADIO -> myRadio.value?.let { Radio.Feed.open(it) }
                 Mood.MY_MUSIC -> MyMusic.feed(app)
-                else -> Radio.openFirst(md.stations().take(10))
+                else -> Radio.openPreferred(md.safe, md.stations().take(10))
             }
         }
         if (f != null) {
@@ -382,7 +382,8 @@ object Ambiance {
                         Mood.MY_RADIO -> listOfNotNull(myRadio.value)
                         else -> listOf(fd.station) + md.stations().filter { it.url != fd.station.url }.take(10)
                     }
-                    val next = Radio.openFirst(candidates) { it.streamType == first.streamType }
+                    val next = if (md == Mood.MY_RADIO || md == Mood.MY_MUSIC) Radio.openFirst(candidates) { it.streamType == first.streamType }
+                        else Radio.openPreferred(listOf(fd.station) + md.safe.filter { it.url != fd.station.url }, candidates) { it.streamType == first.streamType }
                     if (next == null) { if (++tries > 20) break; Thread.sleep(15_000); continue }
                     tries = 0
                     next.onTitle = fd.onTitle

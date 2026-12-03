@@ -41,18 +41,18 @@ object RadioPreview {
         if (_playing.value == key || _loading.value == key) { stop(); return }
         stop()
         _loading.value = key
-        tryStyle(key, mood.stations().take(10))
+        tryStyle(key, mood.safe, mood.stations().take(10))
     }
 
-    private fun tryStyle(key: String, left: List<Radio.Station>) {
+    private fun tryStyle(key: String, safe: List<Radio.Station>, left: List<Radio.Station>) {
         Thread({
-            val f = Radio.openFirst(left)
+            val f = Radio.openPreferred(safe, left)
             f?.stop()
             main.post {
                 if (_loading.value != key) return@post
                 if (f == null) { fail(); return@post }
                 val rest = left.filter { it.url != f.station.url }
-                start(f.station.url, key, onError = if (rest.isEmpty()) null else ({ tryStyle(key, rest) }))
+                start(f.station.url, key, onError = if (rest.isEmpty()) null else ({ tryStyle(key, safe.filter { it.url != f.station.url }, rest) }))
             }
         }, "radio-preview").apply { isDaemon = true }.start()
     }

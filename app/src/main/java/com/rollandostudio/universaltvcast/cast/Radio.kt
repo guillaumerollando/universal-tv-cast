@@ -105,6 +105,15 @@ object Radio {
     }
 
     /**
+     * D'abord les radios sûres, sans pub ([safe], une par une, dans l'ordre), puis seulement l'annuaire ([rest]) si
+     * aucune ne répond : une radio de l'annuaire plus rapide à répondre ne passe jamais devant FIP ou SomaFM.
+     */
+    fun openPreferred(safe: List<Station>, rest: List<Station>, accept: (Feed) -> Boolean = { true }): Feed? {
+        for (st in safe) Feed.open(st)?.let { f -> if (accept(f)) return f else f.stop() }
+        return openFirst(rest.filter { r -> safe.none { it.url == r.url } }, accept)
+    }
+
+    /**
      * La première radio de [candidates] qui envoie vraiment du son (MP3 ou AAC reconnu, pas seulement « 200 OK ») et
      * qu'[accept] veut bien : trois essais à la fois, dans l'ordre de la liste, pour ne pas attendre une radio muette
      * 20 s avant de passer à la suivante. Les autres connexions ouvertes sont refermées. Null si aucune ne répond.

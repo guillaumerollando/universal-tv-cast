@@ -505,10 +505,7 @@ object Ambiance {
                 if (System.currentTimeMillis() - shown < st.slideMs) continue
                 if (th == Theme.VISUALIZER) { shown = System.currentTimeMillis(); continue }
                 val img = next ?: images.next()
-                if (img != null) {
-                    showImage(st, img)
-                    TvCast._state.update { s -> if (s.ambiance != null) s.copy(ambiance = s.ambiance.copy(credit = credit)) else s }
-                }
+                if (img != null) showImage(st, img)
                 shown = System.currentTimeMillis()
                 next = images.next()
             }
@@ -674,6 +671,8 @@ object Ambiance {
     private fun showImage(st: SlideStream, img: Image) {
         credit = img.credit
         st.show(img.bitmap)
+        // Le crédit sous l'aperçu du téléphone suit la photo, qu'elle vienne du défilement ou de « Photo suivante ».
+        TvCast._state.update { s -> if (s.ambiance != null) s.copy(ambiance = s.ambiance.copy(credit = credit)) else s }
         _preview.value = runCatching { Bitmap.createScaledBitmap(img.bitmap, 480, (480f * img.bitmap.height / img.bitmap.width).toInt().coerceAtLeast(1), true) }.getOrNull()
     }
 

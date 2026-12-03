@@ -209,68 +209,40 @@ internal object VizShaders {
         }
         half4 main(float2 fc) {
             float2 p = (fc - res * 0.5) / (res.y * 0.5);
+            float r = length(p);
             float flash = 0.85 + env * 0.6 + bass * 0.25;
-            // Rosace en haut de la nef, comme dans une cathédrale : la lumière descend vers le sol.
-            const float W = 0.34;
-            float2 C = float2(0.0, -0.5);
-            float2 q = p - C;
-            float r = length(q);
-            if (r < W * 0.965) { return half4(half3(glass(q / W, flash)), 1.0); }
-            float ang = atan(q.y, q.x);
-            float2 dir = q / r;
-            float d = r - W;
-            // Couleur du verre traversé dans cette direction.
-            float3 L = float3(240.0, 200.0, 80.0) / 255.0 * 0.5;
+            const float W = 0.62;   // rayon de la rosace (la lumière a la place de remplir la pièce)
+            if (r < W * 0.965) { return half4(half3(glass(p / W, flash)), 1.0); }
+            // Faisceaux : la lumière de chaque anneau, vue dans cette direction, qui s'éloigne et s'étale.
+            float ang = atan(p.y, p.x);
+            float3 L = float3(240.0, 200.0, 80.0) / 255.0 * 0.6;
             L += ringLight(ang, 8.0, 0.05, 0.0, 1.0);
+            L += ringLight(ang, 8.0, -0.04, 0.5, 2.0);
             L += ringLight(ang, 16.0, 0.03, 0.0, 3.0);
+            L += ringLight(ang, 16.0, -0.025, 0.5, 4.0);
             L += ringLight(ang, 24.0, 0.02, 0.0, 5.0) * 1.3;
-            L *= 1.0 / 2.8;
-            // Grands faisceaux divins : sept colonnes de lumière qui descendent et balaient la nef, chacune portée par
-            // sa partie de la musique (presque éteinte quand elle se tait, aveuglante quand elle donne).
-            float shafts = 0.0;
-            float3 tint = float3(0.0);
-            for (int i = 0; i < 7; i++) {
-                float fi = float(i);
-                float a0 = 1.5708 + (fi - 3.0) * 0.36 + sin(ft * (0.17 + fi * 0.031) + fi * 2.3) * 0.22;
-                float da = abs(ang - a0);
-                float lv = band(0.03 + fi * 0.125);
-                float w = 0.035 + 0.06 * lv + 0.02 * env;
-                float prof = smoothstep(w, w * 0.1, da) + 0.25 * smoothstep(w * 3.0, w, da);
-                float k = prof * (0.04 + 4.0 * lv * lv + 0.6 * env);
-                shafts += k;
-                tint += k * hsv(fract(0.08 + fi * 0.137 + ft * 0.01), 0.45, 1.0);
-            }
-            float3 beamCol = mix(tint / max(shafts, 0.001), float3(1.0, 0.92, 0.75), 0.45) * 0.6 + L * 0.6;
-            // Fins rayons, et lumière qui coule vers le bas (plus vite quand ça s'emballe).
-            float rays = 0.45 + 1.1 * pow(vnoise(float2(ang * 40.0, ft * 0.4)), 2.0);
-            float flow = 0.6 + 0.4 * sin(d * 11.0 - ft * 6.0 + vnoise(dir * 7.0) * 6.0);
-            // Brume qui dérive : la lumière l'accroche par endroits.
-            float haze = 0.4 + 1.0 * fbm(p * 1.6 + float2(ft * 0.08, -ft * 0.05));
-            float fall = exp(-d * 0.45);
-            float3 c = float3(5.0, 4.0, 10.0) / 255.0;
-            c += beamCol * shafts * rays * flow * haze * fall * 0.9;
-            // Lueur de la rosace tout autour d'elle, qui enfle avec la musique.
-            c += L * exp(-d * (7.0 - 4.0 * env)) * (0.35 + 1.0 * env) * flash;
-            // Au battement, une onde de lumière part de la rosace et descend dans la nef.
-            float wv = d - beat * 1.8;
-            c += beamCol * min(shafts, 2.0) * exp(-wv * wv * 25.0) * exp(-beat * 1.2) * (0.4 + kick * 1.6) * 1.2;
-            // Le sol : la lumière s'y pose en flaques.
-            float floor0 = smoothstep(0.55, 1.0, p.y);
-            c += beamCol * shafts * floor0 * (0.35 + 0.4 * haze) * fall;
-            // Poussières qui scintillent dans les faisceaux.
-            float2 g = p * 90.0 + float2(t * 0.6, t * 2.0);
+            L *= 1.0 / 5.0;
+            // Quelques grands faisceaux plus nets qui tournent lentement.
+            float m = 0.25 + 0.75 * pow(0.5 + 0.5 * sin(ang * 5.0 + ft * 0.6), 2.0) + 0.5 * pow(max(0.0, sin(ang * 9.0 - ft * 1.0)), 4.0) * (0.4 + hi * 2.0);
+            float gain = 0.3 + bass * 0.9 + 1.3 * env;
+            float d = r - W;
+            float fall = exp(-d * 1.1) * (W / r);
+            // Brume : la lumière accroche une fumée qui dérive.
+            float haze = 0.65 + 0.7 * fbm(p * 2.2 + float2(ft * 0.05, -ft * 0.03));
+            float3 c = float3(10.0, 8.0, 16.0) / 255.0 + L * m * gain * fall * haze * 1.5;
+            // Halo autour du verre.
+            c += L * exp(-d * 9.0) * 0.55 * flash;
+            // Poussières qui scintillent dans la lumière.
+            float2 g = p * 90.0 + float2(0.0, t * 3.0);
             float2 gi = floor(g);
             float h = hash(mod(gi, 289.0));
-            if (h > 0.975) {
+            if (h > 0.985) {
                 float2 o = float2(hash(mod(gi + 7.0, 289.0)), hash(mod(gi + 13.0, 289.0)));
                 float dd = length(fract(g) - o);
                 float tw = 0.5 + 0.5 * sin(t * 3.0 + h * 60.0);
-                c += float3(1.0, 0.95, 0.85) * smoothstep(0.22, 0.0, dd) * tw * min(1.5, shafts * fall);
+                c += float3(1.0, 0.95, 0.85) * smoothstep(0.18, 0.0, dd) * tw * min(1.0, dot(L * m * gain * fall, float3(0.8)));
             }
-            // Bords de la nef dans le noir.
-            c *= 1.0 - 0.6 * smoothstep(0.8, 1.9, abs(p.x));
-            // Tons doux : les plus fortes lumières saturent sans brûler.
-            c = float3(1.0) - exp(-c * 1.3);
+            // Bord du vitrail : cerclage sombre.
             if (r < W) { c = float3(22.0, 18.0, 26.0) / 255.0; }
             return half4(half3(c), 1.0);
         }

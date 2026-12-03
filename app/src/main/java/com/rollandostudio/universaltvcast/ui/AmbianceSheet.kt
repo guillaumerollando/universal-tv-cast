@@ -382,14 +382,17 @@ private class Idea(val theme: Ambiance.Theme, val mood: Ambiance.Mood, val secon
  */
 @Composable
 internal fun ambianceColor(theme: Ambiance.Theme, mood: Ambiance.Mood): Color {
-    val vz by Ambiance.vizSet.collectAsState()
-    val presets by Ambiance.presets.collectAsState()
-    val c = IDEAS.firstOrNull { it.matches(theme, mood, vz) }?.color
-        ?: IDEAS.firstOrNull { it.theme == theme && it.mood == mood }?.color
-        ?: presets.firstOrNull { it.theme == theme && it.mood == mood && it.color != null }?.color
-        ?: AMBIANCE_COLOR
-    return Color(c)
+    // Lus ici pour que la couleur suive les changements (visualiseurs choisis, favoris).
+    Ambiance.vizSet.collectAsState().value; Ambiance.presets.collectAsState().value
+    return Color(ambianceColorOf(theme, mood))
 }
+
+/** La même couleur, hors de l'écran (notification). */
+internal fun ambianceColorOf(theme: Ambiance.Theme, mood: Ambiance.Mood): Long =
+    IDEAS.firstOrNull { it.matches(theme, mood, Ambiance.vizSet.value) }?.color
+        ?: IDEAS.firstOrNull { it.theme == theme && it.mood == mood }?.color
+        ?: Ambiance.presets.value.firstOrNull { it.theme == theme && it.mood == mood && it.color != null }?.color
+        ?: AMBIANCE_COLOR
 
 // Par ordre d'intérêt probable, en alternant visualiseur et photos (choix de Guillaume, 2026-12-03).
 private val IDEAS = listOf(

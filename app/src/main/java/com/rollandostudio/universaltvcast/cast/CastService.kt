@@ -194,7 +194,8 @@ class CastService : Service() {
      */
     private fun ambianceArt(a: Ambiance.Now): android.graphics.Bitmap {
         val photo = Ambiance.preview.value
-        val key = "amb|" + (photo?.let { System.identityHashCode(it) } ?: "viz")
+        val col = com.rollandostudio.universaltvcast.ui.ambianceColorOf(a.theme, a.mood).toInt()
+        val key = "amb|" + (photo?.let { System.identityHashCode(it) } ?: "viz$col")
         if (key == tileKey) tile?.let { return it }
         val size = 512
         val bmp = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
@@ -205,7 +206,6 @@ class CastService : Service() {
             val w = photo.width * k; val h = photo.height * k
             c.drawBitmap(photo, null, android.graphics.RectF((size - w) / 2, (size - h) / 2, (size + w) / 2, (size + h) / 2), p)
         } else {
-            val col = com.rollandostudio.universaltvcast.ui.AMBIANCE_COLOR.toInt()
             p.shader = android.graphics.LinearGradient(0f, 0f, size.toFloat(), size.toFloat(), col,
                 android.graphics.Color.rgb(16, 30, 40), android.graphics.Shader.TileMode.CLAMP)
             c.drawRect(0f, 0f, size.toFloat(), size.toFloat(), p)

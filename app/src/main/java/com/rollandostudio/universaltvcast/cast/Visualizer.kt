@@ -375,6 +375,8 @@ class Visualizer(private val source: (Long) -> Spectrum.Frame?) {
     private var tunSpin = 0f
     private var tunSpinSpeed = 0.005f
     private var tunPrevKick = 0f
+    private var tunSparkAcc = 0f
+    private var tunNoRing = 0f
     /** Étincelles : (anneau, colonne) → éclat (0 à 1). */
     private val sparks = HashMap<Long, Float>()
     /** Anneaux allumés : position (en profondeur) → éclat. */
@@ -410,6 +412,19 @@ class Visualizer(private val source: (Long) -> Spectrum.Frame?) {
             }
             if (bass > 0.35f) litRings[firstIdx + 26] = 1f
         }
+        // En continu aussi : des étincelles au fil de la musique (plus nombreuses quand elle donne), pour que le tunnel
+        // ne retombe pas dans le noir quand les battements se font rares (passage sans grosse caisse nette).
+        var energy = 0f; for (i in 0 until n) energy += tunSm[i]; energy /= n
+        tunSparkAcc += (4f + energy * 22f + treble * 14f) / 25f
+        while (tunSparkAcc >= 1f) {
+            tunSparkAcc -= 1f
+            val key = (firstIdx + 2 + tunRnd.nextInt(24)).toLong() * 64 + tunRnd.nextInt(cols)
+            sparks[key] = max(sparks[key] ?: 0f, 0.55f + tunRnd.nextFloat() * 0.45f)
+        }
+        // Et un anneau de lumière de temps en temps, même sans battement net.
+        tunNoRing += 1f / 25f
+        if (litRings.isEmpty() && tunNoRing > 2.5f && energy > 0.2f) { litRings[firstIdx + 26] = 0.8f }
+        if (litRings.isNotEmpty()) tunNoRing = 0f
         sparks.entries.removeAll { e -> e.setValue(e.value * 0.93f); e.value < 0.04f || (e.key / 64).toInt() < firstIdx }
         litRings.entries.removeAll { e -> e.setValue(e.value * 0.985f); e.value < 0.04f || e.key < firstIdx }
         p.style = Paint.Style.FILL

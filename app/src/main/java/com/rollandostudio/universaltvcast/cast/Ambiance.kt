@@ -755,6 +755,20 @@ object Ambiance {
     private class Images(val theme: Theme) {
         private val queues = HashMap<Theme, ArrayDeque<String>>()
         private val shown = ArrayDeque<ByteArray>()
+        /**
+         * « Aléatoire » : les thèmes passent chacun une fois par tour, dans un ordre mélangé (pas deux fois de suite) :
+         * même place pour chacun, qu'il ait 40 images (l'espace) ou 300 (les paysages).
+         */
+        private val bag = ArrayDeque<Theme>()
+        private var last: Theme? = null
+        private fun nextMixed(): Theme {
+            if (bag.isEmpty()) {
+                var order = MIXED.shuffled()
+                if (order.first() == last && order.size > 1) order = order.drop(1) + order.first()
+                bag.addAll(order)
+            }
+            return bag.removeFirst().also { last = it }
+        }
 
         fun next(): Image? {
             if (theme == Theme.MINE) {
@@ -766,7 +780,7 @@ object Ambiance {
                 return runCatching { BitmapFactory.decodeFile(path)?.let { Image(it, null) } }.getOrNull()
             }
             repeat(8) {
-                val th = if (theme == Theme.MIX) MIXED.random() else theme
+                val th = if (theme == Theme.MIX) nextMixed() else theme
                 val q = queues.getOrPut(th) { ArrayDeque() }
                 if (q.isEmpty()) q.addAll(themeTitles(th).shuffled())
                 if (q.isEmpty()) return@repeat

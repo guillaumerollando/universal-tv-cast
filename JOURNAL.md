@@ -2129,3 +2129,9 @@ navigateur pas vérifiée en mouvement ; pas poussé.
   sans pub ni voix. Jungletrain et Caprice répondent « ICY 200 OK » (Shoutcast v1) : accepté par la pile HTTP d'Android
   (OkHttp), pas vérifié sur appareil. Idées : rangées par intérêt (Lo-fi, Classique, Hip-hop, Jazz, Électro, Reggae,
   Piano, Ambient, Lounge), 1 min au moins.
+- **Pub au lancement de FIP** (Guillaume) : mon test ne pouvait pas la voir (FIP n'envoie aucun titre). Vrai test
+  écrit : deux connexions à 12-15 s d'écart ; une radio en direct commence différemment, une séquence glissée au
+  début commence pareil. FIP Electro : 30 premières secondes identiques (corrélation 1,0) → séquence insérée à
+  chaque connexion. Toutes les radios Radio France retirées. Les 35 autres radios des listes : 0,01 à 0,68 (musique
+  répétitive), aucune séquence insérée. Plus de recours à l'annuaire pour les styles qui ont une liste.
+  Piano : une seule radio (YourClassical Peaceful Piano). Classique : Linn, Venice Classic, YourClassical Relax.

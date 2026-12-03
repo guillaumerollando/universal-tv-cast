@@ -415,12 +415,25 @@ object Ambiance {
         first?.let { showImage(st, it) }
         Album.useStream(st)
         try {
-            val used = Album.sendStreamToTv(chosen, st, app.getString(R.string.amb_title))
+            val used = try {
+                Album.sendStreamToTv(chosen, st, app.getString(R.string.amb_title))
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // La télé peut refuser une fois (716, « ressource introuvable ») quand elle tient encore un ancien flux
+                // disparu, par exemple après une mise à jour de l'appli : on l'arrête pour de bon et on réessaie.
+                if (chosen.cast) throw e
+                AmbLog.add("télé refuse le flux (${e.message}) : arrêt puis nouvel essai")
+                runCatching { com.rollandostudio.universaltvcast.dlna.Dlna.stop(chosen) }
+                delay(1500)
+                Album.sendStreamToTv(chosen, st, app.getString(R.string.amb_title))
+            }
             TvCast.via = if (used !== chosen) used else null
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.i(TAG, "flux refusé : ${e.message}")
+            AmbLog.add("télé refuse le flux : ${e.message}")
             Album.stopStream(); stopFeed(); current = null
             TvCast._state.update { it.copy(phase = Phase.IDLE, ambiance = null, notice = Notice(R.string.amb_failed, null, true)) }
             return@exec

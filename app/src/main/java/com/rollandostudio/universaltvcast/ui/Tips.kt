@@ -256,7 +256,7 @@ private fun DiagPanel(d: Diag, s: CastState, onClose: () -> Unit) {
                 Diag.FREEZE, Diag.SLEEP -> {
                     val self = context.packageName
                     AppStatus(self)
-                    val src = s.media?.sourceApp?.takeIf { s.media.fromPhoneApp && it != self }
+                    val src = s.media?.let { m -> m.sourceApp?.takeIf { m.fromPhoneApp && it != self } }
                     if (d == Diag.FREEZE) {
                         if (src != null) AppStatus(src)
                         else Text(stringResource(R.string.diag_source_unknown), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)

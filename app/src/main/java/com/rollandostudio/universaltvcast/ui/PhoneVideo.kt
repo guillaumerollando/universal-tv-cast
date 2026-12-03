@@ -1,5 +1,6 @@
 package com.rollandostudio.universaltvcast.ui
 
+import com.rollandostudio.universaltvcast.core.R as CoreR
 import android.app.Activity
 import android.content.pm.ActivityInfo
 import androidx.activity.compose.BackHandler
@@ -314,7 +315,7 @@ private fun CenterControls(s: CastState, loading: Boolean, modifier: Modifier) {
         AnimatedSkip(forward = false, onSkip = { TvCast.skip(-10.0) }, accent = Color.White) { iconMod, click ->
             IconButton(onClick = click, enabled = canSkip,
                 modifier = Modifier.size(52.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.4f))) {
-                Icon(Icons.Rounded.Replay10, stringResource(R.string.cd_rewind), Modifier.size(30.dp).then(iconMod), tint = Color.White)
+                Icon(Icons.Rounded.Replay10, stringResource(CoreR.string.cd_rewind), Modifier.size(30.dp).then(iconMod), tint = Color.White)
             }
         }
         Box(
@@ -326,13 +327,13 @@ private fun CenterControls(s: CastState, loading: Boolean, modifier: Modifier) {
             else {
                 val playing = s.phase == Phase.PLAYING
                 Icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                    stringResource(if (playing) R.string.action_pause else R.string.action_play), Modifier.size(38.dp), tint = c.onPrimary)
+                    stringResource(if (playing) CoreR.string.action_pause else CoreR.string.action_play), Modifier.size(38.dp), tint = c.onPrimary)
             }
         }
         AnimatedSkip(forward = true, onSkip = { TvCast.skip(10.0) }, accent = Color.White) { iconMod, click ->
             IconButton(onClick = click, enabled = canSkip && (!s.live || s.liveBehind >= 1),
                 modifier = Modifier.size(52.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.4f))) {
-                Icon(Icons.Rounded.Forward10, stringResource(R.string.cd_forward10), Modifier.size(30.dp).then(iconMod), tint = Color.White)
+                Icon(Icons.Rounded.Forward10, stringResource(CoreR.string.cd_forward10), Modifier.size(30.dp).then(iconMod), tint = Color.White)
             }
         }
     }
@@ -351,7 +352,7 @@ private var miniCorner by androidx.compose.runtime.mutableStateOf(MiniCorner(rig
 fun MiniPlayer(state: CastState, bottom: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val density = androidx.compose.ui.platform.LocalDensity.current
-    val closeLabel = stringResource(R.string.action_stop)
+    val closeLabel = stringResource(CoreR.string.action_stop)
     androidx.compose.foundation.layout.BoxWithConstraints(
         modifier.fillMaxSize().statusBarsPadding().padding(start = 12.dp, end = 12.dp, top = 72.dp, bottom = bottom),
     ) {

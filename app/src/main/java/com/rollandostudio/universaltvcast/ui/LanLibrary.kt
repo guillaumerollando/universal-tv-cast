@@ -280,7 +280,7 @@ private fun onPlayOther(e: LanEntry, others: List<LanEntry>, onPlay: (LanEntry, 
     onPlay(e, others, emptyMap())
 
 private val LanEntry.url: String
-    get() = if (device?.kind == LanDevice.Kind.SHARE) Smb.contentUri(device, ref).toString() else ref
+    get() = device.let { d -> if (d?.kind == LanDevice.Kind.SHARE) Smb.contentUri(d, ref).toString() else ref }
 
 /** Adresse de lecture d'une vidéo (celle que l'historique et « vu » retiennent). */
 internal fun lanUrl(e: LanEntry): String = e.url

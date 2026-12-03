@@ -1,5 +1,6 @@
 package com.rollandostudio.universaltvcast.ui
 
+import com.rollandostudio.universaltvcast.core.R as CoreR
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.material.icons.rounded.SkipNext
@@ -214,7 +215,7 @@ fun PlayerScreen(state: CastState, onChooseTv: () -> Unit) {
                         tint = if (n.error) c.onErrorContainer else c.onSecondaryContainer)
                     Spacer(Modifier.width(12.dp))
                     Text(
-                        if (n.arg != null) stringResource(n.res, n.arg) else stringResource(n.res),
+                        n.arg.let { a -> if (a != null) stringResource(n.res, a) else stringResource(n.res) },
                         style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f),
                         color = if (n.error) c.onErrorContainer else c.onSecondaryContainer,
                     )
@@ -241,7 +242,7 @@ fun PlayerScreen(state: CastState, onChooseTv: () -> Unit) {
                     }
                 }
                 val pkg = media.sourceApp
-                if (n.res == R.string.notice_source_asleep && pkg != null) {
+                if (n.res == CoreR.string.notice_source_asleep && pkg != null) {
                     val context = LocalContext.current
                     TextButton(
                         onClick = {
@@ -359,7 +360,7 @@ private fun FilmHeader(state: CastState) {
             } else if (media.season != null && media.episode != null) {
                 // Le logo remplace le titre : on garde l'épisode visible.
                 Text(
-                    stringResource(R.string.episode_label, media.season, media.episode),
+                    stringResource(R.string.episode_label, media.season!!, media.episode!!),
                     style = MaterialTheme.typography.titleMedium, color = Color.White, modifier = Modifier.padding(top = 6.dp),
                 )
             }
@@ -526,7 +527,7 @@ private fun LiveBar(s: CastState) {
 internal fun Controls(s: CastState) {
     // Pendant le chargement ou l'envoi, lecture, pause et ±10 s ne font rien : un seul bouton, pour annuler.
     // (Aussi quand la télé n'a jamais démarré, en veille par exemple : on doit pouvoir abandonner.)
-    if (s.phase == Phase.LOADING || s.phase == Phase.SENDING || s.notice?.res == R.string.notice_tv_not_starting) {
+    if (s.phase == Phase.LOADING || s.phase == Phase.SENDING || s.notice?.res == CoreR.string.notice_tv_not_starting) {
         Box(Modifier.fillMaxWidth().height(80.dp), contentAlignment = Alignment.Center) {
             OutlinedButton(onClick = TvCast::cancel, modifier = Modifier.height(56.dp)) {
                 Icon(Icons.Rounded.Close, null, Modifier.size(20.dp))
@@ -540,7 +541,7 @@ internal fun Controls(s: CastState) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
         AnimatedSkip(forward = false, onSkip = { TvCast.skip(-10.0) }) { iconMod, click ->
             FilledTonalIconButton(onClick = click, enabled = enabled && s.active && (!s.live || s.continuous), modifier = Modifier.size(56.dp)) {
-                Icon(Icons.Rounded.Replay10, stringResource(R.string.cd_rewind), Modifier.size(28.dp).then(iconMod))
+                Icon(Icons.Rounded.Replay10, stringResource(CoreR.string.cd_rewind), Modifier.size(28.dp).then(iconMod))
             }
         }
         val playing = s.phase == Phase.PLAYING || s.phase == Phase.BUFFERING || s.phase == Phase.SENDING
@@ -550,16 +551,16 @@ internal fun Controls(s: CastState) {
         ) {
             Icon(
                 if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                stringResource(if (playing) R.string.action_pause else R.string.action_play), Modifier.size(44.dp),
+                stringResource(if (playing) CoreR.string.action_pause else CoreR.string.action_play), Modifier.size(44.dp),
             )
         }
         AnimatedSkip(forward = true, onSkip = { TvCast.skip(10.0) }) { iconMod, click ->
             FilledTonalIconButton(onClick = click, enabled = enabled && s.active && (!s.live || s.continuous && s.liveBehind >= 1), modifier = Modifier.size(56.dp)) {
-                Icon(Icons.Rounded.Forward10, stringResource(R.string.cd_forward10), Modifier.size(28.dp).then(iconMod))
+                Icon(Icons.Rounded.Forward10, stringResource(CoreR.string.cd_forward10), Modifier.size(28.dp).then(iconMod))
             }
         }
         FilledTonalIconButton(onClick = TvCast::stop, enabled = enabled && s.active, modifier = Modifier.size(56.dp)) {
-            Icon(Icons.Rounded.Stop, stringResource(R.string.action_stop), Modifier.size(28.dp))
+            Icon(Icons.Rounded.Stop, stringResource(CoreR.string.action_stop), Modifier.size(28.dp))
         }
     }
 }

@@ -1,5 +1,7 @@
 package com.rollandostudio.universaltvcast.ui
 
+import com.rollandostudio.universaltvcast.core.R as CoreR
+import com.rollandostudio.universaltvcast.cast.AMBIANCE_COLOR
 import android.graphics.BitmapFactory
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
@@ -158,7 +160,7 @@ fun StyleSheet(onDismiss: () -> Unit) {
                     Icon(Icons.Rounded.AutoAwesome, null, tint = Color.White)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.amb_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color.White)
+                        Text(stringResource(CoreR.string.amb_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color.White)
                         Text(stringResource(R.string.amb_sub), style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.9f))
                     }
                 }
@@ -289,7 +291,7 @@ fun StyleSheet(onDismiss: () -> Unit) {
                 LaunchedEffect(text) { kotlinx.coroutines.delay(400); if (text != Look.message.value) Look.setMessage(text) }
                 OutlinedTextField(text, { text = it.take(60) }, dim.fillMaxWidth(), enabled = enabled, singleLine = true,
                     label = { Text(stringResource(R.string.style_message)) },
-                    placeholder = { Text(stringResource(R.string.style_message_hint)) })
+                    placeholder = { Text(stringResource(CoreR.string.style_message_hint)) })
             }
             if (idle != Look.Idle.CLASSIC) item {
                 val sub by Look.subline.collectAsState()
@@ -325,7 +327,7 @@ fun StyleSheet(onDismiss: () -> Unit) {
                                 .clickable(enabled = enabled, role = Role.RadioButton) { if (!on) Look.setIcon(i) }
                                 .semantics { contentDescription = i.name.lowercase() },
                             contentAlignment = Alignment.Center,
-                        ) { Icon(painterResource(R.drawable.ic_logo), null, Modifier.size(30.dp), tint = Color(0xFFFFB86B)) }
+                        ) { Icon(painterResource(CoreR.drawable.ic_logo), null, Modifier.size(30.dp), tint = Color(0xFFFFB86B)) }
                     }
                 }
             }

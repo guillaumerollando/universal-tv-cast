@@ -1,5 +1,6 @@
 package com.rollandostudio.universaltvcast.ui
 
+import com.rollandostudio.universaltvcast.core.R as CoreR
 import androidx.compose.ui.layout.layout
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -166,7 +167,7 @@ internal object WidgetKit {
             v.setOnClickPendingIntent(R.id.resume, activity(ctx, ACTION_RESUME, resume.key, null, 1))
         } else {
             // Rien à reprendre : une invitation, et l'appui ouvre l'appli.
-            v.setTextViewText(R.id.resume_title, ctx.getString(R.string.app_name))
+            v.setTextViewText(R.id.resume_title, ctx.getString(CoreR.string.app_name))
             v.setTextViewText(R.id.resume_sub, ctx.getString(R.string.widget_empty))
             v.setViewVisibility(R.id.resume_progress, View.GONE)
             v.setViewVisibility(R.id.resume_play, View.GONE)
@@ -233,7 +234,7 @@ internal object WidgetKit {
             v.setContentDescription(R.id.root, ctx.getString(R.string.home_resume) + ", " + r.title)
             v.setOnClickPendingIntent(R.id.root, activity(ctx, ACTION_RESUME, r.key, null, 2))
         } else {
-            v.setTextViewText(R.id.resume_title, ctx.getString(R.string.app_name))
+            v.setTextViewText(R.id.resume_title, ctx.getString(CoreR.string.app_name))
             v.setTextViewText(R.id.resume_sub, ctx.getString(R.string.widget_empty))
             v.setViewVisibility(R.id.resume_progress, View.GONE)
             v.setViewVisibility(R.id.resume_play, View.GONE)

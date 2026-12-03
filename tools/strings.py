@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Génère res/values*/strings.xml pour les 7 langues depuis ce tableau (une seule source de vérité)."""
+"""Génère les res/values*/strings.xml (app/ et core/) depuis ce tableau (une seule source de vérité)."""
 import os, html
 
 LANGS = ["en", "fr", "es", "de", "it", "nl", "pt-rBR"]
@@ -855,44 +855,62 @@ def esc(s):
     s = html.escape(s, quote=False)
     return s.replace("'", "\\'").replace('"', '\\"').replace("\n", "\\n")
 
-root = os.path.join(os.path.dirname(__file__), "..", "app", "src", "main", "res")
-for i, lang in enumerate(LANGS):
-    d = os.path.join(root, "values" if lang == "en" else f"values-{lang}")
+import json, glob, re
+
+# Deux modules, deux dossiers de textes : ceux que le moteur utilise (core/, notifications, erreurs, noms des sources…)
+# et ceux des écrans (app/). Le partage est automatique : une clé citée par le code du moteur (R.string.x ou
+# R.plurals.x sous core/src) va dans core/ ; les écrans y accèdent par « CoreR » (import …core.R as CoreR).
+HERE = os.path.dirname(__file__)
+CORE_KEYS = set()
+for kt in glob.glob(os.path.join(HERE, "..", "core", "src", "**", "*.kt"), recursive=True):
+    CORE_KEYS |= set(re.findall(r"R\.(?:string|plurals)\.(\w+)", open(kt, encoding="utf-8").read()))
+ROOTS = {
+    "app": os.path.join(HERE, "..", "app", "src", "main", "res"),
+    "core": os.path.join(HERE, "..", "core", "src", "main", "res"),
+}
+def module_of(k):
+    return "core" if k in CORE_KEYS else "app"
+
+def write(module, folder, lines, note):
+    d = os.path.join(ROOTS[module], folder)
     os.makedirs(d, exist_ok=True)
-    out = ['<?xml version="1.0" encoding="utf-8"?>', "<!-- Généré par tools/strings.py : ne pas modifier à la main. -->", "<resources>"]
+    out = ['<?xml version="1.0" encoding="utf-8"?>', f"<!-- {note} : ne pas modifier à la main. -->", "<resources>"] + lines
+    out.append("</resources>\n")
+    open(os.path.join(d, "strings.xml"), "w", encoding="utf-8").write("\n".join(out))
+
+for i, lang in enumerate(LANGS):
+    folder = "values" if lang == "en" else f"values-{lang}"
+    lines = {"app": [], "core": []}
     for k, v in S.items():
         assert len(v) == 7, k
         if lang != "en" and k == "app_name":
             continue
         attr = ' translatable="false"' if k == "app_name" else ""
-        out.append(f'    <string name="{k}"{attr}>{esc(v[i])}</string>')
+        lines[module_of(k)].append(f'    <string name="{k}"{attr}>{esc(v[i])}</string>')
     for k, v in PLURALS.items():
         one, other = v[i]
         # Français, espagnol, italien, portugais : forme « many » (très grands nombres) = « other ».
         many = f'\n        <item quantity="many">{esc(other)}</item>' if lang in ("fr", "es", "it", "pt-rBR") else ""
-        out.append(f'    <plurals name="{k}">\n        <item quantity="one">{esc(one)}</item>{many}\n        <item quantity="other">{esc(other)}</item>\n    </plurals>')
-    out.append("</resources>\n")
-    open(os.path.join(d, "strings.xml"), "w").write("\n".join(out))
+        lines[module_of(k)].append(f'    <plurals name="{k}">\n        <item quantity="one">{esc(one)}</item>{many}\n        <item quantity="other">{esc(other)}</item>\n    </plurals>')
+    for m in ROOTS:
+        write(m, folder, lines[m], "Généré par tools/strings.py")
 # Langues supplémentaires : tools/i18n/<qualificatif Android>.json ({"strings": {clé: texte}, "plurals": {clé: {quantité: texte}}}).
 # Une clé absente retombe sur l'anglais (Android le fait tout seul).
-import json, glob
 extra = 0
-for f in sorted(glob.glob(os.path.join(os.path.dirname(__file__), "i18n", "*.json"))):
+for f in sorted(glob.glob(os.path.join(HERE, "i18n", "*.json"))):
     q = os.path.basename(f)[:-5]
     if q == "source":
         continue
     data = json.load(open(f, encoding="utf-8"))
-    d = os.path.join(root, f"values-{q}")
-    os.makedirs(d, exist_ok=True)
-    out = ['<?xml version="1.0" encoding="utf-8"?>', "<!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->", "<resources>"]
+    lines = {"app": [], "core": []}
     for k, t in data.get("strings", {}).items():
         if k in S and k != "app_name" and t:
-            out.append(f'    <string name="{k}">{esc(t)}</string>')
+            lines[module_of(k)].append(f'    <string name="{k}">{esc(t)}</string>')
     for k, qs in data.get("plurals", {}).items():
         if k in PLURALS and qs:
             items = "\n".join(f'        <item quantity="{qq}">{esc(tt)}</item>' for qq, tt in qs.items())
-            out.append(f'    <plurals name="{k}">\n{items}\n    </plurals>')
-    out.append("</resources>\n")
-    open(os.path.join(d, "strings.xml"), "w", encoding="utf-8").write("\n".join(out))
+            lines[module_of(k)].append(f'    <plurals name="{k}">\n{items}\n    </plurals>')
+    for m in ROOTS:
+        write(m, f"values-{q}", lines[m], "Généré par tools/strings.py depuis tools/i18n")
     extra += 1
 print(len(S), "textes x", len(LANGS) + extra, "langues")

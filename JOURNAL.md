@@ -2152,3 +2152,27 @@ navigateur pas vérifiée en mouvement ; pas poussé.
   sort d'une enceinte Bluetooth).
 - **Décision de Guillaume** : trop de bidouille pour une appli de qualité. L'Ambiance reste aux radios et à
   « Ma musique » (son dans la vidéo, toujours calé). Ça fait aussi découvrir de nouvelles musiques. Ne pas reproposer.
+
+## 2026-12-03 (soir) — Appli télé : fiche, maquettes, moteur sorti dans `core/`
+**Fait** (commité, pas poussé)
+- Fiche de conception de l'appli Android TV / Google TV validée par Guillaume (`docs/appli-tele.md`) et 6 maquettes
+  1920 × 1080 (`docs/appli-tele/*.jpg` : accueil, menu, réseau, lecteur, liaison par code, erreur de reprise).
+- **Découpage en modules, étape 1** : le moteur (`cast/`, `data/`, `dlna/`, `lan/`, `net/`, `proxy/`, `subs/`, et les
+  utilitaires de titres `PageTitle` / `Episodes`) passe dans le module `core/` (bibliothèque Android, versions play /
+  libre). `app/` garde les écrans, le navigateur, les widgets. Aucun changement pour l'utilisateur.
+  - Liens défaits : le service de diffusion ouvre l'appli par l'intention de lancement du paquet (plus de
+    `MainActivity`) ; chargeur d'images (`net/Images`), couleurs de logos (`cast/ChannelArtColors`) et idées
+    d'ambiance (`cast/AmbianceIdeas`) sortis des écrans ; adresse des fichiers NAS donnée au démarrage
+    (`Smb.init`, appelé par `SmbProvider.onCreate` et `TvCast.init`) au lieu de `BuildConfig.APPLICATION_ID`.
+  - Ressources du moteur dans `core/src/main/res` (textes, polices, icônes de notification) ; `tools/strings.py`
+    range tout seul dans `core/` les clés citées par le code du moteur. Écrans : `CoreR` pour ces ressources.
+  - Permissions, `CastService`, `SmbProvider` et réglages Cast déclarés dans le manifeste du moteur ; règles R8
+    du moteur dans `core/consumer-rules.pro`.
+- Vérifié : 68 tests avant et après (65 moteur + 3 appli), versions play et libre ; 4 APK (debug et publication) ;
+  manifeste et ressources des APK publiés contrôlés (service, NAS, Cast seulement en play, textes en 23 langues) ;
+  lancement sur émulateur : accueil et fenêtre Ambiance sans erreur.
+- Image Google TV (Android 16, x86_64) téléchargée pour les essais de l'appli télé ; aucun émulateur télé lancé.
+
+**Pas fait**
+- Pas vérifié sur la vraie télé ni le téléphone : une diffusion complète (notification, NAS) après le découpage.
+- Étape suivante : modules `:ui-common` (thème, lueur) et `:tv` (premiers écrans : liaison, réception, lecteur).

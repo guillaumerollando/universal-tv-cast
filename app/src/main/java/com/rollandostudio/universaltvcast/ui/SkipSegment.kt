@@ -46,7 +46,7 @@ fun SkipSegmentButton(s: CastState, modifier: Modifier = Modifier) {
     }
     val next = nextEpisodeOf(s)
     // Générique de fin d'un film (rien après) : pas de bouton, il n'y a rien à sauter vers.
-    val show = seg != null && !(seg.kind == Skips.Kind.CREDITS && next == null && (seg.end == null || seg.end >= dur - 5))
+    val show = seg != null && !(seg.kind == Skips.Kind.CREDITS && next == null && (seg.end.let { e -> e == null || e >= dur - 5 }))
     AnimatedVisibility(show && !s.live, modifier = modifier, enter = fadeIn() + slideInHorizontally { it / 3 }, exit = fadeOut()) {
         if (seg == null) return@AnimatedVisibility
         val toNext = seg.kind == Skips.Kind.CREDITS && next != null

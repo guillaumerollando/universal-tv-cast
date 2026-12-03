@@ -1,5 +1,7 @@
 package com.rollandostudio.universaltvcast.ui
 
+import com.rollandostudio.universaltvcast.cast.ChannelArtColors
+import com.rollandostudio.universaltvcast.net.Images
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -38,10 +40,6 @@ object ChannelTiles {
     val edge = 10.dp
 }
 
-/** Fond choisi pour chaque logo (couleur unie), repris par la notification. */
-object ChannelArtColors {
-    val background = java.util.concurrent.ConcurrentHashMap<String, Int>()
-}
 
 /** Comment poser un logo : sur sa propre couleur de fond (logo « en carré »), ou sur un fond qui le fait ressortir. */
 private data class LogoLook(val bitmap: Bitmap, val background: Color?, val ink: Float)

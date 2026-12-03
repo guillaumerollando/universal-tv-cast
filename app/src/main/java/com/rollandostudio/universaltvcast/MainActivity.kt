@@ -1,5 +1,6 @@
 package com.rollandostudio.universaltvcast
 
+import com.rollandostudio.universaltvcast.core.R as CoreR
 import android.app.Application
 import android.content.Intent
 import android.os.Bundle
@@ -130,9 +131,9 @@ class MainActivity : ComponentActivity(), SensorEventListener {
         )
         val paused = com.rollandostudio.universaltvcast.cast.TvCast.state.value.phase == com.rollandostudio.universaltvcast.cast.Phase.PAUSED
         return android.app.PictureInPictureParams.Builder().setAspectRatio(ratio).setActions(listOf(
-            action(R.drawable.ic_n_rewind, R.string.cd_rewind, com.rollandostudio.universaltvcast.cast.CastService.ACTION_BACK, 1),
-            action(if (paused) R.drawable.ic_n_play else R.drawable.ic_n_pause, R.string.action_play, com.rollandostudio.universaltvcast.cast.CastService.ACTION_TOGGLE, 2),
-            action(R.drawable.ic_n_forward, R.string.cd_forward10, com.rollandostudio.universaltvcast.cast.CastService.ACTION_FWD, 3),
+            action(CoreR.drawable.ic_n_rewind, CoreR.string.cd_rewind, com.rollandostudio.universaltvcast.cast.CastService.ACTION_BACK, 1),
+            action(if (paused) CoreR.drawable.ic_n_play else CoreR.drawable.ic_n_pause, CoreR.string.action_play, com.rollandostudio.universaltvcast.cast.CastService.ACTION_TOGGLE, 2),
+            action(CoreR.drawable.ic_n_forward, CoreR.string.cd_forward10, com.rollandostudio.universaltvcast.cast.CastService.ACTION_FWD, 3),
         )).apply { if (Build.VERSION.SDK_INT >= 31) setSeamlessResizeEnabled(true) }.build()
     }
 

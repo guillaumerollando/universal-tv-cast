@@ -1,5 +1,6 @@
 package com.rollandostudio.universaltvcast.ui
 
+import com.rollandostudio.universaltvcast.core.R as CoreR
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -91,7 +92,7 @@ fun SlideshowScreen(state: CastState) {
         if (sl.isVideo && state.media != null) AlbumVideoBar(state)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             FilledTonalIconButton(onClick = { TvCast.nextPhoto(-1) }, modifier = Modifier.size(56.dp)) {
-                Icon(Icons.Rounded.SkipPrevious, stringResource(R.string.cd_prev_photo), Modifier.size(28.dp))
+                Icon(Icons.Rounded.SkipPrevious, stringResource(CoreR.string.cd_prev_photo), Modifier.size(28.dp))
             }
             FilledIconButton(onClick = TvCast::toggleSlideshow, modifier = Modifier.size(80.dp)) {
                 Icon(
@@ -100,10 +101,10 @@ fun SlideshowScreen(state: CastState) {
                 )
             }
             FilledTonalIconButton(onClick = { TvCast.nextPhoto(1) }, modifier = Modifier.size(56.dp)) {
-                Icon(Icons.Rounded.SkipNext, stringResource(R.string.cd_next_photo), Modifier.size(28.dp))
+                Icon(Icons.Rounded.SkipNext, stringResource(CoreR.string.cd_next_photo), Modifier.size(28.dp))
             }
             FilledTonalIconButton(onClick = TvCast::stop, modifier = Modifier.size(56.dp)) {
-                Icon(Icons.Rounded.Stop, stringResource(R.string.action_stop), Modifier.size(28.dp))
+                Icon(Icons.Rounded.Stop, stringResource(CoreR.string.action_stop), Modifier.size(28.dp))
             }
         }
         Text(
@@ -151,7 +152,7 @@ private fun AlbumVideoBar(s: CastState) {
         FilledTonalIconButton(onClick = TvCast::togglePlay, modifier = Modifier.size(48.dp)) {
             Icon(
                 if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                stringResource(if (playing) R.string.action_pause else R.string.action_play),
+                stringResource(if (playing) CoreR.string.action_pause else CoreR.string.action_play),
             )
         }
         Spacer(Modifier.width(12.dp))

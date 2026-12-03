@@ -1,5 +1,6 @@
 package com.rollandostudio.universaltvcast.ui
 
+import com.rollandostudio.universaltvcast.core.R as CoreR
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
 import android.content.Intent
@@ -324,9 +325,9 @@ fun TvCastApp() {
                     Modifier.fillMaxWidth().requiredHeight(64.dp).padding(start = 16.dp, end = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(painterResource(R.drawable.ic_logo), null, Modifier.size(30.dp), tint = MaterialTheme.colorScheme.primary)
+                    Icon(painterResource(CoreR.drawable.ic_logo), null, Modifier.size(30.dp), tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(8.dp))
-                    val appName = stringResource(R.string.app_name)
+                    val appName = stringResource(CoreR.string.app_name)
                     Column(Modifier.clearAndSetSemantics { heading(); contentDescription = appName }) {
                         Text(
                             "UNIVERSAL", maxLines = 1, softWrap = false,
@@ -542,7 +543,7 @@ private fun TvSheet(onDismiss: () -> Unit) {
                     onClick = { TvCast.addByIp(ip) }, enabled = ipOk && !state.searching,
                     modifier = Modifier.fillMaxWidth().height(52.dp),
                 ) { Text(stringResource(R.string.action_add)) }
-                state.notice?.takeIf { it.res == R.string.err_ip_not_found }?.let { n ->
+                state.notice?.takeIf { it.res == CoreR.string.err_ip_not_found }?.let { n ->
                     Spacer(Modifier.height(8.dp))
                     Text(stringResource(n.res, n.arg ?: ""), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
                 }
@@ -732,10 +733,10 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
             item {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(painterResource(R.drawable.ic_logo), null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.primary)
+                        Icon(painterResource(CoreR.drawable.ic_logo), null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.width(12.dp))
                         Column {
-                            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(CoreR.string.app_name), style = MaterialTheme.typography.titleMedium)
                             Text(stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -764,7 +765,7 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(10.dp))
                     androidx.compose.foundation.Image(
-                        painterResource(R.drawable.rollando_studio), "Rollando Studio",
+                        painterResource(CoreR.drawable.rollando_studio), "Rollando Studio",
                         Modifier.width(210.dp),
                     )
                     Spacer(Modifier.height(16.dp))

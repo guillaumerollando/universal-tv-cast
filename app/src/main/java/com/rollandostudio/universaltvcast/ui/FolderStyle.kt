@@ -1,5 +1,7 @@
 package com.rollandostudio.universaltvcast.ui
 
+import com.rollandostudio.universaltvcast.core.R as CoreR
+import com.rollandostudio.universaltvcast.cast.AMBIANCE_COLOR
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -68,8 +70,8 @@ internal object FolderStyle {
         Triple("photo", Icons.Rounded.Photo, R.string.fav_icon_photo),
         Triple("sport", Icons.Rounded.SportsSoccer, R.string.fav_icon_sport),
         Triple("star", Icons.Rounded.Star, R.string.fav_icon_star),
-        Triple("ambiance", Icons.Rounded.AutoAwesome, R.string.amb_title),
-        Triple("radio", Icons.Rounded.Radio, R.string.amb_mood_myradio),
+        Triple("ambiance", Icons.Rounded.AutoAwesome, CoreR.string.amb_title),
+        Triple("radio", Icons.Rounded.Radio, CoreR.string.amb_mood_myradio),
     )
 
     /** Couleurs proposées (la première, nulle, est celle de l'appli). */

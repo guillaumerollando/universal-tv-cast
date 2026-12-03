@@ -1,5 +1,9 @@
 package com.rollandostudio.universaltvcast.ui
 
+import com.rollandostudio.universaltvcast.core.R as CoreR
+import com.rollandostudio.universaltvcast.cast.AMBIANCE_COLOR
+import com.rollandostudio.universaltvcast.cast.AMBIANCE_IDEAS
+import com.rollandostudio.universaltvcast.cast.ambianceColorOf
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -108,9 +112,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Couleur du mode Ambiance (tuile, fenêtre) : un bleu-vert profond, à part des actions. */
-internal const val AMBIANCE_COLOR = 0xFF16A3B8
-
 /**
  * Mode Ambiance (pack soutien). Quatre rubriques de même allure (carte, pastille d'icône, titre) : les ambiances
  * (gardées et idées toutes faites), les images (photos ou visualiseurs), la musique, l'affichage (heure, durée) ; puis
@@ -162,7 +163,7 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
     }
     // Sans le pack, l'ambiance réglée est toujours une des idées, avec sa durée (sinon : la première).
     androidx.compose.runtime.LaunchedEffect(unlocked) {
-        if (!unlocked) (IDEAS.firstOrNull { it.matches(Ambiance.theme.value, Ambiance.mood.value, Ambiance.vizSet.value) } ?: IDEAS.first()).apply()
+        if (!unlocked) (AMBIANCE_IDEAS.firstOrNull { it.matches(Ambiance.theme.value, Ambiance.mood.value, Ambiance.vizSet.value) } ?: AMBIANCE_IDEAS.first()).apply()
     }
     val sheet = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, modifier = Modifier.statusBarsPadding()) {
@@ -178,7 +179,7 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.AutoAwesome, null, tint = Color.White)
                         Spacer(Modifier.width(10.dp))
-                        Text(stringResource(R.string.amb_title), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = Color.White)
+                        Text(stringResource(CoreR.string.amb_title), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = Color.White)
                     }
                     Text(stringResource(R.string.amb_sub), style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.9f))
                 }
@@ -201,8 +202,8 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
                     }
                     if (unlocked) AmbLabel(stringResource(R.string.amb_ideas))
                     androidx.compose.foundation.lazy.LazyRow(Modifier.bleed(16.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        items(IDEAS.size) { i ->
-                            val idea = IDEAS[i]
+                        items(AMBIANCE_IDEAS.size) { i ->
+                            val idea = AMBIANCE_IDEAS[i]
                             IdeaCard(idea, selected = idea.matches(theme, mood, vizSet)) { idea.apply() }
                         }
                     }
@@ -312,7 +313,7 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
                     }
                 }
             }
-            if (tv.renderer == null) item { AmbNote(stringResource(R.string.notice_pick_tv)) }
+            if (tv.renderer == null) item { AmbNote(stringResource(CoreR.string.notice_pick_tv)) }
             // Sans le pack : l'invitation à soutenir, sous le bouton (l'ambiance, elle, se lance quand même).
             if (!unlocked) item {
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.primaryContainer.copy(alpha = 0.55f)).padding(16.dp),
@@ -373,14 +374,6 @@ private fun AmbNote(text: String) =
     Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
 /** Une idée d'ambiance toute faite : des images, un style de musique, et pour le visualiseur, ceux qui vont avec. */
-/**
- * Une idée d'ambiance toute faite : des images, un style de musique, pour le visualiseur ceux qui vont avec, et la
- * durée de chaque photo ou visualiseur ([seconds]) : longue pour les ambiances calmes, courte pour les rythmées.
- */
-private class Idea(val theme: Ambiance.Theme, val mood: Ambiance.Mood, val seconds: Int, val color: Long, val viz: List<Visualizer.Style>? = null) {
-    fun matches(t: Ambiance.Theme, m: Ambiance.Mood, v: List<Visualizer.Style>) = t == theme && m == mood && (viz == null || v == viz)
-    fun apply() { Ambiance.setTheme(theme); Ambiance.setMood(mood); viz?.let { Ambiance.setVizSet(it) }; Ambiance.setSeconds(seconds) }
-}
 
 /**
  * La couleur de l'ambiance réglée : celle de l'idée d'où elle vient (Électro : magenta…), sinon celle du favori
@@ -392,27 +385,6 @@ internal fun ambianceColor(theme: Ambiance.Theme, mood: Ambiance.Mood): Color {
     Ambiance.vizSet.collectAsState().value; Ambiance.presets.collectAsState().value
     return Color(ambianceColorOf(theme, mood))
 }
-
-/** La même couleur, hors de l'écran (notification). */
-internal fun ambianceColorOf(theme: Ambiance.Theme, mood: Ambiance.Mood): Long =
-    IDEAS.firstOrNull { it.matches(theme, mood, Ambiance.vizSet.value) }?.color
-        ?: IDEAS.firstOrNull { it.theme == theme && it.mood == mood }?.color
-        ?: Ambiance.presets.value.firstOrNull { it.theme == theme && it.mood == mood && it.color != null }?.color
-        ?: AMBIANCE_COLOR
-
-// Par ordre d'intérêt probable, en alternant visualiseur et photos (choix de Guillaume, 2026-12-03).
-private val IDEAS = listOf(
-    Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.LOFI, 90, 0xFF8E5BD6, listOf(Visualizer.Style.JAPAN_SEA, Visualizer.Style.CUTOUTS, Visualizer.Style.LAVA, Visualizer.Style.JELLYFISH)),
-    Idea(Ambiance.Theme.MUSEUM, Ambiance.Mood.CLASSICAL, 180, 0xFFB8862F),
-    Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.HIPHOP, 60, 0xFFE0603A, listOf(Visualizer.Style.BARS, Visualizer.Style.CIRCLE, Visualizer.Style.GROOVY, Visualizer.Style.SYNTHWAVE, Visualizer.Style.MEMPHIS)),
-    Idea(Ambiance.Theme.CITIES, Ambiance.Mood.JAZZ, 120, 0xFF2E5FB8),
-    // Psyché et hypnotique (choix de Guillaume).
-    Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.ELECTRO, 60, 0xFFD6338F, listOf(Visualizer.Style.KALEIDO, Visualizer.Style.TUNNEL, Visualizer.Style.MANDALA, Visualizer.Style.LIGHT_HEART)),
-    Idea(Ambiance.Theme.LANDSCAPES, Ambiance.Mood.REGGAE, 90, 0xFF2E9E57),
-    Idea(Ambiance.Theme.LAKES, Ambiance.Mood.PIANO, 180, 0xFF4F6E8F),
-    Idea(Ambiance.Theme.FORESTS, Ambiance.Mood.AMBIENT, 180, 0xFF2F8C7A),
-    Idea(Ambiance.Theme.SPACE, Ambiance.Mood.LOUNGE, 120, 0xFFC25A7C),
-)
 
 /** L'icône d'un thème d'images (cartes d'ambiance). */
 private fun themeIcon(t: Ambiance.Theme) = when (t) {
@@ -451,7 +423,7 @@ private fun AmbTile(icon: androidx.compose.ui.graphics.vector.ImageVector, title
 }
 
 @Composable
-private fun IdeaCard(idea: Idea, selected: Boolean, onClick: () -> Unit) =
+private fun IdeaCard(idea: com.rollandostudio.universaltvcast.cast.AmbianceIdea, selected: Boolean, onClick: () -> Unit) =
     // Toujours la musique en titre, puis ce qu'on voit (« Électro » / « Visualiseur », « Jazz » / « Villes ») :
     // c'est elle qui distingue les idées, et on sait à quoi s'attendre d'une tuile à l'autre.
     AmbTile(themeIcon(idea.theme), stringResource(idea.mood.label), stringResource(idea.theme.label), color = Color(idea.color), selected = selected, onClick = onClick)
@@ -500,7 +472,7 @@ private fun VizPicker(set: List<Visualizer.Style>, needMusic: Boolean) {
         Spacer(Modifier.width(10.dp))
         Text(stringResource(R.string.amb_viz_battery), style = MaterialTheme.typography.bodySmall)
     }
-    if (needMusic) Text(stringResource(R.string.amb_viz_need_music), style = MaterialTheme.typography.bodySmall, color = c.error)
+    if (needMusic) Text(stringResource(CoreR.string.amb_viz_need_music), style = MaterialTheme.typography.bodySmall, color = c.error)
 }
 
 @Composable
@@ -529,7 +501,7 @@ fun AmbiancePlayer(state: CastState) {
             }
             Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.7f))))
             Column(Modifier.align(Alignment.BottomStart).padding(18.dp)) {
-                Text(stringResource(R.string.amb_title) + " · " + stringResource(now.theme.label),
+                Text(stringResource(CoreR.string.amb_title) + " · " + stringResource(now.theme.label),
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = Color.White)
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -539,7 +511,7 @@ fun AmbiancePlayer(state: CastState) {
                         // En préparation : on le dit (et pas « pas de radio » alors qu'on la cherche encore).
                         if (state.phase == Phase.SENDING) stringResource(R.string.amb_preparing)
                         else (now.station?.let { stringResource(R.string.amb_radio, it) }
-                            ?: if (now.mood == Ambiance.Mood.NONE) stringResource(R.string.amb_mood_none) else stringResource(R.string.amb_no_radio)) +
+                            ?: if (now.mood == Ambiance.Mood.NONE) stringResource(CoreR.string.amb_mood_none) else stringResource(R.string.amb_no_radio)) +
                             (state.renderer?.let { " · " + it.name } ?: ""),
                         style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = 0.92f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
@@ -603,13 +575,13 @@ fun AmbiancePlayer(state: CastState) {
             FilledTonalButton(onClick = { Ambiance.skip() }, modifier = Modifier.weight(1f).height(52.dp)) {
                 Icon(Icons.Rounded.SkipNext, null)
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(if (now.theme == Ambiance.Theme.VISUALIZER) R.string.viz_next else R.string.amb_next), maxLines = 1)
+                Text(stringResource(if (now.theme == Ambiance.Theme.VISUALIZER) CoreR.string.viz_next else CoreR.string.amb_next), maxLines = 1)
             }
             // En préparation : on annule le départ (sinon l’arrêt attendait la fin du départ, puis coupait l’ambiance qui venait de démarrer).
             OutlinedButton(onClick = { if (state.phase == Phase.SENDING) TvCast.cancel() else TvCast.stop() }, modifier = Modifier.weight(1f).height(52.dp)) {
                 Icon(Icons.Rounded.Stop, null)
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.action_stop), maxLines = 1)
+                Text(stringResource(CoreR.string.action_stop), maxLines = 1)
             }
         }
         var settings by remember { mutableStateOf(false) }
@@ -639,7 +611,6 @@ fun AmbiancePlayer(state: CastState) {
     }
 }
 
-
 /** « 30 s », « 1 min », « 1 min 30 », « 1 h ». */
 private fun durationLabel(s: Int): String = when {
     s >= 3600 -> "1 h"
@@ -666,7 +637,6 @@ private fun DurationSlider(@androidx.annotation.StringRes title: Int) {
             valueRange = 0f..DURATIONS.lastIndex.toFloat(), steps = DURATIONS.size - 2)
     }
 }
-
 
 /**
  * « Choisir une radio » : chercher par son nom dans l'annuaire libre Radio Browser, ou coller l'adresse d'un flux.
@@ -730,7 +700,6 @@ private fun RadioPickerDialog(onDismiss: () -> Unit) {
     )
 }
 
-
 /** « Gérer » : les styles à garder (cases à cocher) et « Mes radios » (retirer). */
 @Composable
 private fun ManageMusicDialog(onDismiss: () -> Unit, onAddRadio: () -> Unit) {
@@ -773,7 +742,6 @@ private fun ManageMusicDialog(onDismiss: () -> Unit, onAddRadio: () -> Unit) {
     )
 }
 
-
 /** « Garder cette ambiance » : son nom (proposé d'après les réglages). */
 @Composable
 private fun SavePresetDialog(onDismiss: () -> Unit) {
@@ -790,13 +758,12 @@ private fun SavePresetDialog(onDismiss: () -> Unit) {
         },
         // Gardée depuis une idée : elle en garde la couleur (sur l'accueil aussi).
         confirmButton = { androidx.compose.material3.TextButton(onClick = {
-            val c = IDEAS.firstOrNull { it.matches(Ambiance.theme.value, Ambiance.mood.value, Ambiance.vizSet.value) }?.color
+            val c = AMBIANCE_IDEAS.firstOrNull { it.matches(Ambiance.theme.value, Ambiance.mood.value, Ambiance.vizSet.value) }?.color
             Ambiance.savePreset(name, c); onDismiss()
         }) { Text(stringResource(R.string.action_save)) } },
         dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
-
 
 /** Écouter la radio sur le téléphone avant de la choisir : ▶ / ■ (un cercle qui tourne pendant la connexion). */
 @Composable
@@ -812,7 +779,6 @@ private fun PreviewButton(url: String) {
         }
     }
 }
-
 
 /** Écouter le style choisi (une de ses radios) sur le téléphone : ▶ / ■, avec son nom. */
 @Composable

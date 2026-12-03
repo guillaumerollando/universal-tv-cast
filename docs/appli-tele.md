@@ -71,6 +71,10 @@ Fonctionne aussi dans la version libre (sans Google).
 - **Retour** toujours prévisible : il revient à l'écran précédent, puis à l'accueil, puis quitte.
 - Aucun geste tactile (glisser, appui long) : tout est accessible aux flèches et à OK.
 
+**Maquettes** (1920 × 1080, à valider) : `docs/appli-tele/*.jpg` — accueil, menu ouvert, réseau (NAS), lecteur,
+liaison par code, erreur de reprise. Sources HTML dans `docs/appli-tele/maquettes-src/` (`python3 gen.py`, puis
+pour chaque page : `google-chrome --headless=new --window-size=1920,1080 --screenshot=<nom>.png file://…/<nom>.html`).
+
 ## 5. Écrans et ordre de construction
 
 Chaque écran n'apparaît sur la télé qu'une fois **propre à la télécommande** (la relecture de Google refuse
@@ -107,9 +111,9 @@ Proposition :
   seulement les choix d'architecture (découpage en modules, qui dépend de quoi, comment ajouter un écran télé,
   liaison téléphone ↔ télé) dans le README et AGENTS.md, pour qu'ils durent et soient reproduits par un futur
   agent. Un commentaire dans le code seulement quand un choix ne se devine pas. Pas de surcharge.
-- **Première étape, sans rien changer pour l'utilisateur** : sortir le moteur de `:app` vers `:core`. Ça touche
-  tout le projet : à faire d'un coup, à un moment où aucune autre session ne travaille sur TVcast, avec toute
-  la suite de tests avant et après.
+- **Première étape, faite le 2026-12-03** : le moteur est sorti de `:app` vers `:core` (aucun changement pour
+  l'utilisateur ; 68 tests passent avant et après, versions Play et libre, debug et publication). Règles de la
+  séparation : README, « Où est quoi ». `:ui-common` et `:tv` viendront avec les premiers écrans télé.
 
 ## 7. Publication
 

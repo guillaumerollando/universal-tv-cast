@@ -91,9 +91,10 @@ android {
 kotlin { jvmToolchain(17) }
 
 dependencies {
+    // Le moteur (sources, réseau, envoi vers la télé…), commun avec l'appli de la télé.
+    implementation(project(":core"))
     val bom = platform("androidx.compose:compose-bom:2025.05.00")
     implementation(bom)
-    implementation("androidx.core:core-ktx:1.16.0")
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.0")
     implementation("androidx.compose.ui:ui")
@@ -102,25 +103,10 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.webkit:webkit:1.13.0")
-    // Google Cast : version Play seulement.
-    "playImplementation"("com.google.android.gms:play-services-cast-framework:22.1.0")
-    "playImplementation"("androidx.mediarouter:mediarouter:1.7.0")
     // Avis sur le Play Store, sans quitter l'appli (version Play).
     "playImplementation"("com.google.android.play:review-ktx:2.0.2")
-    // Pack soutien (achat unique, Google Play Billing ; même version que les jeux du studio).
-    "playImplementation"("com.android.billingclient:billing-ktx:9.1.0")
     implementation("androidx.fragment:fragment-ktx:1.8.6")
-    // Lecture sur le téléphone (vidéos du web, HLS, sous-titres) : le lecteur standard d'Android.
-    implementation("androidx.media3:media3-exoplayer:1.6.1")
-    implementation("androidx.media3:media3-exoplayer-hls:1.6.1")
-    implementation("androidx.media3:media3-exoplayer-dash:1.6.1")
-    // RTSP et RTMP (listes de chaînes) : lus par le lecteur du téléphone.
-    implementation("androidx.media3:media3-exoplayer-rtsp:1.6.1")
-    implementation("androidx.media3:media3-datasource-rtmp:1.6.1")
     implementation("androidx.media3:media3-ui:1.6.1")
-    // Dossiers partagés du réseau (Windows, Mac, NAS : SMB 1 à 3).
-    implementation("eu.agno3.jcifs:jcifs-ng:2.1.10")
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.json:json:20240303")
 }

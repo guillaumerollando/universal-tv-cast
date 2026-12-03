@@ -1,5 +1,6 @@
 package com.rollandostudio.universaltvcast.ui
 
+import com.rollandostudio.universaltvcast.core.R as CoreR
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -48,10 +49,10 @@ private val Dark = darkColorScheme(
 
 
 /** Inter Display (titres, extra-gras, lettres resserrées : l'esprit des applis de streaming) et Inter (le reste). */
-val InterDisplay = FontFamily(Font(R.font.inter_display_extrabold, FontWeight.ExtraBold))
+val InterDisplay = FontFamily(Font(CoreR.font.inter_display_extrabold, FontWeight.ExtraBold))
 val Inter = FontFamily(
-    Font(R.font.inter_regular, FontWeight.Normal),
-    Font(R.font.inter_semibold, FontWeight.SemiBold),
+    Font(CoreR.font.inter_regular, FontWeight.Normal),
+    Font(CoreR.font.inter_semibold, FontWeight.SemiBold),
 )
 
 private val base = Typography()

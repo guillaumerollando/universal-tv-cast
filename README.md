@@ -66,19 +66,47 @@ Le téléphone fait tourner un petit serveur HTTP (`proxy/ProxyServer.kt`) que l
 La télé est trouvée par SSDP (et Google Cast, version `play`) puis commandée en SOAP UPnP AVTransport /
 RenderingControl (`dlna/Dlna.kt`).
 
-## Où est quoi (`app/src/main/java/com/rollandostudio/universaltvcast/`)
+## Où est quoi
+
+Deux modules (et bientôt un troisième pour la télé, voir `docs/appli-tele.md`) :
+
+| Module | Contenu | Dépend de |
+|---|---|---|
+| `core/` | **Le moteur, sans aucun écran** : sources, réseau, envoi vers la télé, relais, sous-titres, Ambiance (dessin des visualiseurs compris), pack soutien | rien d'autre du projet |
+| `app/` | **L'appli du téléphone** : écrans Compose, navigateur, widgets | `core/` |
+
+Règles qui gardent la séparation (à suivre pour tout ajout) :
+- Le moteur ne connaît aucun écran : jamais d'import de `ui/`, `browser/` (sauf les utilitaires de titres
+  `PageTitle` et `Episodes`, rangés dans `core/`) ni de `MainActivity`. Il ouvre l'appli par l'intention de lancement
+  du paquet, ce qui marchera aussi pour la télé.
+- Tout ce qu'un futur écran télé devra aussi utiliser (logique, données, couleurs d'ambiance…) va dans `core/`,
+  hors des `@Composable` ; l'écran ne fait qu'afficher.
+- Le moteur a ses propres ressources (`core/src/main/res` : textes, polices Inter, icônes de notification). Dans
+  `app/`, on y accède par `import com.rollandostudio.universaltvcast.core.R as CoreR`.
+- Versions `play` / `libre` dans les deux modules : `core/src/play` (Google Cast, achat du pack), `app/src/play`
+  (avis sur le Play Store).
+
+`core/src/main/java/com/rollandostudio/universaltvcast/` :
+
 | Dossier | Rôle |
 |---|---|
-| `cast/` | Le chef d'orchestre `TvCast.kt` (télé ou téléphone, envoi, commandes), lecteur du téléphone (`PhoneEngine`), album et diaporama, vérification de la source (`SourceCheck`), état (`CastState`) |
-| `browser/` | Navigateur : logique (`BrowserController`), écran (`BrowserScreen`), repérage des vidéos (`VideoSniffer`), épisodes et titres |
+| `cast/` | Le chef d'orchestre `TvCast.kt` (télé ou téléphone, envoi, commandes), lecteur du téléphone (`PhoneEngine`), album et diaporama, vérification de la source (`SourceCheck`), état (`CastState`), Ambiance et idées d'ambiance (`AmbianceIdeas`) |
 | `proxy/` | Serveur relais pour la télé : HLS, enregistrement du direct, sous-titres, MKV/MP4 |
 | `data/` | Historique et favoris (`Library`), chaînes et listes (`Iptv`, `IptvStore`, `Channels`), guide (`Epg`), économie d'énergie, style (`Look`), pack soutien (`Supporter` ; achat dans `SupportStore`, une version par flavor) |
-| `ui/` | Écrans Compose (accueil, lecteur, chaînes, guide, réglages), widgets (`Widgets.kt`), signalement (`Report`) |
-| `lan/` | Réseau de la maison : serveurs multimédias (`MediaServers`), dossiers partagés (`Smb`, lus en `content://` par `SmbProvider`), appareils, favoris, vu / commencé (`LanStore`), titres et affiches (`Catalog`) ; écran `ui/NetworkScreen` + mosaïque `ui/LanLibrary` |
-| `dlna/`, `net/`, `subs/` | Protocole DLNA, HTTP, recherche de sous-titres |
+| `lan/` | Réseau de la maison : serveurs multimédias (`MediaServers`), dossiers partagés (`Smb`, lus en `content://` par `SmbProvider`), appareils, favoris, vu / commencé (`LanStore`), titres et affiches (`Catalog`), vidéothèque de l'accueil (`Videotheque`) |
+| `dlna/`, `net/`, `subs/` | Protocole DLNA, HTTP et chargement d'images (`Images`), recherche de sous-titres |
+| `browser/` | Seulement les utilitaires de titres et d'épisodes (`PageTitle`, `Episodes`) |
+
+`app/src/main/java/com/rollandostudio/universaltvcast/` :
+
+| Dossier | Rôle |
+|---|---|
+| `ui/` | Écrans Compose (accueil, lecteur, chaînes, guide, réseau `NetworkScreen` et mosaïque `LanLibrary`, réglages), widgets (`Widgets.kt`), signalement (`Report`) |
+| `browser/` | Navigateur : logique (`BrowserController`), écran (`BrowserScreen`), repérage des vidéos (`VideoSniffer`) |
 
 Les textes des 23 langues viennent de `tools/strings.py` et `tools/i18n/*.json` (`python3 -I tools/strings.py`
-régénère les `strings.xml` : ne pas les modifier à la main). `tools/test-tele/` : fausse télé DLNA et site lent
+régénère les `strings.xml` des deux modules : ne pas les modifier à la main ; une clé utilisée par le code de
+`core/` y est rangée automatiquement). `tools/test-tele/` : fausse télé DLNA et site lent
 pour les essais.
 
 ## Formats pris en charge
@@ -114,12 +142,12 @@ Deux versions sortent du même code, choisies au moment de construire :
 | `libre` | F-Droid, ou qui veut une appli 100 % libre | DLNA seulement | toutes libres |
 
 ```bash
-./gradlew testPlayDebugUnitTest assemblePlayRelease     # version Play
+./gradlew testPlayDebugUnitTest assemblePlayRelease     # version Play (tests des deux modules)
 ./gradlew assembleLibreRelease                          # version libre
 ```
 APK : `app/build/outputs/apk/<version>/release/app-<version>-release.apk` (signées avec la clé de debug pour l'instant).
-Le code propre à Google Cast vit dans `app/src/play/` ; `app/src/libre/` le remplace par une version vide.
-Textes : `tools/strings.py` génère `res/values*/strings.xml` (ne pas modifier ces fichiers à la main).
+Le code propre à Google Cast vit dans `core/src/play/` ; `core/src/libre/` le remplace par une version vide.
+Textes : `tools/strings.py` génère `app/` et `core/src/main/res/values*/strings.xml` (ne pas les modifier à la main).
 
 ## Licence
 Universal TV Cast est un logiciel libre, publié sous la licence **GNU GPL version 3** (voir [LICENSE](LICENSE)).

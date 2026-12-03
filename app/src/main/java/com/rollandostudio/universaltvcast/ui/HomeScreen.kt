@@ -1,5 +1,7 @@
 package com.rollandostudio.universaltvcast.ui
 
+import com.rollandostudio.universaltvcast.core.R as CoreR
+import com.rollandostudio.universaltvcast.cast.AMBIANCE_COLOR
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 
 import androidx.compose.ui.graphics.compositeOver
@@ -320,7 +322,7 @@ fun HomeScreen(
                     .padding(22.dp)
             ) {
                 Column {
-                    Icon(painterResource(R.drawable.ic_logo), null, Modifier.size(36.dp), tint = c.onPrimaryContainer)
+                    Icon(painterResource(CoreR.drawable.ic_logo), null, Modifier.size(36.dp), tint = c.onPrimaryContainer)
                     Spacer(Modifier.height(10.dp))
                     Text(stringResource(R.string.home_title), style = MaterialTheme.typography.headlineSmall,
                         color = c.onPrimaryContainer, modifier = Modifier.semantics { heading() })
@@ -336,7 +338,7 @@ fun HomeScreen(
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     BigActionTile(Icons.Rounded.Public, stringResource(R.string.home_browse_tile), stringResource(R.string.home_browse_short), ActionColors.WEB, Modifier.weight(1f)) { onBrowse(null) }
-                    BigActionTile(Icons.Rounded.PhotoLibrary, stringResource(R.string.home_photos), stringResource(R.string.home_photos_short), ActionColors.ALBUM, Modifier.weight(1f), onClick = onPickPhotos)
+                    BigActionTile(Icons.Rounded.PhotoLibrary, stringResource(CoreR.string.home_photos), stringResource(R.string.home_photos_short), ActionColors.ALBUM, Modifier.weight(1f), onClick = onPickPhotos)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     BigActionTile(Icons.Rounded.Lan, stringResource(R.string.home_network), stringResource(R.string.home_network_short), ActionColors.NETWORK, Modifier.weight(1f), onClick = onNetwork)
@@ -641,7 +643,7 @@ private fun CastActionsRow(
     // Ambiance : gratuite (les idées toutes faites ; le pack soutien ouvre la personnalisation), toujours en deuxième.
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(ChannelTiles.gap)) {
         // Pas de « Sites web » ici : l'onglet Navigateur est là pour ça (il reste dans les grandes tuiles du nouveau venu).
-        item { ActionTile(Icons.Rounded.PhotoLibrary, stringResource(R.string.home_photos), ActionColors.ALBUM, onClick = onPickPhotos) }
+        item { ActionTile(Icons.Rounded.PhotoLibrary, stringResource(CoreR.string.home_photos), ActionColors.ALBUM, onClick = onPickPhotos) }
         item(key = "amb") { AmbianceTile() }
         // Ambiances favorites, juste après : un toucher et elles partent sur la télé.
         item { ActionTile(Icons.Rounded.Lan, stringResource(R.string.home_network), ActionColors.NETWORK, onClick = onNetwork) }
@@ -689,7 +691,7 @@ private fun PresetTile(p: com.rollandostudio.universaltvcast.cast.Ambiance.Prese
 /** La tuile Ambiance (gratuite : sans le pack soutien, les idées toutes faites ; avec, toute la personnalisation). */
 @Composable
 private fun AmbianceTile() {
-    ActionTile(Icons.Rounded.AutoAwesome, stringResource(R.string.amb_title), AMBIANCE_COLOR) { Nav.ambiance.value = true }
+    ActionTile(Icons.Rounded.AutoAwesome, stringResource(CoreR.string.amb_title), AMBIANCE_COLOR) { Nav.ambiance.value = true }
 }
 
 /** Grande tuile du nouveau venu : la même couleur que la petite, avec une ligne d'explication. */

@@ -62,12 +62,17 @@ Fonctionne aussi dans la version libre (sans Google).
 
 ## 4. Navigation à la télécommande
 
-- **Barre latérale à gauche** au lieu de la barre d'onglets du bas : repliée en icônes, elle s'ouvre quand
-  on va à gauche (Accueil, Rechercher, NAS, Chaînes, Ambiance, Réglages).
+- **Même accueil et même logique que le téléphone** (Guillaume, 2026-12-04) : Reprendre, Favoris (qui mélangent
+  dossiers du NAS, ambiances, chaînes…), Chaînes, puis les films. Le NAS s'ouvre depuis ses favoris, pas depuis
+  le menu. On adapte l'appli à la télécommande, on ne la repense pas.
+- **Barre latérale à gauche, cinq entrées seulement** : Accueil, Rechercher, Chaînes, Ambiance, Réglages. Repliée
+  en icônes, elle s'ouvre quand on va à gauche.
 - **Élément sélectionné bien visible** : légèrement agrandi (~1,08×) et entouré d'une **lueur à la couleur
   d'accent** (dans l'esprit de l'appli), jamais seulement un changement de couleur.
 - **Écran en largeur**, rangées horizontales de grandes tuiles lisibles à 3 m, marges de sécurité sur les bords.
 - **Lecteur** : OK = pause, gauche / droite = reculer / avancer, haut / bas = sous-titres, langue, épisode suivant.
+  « Passer le générique » comme dans toutes les applis : au-dessus de la barre d'avancement, à droite, et
+  **sélectionné d'office** quand un générique est trouvé (OK suffit). Pas de rappel des touches à l'écran.
 - **Retour** toujours prévisible : il revient à l'écran précédent, puis à l'accueil, puis quitte.
 - Aucun geste tactile (glisser, appui long) : tout est accessible aux flèches et à OK.
 
@@ -81,7 +86,9 @@ Chaque écran n'apparaît sur la télé qu'une fois **propre à la télécommand
 l'appli si un seul écran ne l'est pas). On peut donc publier tôt et ajouter au fil des versions.
 
 1. **Socle** : liaison par code, réception de ce que le téléphone envoie, lecteur télé, écran d'attente.
-2. **Accueil** : Reprendre, favoris, barre latérale.
+2. **Accueil** : même ordre que le téléphone (choix de Guillaume) : Reprendre, Favoris, Chaînes, puis les rangées
+   de contenu de `core/…/data/HomeFeed.kt` (récents, films, séries, genres, catégories, au hasard, autres ; NAS et
+   services mêlés). La télé ne fait que dessiner ces rangées ; barre latérale.
 3. **NAS et dossiers** : parcours, affiches, reprise.
 4. **Photos et Ambiance** (Ambiance dessinée sur la télé, visualiseurs compris).
 5. **Chaînes gratuites** et guide des programmes.

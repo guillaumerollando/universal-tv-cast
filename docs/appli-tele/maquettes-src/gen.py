@@ -18,7 +18,7 @@ P = {  # icônes (chemins Material simplifiés)
  "cast":"M1 18v3h3a3 3 0 0 0-3-3zm0-4v2a5 5 0 0 1 5 5h2a7 7 0 0 0-7-7zm0-4v2a9 9 0 0 1 9 9h2A11 11 0 0 0 1 10zm20-7H3a2 2 0 0 0-2 2v3h2V5h18v14h-7v2h7a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z",
 }
 def ic(n, s=34, c=""): return f'<svg class="ic" style="width:{s}px;height:{s}px;{c}" viewBox="0 0 24 24"><path d="{P[n]}"/></svg>'
-MENU = [("home","Accueil"),("search","Rechercher"),("nas","Mon réseau"),("tv","Chaînes"),("film","Films libres"),("photo","Photos"),("spark","Ambiance"),("gear","Réglages")]
+MENU = [("home","Accueil"),("search","Rechercher"),("tv","Chaînes"),("spark","Ambiance"),("gear","Réglages")]
 def side(on=0, open_=False):
     if not open_:
         return '<div class="side">' + "".join(f'<div class="it{" on" if i==on else ""}">{ic(n)}</div>' for i,(n,_) in enumerate(MENU)) + '</div>'
@@ -34,24 +34,34 @@ def page(body, extra=""):
     return f'<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><style>{extra}</style></head><body>{body}</body></html>'
 def wide(img, title, sub, p, focus=False, w=520, h=292):
     return (f'<div style="width:{w}px;flex:none"><div class="card{" focus" if focus else ""}" style="width:{w}px;height:{h}px"><img src="{I}{img}">'
-            f'<div class="prog"><i style="width:{p}%"></i></div></div><div class="lbl">{title}</div><div class="sub">{sub}</div></div>')
+            f'<div class="prog"><i style="width:{p}%"></i></div></div><div class="lbl" style="margin-top:{34 if focus else 22}px">{title}</div><div class="sub">{sub}</div></div>')
 def poster(img, focus=False, w=220, h=330):
     return f'<div class="card{" focus" if focus else ""}" style="width:{w}px;height:{h}px"><img src="{I}{img}"></div>'
 
-# 1. Accueil
+# 1. Accueil : le même que le téléphone (Reprendre, Favoris, Chaînes, puis les films)
+def fav(icon, label, c1, c2, focus=False):
+    return (f'<div class="tile{" focus" if focus else ""}" style="width:250px;height:140px;background:linear-gradient(135deg,{c1},{c2})">'
+            f'{ic(icon,44)}<span style="font-size:24px">{label}</span></div>')
+def chan(name, c1, c2):
+    return (f'<div class="tile" style="width:250px;height:140px;background:linear-gradient(135deg,{c1},{c2});font-family:InterD;font-size:34px;letter-spacing:-.01em">{name}</div>')
 home_rows = (
-  f'<div class="row" style="top:140px"><h2>Reprendre</h2><div class="cards">'
-  + wide("w-tears.jpg","Tears of Steel","Mon réseau · encore 54 min",40,True)
-  + wide("w-bbb.jpg","Big Buck Bunny","Films libres · encore 6 min",62)
-  + wide("w-sintel.jpg","Sintel","Vidéo d'un site · encore 9 min",35)
+  '<div class="row" style="top:128px"><h2 style="margin-bottom:18px">Reprendre</h2><div class="cards">'
+  + wide("w-tears.jpg","Tears of Steel","NAS du salon · encore 54 min",40,True,440,248)
+  + wide("w-bbb.jpg","Big Buck Bunny","Films libres · encore 6 min",62,False,440,248)
+  + wide("w-sintel.jpg","Sintel","Vidéo d'un site · encore 9 min",35,False,440,248)
   + '</div></div>'
-  + '<div class="row" style="top:640px"><h2>Mon réseau · Films</h2><div class="cards">'
-  + "".join(poster(x,False,200,300) for x in ["sprite.jpg","spring.jpg","cosmos.jpg","elephants.jpg","sintel.jpg","bbb.jpg","tears.jpg"])
+  + '<div class="row" style="top:585px"><h2 style="margin-bottom:18px">Mes favoris</h2><div class="cards" style="gap:26px">'
+  + fav("film","Films","#6D3FD8","#3E2A8F") + fav("nas","Séries du NAS","#1D8A62","#0F5A45")
+  + fav("spark","Soirée lo-fi","#8E5BD6","#4B2C86") + fav("photo","Photos vacances","#C2457A","#7A2550")
+  + fav("tv","Infos","#2E5FB8","#1B3A73") + fav("cast","Musée","#B8862F","#6E4F16")
+  + '</div></div>'
+  + '<div class="row" style="top:830px"><h2 style="margin-bottom:18px">Chaînes</h2><div class="cards" style="gap:26px">'
+  + chan("arte","#2B2B2B","#111") + chan("TV5MONDE","#0E5C9E","#08355C") + chan("France 24","#1C64B0","#0D3970")
+  + chan("euronews","#123A6B","#0A2140") + chan("NASA","#0B3D91","#061F4A") + chan("RTS","#B3121D","#6B0A11")
   + '</div></div>'
 )
 pages = {}
-pages["1-accueil"] = page('<div class="top"></div>' + side(0) + BRAND + home_rows
-  + '<div class="hint"><span><span class="key">←</span>menu</span><span><span class="key">OK</span>reprendre</span></div>')
+pages["1-accueil"] = page('<div class="top"></div>' + side(0) + BRAND + home_rows)
 
 # 2. Menu ouvert
 pages["2-menu"] = page('<div class="top"></div>' + BRAND + home_rows
@@ -59,9 +69,9 @@ pages["2-menu"] = page('<div class="top"></div>' + BRAND + home_rows
 
 # 3. NAS
 grid = "".join(poster(x, x=="sintel.jpg", 250, 375) for x in ["bbb.jpg","cosmos.jpg","elephants.jpg","sintel.jpg","spring.jpg","sprite.jpg","tears.jpg"])
-pages["3-reseau"] = page('<div class="top"></div>' + side(2) + BRAND
+pages["3-reseau"] = page('<div class="top"></div>' + side(0) + BRAND
   + '<div class="row" style="top:150px"><div class="h" style="font-size:54px">Films</div>'
-    '<div style="font-size:24px;color:var(--amber);margin-top:6px">NAS du salon › Fichiers et dossiers › <span style="color:var(--muted)">Films</span></div>'
+    '<div style="font-size:24px;color:var(--amber);margin-top:6px">Mes favoris › <span style="color:var(--muted)">Films (NAS du salon)</span></div>'
     '<div style="display:flex;gap:18px;margin-top:30px"><span class="pill">Au hasard</span><span class="pill">Trier : récents</span></div>'
     f'<div class="cards" style="margin-top:44px;gap:34px">{grid}</div>'
     '<div style="margin-top:34px"><div class="lbl" style="font-size:30px">Sintel</div><div class="sub">2010 · 15 min · Animation · Sous-titres français</div></div>'
@@ -71,16 +81,17 @@ pages["3-reseau"] = page('<div class="top"></div>' + side(2) + BRAND
 pages["4-lecteur"] = page(
   f'<img src="{I}w-tears.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(3px);transform:scale(1.03)">'
   '<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 45%,rgba(10,12,15,.92) 100%)"></div>'
-  '<div style="position:absolute;left:96px;top:60px;font-size:24px;color:#fff;opacity:.85">NAS du salon › Films</div>'
+  '<div style="position:absolute;left:96px;top:60px;font-size:24px;color:#fff;opacity:.85">Films (NAS du salon)</div>'
   '<div style="position:absolute;left:96px;right:96px;bottom:70px">'
-  '<div class="h" style="font-size:64px">Tears of Steel</div>'
+  '<div style="display:flex;align-items:flex-end;justify-content:space-between"><div class="h" style="font-size:64px">Tears of Steel</div>'
+  '<span class="pill f" style="margin-bottom:6px">Passer le générique</span></div>'
   '<div style="display:flex;align-items:center;gap:22px;margin-top:36px;font-size:24px;font-weight:600"><span>35:43</span>'
   '<div style="flex:1;height:10px;border-radius:5px;background:rgba(255,255,255,.25);position:relative"><div style="width:40%;height:100%;border-radius:5px;background:var(--amber)"></div>'
   '<div style="position:absolute;left:40%;top:-9px;width:28px;height:28px;margin-left:-14px;border-radius:50%;background:var(--amber);box-shadow:0 0 30px rgba(255,184,107,.8)"></div></div><span>1:30:00</span></div>'
   '<div style="display:flex;align-items:center;gap:26px;margin-top:40px">'
-  f'<span class="pill">{ic("r10",30)}</span><span class="pill f" style="padding:20px 34px">{ic("pause",36)}</span><span class="pill">{ic("f10",30)}</span>'
-  f'<span style="width:40px"></span><span class="pill">{ic("cc",30)}Sous-titres : Français</span><span class="pill">Audio : Anglais</span><span class="pill">Passer le générique</span></div></div>'
-  '<div class="hint" style="bottom:24px"><span><span class="key">OK</span>pause</span><span><span class="key">← →</span>reculer / avancer</span><span><span class="key">↓</span>options</span></div>')
+  f'<span class="pill">{ic("r10",30)}</span><span class="pill" style="padding:20px 34px">{ic("pause",36)}</span><span class="pill">{ic("f10",30)}</span>'
+  f'<span style="width:40px"></span><span class="pill">{ic("cc",30)}Sous-titres : Français</span><span class="pill">Audio : Anglais</span></div></div>'
+  )
 
 # 5. Liaison
 digits = "".join(f'<div style="width:150px;height:190px;border-radius:28px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-family:InterD;font-size:110px;box-shadow:inset 0 0 0 3px rgba(255,184,107,.5)">{d}</div>' for d in "4729")

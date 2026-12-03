@@ -443,10 +443,9 @@ private fun AmbTile(icon: androidx.compose.ui.graphics.vector.ImageVector, title
 
 @Composable
 private fun IdeaCard(idea: Idea, selected: Boolean, onClick: () -> Unit) =
-    // Visualiseur : c'est la musique qui distingue les idées (« Électro », sous-titre « Visualiseur »).
-    if (idea.theme == Ambiance.Theme.VISUALIZER)
-        AmbTile(themeIcon(idea.theme), stringResource(idea.mood.label), stringResource(idea.theme.label), color = Color(idea.color), selected = selected, onClick = onClick)
-    else AmbTile(themeIcon(idea.theme), stringResource(idea.theme.label), stringResource(idea.mood.label), color = Color(idea.color), selected = selected, onClick = onClick)
+    // Toujours la musique en titre, puis ce qu'on voit (« Électro » / « Visualiseur », « Jazz » / « Villes ») :
+    // c'est elle qui distingue les idées, et on sait à quoi s'attendre d'une tuile à l'autre.
+    AmbTile(themeIcon(idea.theme), stringResource(idea.mood.label), stringResource(idea.theme.label), color = Color(idea.color), selected = selected, onClick = onClick)
 
 /** Une ambiance gardée : toucher la lance ; appui long propose de la retirer. */
 @Composable

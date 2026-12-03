@@ -272,6 +272,13 @@ object Videotheque {
         return (movies.filter(::hit) + shows.filter(::hit)).sortedWith(compareBy<Tile> { !fold(it.title).startsWith(q) }.thenBy { it.title })
     }
 
+    /** Toute la vidéothèque (films et séries), par titre : la page « Rechercher » avant qu'on tape. */
+    fun browse(all: List<Item>, roots: List<Root>): List<Tile> {
+        val (movies, shows) = tiles(visible(all, roots))
+        val coll = java.text.Collator.getInstance()
+        return (movies + shows).sortedWith { a, b -> coll.compare(a.title, b.title) }
+    }
+
     fun homeRows(all: List<Item>, roots: List<Root>, watched: Map<String, LanStore.Watch>): List<Row> {
         val items = visible(all, roots)
         if (items.isEmpty()) return emptyList()

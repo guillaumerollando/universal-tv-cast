@@ -351,20 +351,26 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
         }
         if (settled.length >= 2) {
             MixedResults(settled, accounts, open, picked.toSet())
-        } else if (accounts.isNotEmpty()) {
+        } else if (accounts.isNotEmpty() || libOn) {
+            // Avant de taper : ce que contiennent les sources cochées (toutes si aucune). La vidéothèque seule, ou mêlée
+            // à d'autres sources, a sa grille à sections ; films libres et services seuls gardent leurs catégories.
+            fun on(k: String) = picked.isEmpty() || k in picked
+            val browseLib = libOn && on("videos")
+            val vodAccs = accounts.filter { if (it == Xtream.FREE) on("free") else on("services") }
+            val hasSeries = vodAccs.any { it != Xtream.FREE } || (browseLib && com.rollandostudio.universaltvcast.lan.Videotheque.items.collectAsState().value.any { it.series != null })
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 10.dp)) {
                 item { Pill(stringResource(R.string.xtream_all), kind == null) { kind = null } }
                 item { Pill(stringResource(R.string.fav_icon_movie), kind == "MOVIES", icon = Icons.Rounded.Movie) { kind = "MOVIES" } }
-                if (accounts.any { it != Xtream.FREE })
-                    item { Pill(stringResource(R.string.fav_icon_series), kind == "SERIES", icon = Icons.Rounded.VideoLibrary) { kind = "SERIES" } }
-                if (cats.size > 1) {
+                if (hasSeries) item { Pill(stringResource(R.string.fav_icon_series), kind == "SERIES", icon = Icons.Rounded.VideoLibrary) { kind = "SERIES" } }
+                if (!browseLib && cats.size > 1) {
                     item { Box(Modifier.padding(horizontal = 4.dp).width(1.dp).height(20.dp).background(c.outlineVariant)) }
                     items(cats) { g -> Pill(g, cat == g) { cat = if (cat == g) null else g } }
                 }
             }
-            XtreamCatalog(
-                kind = k, accounts = accounts, query = "", category = cat, onCategories = { cats = it }, state = grid,
+            if (browseLib) BrowseGrid(k, vodAccs, grid)
+            else if (vodAccs.isNotEmpty()) XtreamCatalog(
+                kind = k, accounts = vodAccs, query = "", category = cat, onCategories = { cats = it }, state = grid,
                 contentPadding = PaddingValues(top = 0.dp, bottom = 16.dp + LocalBottomInset.current),
                 onClose = {},
             )
@@ -376,6 +382,45 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
                 Text(stringResource(R.string.search_empty), textAlign = TextAlign.Center, color = c.onSurfaceVariant)
             }
         }
+    }
+}
+
+/**
+ * La page « Rechercher » avant qu'on tape, quand la vidéothèque est cochée : ses films et séries (par titre), puis ceux
+ * des autres sources cochées (films libres, services), une section chacune. Toucher ouvre la fiche.
+ */
+@Composable
+private fun BrowseGrid(kind: Xtream.Kind?, vodAccs: List<Xtream.Account>, state: androidx.compose.foundation.lazy.grid.LazyGridState) {
+    val libItems by com.rollandostudio.universaltvcast.lan.Videotheque.items.collectAsState()
+    val libRoots by com.rollandostudio.universaltvcast.lan.Videotheque.roots.collectAsState()
+    val lib = remember(libItems, libRoots, kind) {
+        com.rollandostudio.universaltvcast.lan.Videotheque.browse(libItems, libRoots).filter {
+            when (kind) { Xtream.Kind.MOVIES -> it.movie != null; Xtream.Kind.SERIES -> it.episodes != null; else -> true }
+        }.map { com.rollandostudio.universaltvcast.data.HomeFeed.Lib(it) }
+    }
+    val vod by produceState(com.rollandostudio.universaltvcast.data.HomeFeed.VodData.EMPTY, vodAccs) {
+        value = if (vodAccs.isEmpty()) com.rollandostudio.universaltvcast.data.HomeFeed.VodData.EMPTY else com.rollandostudio.universaltvcast.data.HomeFeed.vod(vodAccs)
+    }
+    fun pick(free: Boolean) = (if (kind == Xtream.Kind.SERIES) emptyList() else vod.movies) .plus(if (kind == Xtream.Kind.MOVIES) emptyList() else vod.series)
+        .filter { (it.account == Xtream.FREE) == free }
+    val free = remember(vod, kind) { pick(true) }; val serv = remember(vod, kind) { pick(false) }
+    var detail by remember { mutableStateOf<Detail?>(null) }
+    var series by remember { mutableStateOf<VodItem?>(null) }
+    detail?.let { d -> DetailSheet(d) { detail = null } }
+    series?.series?.let { sr -> SeriesSheet(series!!.account, sr, onDismiss = { series = null }, onPlayed = { series = null }) }
+    val onVodSeries = { v: com.rollandostudio.universaltvcast.data.HomeFeed.Vod -> series = VodItem(v.account, null, v.series) }
+    val full: androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> androidx.compose.foundation.lazy.grid.GridItemSpan =
+        { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }
+    val tLib = stringResource(R.string.sources_videos); val tFree = stringResource(R.string.free_title); val tServ = stringResource(R.string.search_src_services)
+    LazyVerticalGrid(state = state, columns = GridCells.Adaptive(104.dp),
+        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 16.dp + LocalBottomInset.current),
+        horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        fun section(title: String, list: List<com.rollandostudio.universaltvcast.data.HomeFeed.Item>) {
+            if (list.isEmpty()) return
+            item(span = full) { Text(title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.padding(start = 4.dp, top = 6.dp, bottom = 2.dp)) }
+            items(list, key = { it.key }) { i -> FeedCard(i) { detail = detailOf(i, onVodSeries) } }
+        }
+        section(tLib, lib); section(tFree, free); section(tServ, serv)
     }
 }
 

@@ -31,8 +31,11 @@ Wiedergabe, Pause, ±10 s, Suchleiste, TV-Lautstärke über die Tasten deines Ha
 ★ Aus anderen Apps
 Teile einen Videolink aus einer anderen App über „Öffnen mit“ oder „Teilen“, und er landet auf dem Fernseher.
 
+★ Ambiente: Dein Fernseher wird zum lebendigen Bilderrahmen
+Schöne, frei lizenzierte Fotos ziehen mit der Uhrzeit und einem Radio im Hintergrund vorbei, oder Visualizer tanzen zur Musik (Polarlicht, Synthwave, Kaleidoskop…). Wähle mit einem Tipp eine fertige Idee: Wälder und Ambient, Städte und Jazz, 90er-Rap mit Visualizern, Landschaften und Reggae…
+
 ★ Unterstützer-Paket, wenn du magst
-Nichts Wichtiges hängt davon ab: Die App bleibt vollständig und kostenlos. Wenn du sie unterstützen möchtest, schaltet ein einmaliger Kauf die netten Extras frei: den Ambiente-Modus (eine endlose Diashow mit schönen, frei lizenzierten Fotos oder deinen eigenen, mit Uhrzeit und Internetradio im Hintergrund), Akzentfarben, OLED-Schwarz, Ruhebildschirme für den Fernseher und App-Symbole.
+Nichts Wichtiges hängt davon ab: Die App bleibt vollständig und kostenlos. Wenn du sie unterstützen möchtest, schaltet ein einmaliger Kauf die netten Extras frei: dein eigenes Ambiente zusammenstellen (deine Fotos, dein Radio oder deine Musik, deine Visualizer, und es behalten), Akzentfarben, OLED-Schwarz, Ruhebildschirme für den Fernseher und App-Symbole.
 
 Fragen
 • Kostenpflichtige Streamingdienste (Film- und Serien-Abos)? Sie schützen ihre Videos (DRM): Keine Cast-App kann sie an einen DLNA-Fernseher senden. Die App sagt dir das ehrlich, statt stillschweigend zu scheitern.

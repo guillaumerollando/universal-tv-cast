@@ -31,8 +31,11 @@ Spela, pausa, ±10 s, sökfält, tv-volym med mobilens knappar, kontroller i avi
 ★ Från andra appar
 Använd ”Öppna med” eller ”Dela” på en videolänk i en annan app, så hamnar den på tv:n.
 
+★ Stämning: din tv blir en levande tavla
+Vackra, fritt licensierade foton som glider förbi med klockan och en radio i bakgrunden, eller visualiserare som dansar till musiken (norrsken, synthwave, kalejdoskop…). Välj en färdig idé med ett tryck: skogar och ambient, städer och jazz, 90-talsrap med visualiserare, landskap och reggae…
+
 ★ Stödpaket, om du vill
-Inget viktigt hänger på det: appen förblir komplett och gratis. Vill du stödja den låser ett engångsköp upp de roliga extrafunktionerna: Stämningsläget (ett oändligt bildspel med vackra, fritt licensierade foton eller dina egna, med klockan och en internetradio i bakgrunden), accentfärger, OLED-svart, vilskärmar för tv:n och appikoner.
+Inget viktigt hänger på det: appen förblir komplett och gratis. Vill du stödja den låser ett engångsköp upp de roliga extrafunktionerna: att skapa din egen Stämning (dina foton, din radio eller musik, dina visualiserare, och spara den), accentfärger, OLED-svart, vilskärmar för tv:n och appikoner.
 
 Frågor
 • Betalda streamingtjänster (prenumerationer på filmer och serier)? De skyddar sina videor (DRM): ingen cast-app kan skicka dem till en DLNA-tv. Appen säger det ärligt i stället för att tyst misslyckas.

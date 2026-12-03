@@ -78,6 +78,9 @@
     <string name="amb_viz_all">Tutti</string>
     <string name="amb_viz_one">Solo uno</string>
     <string name="amb_apply">Applica sulla TV</string>
+    <string name="amb_free_hint">Scegli un’idea, poi avviala sulla TV.</string>
+    <string name="amb_pack_body">Con il pacchetto sostenitore, componi la tua atmosfera: le tue foto, la tua radio o musica, i tuoi visualizzatori, la durata e l’ora, e salva le tue atmosfere preferite. Acquisto unico.</string>
+    <string name="amb_next_radio">Altra radio</string>
     <string name="amb_viz_switch">Cambia visualizzatore</string>
     <string name="amb_start">Avvia sulla TV</string>
     <string name="amb_next">Foto successiva</string>
@@ -187,6 +190,7 @@
     <string name="sources_added_body">I suoi film e video sono nella Home e in Cerca. Per aggiungere o togliere una fonte in seguito: Cerca (icona in alto a destra) o Impostazioni › Fonti.</string>
     <string name="sources_added_ok">Ho capito</string>
     <string name="amb_mood_hiphop">Hip-hop</string>
+    <string name="amb_mood_reggae">Reggae</string>
     <string name="amb_mood_electro">Elettronica</string>
     <string name="amb_preparing">Preparazione dell’atmosfera…</string>
     <string name="amb_mood_myradio">La mia radio</string>

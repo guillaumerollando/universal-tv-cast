@@ -31,8 +31,11 @@ Play, pause, ±10 s, seek bar, TV volume with your phone's buttons, controls in 
 ★ From other apps
 "Open with" or "Share" a video link from another app, and it goes to the TV.
 
+★ Ambiance: turn your TV into a living frame
+Beautiful open-licensed photos drifting by with the time and a radio in the background, or visualizers dancing to the music (northern lights, synthwave, kaleidoscope…). Pick a ready-made idea in one tap: forests and ambient, cities and jazz, 90s rap with visualizers, landscapes and reggae…
+
 ★ Optional supporter pack
-Nothing useful depends on it: the app stays complete and free. If you want to support it, a one-time purchase unlocks the fun extras: Ambiance mode (an endless slideshow of beautiful open-licensed photos or your own, with the time and an internet radio in the background), accent colors, OLED black, TV idle screens, app icons.
+Nothing useful depends on it: the app stays complete and free. If you want to support it, a one-time purchase unlocks the fun extras: composing your own Ambiance (your photos, your radio or music, your visualizers, and keeping it), accent colors, OLED black, TV idle screens, app icons.
 
 Questions
 • Paid streaming services (film and series subscriptions)? They protect their videos (DRM): no casting app can send them to a DLNA TV. The app tells you honestly instead of failing silently.

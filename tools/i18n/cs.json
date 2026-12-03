@@ -627,7 +627,11 @@
   "amb_viz_hint": "Zaškrtni jeden, aby zůstal, nebo víc, aby se střídaly.",
   "amb_viz_all": "Vše",
   "amb_viz_one": "Jen jeden",
-  "amb_apply": "Použít na televizi"
+  "amb_apply": "Použít na televizi",
+  "amb_mood_reggae": "Reggae",
+  "amb_free_hint": "Vyber si nápad a spusť ho na televizi.",
+  "amb_pack_body": "S balíčkem podpory si složíš vlastní atmosféru: své fotky, rádio nebo hudbu, vizualizace, délku a hodiny – a uložíš si oblíbené atmosféry. Jednorázový nákup.",
+  "amb_next_radio": "Jiné rádio"
  },
  "plurals": {
   "browser_found": {

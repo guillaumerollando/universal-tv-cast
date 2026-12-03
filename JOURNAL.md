@@ -2077,3 +2077,16 @@ retard (file télé 0-1), aucun saut, aucune coupure. Les hypothèses « télé 
 - Version de test 1.0.0-test-03.12-15h13 installée sur le téléphone et sur le Drive.
 **Pas fait** : cause de la coupure (attendre la prochaine, avec le journal) ; fluidité du retour des barres du
 navigateur pas vérifiée en mouvement ; pas poussé.
+- **Ambiance gratuite** (décision de Guillaume, 2026-12-03 : « trop bien pour être seulement payante ») : sans le pack,
+  les « Idées à essayer » (photos + musique + visualiseurs choisis par nous), 1 min par photo ou visualiseur, l'heure
+  toujours affichée ; Photos, Musique et Affichage se voient, grisés avec « 🔒 Pack soutien » (un toucher présente le
+  pack), « Garder cette ambiance » réservé au pack. Tuile Ambiance toujours en 2e place sur l'accueil, sans cadenas.
+  Fiche du store (24 langues) et conditions / confidentialité (site, commité) mises à jour.
+- Style **Reggae** + idée Paysages + Reggae (La Grosse Radio Reggae, puis FIP Reggae).
+- Radios : retour aux radios d'avant pour tous les styles (les plus écoutées de l'annuaire), sauf des listes triées
+  sur le volet (sans pub, avec titre) : Hip-hop = 90s90s HipHop & Rap (celle que Guillaume aimait), West Coast G-Funk,
+  181.FM Old School, FIP Hip-Hop, 215god's Classic Mixtape ; Électro = FIP Electro, SomaFM Beat Blender, Space Station ;
+  Reggae. « Autre radio » sur l'écran de lecture passe à la suivante sans couper l'image (même format son).
+  Titre du morceau des radios Radio France lu sur api.radiofrance.fr/livemeta (FIP 65 jazz, 71 reggae, 74 électro,
+  95 hip-hop ; France Musique 408 baroque, 410 piano zen) : leurs flux n'envoient pas le titre.
+- Erreur à ne pas refaire : changer les radios de tous les styles alors que seule l'électro posait problème.

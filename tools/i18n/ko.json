@@ -627,7 +627,11 @@
   "amb_viz_hint": "하나를 고르면 그대로, 여러 개를 고르면 번갈아 나옵니다.",
   "amb_viz_all": "모두",
   "amb_viz_one": "하나만",
-  "amb_apply": "TV에 적용"
+  "amb_apply": "TV에 적용",
+  "amb_mood_reggae": "레게",
+  "amb_free_hint": "아이디어를 하나 고른 뒤 TV에서 시작하세요.",
+  "amb_pack_body": "서포터 팩으로 나만의 분위기를 만드세요: 사진, 라디오나 음악, 비주얼라이저, 시간과 시계를 고르고 좋아하는 분위기를 저장할 수 있어요. 한 번만 구매.",
+  "amb_next_radio": "다른 라디오"
  },
  "plurals": {
   "browser_found": {

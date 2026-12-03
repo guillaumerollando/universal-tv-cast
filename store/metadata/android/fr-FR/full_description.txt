@@ -31,8 +31,11 @@ Lecture, pause, ±10 s, barre de lecture, volume de la télé avec les boutons d
 ★ Depuis les autres applis
 « Ouvrir avec » ou « Partager » un lien vidéo depuis une autre appli, et il part sur la télé.
 
+★ Ambiance : ta télé devient un cadre vivant
+De belles photos libres qui défilent avec l'heure et une radio en fond, ou des visualiseurs qui dansent sur la musique (aurore boréale, synthwave, kaléidoscope…). Choisis une idée toute faite d'un toucher : forêts et ambient, villes et jazz, rap des années 90 en visualiseurs, paysages et reggae…
+
 ★ Pack soutien, si tu veux
-Rien d'utile n'en dépend : l'appli reste entière et gratuite. Si tu veux la soutenir, un achat unique ouvre les petits plus : le mode Ambiance (un diaporama sans fin de belles photos libres ou des tiennes, avec l'heure et une radio en ligne en fond), couleurs d'accent, noir intégral OLED, écrans d'attente de la télé, icônes de l'appli.
+Rien d'utile n'en dépend : l'appli reste entière et gratuite. Si tu veux la soutenir, un achat unique ouvre les petits plus : composer ta propre Ambiance (tes photos, ta radio ou ta musique, tes visualiseurs, et la garder), couleurs d'accent, noir intégral OLED, écrans d'attente de la télé, icônes de l'appli.
 
 Questions
 • Les services payants de films et séries ? Ils protègent leurs vidéos (DRM) : aucune appli de cast ne peut les envoyer sur une télé DLNA. L'appli te le dit franchement au lieu d'échouer sans rien dire.

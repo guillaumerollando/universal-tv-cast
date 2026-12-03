@@ -629,6 +629,10 @@
     <string name="amb_viz_all">Semua</string>
     <string name="amb_viz_one">Satu saja</string>
     <string name="amb_apply">Terapkan di TV</string>
+    <string name="amb_mood_reggae">Reggae</string>
+    <string name="amb_free_hint">Pilih satu ide, lalu putar di TV.</string>
+    <string name="amb_pack_body">Dengan paket dukungan, susun suasana Anda sendiri: foto, radio atau musik, visualizer, durasi dan jam — dan simpan suasana favorit Anda. Sekali beli.</string>
+    <string name="amb_next_radio">Radio lain</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>

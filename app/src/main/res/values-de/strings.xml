@@ -78,6 +78,9 @@
     <string name="amb_viz_all">Alle</string>
     <string name="amb_viz_one">Nur einer</string>
     <string name="amb_apply">Auf dem Fernseher übernehmen</string>
+    <string name="amb_free_hint">Wähle eine Idee und starte sie auf dem Fernseher.</string>
+    <string name="amb_pack_body">Mit dem Unterstützer-Paket stellst du dein eigenes Ambiente zusammen: deine Fotos, dein Radio oder deine Musik, deine Visualizer, Dauer und Uhrzeit – und speicherst deine Lieblingsambientes. Einmaliger Kauf.</string>
+    <string name="amb_next_radio">Anderer Sender</string>
     <string name="amb_viz_switch">Visualizer wechseln</string>
     <string name="amb_start">Auf dem Fernseher starten</string>
     <string name="amb_next">Nächstes Foto</string>
@@ -187,6 +190,7 @@
     <string name="sources_added_body">Ihre Filme und Videos findest du auf der Startseite und unter Suchen. Quellen später hinzufügen oder entfernen: Suchen (Symbol oben rechts) oder Einstellungen › Quellen.</string>
     <string name="sources_added_ok">Verstanden</string>
     <string name="amb_mood_hiphop">Hip-Hop</string>
+    <string name="amb_mood_reggae">Reggae</string>
     <string name="amb_mood_electro">Electro</string>
     <string name="amb_preparing">Ambiente wird vorbereitet…</string>
     <string name="amb_mood_myradio">Mein Radio</string>

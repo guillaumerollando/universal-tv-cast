@@ -31,8 +31,11 @@ Oynat, duraklat, ±10 sn, ilerleme çubuğu, telefon tuşlarıyla TV sesi, bildi
 ★ Diğer uygulamalardan
 Başka bir uygulamadaki video bağlantısını "Birlikte aç" veya "Paylaş" ile gönderin, doğrudan TV'ye gitsin.
 
+★ Ambiyans: TV'niz canlı bir çerçeveye dönüşür
+Saat ve arka planda bir radyoyla akıp giden serbest lisanslı güzel fotoğraflar ya da müziğe göre dans eden görselleştiriciler (kutup ışıkları, synthwave, kaleydoskop…). Tek dokunuşla hazır bir fikir seçin: ormanlar ve ambient, şehirler ve caz, görselleştiricilerle 90'lar rap'i, manzaralar ve reggae…
+
 ★ İsteğe bağlı destek paketi
-Önemli hiçbir şey ona bağlı değil: uygulama eksiksiz ve ücretsiz kalır. Desteklemek isterseniz, tek seferlik bir satın alma eğlenceli ekstraların kilidini açar: Ambiyans modu (serbest lisanslı güzel fotoğraflardan ya da kendi fotoğraflarınızdan oluşan, saat ve arka planda internet radyosuyla sonsuz bir slayt gösterisi), vurgu renkleri, OLED siyahı, TV bekleme ekranları, uygulama simgeleri.
+Önemli hiçbir şey ona bağlı değil: uygulama eksiksiz ve ücretsiz kalır. Desteklemek isterseniz, tek seferlik bir satın alma eğlenceli ekstraların kilidini açar: kendi Ambiyansınızı oluşturma (fotoğraflarınız, radyonuz ya da müziğiniz, görselleştiricileriniz ve onu saklama), vurgu renkleri, OLED siyahı, TV bekleme ekranları, uygulama simgeleri.
 
 Sorular
 • Ücretli yayın hizmetleri (film ve dizi abonelikleri)? Bu hizmetler videolarını korur (DRM): hiçbir yansıtma uygulaması onları DLNA TV'ye gönderemez. Uygulama sessizce başarısız olmak yerine bunu size dürüstçe söyler.

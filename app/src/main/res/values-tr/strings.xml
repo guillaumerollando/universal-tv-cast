@@ -629,6 +629,10 @@
     <string name="amb_viz_all">Tümü</string>
     <string name="amb_viz_one">Yalnızca biri</string>
     <string name="amb_apply">TV\'de uygula</string>
+    <string name="amb_mood_reggae">Reggae</string>
+    <string name="amb_free_hint">Bir fikir seçin, ardından TV\'de başlatın.</string>
+    <string name="amb_pack_body">Destek paketiyle kendi ortamınızı oluşturun: fotoğraflarınız, radyonuz veya müziğiniz, görselleştiricileriniz, süre ve saat — ve favori ortamlarınızı kaydedin. Tek seferlik satın alma.</string>
+    <string name="amb_next_radio">Başka radyo</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d video</item>

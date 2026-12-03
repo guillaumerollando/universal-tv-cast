@@ -31,8 +31,11 @@ Přehrát, pauza, ±10 s, posuvník, hlasitost televize tlačítky telefonu, ovl
 ★ Z jiných aplikací
 Použij „Otevřít v aplikaci“ nebo „Sdílet“ u odkazu na video v jiné aplikaci a video se pošle rovnou na televizi.
 
+★ Atmosféra: z televize se stane živý obraz
+Krásné fotky s volnou licencí, které plynou s časem a rádiem v pozadí, nebo vizualizéry tančící do rytmu hudby (polární záře, synthwave, kaleidoskop…). Vyber si hotový nápad jedním klepnutím: lesy a ambient, města a jazz, rap 90. let s vizualizéry, krajiny a reggae…
+
 ★ Podpůrný balíček, pokud chceš
-Nic důležitého na něm nezávisí: aplikace zůstává úplná a zdarma. Pokud ji chceš podpořit, jednorázový nákup odemkne zábavné doplňky: režim Atmosféra (nekonečná prezentace krásných fotek s volnou licencí nebo tvých vlastních, s časem a internetovým rádiem v pozadí), barvy zvýraznění, černou pro OLED, klidové obrazovky pro televizi a ikony aplikace.
+Nic důležitého na něm nezávisí: aplikace zůstává úplná a zdarma. Pokud ji chceš podpořit, jednorázový nákup odemkne zábavné doplňky: skládání vlastní Atmosféry (tvé fotky, tvé rádio nebo hudba, tvé vizualizéry a možnost si ji uložit), barvy zvýraznění, černou pro OLED, klidové obrazovky pro televizi a ikony aplikace.
 
 Otázky
 • Placené streamovací služby (předplatné filmů a seriálů)? Svá videa chrání (DRM): žádná aplikace pro odesílání je nemůže poslat na televizi DLNA. Aplikace ti to řekne na rovinu, místo aby potichu selhala.

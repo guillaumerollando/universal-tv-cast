@@ -31,8 +31,11 @@ Afspelen, pauzeren, ±10 s, zoekbalk, tv-volume met de knoppen van je telefoon, 
 ★ Vanuit andere apps
 Gebruik 'Openen met' of 'Delen' op een videolink in een andere app, en hij gaat naar de tv.
 
+★ Sfeer: je tv wordt een levend schilderij
+Mooie, vrij gelicentieerde foto's die voorbijglijden met de tijd en een radio op de achtergrond, of visualizers die op de muziek dansen (noorderlicht, synthwave, caleidoscoop…). Kies met één tik een kant-en-klaar idee: bossen en ambient, steden en jazz, jaren 90-rap met visualizers, landschappen en reggae…
+
 ★ Steunpakket, als je wilt
-Niets belangrijks hangt ervan af: de app blijft compleet en gratis. Wil je hem steunen, dan ontgrendelt een eenmalige aankoop de leuke extra's: de Sfeer-modus (een eindeloze diashow van mooie, vrij gelicentieerde foto's of je eigen foto's, met de tijd en een internetradio op de achtergrond), accentkleuren, OLED-zwart, wachtschermen voor de tv en app-iconen.
+Niets belangrijks hangt ervan af: de app blijft compleet en gratis. Wil je hem steunen, dan ontgrendelt een eenmalige aankoop de leuke extra's: je eigen Sfeer samenstellen (je foto's, je radio of muziek, je visualizers, en die bewaren), accentkleuren, OLED-zwart, wachtschermen voor de tv en app-iconen.
 
 Vragen
 • Betaalde streamingdiensten (abonnementen voor films en series)? Die beveiligen hun video's (DRM): geen enkele cast-app kan ze naar een DLNA-tv sturen. De app zegt het je eerlijk, in plaats van stilletjes te falen.

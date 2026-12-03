@@ -627,7 +627,11 @@
   "amb_viz_hint": "Bifează unul ca să rămână, sau mai multe ca să alterneze.",
   "amb_viz_all": "Toate",
   "amb_viz_one": "Doar unul",
-  "amb_apply": "Aplică pe televizor"
+  "amb_apply": "Aplică pe televizor",
+  "amb_mood_reggae": "Reggae",
+  "amb_free_hint": "Alege o idee, apoi pornește-o pe televizor.",
+  "amb_pack_body": "Cu pachetul de susținere îți compui propria atmosferă: pozele tale, radioul sau muzica ta, vizualizatoarele, durata și ora – și îți păstrezi atmosferele preferate. Achiziție unică.",
+  "amb_next_radio": "Alt radio"
  },
  "plurals": {
   "browser_found": {

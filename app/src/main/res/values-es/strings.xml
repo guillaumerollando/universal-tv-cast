@@ -78,6 +78,9 @@
     <string name="amb_viz_all">Todos</string>
     <string name="amb_viz_one">Solo uno</string>
     <string name="amb_apply">Aplicar en la TV</string>
+    <string name="amb_free_hint">Elige una idea y lánzala en la TV.</string>
+    <string name="amb_pack_body">Con el pack de apoyo, crea tu propio ambiente: tus fotos, tu radio o tu música, tus visualizadores, la duración y la hora, y guarda tus ambientes favoritos. Compra única.</string>
+    <string name="amb_next_radio">Otra radio</string>
     <string name="amb_viz_switch">Cambiar de visualizador</string>
     <string name="amb_start">Iniciar en la TV</string>
     <string name="amb_next">Foto siguiente</string>
@@ -187,6 +190,7 @@
     <string name="sources_added_body">Sus películas y vídeos están en Inicio y en Buscar. Para añadir o quitar una fuente más tarde: Buscar (icono arriba a la derecha) o Ajustes › Fuentes.</string>
     <string name="sources_added_ok">Entendido</string>
     <string name="amb_mood_hiphop">Hip-hop</string>
+    <string name="amb_mood_reggae">Reggae</string>
     <string name="amb_mood_electro">Electrónica</string>
     <string name="amb_preparing">Preparando el ambiente…</string>
     <string name="amb_mood_myradio">Mi radio</string>

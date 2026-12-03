@@ -31,8 +31,11 @@ Play, pausa, ±10 s, barra de progresso, volume da TV pelos botões do celular, 
 ★ A partir de outros apps
 Use "Abrir com" ou "Compartilhar" num link de vídeo em outro app, e ele vai direto para a TV.
 
+★ Ambiente: sua TV vira um quadro vivo
+Fotos bonitas com licença livre passando com a hora e uma rádio ao fundo, ou visualizadores que dançam com a música (aurora boreal, synthwave, caleidoscópio…). Escolha uma ideia pronta com um toque: florestas e ambient, cidades e jazz, rap dos anos 90 com visualizadores, paisagens e reggae…
+
 ★ Pacote de apoio, se você quiser
-Nada de útil depende dele: o app continua completo e grátis. Se quiser apoiar, uma compra única libera os extras divertidos: o modo Ambiente (uma apresentação sem fim de fotos bonitas com licença livre ou das suas, com a hora e uma rádio online ao fundo), cores de destaque, preto OLED, telas de espera para a TV e ícones do app.
+Nada de útil depende dele: o app continua completo e grátis. Se quiser apoiar, uma compra única libera os extras divertidos: montar seu próprio Ambiente (suas fotos, sua rádio ou música, seus visualizadores, e guardá-lo), cores de destaque, preto OLED, telas de espera para a TV e ícones do app.
 
 Perguntas
 • Serviços de streaming pagos (assinaturas de filmes e séries)? Eles protegem os vídeos (DRM): nenhum app de transmissão consegue enviá-los para uma TV DLNA. O app avisa com sinceridade em vez de falhar em silêncio.

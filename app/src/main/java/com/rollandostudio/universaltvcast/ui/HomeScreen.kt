@@ -636,17 +636,14 @@ private fun CastActionsRow(
     onBrowse: () -> Unit, onPickPhotos: () -> Unit, onNetwork: () -> Unit, onPasteLink: () -> Unit, onPickFile: () -> Unit,
     showLists: Boolean, highlightLink: Boolean,
 ) {
-    // Ambiance (pack soutien) : en deuxième pour qui a le pack (c'est son petit plaisir) ; sinon après les façons de
-    // caster du quotidien, avec un cadenas.
-    val unlocked by com.rollandostudio.universaltvcast.data.Supporter.unlocked.collectAsState()
+    // Ambiance : gratuite (les idées toutes faites ; le pack soutien ouvre la personnalisation), toujours en deuxième.
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(ChannelTiles.gap)) {
         // Pas de « Sites web » ici : l'onglet Navigateur est là pour ça (il reste dans les grandes tuiles du nouveau venu).
         item { ActionTile(Icons.Rounded.PhotoLibrary, stringResource(R.string.home_photos), ActionColors.ALBUM, onClick = onPickPhotos) }
-        if (unlocked) item(key = "amb") { AmbianceTile() }
+        item(key = "amb") { AmbianceTile() }
         // Ambiances favorites, juste après : un toucher et elles partent sur la télé.
         item { ActionTile(Icons.Rounded.Lan, stringResource(R.string.home_network), ActionColors.NETWORK, onClick = onNetwork) }
         item { ActionTile(Icons.Rounded.Link, stringResource(R.string.home_link_tile), ActionColors.LINK, highlight = highlightLink, onClick = onPasteLink) }
-        if (!unlocked) item(key = "amb") { AmbianceTile() }
         if (showLists) item { ActionTile(Icons.Rounded.LiveTv, stringResource(R.string.home_lists_tile), ActionColors.LISTS) { Nav.iptv.value = "" } }
         item { ActionTile(Icons.Rounded.FolderOpen, stringResource(R.string.home_files_tile), ActionColors.FILES, onClick = onPickFile) }
     }
@@ -687,11 +684,10 @@ private fun PresetTile(p: com.rollandostudio.universaltvcast.cast.Ambiance.Prese
     }
 }
 
-/** La tuile Ambiance : cadenas discret tant que le pack soutien n'est pas pris (le toucher présente le pack). */
+/** La tuile Ambiance (gratuite : sans le pack soutien, les idées toutes faites ; avec, toute la personnalisation). */
 @Composable
 private fun AmbianceTile() {
-    val unlocked by com.rollandostudio.universaltvcast.data.Supporter.unlocked.collectAsState()
-    ActionTile(Icons.Rounded.AutoAwesome, stringResource(R.string.amb_title), AMBIANCE_COLOR, locked = !unlocked) { Nav.ambiance.value = true }
+    ActionTile(Icons.Rounded.AutoAwesome, stringResource(R.string.amb_title), AMBIANCE_COLOR) { Nav.ambiance.value = true }
 }
 
 /** Grande tuile du nouveau venu : la même couleur que la petite, avec une ligne d'explication. */

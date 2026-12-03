@@ -629,6 +629,10 @@
     <string name="amb_viz_all">Alla</string>
     <string name="amb_viz_one">Bara en</string>
     <string name="amb_apply">Använd på tv:n</string>
+    <string name="amb_mood_reggae">Reggae</string>
+    <string name="amb_free_hint">Välj en idé och starta den på tv:n.</string>
+    <string name="amb_pack_body">Med supporterpaketet skapar du din egen stämning: dina foton, din radio eller musik, dina visualiseringar, tiden och klockan – och sparar dina favoriter. Engångsköp.</string>
+    <string name="amb_next_radio">Annan kanal</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d videor</item>

@@ -52,27 +52,43 @@ object Ambiance {
     }
 
     /**
-     * Style de musique (étiquettes de l'annuaire de radios), ou pas de musique. [safe] : des radios sûres (Radio France,
-     * SomaFM : sans pub, MP3 en https, stables depuis des années), essayées en premier et toujours là si l'annuaire de
-     * radios ne répond pas : un style a toujours de la musique.
+     * Style de musique (étiquettes de l'annuaire de radios), ou pas de musique.
+     * [picks] : radios triées sur le volet (sans pub, avec le titre du morceau), essayées dans l'ordre : la première est
+     * celle du style ; « Autre radio » passe à la suivante. Sans [picks] : les plus écoutées de l'annuaire, comme avant.
+     * [safe] : radios sûres (Radio France, SomaFM), en dernier recours si l'annuaire ne répond pas.
      */
-    enum class Mood(val tags: List<String>, @param:StringRes val label: Int, val safe: List<Radio.Station> = emptyList()) {
+    enum class Mood(val tags: List<String>, @param:StringRes val label: Int, val safe: List<Radio.Station> = emptyList(),
+                    val picks: List<Radio.Station> = emptyList()) {
         NONE(emptyList(), R.string.amb_mood_none),
         LOUNGE(listOf("chillout", "lounge"), R.string.amb_mood_lounge, listOf(soma("Groove Salad", "groovesalad"), soma("Illinois Street Lounge", "illstreet"))),
-        JAZZ(listOf("smooth jazz", "jazz"), R.string.amb_mood_jazz, listOf(rf("FIP Jazz", "fipjazz"), soma("Sonic Universe", "sonicuniverse"))),
-        CLASSICAL(listOf("classical"), R.string.amb_mood_classical, listOf(rf("France Musique Classique Plus", "francemusiqueclassiqueplus"), rf("France Musique Baroque", "francemusiquebaroque"))),
+        JAZZ(listOf("smooth jazz", "jazz"), R.string.amb_mood_jazz, listOf(rf("FIP Jazz", "fipjazz", 65), soma("Sonic Universe", "sonicuniverse"))),
+        CLASSICAL(listOf("classical"), R.string.amb_mood_classical, listOf(rf("France Musique Classique Plus", "francemusiqueclassiqueplus"), rf("France Musique Baroque", "francemusiquebaroque", 408))),
         LOFI(listOf("lofi", "lo-fi"), R.string.amb_mood_lofi, listOf(soma("Fluid", "fluid"), soma("Groove Salad", "groovesalad"))),
         AMBIENT(listOf("ambient"), R.string.amb_mood_ambient, listOf(soma("Drone Zone", "dronezone"), soma("Deep Space One", "deepspaceone"))),
-        PIANO(listOf("piano"), R.string.amb_mood_piano, listOf(rf("France Musique Piano Zen", "francemusiquepianozen"), rf("France Musique Easy Classique", "francemusiqueeasyclassique"))),
-        HIPHOP(listOf("hiphop", "hip-hop", "rap"), R.string.amb_mood_hiphop, listOf(rf("FIP Hip-Hop", "fiphiphop"))),
-        ELECTRO(listOf("electronic", "electro"), R.string.amb_mood_electro, listOf(rf("FIP Electro", "fipelectro"), soma("Beat Blender", "beatblender"), soma("Space Station Soma", "spacestation"))),
+        PIANO(listOf("piano"), R.string.amb_mood_piano, listOf(rf("France Musique Piano Zen", "francemusiquepianozen", 410), rf("France Musique Easy Classique", "francemusiqueeasyclassique"))),
+        // Choisies avec Guillaume (2026-12-03) : rap des années 90 d'abord.
+        HIPHOP(listOf("hiphop", "hip-hop", "rap"), R.string.amb_mood_hiphop, picks = listOf(
+            Radio.Station("90s90s HipHop & Rap", "http://streams.90s90s.de/hiphop/mp3-192/streams.90s90s.de/"),
+            Radio.Station("West Coast – G-Funk & Hip-Hop", "https://r.bgp.rodeo/listen/west_coast/radio.mp3"),
+            Radio.Station("181.FM Old School Hip-Hop", "http://listen.181fm.com/181-oldschool_128k.mp3"),
+            rf("FIP Hip-Hop", "fiphiphop", 95),
+            Radio.Station("215god's Classic Mixtape", "https://mptserver.online/listen/215godcmh/radio.mp3"))),
+        REGGAE(listOf("reggae", "dub"), R.string.amb_mood_reggae, picks = listOf(
+            Radio.Station("La Grosse Radio Reggae", "https://hd.lagrosseradio.info/lagrosseradio-reggae-192.mp3"), rf("FIP Reggae", "fipreggae", 71))),
+        // Sans pub (l'annuaire en avait sur l'électro).
+        ELECTRO(listOf("electronic", "electro"), R.string.amb_mood_electro, picks = listOf(
+            rf("FIP Electro", "fipelectro", 74), soma("Beat Blender", "beatblender"), soma("Space Station Soma", "spacestation"))),
         /** La radio choisie par l'utilisateur (« Mes radios »). */
         MY_RADIO(emptyList(), R.string.amb_mood_myradio),
         /** Les morceaux du téléphone (« Ma musique »). */
         MY_MUSIC(emptyList(), R.string.amb_mood_mymusic);
 
-        /** Les radios à essayer pour ce style, les sûres d'abord. */
-        fun stations(): List<Radio.Station> = Radio.stations(tags, safe)
+        /** Les radios de ce style, dans l'ordre où on les essaie (et où « Autre radio » les fait défiler). */
+        fun stations(): List<Radio.Station> = (picks + Radio.stations(tags) + safe).distinctBy { it.url }
+
+        /** Ouvre la radio du style : la première des [picks] qui répond ; sinon les plus écoutées de l'annuaire. */
+        fun open(accept: (Radio.Feed) -> Boolean = { true }): Radio.Feed? =
+            if (picks.isNotEmpty()) Radio.openPreferred(picks, stations().take(12), accept) else Radio.openFirst(stations().take(10), accept)
     }
 
     /** Ce qui passe en ce moment (pour l'écran de lecture). */
@@ -244,11 +260,19 @@ object Ambiance {
 
     // ------------------------------------------------------------------ lancement et arrêt
 
-    /** Lance l'ambiance sur la télé choisie (pack soutien). */
+    /**
+     * Sans le pack soutien, l'ambiance est gratuite mais pas personnalisable : une minute par photo ou visualiseur,
+     * l'heure toujours affichée (les photos, la musique et les visualiseurs viennent d'une idée toute faite).
+     */
+    private fun packOn() = com.rollandostudio.universaltvcast.data.Supporter.unlocked.value
+    private fun effSeconds() = if (packOn()) seconds.value else 60
+    private fun effClock() = if (packOn()) clock.value else true
+
+    /** Lance l'ambiance sur la télé choisie. */
     fun start() {
         // Tout de suite (avant la file des commandes) : l'écran de lecture montre « Préparation de l'ambiance » au lieu
         // d'un « rien à caster » le temps que tout démarre, et l'image de l'ambiance précédente s'efface.
-        if (TvCast._state.value.renderer != null && com.rollandostudio.universaltvcast.data.Supporter.unlocked.value) {
+        if (TvCast._state.value.renderer != null) {
             _preview.value = null
             track = null
             TvCast._state.update { it.copy(media = null, slides = null, phase = Phase.SENDING, idle = false, notice = null,
@@ -273,9 +297,9 @@ object Ambiance {
         val now = TvCast._state.value.ambiance
         val sameRadio = mood.value != Mood.MY_RADIO || myRadio.value?.url == runningRadioUrl
         if (st == null || !st.alive || now == null || now.theme != theme.value || now.mood != mood.value || !sameRadio) { start(); return }
-        st.slideMs = seconds.value * 1000L
+        st.slideMs = effSeconds() * 1000L
         viz?.let { it.playlist = vizSet.value; it.autoMs = st.slideMs }
-        shownClock = clock.value
+        shownClock = effClock()
         AmbLog.add("réglages appliqués sans couper")
     }
 
@@ -286,7 +310,6 @@ object Ambiance {
             TvCast.discover()
             return@exec
         }
-        if (!com.rollandostudio.universaltvcast.data.Supporter.unlocked.value) return@exec
         TvCast.pollJob?.cancel(); TvCast.seekJob?.cancel()
         Album.slideJob?.cancel()
         Album.stopStream()
@@ -304,8 +327,8 @@ object Ambiance {
         }
         st.cover = true
         st.fadeMs = 1800
-        st.slideMs = seconds.value * 1000L
-        shownClock = clock.value
+        st.slideMs = effSeconds() * 1000L
+        shownClock = effClock()
         runningRadioUrl = myRadio.value?.url.takeIf { md == Mood.MY_RADIO }
         st.overlay = overlay()
         current = st
@@ -316,7 +339,7 @@ object Ambiance {
                 Mood.NONE -> null
                 Mood.MY_RADIO -> myRadio.value?.let { Radio.Feed.open(it) }
                 Mood.MY_MUSIC -> MyMusic.feed(app)
-                else -> Radio.openPreferred(md.safe, md.stations().take(10))
+                else -> md.open()
             }
         }
         if (f != null) {
@@ -377,18 +400,23 @@ object Ambiance {
                     if (!st.alive || current !== st || md == Mood.MY_MUSIC) break
                     Log.i(TAG, "radio coupée : on en cherche une autre")
                     AmbLog.add("radio ${fd.station.name} coupée : on en cherche une autre")
-                    Thread.sleep(2000)
-                    val candidates = when (md) {
-                        Mood.MY_RADIO -> listOfNotNull(myRadio.value)
-                        else -> listOf(fd.station) + md.stations().filter { it.url != fd.station.url }.take(10)
+                    // « Autre radio » : la suivante est déjà ouverte, on la prend tout de suite.
+                    val handed = handoff.also { handoff = null }
+                    val next = handed ?: run {
+                        Log.i(TAG, "radio coupée : on en cherche une autre")
+                        AmbLog.add("radio ${fd.station.name} coupée : on en cherche une autre")
+                        Thread.sleep(2000)
+                        when (md) {
+                            Mood.MY_RADIO -> Radio.openFirst(listOfNotNull(myRadio.value)) { it.streamType == first.streamType }
+                            else -> Radio.openPreferred(listOf(fd.station), md.stations().filter { it.url != fd.station.url }.take(12)) { it.streamType == first.streamType }
+                        }
                     }
-                    val next = if (md == Mood.MY_RADIO || md == Mood.MY_MUSIC) Radio.openFirst(candidates) { it.streamType == first.streamType }
-                        else Radio.openPreferred(listOf(fd.station) + md.safe.filter { it.url != fd.station.url }, candidates) { it.streamType == first.streamType }
                     if (next == null) { if (++tries > 20) break; Thread.sleep(15_000); continue }
                     tries = 0
                     next.onTitle = fd.onTitle
                     feed = next; fd = next
-                    TvCast._state.update { s -> if (s.ambiance != null) s.copy(ambiance = s.ambiance.copy(station = next.station.name)) else s }
+                    if (handed != null) track = null
+                    TvCast._state.update { s -> if (s.ambiance != null) s.copy(ambiance = s.ambiance.copy(station = next.station.name, track = track)) else s }
                 }
             }, "ambiance-radio").start()
         }
@@ -478,6 +506,46 @@ object Ambiance {
                     }
                 }
             }
+        }
+    }
+
+    @Volatile private var handoff: Radio.Feed? = null
+    private val _radioBusy = kotlinx.coroutines.flow.MutableStateFlow(false)
+    /** « Autre radio » cherche la suivante (l'écran le montre). */
+    val radioBusy: kotlinx.coroutines.flow.StateFlow<Boolean> = _radioBusy
+
+    /** Il y a d'autres radios à proposer pour la musique en cours. */
+    fun canSwitchRadio(): Boolean {
+        val md = TvCast._state.value.ambiance?.mood ?: return false
+        return feed != null && when (md) { Mood.MY_RADIO -> myRadios.value.size > 1; Mood.NONE, Mood.MY_MUSIC -> false; else -> true }
+    }
+
+    /**
+     * « Autre radio » : la radio suivante du style (ou de « Mes radios »), sans couper l'image. Elle doit être au même
+     * format que la première (la vidéo n'a qu'une piste son : MP3 ou AAC).
+     */
+    fun nextRadio() {
+        val fd = feed ?: return
+        val md = TvCast._state.value.ambiance?.mood ?: return
+        if (_radioBusy.value) return
+        _radioBusy.value = true
+        TvCast.scope.launch(Dispatchers.IO) {
+            try {
+                val list = when (md) {
+                    Mood.MY_RADIO -> myRadios.value
+                    Mood.NONE, Mood.MY_MUSIC -> return@launch
+                    else -> md.stations().take(12)
+                }
+                val i = list.indexOfFirst { it.url == fd.station.url }
+                val order = (1..list.size).map { list[(i + it).mod(list.size)] }.filter { it.url != fd.station.url }
+                val next = order.asSequence().mapNotNull { st ->
+                    Radio.Feed.open(st)?.let { f -> if (f.streamType == fd.streamType) f else { f.stop(); null } }
+                }.firstOrNull() ?: return@launch
+                if (feed !== fd) { next.stop(); return@launch }
+                AmbLog.add("autre radio : ${next.station.name}")
+                handoff = next
+                fd.stop()
+            } finally { _radioBusy.value = false }
         }
     }
 
@@ -640,4 +708,4 @@ object Ambiance {
 /** Une radio SomaFM (flux MP3 128 kb/s). */
 private fun soma(name: String, id: String) = Radio.Station("SomaFM $name", "https://ice1.somafm.com/$id-128-mp3")
 /** Une radio de Radio France (flux MP3 128 kb/s). */
-private fun rf(name: String, id: String) = Radio.Station(name, "https://icecast.radiofrance.fr/$id-midfi.mp3")
+private fun rf(name: String, id: String, meta: Int? = null) = Radio.Station(name, "https://icecast.radiofrance.fr/$id-midfi.mp3", meta = meta)

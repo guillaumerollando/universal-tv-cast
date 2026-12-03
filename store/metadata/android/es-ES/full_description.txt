@@ -31,8 +31,11 @@ Reproducir, pausa, ±10 s, barra de progreso, volumen de la tele con los botones
 ★ Desde otras apps
 Usa «Abrir con» o «Compartir» con un enlace de vídeo en otra app, y va directo a la tele.
 
+★ Ambiente: tu tele se convierte en un cuadro vivo
+Bonitas fotos con licencia libre que van pasando con la hora y una radio de fondo, o visualizadores que bailan con la música (aurora boreal, synthwave, caleidoscopio…). Elige una idea ya hecha con un toque: bosques y ambient, ciudades y jazz, rap de los 90 con visualizadores, paisajes y reggae…
+
 ★ Pack de apoyo, si quieres
-Nada útil depende de él: la app sigue completa y gratis. Si quieres apoyarla, una compra única desbloquea los extras divertidos: el modo Ambiente (una presentación sin fin de bonitas fotos con licencia libre o de las tuyas, con la hora y una radio online de fondo), colores de acento, negro OLED, pantallas de espera para la tele e iconos de la app.
+Nada útil depende de él: la app sigue completa y gratis. Si quieres apoyarla, una compra única desbloquea los extras divertidos: crear tu propio Ambiente (tus fotos, tu radio o tu música, tus visualizadores, y guardarlo), colores de acento, negro OLED, pantallas de espera para la tele e iconos de la app.
 
 Preguntas
 • ¿Los servicios de pago de películas y series? Protegen sus vídeos (DRM): ninguna app de envío puede mandarlos a una tele DLNA. La app te lo dice con franqueza en lugar de fallar sin avisar.

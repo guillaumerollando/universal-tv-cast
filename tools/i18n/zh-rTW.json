@@ -627,7 +627,11 @@
   "amb_viz_hint": "勾選一個則固定顯示，勾選多個則輪流切換。",
   "amb_viz_all": "全部",
   "amb_viz_one": "只要一個",
-  "amb_apply": "套用到電視"
+  "amb_apply": "套用到電視",
+  "amb_mood_reggae": "雷鬼",
+  "amb_free_hint": "選一個點子，然後在電視上開始。",
+  "amb_pack_body": "有了支持包，就能打造你自己的氛圍：你的照片、電台或音樂、視覺化效果、時長和時鐘，並保存喜歡的氛圍。一次性購買。",
+  "amb_next_radio": "換個電台"
  },
  "plurals": {
   "browser_found": {

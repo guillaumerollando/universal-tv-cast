@@ -629,6 +629,10 @@
     <string name="amb_viz_all">Tất cả</string>
     <string name="amb_viz_one">Chỉ một</string>
     <string name="amb_apply">Áp dụng trên TV</string>
+    <string name="amb_mood_reggae">Reggae</string>
+    <string name="amb_free_hint">Chọn một ý tưởng rồi phát trên TV.</string>
+    <string name="amb_pack_body">Với gói ủng hộ, bạn tự tạo không gian của mình: ảnh, radio hoặc nhạc, hiệu ứng hình ảnh, thời lượng và đồng hồ — và lưu những không gian yêu thích. Mua một lần.</string>
+    <string name="amb_next_radio">Đài khác</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>

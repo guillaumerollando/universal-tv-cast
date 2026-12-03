@@ -31,8 +31,11 @@ Play, pausa, ±10 s, barra di avanzamento, volume della TV con i tasti del telef
 ★ Dalle altre app
 Usa «Apri con» o «Condividi» su un link video in un'altra app, e finisce sulla TV.
 
+★ Atmosfera: la tua TV diventa una cornice viva
+Belle foto con licenza libera che scorrono con l'ora e una radio in sottofondo, o visualizzatori che ballano a ritmo di musica (aurora boreale, synthwave, caleidoscopio…). Scegli un'idea già pronta con un tocco: foreste e ambient, città e jazz, rap anni '90 con visualizzatori, paesaggi e reggae…
+
 ★ Pacchetto sostenitore, se vuoi
-Niente di utile dipende da questo: l'app resta completa e gratuita. Se vuoi sostenerla, un acquisto unico sblocca gli extra più divertenti: la modalità Atmosfera (una presentazione infinita di belle foto con licenza libera o delle tue, con l'ora e una radio online in sottofondo), colori di accento, nero OLED, schermate di attesa per la TV, icone dell'app.
+Niente di utile dipende da questo: l'app resta completa e gratuita. Se vuoi sostenerla, un acquisto unico sblocca gli extra più divertenti: comporre la tua Atmosfera (le tue foto, la tua radio o la tua musica, i tuoi visualizzatori, e salvarla), colori di accento, nero OLED, schermate di attesa per la TV, icone dell'app.
 
 Domande
 • Servizi di streaming a pagamento (abbonamenti a film e serie)? Proteggono i loro video (DRM): nessuna app di casting può inviarli a una TV DLNA. L'app te lo dice onestamente invece di fallire in silenzio.

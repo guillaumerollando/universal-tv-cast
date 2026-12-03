@@ -627,7 +627,11 @@
   "amb_viz_hint": "Bocka för en som ska stå kvar, eller flera som turas om.",
   "amb_viz_all": "Alla",
   "amb_viz_one": "Bara en",
-  "amb_apply": "Använd på tv:n"
+  "amb_apply": "Använd på tv:n",
+  "amb_mood_reggae": "Reggae",
+  "amb_free_hint": "Välj en idé och starta den på tv:n.",
+  "amb_pack_body": "Med supporterpaketet skapar du din egen stämning: dina foton, din radio eller musik, dina visualiseringar, tiden och klockan – och sparar dina favoriter. Engångsköp.",
+  "amb_next_radio": "Annan kanal"
  },
  "plurals": {
   "browser_found": {

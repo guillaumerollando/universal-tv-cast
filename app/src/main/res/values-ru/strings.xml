@@ -629,6 +629,10 @@
     <string name="amb_viz_all">Все</string>
     <string name="amb_viz_one">Только один</string>
     <string name="amb_apply">Применить на телевизоре</string>
+    <string name="amb_mood_reggae">Регги</string>
+    <string name="amb_free_hint">Выбери идею и запусти её на телевизоре.</string>
+    <string name="amb_pack_body">С пакетом поддержки ты соберёшь свою атмосферу: свои фото, радио или музыку, визуализации, длительность и часы — и сохранишь любимые атмосферы. Разовая покупка.</string>
+    <string name="amb_next_radio">Другое радио</string>
     <plurals name="browser_found">
         <item quantity="one">%d видео</item>
         <item quantity="few">%d видео</item>

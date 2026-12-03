@@ -627,7 +627,11 @@
   "amb_viz_hint": "Zaznacz jeden, by został, lub kilka, by się zmieniały.",
   "amb_viz_all": "Wszystkie",
   "amb_viz_one": "Tylko jeden",
-  "amb_apply": "Zastosuj na telewizorze"
+  "amb_apply": "Zastosuj na telewizorze",
+  "amb_mood_reggae": "Reggae",
+  "amb_free_hint": "Wybierz pomysł i uruchom go na telewizorze.",
+  "amb_pack_body": "Z pakietem wsparcia skomponujesz własny nastrój: swoje zdjęcia, radio lub muzykę, wizualizacje, czas i zegar – i zapiszesz ulubione nastroje. Jednorazowy zakup.",
+  "amb_next_radio": "Inne radio"
  },
  "plurals": {
   "browser_found": {

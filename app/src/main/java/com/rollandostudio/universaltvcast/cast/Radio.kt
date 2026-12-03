@@ -15,8 +15,11 @@ object Radio {
     private const val TAG = "TvCastRadio"
     private const val UA = "UniversalTVCast/1.0 (+https://rollandostudio.com)"
 
-    /** Une radio : nom, adresse du flux (et, trouvée par recherche, son pays et son logo). */
-    data class Station(val name: String, val url: String, val country: String? = null, val logo: String? = null)
+    /**
+     * Une radio : nom, adresse du flux (et, trouvée par recherche, son pays et son logo). [meta] : identifiant
+     * Radio France du titre en cours (leurs flux ne le portent pas, voir [RfTitles]).
+     */
+    data class Station(val name: String, val url: String, val country: String? = null, val logo: String? = null, val meta: Int? = null)
 
     /**
      * Recherche d'une radio par son nom dans l'annuaire (« Mes radios » : on choisit la sienne), les plus écoutées
@@ -72,12 +75,11 @@ object Radio {
     private val byTag = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, List<Station>>>()
 
     /**
-     * Les radios d'un style : d'abord [safe] (des radios sûres, choisies à la main), puis les plus écoutées de
-     * l'annuaire (MP3 ou AAC, au moins 96 kb/s, sans les flux signalés en panne). L'annuaire injoignable : [safe] seules.
+     * Les radios les plus écoutées d'un style dans l'annuaire (MP3 ou AAC, au moins 96 kb/s, sans les flux signalés en
+     * panne) ; liste vide si l'annuaire ne répond pas.
      */
-    fun stations(tags: List<String>, safe: List<Station> = emptyList()): List<Station> {
+    fun stations(tags: List<String>): List<Station> {
         val out = LinkedHashMap<String, Station>()
-        safe.forEach { out[it.name.lowercase()] = it }
         for (tag in tags) {
             val cached = byTag[tag]?.takeIf { System.currentTimeMillis() - it.first < 6 * 3600_000L }?.second
             val found = cached ?: runCatching {
@@ -105,8 +107,8 @@ object Radio {
     }
 
     /**
-     * D'abord les radios sûres, sans pub ([safe], une par une, dans l'ordre), puis seulement l'annuaire ([rest]) si
-     * aucune ne répond : une radio de l'annuaire plus rapide à répondre ne passe jamais devant FIP ou SomaFM.
+     * D'abord les radios choisies ([safe], une par une, dans l'ordre), puis seulement les autres ([rest]) si aucune ne
+     * répond : une radio de l'annuaire plus rapide à répondre ne passe jamais devant celles qu'on a choisies.
      */
     fun openPreferred(safe: List<Station>, rest: List<Station>, accept: (Feed) -> Boolean = { true }): Feed? {
         for (st in safe) Feed.open(st)?.let { f -> if (accept(f)) return f else f.stop() }
@@ -146,6 +148,8 @@ object Radio {
         @Volatile var onTitle: ((String) -> Unit)? = null
         private val relay: (String) -> Unit = { t -> onTitle?.invoke(t) }
         fun stop() { stopped = true; runCatching { input.close() }; runCatching { conn?.disconnect() } }
+        val isStopped: Boolean get() = stopped
+        internal fun relayTitle(t: String) = relay(t)
         /** Pour une source locale (« Ma musique ») : annonce le morceau qui commence. */
         internal fun title(t: String) = relay(t)
 
@@ -162,7 +166,7 @@ object Radio {
                 while (n < head.size) { val k = ins.read(head, n, head.size - n); if (k < 0) break; n += k }
                 ins.reset()
                 val type = Frames.detect(head, n) ?: run { c.disconnect(); return@runCatching null }
-                Feed(st, c, ins, type).also { f -> titles.target = f.relay }
+                Feed(st, c, ins, type).also { f -> titles.target = f.relay; st.meta?.let { RfTitles.follow(it, f) } }
             }.onFailure { Log.i(TAG, "${st.name} : ${it.message}") }.getOrNull()
         }
 
@@ -313,6 +317,38 @@ object Radio {
             val len = ((b[i + 3].toInt() and 3) shl 11) or ((b[i + 4].toInt() and 0xFF) shl 3) or ((b[i + 5].toInt() and 0xFF) ushr 5)
             val blocks = (b[i + 6].toInt() and 3) + 1
             return if (len < 7) null else Frame(i, len, 1024 * blocks, AAC_RATES[sr])
+        }
+    }
+
+    /**
+     * Titre en cours des radios Radio France (FIP, France Musique), dont les flux n'envoient pas le titre : lu dans
+     * leur annonce publique du direct (api.radiofrance.fr/livemeta, sans clé), au rythme qu'elle indique (10 s à 1 min),
+     * tant que la radio joue. Seul l'identifiant de la radio est envoyé.
+     */
+    internal object RfTitles {
+        fun follow(id: Int, f: Feed) {
+            Thread({
+                var last: String? = null
+                Thread.sleep(2000) // le temps que l'ambiance branche son écouteur de titres
+                while (!f.isStopped) {
+                    var wait = 30_000L
+                    runCatching {
+                        val c = Http.open("https://api.radiofrance.fr/livemeta/live/$id/webrf_fip_player", mapOf("User-Agent" to UA), connectTimeout = 8000, readTimeout = 8000)
+                        val o = try { org.json.JSONObject(c.inputStream.use { String(it.readBytes()) }) } finally { c.disconnect() }
+                        wait = o.optLong("delayToRefresh", 30_000L).coerceIn(10_000L, 60_000L)
+                        val now = o.optJSONObject("now")
+                        val title = now?.optString("firstLine")?.trim().orEmpty()
+                        val artist = now?.optString("secondLine")?.trim().orEmpty()
+                        // « Le direct » (entre deux morceaux, ou une émission) : pas un morceau.
+                        if (title.isNotEmpty() && !title.equals("Le direct", true) && now?.isNull("songUuid") == false) {
+                            val t = if (artist.isNotEmpty()) "$artist - $title" else title
+                            if (t != last) { last = t; f.relayTitle(t) }
+                        }
+                    }.onFailure { Log.i(TAG, "titre Radio France : ${it.message}") }
+                    val end = System.currentTimeMillis() + wait
+                    while (!f.isStopped && System.currentTimeMillis() < end) Thread.sleep(1000)
+                }
+            }, "radio-titres").apply { isDaemon = true }.start()
         }
     }
 }

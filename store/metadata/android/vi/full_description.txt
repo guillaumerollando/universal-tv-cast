@@ -31,8 +31,11 @@ Phát, tạm dừng, ±10 giây, thanh tua, chỉnh âm lượng TV bằng nút 
 ★ Từ ứng dụng khác
 Dùng "Mở bằng" hoặc "Chia sẻ" một liên kết video từ ứng dụng khác, và video sẽ lên TV.
 
+★ Không khí: biến TV của bạn thành một khung tranh sống động
+Những bức ảnh đẹp có giấy phép tự do lần lượt trôi qua cùng đồng hồ và radio làm nền, hoặc trình hiển thị nhạc nhảy múa theo âm nhạc (cực quang, synthwave, kính vạn hoa…). Chọn một ý tưởng có sẵn chỉ với một chạm: rừng và ambient, thành phố và jazz, rap thập niên 90 với trình hiển thị nhạc, phong cảnh và reggae…
+
 ★ Gói ủng hộ, nếu bạn muốn
-Không có tính năng quan trọng nào phụ thuộc vào gói này: ứng dụng vẫn đầy đủ và miễn phí. Nếu muốn ủng hộ, một lần mua duy nhất sẽ mở khóa các tiện ích vui: chế độ Không khí (trình chiếu bất tận những bức ảnh đẹp có giấy phép tự do hoặc ảnh của chính bạn, kèm đồng hồ và radio trực tuyến làm nền), màu nhấn, đen OLED, màn hình chờ cho TV, biểu tượng ứng dụng.
+Không có tính năng quan trọng nào phụ thuộc vào gói này: ứng dụng vẫn đầy đủ và miễn phí. Nếu muốn ủng hộ, một lần mua duy nhất sẽ mở khóa các tiện ích vui: tự tạo Không khí của riêng bạn (ảnh của bạn, radio hoặc nhạc của bạn, trình hiển thị nhạc của bạn, và lưu lại), màu nhấn, đen OLED, màn hình chờ cho TV, biểu tượng ứng dụng.
 
 Câu hỏi
 • Các dịch vụ xem phim trả phí (gói thuê bao phim lẻ và phim bộ)? Họ bảo vệ video của mình (DRM): không ứng dụng truyền nào có thể gửi chúng lên TV DLNA. Ứng dụng sẽ nói thẳng với bạn thay vì lặng lẽ thất bại.

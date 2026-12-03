@@ -629,6 +629,10 @@
     <string name="amb_viz_all">Wszystkie</string>
     <string name="amb_viz_one">Tylko jeden</string>
     <string name="amb_apply">Zastosuj na telewizorze</string>
+    <string name="amb_mood_reggae">Reggae</string>
+    <string name="amb_free_hint">Wybierz pomysł i uruchom go na telewizorze.</string>
+    <string name="amb_pack_body">Z pakietem wsparcia skomponujesz własny nastrój: swoje zdjęcia, radio lub muzykę, wizualizacje, czas i zegar – i zapiszesz ulubione nastroje. Jednorazowy zakup.</string>
+    <string name="amb_next_radio">Inne radio</string>
     <plurals name="browser_found">
         <item quantity="one">%d wideo</item>
         <item quantity="few">%d wideo</item>

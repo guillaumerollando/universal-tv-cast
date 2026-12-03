@@ -31,8 +31,11 @@ Putar, jeda, ±10 dtk, bilah geser, volume TV lewat tombol ponsel, kontrol di no
 ★ Dari aplikasi lain
 Gunakan "Buka dengan" atau "Bagikan" pada tautan video di aplikasi lain, dan video langsung tampil di TV.
 
+★ Suasana: ubah TV Anda menjadi bingkai yang hidup
+Foto indah berlisensi bebas yang bergulir dengan jam dan radio di latar belakang, atau visualizer yang menari mengikuti musik (aurora, synthwave, kaleidoskop…). Pilih ide siap pakai dengan sekali ketuk: hutan dan ambient, kota dan jazz, rap tahun 90-an dengan visualizer, pemandangan dan reggae…
+
 ★ Paket dukungan, jika Anda mau
-Tidak ada fitur penting yang bergantung padanya: aplikasi tetap lengkap dan gratis. Jika ingin mendukung, satu kali pembelian membuka ekstra yang seru: mode Suasana (slideshow tanpa akhir berisi foto indah berlisensi bebas atau foto Anda sendiri, dengan jam dan radio internet di latar belakang), warna aksen, hitam OLED, layar tunggu untuk TV, dan ikon aplikasi.
+Tidak ada fitur penting yang bergantung padanya: aplikasi tetap lengkap dan gratis. Jika ingin mendukung, satu kali pembelian membuka ekstra yang seru: menyusun Suasana Anda sendiri (foto Anda, radio atau musik Anda, visualizer Anda, dan menyimpannya), warna aksen, hitam OLED, layar tunggu untuk TV, dan ikon aplikasi.
 
 Pertanyaan
 • Layanan streaming berbayar (langganan film dan serial)? Layanan ini melindungi videonya (DRM): tidak ada aplikasi cast yang bisa mengirimnya ke TV DLNA. Aplikasi memberi tahu Anda dengan jujur, bukan gagal diam-diam.

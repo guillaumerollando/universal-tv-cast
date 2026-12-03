@@ -627,7 +627,11 @@
   "amb_viz_hint": "Chọn một để giữ nguyên, hoặc nhiều để thay phiên nhau.",
   "amb_viz_all": "Tất cả",
   "amb_viz_one": "Chỉ một",
-  "amb_apply": "Áp dụng trên TV"
+  "amb_apply": "Áp dụng trên TV",
+  "amb_mood_reggae": "Reggae",
+  "amb_free_hint": "Chọn một ý tưởng rồi phát trên TV.",
+  "amb_pack_body": "Với gói ủng hộ, bạn tự tạo không gian của mình: ảnh, radio hoặc nhạc, hiệu ứng hình ảnh, thời lượng và đồng hồ — và lưu những không gian yêu thích. Mua một lần.",
+  "amb_next_radio": "Đài khác"
  },
  "plurals": {
   "browser_found": {

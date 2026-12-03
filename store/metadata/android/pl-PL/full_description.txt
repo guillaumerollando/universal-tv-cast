@@ -31,8 +31,11 @@ Odtwarzanie, pauza, ±10 s, pasek przewijania, głośność telewizora przyciska
 ★ Z innych aplikacji
 Użyj „Otwórz za pomocą” lub „Udostępnij” przy linku do wideo w innej aplikacji, a trafi on prosto na telewizor.
 
+★ Nastrój: telewizor staje się żywą ramką
+Piękne zdjęcia na wolnej licencji przewijające się z zegarem i radiem w tle albo wizualizacje tańczące w rytm muzyki (zorza polarna, synthwave, kalejdoskop…). Wybierz gotowy pomysł jednym dotknięciem: lasy i ambient, miasta i jazz, rap z lat 90. z wizualizacjami, krajobrazy i reggae…
+
 ★ Pakiet wsparcia, jeśli chcesz
-Nic ważnego od niego nie zależy: aplikacja pozostaje kompletna i bezpłatna. Jeśli chcesz ją wesprzeć, jednorazowy zakup odblokowuje miłe dodatki: tryb Nastrój (niekończący się pokaz pięknych zdjęć na wolnej licencji lub Twoich własnych, z zegarem i radiem internetowym w tle), kolory akcentu, czerń OLED, ekrany oczekiwania na telewizorze i ikony aplikacji.
+Nic ważnego od niego nie zależy: aplikacja pozostaje kompletna i bezpłatna. Jeśli chcesz ją wesprzeć, jednorazowy zakup odblokowuje miłe dodatki: komponowanie własnego Nastroju (Twoje zdjęcia, Twoje radio lub muzyka, Twoje wizualizacje i możliwość zapisania go), kolory akcentu, czerń OLED, ekrany oczekiwania na telewizorze i ikony aplikacji.
 
 Pytania
 • Płatne serwisy streamingowe (subskrypcje filmów i seriali)? Chronią swoje filmy (DRM): żadna aplikacja do przesyłania nie może wysłać ich na telewizor DLNA. Aplikacja mówi o tym uczciwie, zamiast po cichu zawodzić.

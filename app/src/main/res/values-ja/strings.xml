@@ -629,6 +629,10 @@
     <string name="amb_viz_all">すべて</string>
     <string name="amb_viz_one">1つだけ</string>
     <string name="amb_apply">テレビに反映</string>
+    <string name="amb_mood_reggae">レゲエ</string>
+    <string name="amb_free_hint">アイデアを選んで、テレビで開始しましょう。</string>
+    <string name="amb_pack_body">サポーターパックで自分だけのアンビエンスを：写真、ラジオや音楽、ビジュアライザー、表示時間と時計を選び、お気に入りを保存できます。買い切りです。</string>
+    <string name="amb_next_radio">別のラジオ</string>
     <plurals name="browser_found">
         <item quantity="other">%d 本の動画</item>
     </plurals>

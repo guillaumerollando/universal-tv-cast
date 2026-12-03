@@ -629,6 +629,10 @@
     <string name="amb_viz_all">الكل</string>
     <string name="amb_viz_one">واحد فقط</string>
     <string name="amb_apply">تطبيق على التلفاز</string>
+    <string name="amb_mood_reggae">ريغي</string>
+    <string name="amb_free_hint">اختر فكرة، ثم شغّلها على التلفاز.</string>
+    <string name="amb_pack_body">مع حزمة الدعم، أنشئ أجواءك الخاصة: صورك، إذاعتك أو موسيقاك، المؤثرات المرئية، المدة والساعة، واحفظ أجواءك المفضلة. شراء لمرة واحدة.</string>
+    <string name="amb_next_radio">إذاعة أخرى</string>
     <plurals name="browser_found">
         <item quantity="zero">%d فيديو</item>
         <item quantity="one">%d فيديو</item>

@@ -627,7 +627,11 @@
   "amb_viz_hint": "1つ選ぶとそのまま、複数選ぶと順番に切り替わります。",
   "amb_viz_all": "すべて",
   "amb_viz_one": "1つだけ",
-  "amb_apply": "テレビに反映"
+  "amb_apply": "テレビに反映",
+  "amb_mood_reggae": "レゲエ",
+  "amb_free_hint": "アイデアを選んで、テレビで開始しましょう。",
+  "amb_pack_body": "サポーターパックで自分だけのアンビエンスを：写真、ラジオや音楽、ビジュアライザー、表示時間と時計を選び、お気に入りを保存できます。買い切りです。",
+  "amb_next_radio": "別のラジオ"
  },
  "plurals": {
   "browser_found": {

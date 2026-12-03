@@ -41,7 +41,7 @@ object RadioPreview {
         if (_playing.value == key || _loading.value == key) { stop(); return }
         stop()
         _loading.value = key
-        tryStyle(key, mood.safe, mood.stations().take(10))
+        tryStyle(key, mood.picks, mood.stations().take(12))
     }
 
     private fun tryStyle(key: String, safe: List<Radio.Station>, left: List<Radio.Station>) {

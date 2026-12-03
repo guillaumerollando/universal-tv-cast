@@ -823,9 +823,11 @@ object Ambiance {
 
     /** Ce qu'on garde d'un thème (tout doit remplir un écran 16/9 et rester net sur une grande télé). */
     private val NOT_ART = Regex("coin|münze|monnaie|obverse|reverse|stater|dinar|aureus|solidus|mouton|ducat|florin|denier|gulden|medal|médaille|\\bmap\\b|carte|atlas|karte", RegexOption.IGNORE_CASE)
+    /** Écartées à la main (Guillaume) : la Lune trop petite au-dessus d'éoliennes ou de bureaux. */
+    private val SKIP = listOf("Windpark Gollenberg", "Super moon over City of London")
     private fun keep(theme: Theme, title: String, w: Int, h: Int): Boolean {
         val l = title.lowercase()
-        if (w <= 0 || h <= 0) return false
+        if (w <= 0 || h <= 0 || SKIP.any { title.contains(it) }) return false
         return when (theme) {
             // ambientCG : seule la photo de la matière (pas les cartes de relief ou de rugosité) ; très grande, recadrée.
             Theme.TEXTURES -> l.endsWith(" color.png") && minOf(w, h) >= 2000

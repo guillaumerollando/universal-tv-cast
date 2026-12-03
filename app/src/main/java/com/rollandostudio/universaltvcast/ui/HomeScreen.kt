@@ -172,9 +172,12 @@ fun HomeScreen(
     val iptvLists by com.rollandostudio.universaltvcast.data.IptvStore.lists.collectAsState()
     val freeFilms by com.rollandostudio.universaltvcast.data.Xtream.freeOn.collectAsState()
     val vodAccounts = remember(iptvLists, freeFilms) { com.rollandostudio.universaltvcast.data.Xtream.accounts(iptvLists, freeFilms) }
-    val vodRows by androidx.compose.runtime.produceState(emptyList<VodRow>(), vodAccounts) {
-        value = if (vodAccounts.isEmpty()) emptyList() else xtreamHomeRows(vodAccounts, ROW_MAX)
+    val vodData by androidx.compose.runtime.produceState(com.rollandostudio.universaltvcast.data.HomeFeed.VodData.EMPTY, vodAccounts) {
+        value = if (vodAccounts.isEmpty()) com.rollandostudio.universaltvcast.data.HomeFeed.VodData.EMPTY
+            else com.rollandostudio.universaltvcast.data.HomeFeed.vod(vodAccounts)
     }
+    val libRoots by com.rollandostudio.universaltvcast.lan.Videotheque.roots.collectAsState()
+    val hasLib = libRoots.any { it.on }
     // Sources ouvertes ajoutées (PeerTube, Internet Archive) : leurs rangées à elles, sous les films.
     val openOn by com.rollandostudio.universaltvcast.data.OpenSources.on.collectAsState()
     val openRows by androidx.compose.runtime.produceState(emptyList<com.rollandostudio.universaltvcast.data.OpenSources.Row>(), openOn) {
@@ -185,7 +188,7 @@ fun HomeScreen(
 
     // Habitué (des séries en cours, des sites en favori, un abonnement) : ce qu'il regarde d'abord, les façons de
     // caster en une rangée compacte. Nouveau venu : la présentation et les grandes tuiles.
-    if (resume.isNotEmpty() || sites.isNotEmpty() || channels.isNotEmpty() || folders.isNotEmpty() || favChannels.isNotEmpty() || vodAccounts.isNotEmpty() || openOn.isNotEmpty() || presets.isNotEmpty()) {
+    if (resume.isNotEmpty() || sites.isNotEmpty() || channels.isNotEmpty() || folders.isNotEmpty() || favChannels.isNotEmpty() || vodAccounts.isNotEmpty() || openOn.isNotEmpty() || presets.isNotEmpty() || hasLib) {
         // « Coller un lien » de la carte des chaînes gratuites : l'accueil remonte jusqu'à la tuile « Lien » et la fait
         // briller, comme pour un nouveau venu (on saura où la trouver la prochaine fois).
         val guideScope = androidx.compose.runtime.rememberCoroutineScope()
@@ -221,8 +224,6 @@ fun HomeScreen(
                     }
                 }
             }
-            // La vidéothèque du réseau (dossiers « sur l'accueil ») : films et séries en rangées d'affiches, comme Netflix.
-            item(key = "videotheque") { VideothequeRows() }
             if (channels.isNotEmpty()) item {
                 Column {
                     SectionHeader(stringResource(R.string.home_channels), null) {}
@@ -237,36 +238,10 @@ fun HomeScreen(
                     }
                 }
             }
-            item { Column(Modifier.bringIntoViewRequester(linkSpot)) {
-                SectionHeader(stringResource(R.string.home_cast_more), null) {}
-                CastActionsRow(onBrowse = { onBrowse(null) }, onPickPhotos = onPickPhotos, onNetwork = onNetwork,
-                    onPasteLink = { showLink = false; onPasteLink() }, onPickFile = onPickFile, showLists = channels.isEmpty(), highlightLink = showLink)
-            } }
-            // Films et séries de l'abonnement (ou du catalogue libre), après les façons de caster : ces rangées peuvent
-            // défiler longtemps, « Caster autre chose » reste à portée. Une rangée d'affiches par rubrique, « Tout voir » au bout.
-            items(vodRows.size, key = { "v$it" + vodRows[it].kind + vodRows[it].category }) { i ->
-                val row = vodRows[i]
-                Column {
-                    SectionHeader(row.title ?: stringResource(if (row.kind == com.rollandostudio.universaltvcast.data.Xtream.Kind.MOVIES) R.string.fav_icon_movie else R.string.fav_icon_series), null) {}
-                    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(ChannelTiles.gap)) {
-                        items(row.items.take(ROW_MAX), key = { it.key }) { v ->
-                            Box(Modifier.width(CARD_WIDTH)) {
-                                VodTile(v) {
-                                    if (v.movie != null) {
-                                        TvCast.open(com.rollandostudio.universaltvcast.data.Xtream.movieMedia(v.account, v.movie)); Nav.tab.value = Tab.PLAYER
-                                    } else vodSeries = v
-                                }
-                            }
-                        }
-                        if (row.items.size > ROW_MAX) item(key = "v-all") {
-                            SeeAllTile(stringResource(R.string.home_see_all), Modifier.width(CARD_WIDTH).aspectRatio(2f / 3f), 12.dp) {
-                                Nav.vodStart.value = row.kind.name to row.category; Nav.iptv.value = ""
-                            }
-                        }
-                    }
-                }
-            }
-            // Sources ouvertes : une rangée par chaîne ou collection, mêmes cartes que les films.
+            // Reprendre, favoris, chaînes (une rangée de petites tuiles), puis le contenu, toutes sources mêlées comme
+            // Canal+ : vidéothèque du réseau, films libres, services de chaînes dans les mêmes rangées.
+            item(key = "feed") { FeedRows(vodData) { v -> vodSeries = VodItem(v.account, null, v.series) } }
+            // Sources ouvertes (PeerTube, Internet Archive) : une rangée par chaîne ou collection.
             items(openRows.size, key = { "o" + openRows[it].title }) { i ->
                 val row = openRows[i]
                 Column {
@@ -276,14 +251,19 @@ fun HomeScreen(
                     }
                 }
             }
-            // Sous les rangées des sources : de quoi en ajouter ou en retirer, sans chercher dans les réglages.
-            if (openOn.isNotEmpty() || freeFilms) item {
+            // Sous le contenu : de quoi choisir ses sources (vidéothèque, films libres, services…), toujours à portée.
+            if (hasLib || vodAccounts.isNotEmpty() || openOn.isNotEmpty()) item {
                 TextButton(onClick = { Nav.sources.value = true }, modifier = Modifier.padding(start = 8.dp)) {
                     Icon(Icons.Rounded.Tune, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.sources_change))
                 }
             }
+            item { Column(Modifier.bringIntoViewRequester(linkSpot)) {
+                SectionHeader(stringResource(R.string.home_cast_more), null) {}
+                CastActionsRow(onBrowse = { onBrowse(null) }, onPickPhotos = onPickPhotos, onNetwork = onNetwork,
+                    onPasteLink = { showLink = false; onPasteLink() }, onPickFile = onPickFile, showLists = channels.isEmpty(), highlightLink = showLink)
+            } }
             // La découverte continue pas à pas : ce qui n'a pas encore été essayé reste proposé (une liste de chaînes,
             // un site), et disparaît une fois fait. Toujours en bas, même avec des sources : du contenu en plus.
             item {

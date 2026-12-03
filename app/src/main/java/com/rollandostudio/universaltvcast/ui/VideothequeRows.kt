@@ -45,51 +45,60 @@ import com.rollandostudio.universaltvcast.cast.TvCast
 import com.rollandostudio.universaltvcast.lan.Lan
 import com.rollandostudio.universaltvcast.lan.LanStore
 import com.rollandostudio.universaltvcast.lan.Videotheque
+import com.rollandostudio.universaltvcast.data.HomeFeed
 
 /**
- * Les rangées de la vidéothèque sur l'accueil, comme Netflix : ajoutés récemment (sans ce qui est déjà vu), films,
- * séries, les genres les plus fournis, au hasard (change chaque jour), et les autres vidéos (non reconnues) à la fin.
+ * Le contenu de l'accueil, toutes sources mêlées (vidéothèque du réseau, films libres, services de chaînes), comme
+ * Canal+ : les rangées viennent de [HomeFeed] ; ici, on les dessine. Une série d'un service s'ouvre par [onVodSeries].
  */
 @Composable
-internal fun VideothequeRows() {
+internal fun FeedRows(vod: HomeFeed.VodData, onVodSeries: (HomeFeed.Vod) -> Unit) {
     val all by Videotheque.items.collectAsState()
     val roots by Videotheque.roots.collectAsState()
     val scanning by Videotheque.scanning.collectAsState()
     val watched by LanStore.watched.collectAsState()
-    if (roots.none { it.on }) return
-    val rows = remember(all, roots, watched) { Videotheque.homeRows(all, roots, watched) }
-    var full by remember { mutableStateOf<Videotheque.Row?>(null) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val rows = remember(all, roots, watched, vod) {
+        val name = { code: String ->
+            val id = ctx.resources.getIdentifier("genre_" + code.replace("-", "").replace(" ", "").lowercase(), "string", ctx.packageName)
+            if (id != 0) ctx.getString(id) else code
+        }
+        HomeFeed.rows(Videotheque.homeRows(all, roots, watched), vod, name)
+    }
+    var full by remember { mutableStateOf<HomeFeed.Row?>(null) }
+    val open = { i: HomeFeed.Item -> when (i) { is HomeFeed.Lib -> openTile(i.tile); is HomeFeed.Vod -> openVod(i, onVodSeries) } }
     Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        if (rows.isEmpty() && scanning) Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (rows.isEmpty() && scanning && roots.any { it.on }) Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
             Spacer(Modifier.width(10.dp))
             Text(stringResource(R.string.home_lib_scanning), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         rows.forEach { row ->
             Column {
-                LibHeader(rowTitle(row), row.tiles.size > ROW) { full = row }
+                LibHeader(rowTitle(row), row.items.size > ROW) { full = row }
                 LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(ChannelTiles.gap)) {
-                    items(row.tiles.take(ROW), key = { it.key }) { t -> Box(Modifier.width(CARD_WIDTH)) { LibCard(t) } }
-                    if (row.tiles.size > ROW) item(key = "all") {
+                    items(row.items.take(ROW), key = { it.key }) { t -> Box(Modifier.width(CARD_WIDTH)) { FeedCard(t) { open(t) } } }
+                    if (row.items.size > ROW) item(key = "all") {
                         SeeAllTile(stringResource(R.string.home_see_all), Modifier.width(CARD_WIDTH).aspectRatio(2f / 3f), 12.dp) { full = row }
                     }
                 }
             }
         }
     }
-    full?.let { r -> LibGrid(r) { full = null } }
+    full?.let { r -> FeedGrid(r, open) { full = null } }
 }
 
 private const val ROW = 20
 
 @Composable
-private fun rowTitle(r: Videotheque.Row): String = when (r.kind) {
-    Videotheque.RowKind.RECENT -> stringResource(R.string.home_lib_recent)
-    Videotheque.RowKind.MOVIES -> stringResource(R.string.fav_icon_movie)
-    Videotheque.RowKind.SERIES -> stringResource(R.string.fav_icon_series)
-    Videotheque.RowKind.GENRE -> genreLabel(r.genre.orEmpty())
-    Videotheque.RowKind.RANDOM -> stringResource(R.string.lan_random)
-    Videotheque.RowKind.OTHER -> stringResource(R.string.home_lib_other)
+private fun rowTitle(r: HomeFeed.Row): String = when (r.kind) {
+    HomeFeed.Kind.RECENT -> stringResource(R.string.home_lib_recent)
+    HomeFeed.Kind.MOVIES -> stringResource(R.string.fav_icon_movie)
+    HomeFeed.Kind.SERIES -> stringResource(R.string.fav_icon_series)
+    HomeFeed.Kind.GENRE -> genreLabel(r.genre.orEmpty())
+    HomeFeed.Kind.CATEGORY -> r.label.orEmpty()
+    HomeFeed.Kind.RANDOM -> stringResource(R.string.lan_random)
+    HomeFeed.Kind.OTHER -> stringResource(R.string.home_lib_other)
 }
 
 @Composable
@@ -101,13 +110,14 @@ private fun LibHeader(title: String, more: Boolean, onMore: () -> Unit) {
 }
 
 @Composable
-private fun LibCard(t: Videotheque.Tile) {
-    MediaCard(t.title, t.poster, rating = t.rating, icon = if (t.episodes != null) Icons.Rounded.VideoLibrary else Icons.Rounded.Movie) { openTile(t) }
+private fun FeedCard(i: HomeFeed.Item, onClick: () -> Unit) {
+    val series = (i as? HomeFeed.Lib)?.tile?.episodes != null || (i as? HomeFeed.Vod)?.series != null
+    MediaCard(i.title, i.poster, rating = i.rating, icon = if (series) Icons.Rounded.VideoLibrary else Icons.Rounded.Movie, onClick = onClick)
 }
 
 /** Toute une rangée en grille (« Tout voir »), plein écran. */
 @Composable
-private fun LibGrid(row: Videotheque.Row, onClose: () -> Unit) {
+private fun FeedGrid(row: HomeFeed.Row, open: (HomeFeed.Item) -> Unit, onClose: () -> Unit) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(Modifier.statusBarsPadding()) {
@@ -117,11 +127,18 @@ private fun LibGrid(row: Videotheque.Row, onClose: () -> Unit) {
                 }
                 LazyVerticalGrid(GridCells.Adaptive(108.dp), contentPadding = PaddingValues(16.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(row.tiles, key = { it.key }) { t -> LibCard(t) }
+                    items(row.items, key = { it.key }) { t -> FeedCard(t) { onClose(); open(t) } }
                 }
             }
         }
     }
+}
+
+/** Un film d'un service : lu tout de suite ; une série : sa fiche (saisons, épisodes). */
+private fun openVod(v: HomeFeed.Vod, onSeries: (HomeFeed.Vod) -> Unit) {
+    val m = v.movie
+    if (m != null) { TvCast.open(com.rollandostudio.universaltvcast.data.Xtream.movieMedia(v.account, m)); Nav.tab.value = Tab.PLAYER }
+    else onSeries(v)
 }
 
 /** Un film : lu tout de suite (reprise où on en était) ; une série : son dossier s'ouvre (saisons, épisodes). */

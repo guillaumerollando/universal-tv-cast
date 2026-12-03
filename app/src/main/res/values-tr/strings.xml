@@ -617,10 +617,8 @@
     <string name="viz_jelly_desc">Sakin: baslarla yüzen parlak denizanaları.</string>
     <string name="viz_magicfire">Büyülü alevler</string>
     <string name="viz_magicfire_desc">Canlı: müzikle yükselen, rengi değişen bir alev duvarı.</string>
-    <string name="viz_nebula">Bulutsu</string>
-    <string name="viz_nebula_desc">Sakin: yıldızlar arasında dönen bir ışık bulutu.</string>
-    <string name="viz_ink">Işık mürekkebi</string>
-    <string name="viz_ink_desc">Sakin: suda gibi yayılan parlak mürekkep.</string>
+    <string name="viz_nebula">Kutup ışıkları</string>
+    <string name="viz_nebula_desc">Sakin: yeşil ve mor ışık perdeleri dağların üzerinde dalgalanır ve müzikle parlar.</string>
     <string name="viz_heart">Işık kalbi</string>
     <string name="viz_heart_desc">Orta: baslarla atan bir ışık yıldızı.</string>
     <string name="viz_dance">Dans eden ışıklar</string>
@@ -630,6 +628,7 @@
     <string name="amb_viz_hint">Sabit kalması için birini, sırayla gelmeleri için birkaçını işaretle.</string>
     <string name="amb_viz_all">Tümü</string>
     <string name="amb_viz_one">Yalnızca biri</string>
+    <string name="amb_apply">TV\'de uygula</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d video</item>

@@ -78,6 +78,7 @@
     <string name="amb_viz_hint">Tick one to keep it, or several to take turns.</string>
     <string name="amb_viz_all">All</string>
     <string name="amb_viz_one">Just one</string>
+    <string name="amb_apply">Apply on the TV</string>
     <string name="amb_viz_switch">Switch visualizer</string>
     <string name="amb_start">Start on the TV</string>
     <string name="amb_next">Next photo</string>
@@ -259,10 +260,8 @@
     <string name="viz_jelly_desc">Calm: glowing jellyfish swimming up on the bass, in the deep blue.</string>
     <string name="viz_magicfire">Magic flames</string>
     <string name="viz_magicfire_desc">Lively: a wall of flames with shifting colours, rising with the music.</string>
-    <string name="viz_nebula">Nebula</string>
-    <string name="viz_nebula_desc">Calm: a cloud of light swirling among the stars, flowing faster on the bass.</string>
-    <string name="viz_ink">Ink of light</string>
-    <string name="viz_ink_desc">Calm: swirls of glowing ink slowly unfolding, as if in water.</string>
+    <string name="viz_nebula">Northern lights</string>
+    <string name="viz_nebula_desc">Calm: curtains of green and violet light ripple above the mountains and glow with the music.</string>
     <string name="viz_heart">Heart of light</string>
     <string name="viz_heart_desc">In between: a star of light pulsing with the bass, wrapped in swirls.</string>
     <string name="viz_dance">Dancing lights</string>

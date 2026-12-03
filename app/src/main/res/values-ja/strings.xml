@@ -617,10 +617,8 @@
     <string name="viz_jelly_desc">落ち着き：光るクラゲが低音で泳ぐ。</string>
     <string name="viz_magicfire">魔法の炎</string>
     <string name="viz_magicfire_desc">にぎやか：色の変わる炎の壁が音楽で立ち上がる。</string>
-    <string name="viz_nebula">星雲</string>
-    <string name="viz_nebula_desc">落ち着き：星の間で渦巻く光の雲。</string>
-    <string name="viz_ink">光のインク</string>
-    <string name="viz_ink_desc">落ち着き：光るインクが水中のように広がる。</string>
+    <string name="viz_nebula">オーロラ</string>
+    <string name="viz_nebula_desc">穏やか：緑と紫の光のカーテンが山の上で揺れ、音楽に合わせて輝きます。</string>
     <string name="viz_heart">光の心臓</string>
     <string name="viz_heart_desc">中間：低音で脈打つ光の星と渦。</string>
     <string name="viz_dance">踊る光</string>
@@ -630,6 +628,7 @@
     <string name="amb_viz_hint">1つ選ぶとそのまま、複数選ぶと順番に切り替わります。</string>
     <string name="amb_viz_all">すべて</string>
     <string name="amb_viz_one">1つだけ</string>
+    <string name="amb_apply">テレビに反映</string>
     <plurals name="browser_found">
         <item quantity="other">%d 本の動画</item>
     </plurals>

@@ -77,6 +77,7 @@
     <string name="amb_viz_hint">Coche-en un pour le garder, ou plusieurs pour qu’ils alternent.</string>
     <string name="amb_viz_all">Tous</string>
     <string name="amb_viz_one">Un seul</string>
+    <string name="amb_apply">Appliquer sur la télé</string>
     <string name="amb_viz_switch">Changer de visualiseur</string>
     <string name="amb_start">Lancer sur la télé</string>
     <string name="amb_next">Photo suivante</string>
@@ -258,10 +259,8 @@
     <string name="viz_jelly_desc">Calme : des méduses lumineuses qui nagent sur les basses, dans le bleu des profondeurs.</string>
     <string name="viz_magicfire">Flammes magiques</string>
     <string name="viz_magicfire_desc">Vif : un mur de flammes aux couleurs changeantes qui montent avec la musique.</string>
-    <string name="viz_nebula">Nébuleuse</string>
-    <string name="viz_nebula_desc">Calme : un nuage de lumière qui tourbillonne parmi les étoiles, plus vite sur les basses.</string>
-    <string name="viz_ink">Encre de lumière</string>
-    <string name="viz_ink_desc">Calme : des volutes d’encre lumineuse qui se déploient lentement, comme dans l’eau.</string>
+    <string name="viz_nebula">Aurore boréale</string>
+    <string name="viz_nebula_desc">Calme : des rideaux de lumière verts et violets ondulent au-dessus des montagnes et s’illuminent avec la musique.</string>
     <string name="viz_heart">Cœur lumineux</string>
     <string name="viz_heart_desc">Entre les deux : une étoile de lumière qui pulse avec les basses, entourée de volutes.</string>
     <string name="viz_dance">Lumières dansantes</string>

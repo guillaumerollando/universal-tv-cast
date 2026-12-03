@@ -39,7 +39,7 @@ class Visualizer(private val source: (Long) -> Spectrum.Frame?) {
         CUTOUTS(R.string.viz_cutouts, R.string.viz_cutouts_desc), STAINED_GLASS(R.string.viz_glass, R.string.viz_glass_desc),
         KALEIDO(R.string.viz_kaleido, R.string.viz_kaleido_desc), LAVA(R.string.viz_lava, R.string.viz_lava_desc),
         JELLYFISH(R.string.viz_jelly, R.string.viz_jelly_desc), MAGIC_FIRE(R.string.viz_magicfire, R.string.viz_magicfire_desc),
-        NEBULA(R.string.viz_nebula, R.string.viz_nebula_desc), LIGHT_INK(R.string.viz_ink, R.string.viz_ink_desc),
+        NEBULA(R.string.viz_nebula, R.string.viz_nebula_desc),
         LIGHT_HEART(R.string.viz_heart, R.string.viz_heart_desc), LIGHT_DANCE(R.string.viz_dance, R.string.viz_dance_desc),
     }
 
@@ -305,18 +305,26 @@ class Visualizer(private val source: (Long) -> Spectrum.Frame?) {
         glow(c, cx, cy, 60f + bass * 90f, alpha(colA, (60 + bass * 120).toInt()))
     }
 
-    /** 6. Anneaux : des cercles concentriques, chacun nourri par une partie du spectre, qui s'élargissent. */
+    /**
+     * 6. Anneaux : des cercles concentriques, chacun nourri par une partie du spectre, qui s'élargissent. Chaque
+     * anneau a sa propre inertie (il monte en ~0,2 s et redescend en ~0,6 s) : il suit la musique sans à-coups.
+     */
+    private val ringV = FloatArray(8)
+    private var ringKick = 0f
     private fun rings(c: Canvas, second: Int) {
         val cx = W / 2; val cy = H / 2
         p.style = Paint.Style.STROKE
         val groups = 8
+        ringKick += (kick - ringKick) * (if (kick > ringKick) 0.3f else 0.07f)
         for (g in 0 until groups) {
             var v = 0f
             for (i in g * n / groups until (g + 1) * n / groups) v += smooth[i]
             v /= (n / groups)
-            val r = 50f + g * 60f + v * 130f + kick * (50f - g * 4f) + sin(phase * 1.3f + g) * 8f
-            p.strokeWidth = 5f + v * 36f + kick * 6f
-            p.color = alpha(pal(g / (groups - 1f)), (90 + v * 165).toInt())
+            ringV[g] += (v - ringV[g]) * (if (v > ringV[g]) 0.22f else 0.07f)
+            val e = ringV[g]
+            val r = 50f + g * 60f + e * 130f + ringKick * (50f - g * 4f) + sin(phase * 1.3f + g) * 8f
+            p.strokeWidth = 5f + e * 36f + ringKick * 6f
+            p.color = alpha(pal(g / (groups - 1f)), (90 + e * 165).toInt())
             c.drawCircle(cx, cy, r, p)
         }
         p.style = Paint.Style.FILL

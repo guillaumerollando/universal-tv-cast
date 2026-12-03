@@ -617,10 +617,8 @@
     <string name="viz_jelly_desc">차분함: 빛나는 해파리가 베이스에 맞춰 헤엄쳐요.</string>
     <string name="viz_magicfire">마법의 불꽃</string>
     <string name="viz_magicfire_desc">경쾌함: 색이 바뀌는 불꽃의 벽이 음악에 솟아요.</string>
-    <string name="viz_nebula">성운</string>
-    <string name="viz_nebula_desc">차분함: 별 사이를 맴도는 빛의 구름.</string>
-    <string name="viz_ink">빛의 잉크</string>
-    <string name="viz_ink_desc">차분함: 빛나는 잉크가 물속처럼 퍼져요.</string>
+    <string name="viz_nebula">오로라</string>
+    <string name="viz_nebula_desc">잔잔함: 초록빛과 보랏빛 커튼이 산 위에서 일렁이며 음악에 맞춰 빛납니다.</string>
     <string name="viz_heart">빛의 심장</string>
     <string name="viz_heart_desc">중간: 베이스에 맞춰 뛰는 빛의 별과 소용돌이.</string>
     <string name="viz_dance">춤추는 빛</string>
@@ -630,6 +628,7 @@
     <string name="amb_viz_hint">하나를 고르면 그대로, 여러 개를 고르면 번갈아 나옵니다.</string>
     <string name="amb_viz_all">모두</string>
     <string name="amb_viz_one">하나만</string>
+    <string name="amb_apply">TV에 적용</string>
     <plurals name="browser_found">
         <item quantity="other">동영상 %d개</item>
     </plurals>

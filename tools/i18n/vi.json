@@ -616,10 +616,8 @@
   "viz_jelly_desc": "Êm dịu: sứa phát sáng bơi theo tiếng bass.",
   "viz_magicfire": "Lửa phép thuật",
   "viz_magicfire_desc": "Sôi động: bức tường lửa đổi màu bốc lên theo nhạc.",
-  "viz_nebula": "Tinh vân",
-  "viz_nebula_desc": "Êm dịu: đám mây ánh sáng xoáy giữa các vì sao.",
-  "viz_ink": "Mực ánh sáng",
-  "viz_ink_desc": "Êm dịu: những dải mực phát sáng lan ra như trong nước.",
+  "viz_nebula": "Cực quang",
+  "viz_nebula_desc": "Êm dịu: những tấm màn ánh sáng xanh lục và tím gợn sóng trên núi và rực sáng theo nhạc.",
   "viz_heart": "Trái tim ánh sáng",
   "viz_heart_desc": "Vừa phải: ngôi sao ánh sáng đập theo bass.",
   "viz_dance": "Ánh sáng nhảy múa",
@@ -628,7 +626,8 @@
   "amb_ideas": "Ý tưởng để thử",
   "amb_viz_hint": "Chọn một để giữ nguyên, hoặc nhiều để thay phiên nhau.",
   "amb_viz_all": "Tất cả",
-  "amb_viz_one": "Chỉ một"
+  "amb_viz_one": "Chỉ một",
+  "amb_apply": "Áp dụng trên TV"
  },
  "plurals": {
   "browser_found": {

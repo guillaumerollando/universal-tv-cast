@@ -616,10 +616,8 @@
   "viz_jelly_desc": "Klidný: zářící medúzy plavou na basech.",
   "viz_magicfire": "Kouzelné plameny",
   "viz_magicfire_desc": "Živý: stěna plamenů měnících barvy roste s hudbou.",
-  "viz_nebula": "Mlhovina",
-  "viz_nebula_desc": "Klidný: oblak světla víří mezi hvězdami.",
-  "viz_ink": "Světelný inkoust",
-  "viz_ink_desc": "Klidný: proudy zářícího inkoustu jako ve vodě.",
+  "viz_nebula": "Polární záře",
+  "viz_nebula_desc": "Klidné: závěsy zeleného a fialového světla se vlní nad horami a rozzáří se s hudbou.",
   "viz_heart": "Světelné srdce",
   "viz_heart_desc": "Mezi tím: hvězda světla pulzuje s basy.",
   "viz_dance": "Tančící světla",
@@ -628,7 +626,8 @@
   "amb_ideas": "Nápady k vyzkoušení",
   "amb_viz_hint": "Zaškrtni jeden, aby zůstal, nebo víc, aby se střídaly.",
   "amb_viz_all": "Vše",
-  "amb_viz_one": "Jen jeden"
+  "amb_viz_one": "Jen jeden",
+  "amb_apply": "Použít na televizi"
  },
  "plurals": {
   "browser_found": {

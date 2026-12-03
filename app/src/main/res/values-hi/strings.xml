@@ -617,10 +617,8 @@
     <string name="viz_jelly_desc">शांत: चमकती जेलीफ़िश बेस पर तैरती हैं।</string>
     <string name="viz_magicfire">जादुई लपटें</string>
     <string name="viz_magicfire_desc">जोशीला: बदलते रंगों वाली लपटों की दीवार संगीत से उठती है।</string>
-    <string name="viz_nebula">नीहारिका</string>
-    <string name="viz_nebula_desc">शांत: तारों के बीच घूमता रोशनी का बादल।</string>
-    <string name="viz_ink">रोशनी की स्याही</string>
-    <string name="viz_ink_desc">शांत: चमकती स्याही पानी की तरह फैलती है।</string>
+    <string name="viz_nebula">ध्रुवीय ज्योति</string>
+    <string name="viz_nebula_desc">शांत: हरे और बैंगनी रोशनी के पर्दे पहाड़ों के ऊपर लहराते हैं और संगीत के साथ चमकते हैं।</string>
     <string name="viz_heart">रोशनी का दिल</string>
     <string name="viz_heart_desc">बीच का: बेस पर धड़कता रोशनी का तारा।</string>
     <string name="viz_dance">नाचती रोशनियाँ</string>
@@ -630,6 +628,7 @@
     <string name="amb_viz_hint">एक चुनें तो वही रहेगा, कई चुनें तो बारी-बारी से चलेंगे।</string>
     <string name="amb_viz_all">सभी</string>
     <string name="amb_viz_one">सिर्फ़ एक</string>
+    <string name="amb_apply">टीवी पर लागू करें</string>
     <plurals name="browser_found">
         <item quantity="one">%d वीडियो</item>
         <item quantity="other">%d वीडियो</item>

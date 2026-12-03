@@ -617,10 +617,8 @@
     <string name="viz_jelly_desc">Calm: meduze luminoase care înoată pe bas.</string>
     <string name="viz_magicfire">Flăcări magice</string>
     <string name="viz_magicfire_desc">Viu: un zid de flăcări în culori schimbătoare care urcă cu muzica.</string>
-    <string name="viz_nebula">Nebuloasă</string>
-    <string name="viz_nebula_desc">Calm: un nor de lumină care se rotește printre stele.</string>
-    <string name="viz_ink">Cerneală de lumină</string>
-    <string name="viz_ink_desc">Calm: volute de cerneală luminoasă, ca în apă.</string>
+    <string name="viz_nebula">Aurora boreală</string>
+    <string name="viz_nebula_desc">Calm: perdele de lumină verde și violetă se unduiesc deasupra munților și strălucesc cu muzica.</string>
     <string name="viz_heart">Inimă de lumină</string>
     <string name="viz_heart_desc">La mijloc: o stea de lumină care pulsează pe bas.</string>
     <string name="viz_dance">Lumini dansante</string>
@@ -630,6 +628,7 @@
     <string name="amb_viz_hint">Bifează unul ca să rămână, sau mai multe ca să alterneze.</string>
     <string name="amb_viz_all">Toate</string>
     <string name="amb_viz_one">Doar unul</string>
+    <string name="amb_apply">Aplică pe televizor</string>
     <plurals name="browser_found">
         <item quantity="one">%d videoclip</item>
         <item quantity="few">%d videoclipuri</item>

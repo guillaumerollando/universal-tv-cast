@@ -268,8 +268,9 @@ fun StarterSites(onBrowse: (String) -> Unit, known: Set<String> = emptySet()) {
     val list = run { val ctx0 = LocalContext.current; remember(known, dismissed) { starterSitesFor(known, dismissed, phoneCountries(ctx0)) } }
     if (list.isEmpty()) return
     Text(stringResource(R.string.start_sites_title), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
-    // Mêmes tuiles que sur l'accueil.
-    androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(ChannelTiles.gap)) {
+    // Mêmes tuiles que sur l'accueil, et comme elles jusqu'au bord de l'écran (posées dans un bloc à marge de 16 dp).
+    androidx.compose.foundation.lazy.LazyRow(Modifier.bleed(16.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(ChannelTiles.gap)) {
         items(list.size, key = { list[it].host }) { i -> StarterSiteCard(list[i], onBrowse) }
     }
 }

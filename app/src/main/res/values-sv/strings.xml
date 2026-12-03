@@ -617,10 +617,8 @@
     <string name="viz_jelly_desc">Lugn: lysande maneter som simmar på basen.</string>
     <string name="viz_magicfire">Magiska lågor</string>
     <string name="viz_magicfire_desc">Livlig: en vägg av lågor i skiftande färger som stiger med musiken.</string>
-    <string name="viz_nebula">Nebulosa</string>
-    <string name="viz_nebula_desc">Lugn: ett ljusmoln som virvlar bland stjärnorna.</string>
-    <string name="viz_ink">Ljusbläck</string>
-    <string name="viz_ink_desc">Lugn: virvlar av lysande bläck, som i vatten.</string>
+    <string name="viz_nebula">Norrsken</string>
+    <string name="viz_nebula_desc">Lugnt: gröna och violetta ljusridåer böljar över bergen och lyser upp med musiken.</string>
     <string name="viz_heart">Ljushjärta</string>
     <string name="viz_heart_desc">Mittemellan: en ljusstjärna som pulserar med basen.</string>
     <string name="viz_dance">Dansande ljus</string>
@@ -630,6 +628,7 @@
     <string name="amb_viz_hint">Bocka för en som ska stå kvar, eller flera som turas om.</string>
     <string name="amb_viz_all">Alla</string>
     <string name="amb_viz_one">Bara en</string>
+    <string name="amb_apply">Använd på tv:n</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d videor</item>

@@ -616,10 +616,8 @@
   "viz_jelly_desc": "Lugn: lysande maneter som simmar på basen.",
   "viz_magicfire": "Magiska lågor",
   "viz_magicfire_desc": "Livlig: en vägg av lågor i skiftande färger som stiger med musiken.",
-  "viz_nebula": "Nebulosa",
-  "viz_nebula_desc": "Lugn: ett ljusmoln som virvlar bland stjärnorna.",
-  "viz_ink": "Ljusbläck",
-  "viz_ink_desc": "Lugn: virvlar av lysande bläck, som i vatten.",
+  "viz_nebula": "Norrsken",
+  "viz_nebula_desc": "Lugnt: gröna och violetta ljusridåer böljar över bergen och lyser upp med musiken.",
   "viz_heart": "Ljushjärta",
   "viz_heart_desc": "Mittemellan: en ljusstjärna som pulserar med basen.",
   "viz_dance": "Dansande ljus",
@@ -628,7 +626,8 @@
   "amb_ideas": "Idéer att testa",
   "amb_viz_hint": "Bocka för en som ska stå kvar, eller flera som turas om.",
   "amb_viz_all": "Alla",
-  "amb_viz_one": "Bara en"
+  "amb_viz_one": "Bara en",
+  "amb_apply": "Använd på tv:n"
  },
  "plurals": {
   "browser_found": {

@@ -616,10 +616,8 @@
   "viz_jelly_desc": "Sakin: baslarla yüzen parlak denizanaları.",
   "viz_magicfire": "Büyülü alevler",
   "viz_magicfire_desc": "Canlı: müzikle yükselen, rengi değişen bir alev duvarı.",
-  "viz_nebula": "Bulutsu",
-  "viz_nebula_desc": "Sakin: yıldızlar arasında dönen bir ışık bulutu.",
-  "viz_ink": "Işık mürekkebi",
-  "viz_ink_desc": "Sakin: suda gibi yayılan parlak mürekkep.",
+  "viz_nebula": "Kutup ışıkları",
+  "viz_nebula_desc": "Sakin: yeşil ve mor ışık perdeleri dağların üzerinde dalgalanır ve müzikle parlar.",
   "viz_heart": "Işık kalbi",
   "viz_heart_desc": "Orta: baslarla atan bir ışık yıldızı.",
   "viz_dance": "Dans eden ışıklar",
@@ -628,7 +626,8 @@
   "amb_ideas": "Denenecek fikirler",
   "amb_viz_hint": "Sabit kalması için birini, sırayla gelmeleri için birkaçını işaretle.",
   "amb_viz_all": "Tümü",
-  "amb_viz_one": "Yalnızca biri"
+  "amb_viz_one": "Yalnızca biri",
+  "amb_apply": "TV'de uygula"
  },
  "plurals": {
   "browser_found": {

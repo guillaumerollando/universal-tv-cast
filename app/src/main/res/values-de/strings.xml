@@ -77,6 +77,7 @@
     <string name="amb_viz_hint">Wähle einen, der bleibt, oder mehrere, die sich abwechseln.</string>
     <string name="amb_viz_all">Alle</string>
     <string name="amb_viz_one">Nur einer</string>
+    <string name="amb_apply">Auf dem Fernseher übernehmen</string>
     <string name="amb_viz_switch">Visualizer wechseln</string>
     <string name="amb_start">Auf dem Fernseher starten</string>
     <string name="amb_next">Nächstes Foto</string>
@@ -258,10 +259,8 @@
     <string name="viz_jelly_desc">Ruhig: leuchtende Quallen, die mit dem Bass in tiefem Blau schwimmen.</string>
     <string name="viz_magicfire">Magische Flammen</string>
     <string name="viz_magicfire_desc">Lebendig: eine Flammenwand in wechselnden Farben, die mit der Musik steigt.</string>
-    <string name="viz_nebula">Nebel</string>
-    <string name="viz_nebula_desc">Ruhig: eine Lichtwolke, die zwischen den Sternen wirbelt, schneller beim Bass.</string>
-    <string name="viz_ink">Lichttinte</string>
-    <string name="viz_ink_desc">Ruhig: Schwaden leuchtender Tinte, die sich langsam wie im Wasser entfalten.</string>
+    <string name="viz_nebula">Polarlicht</string>
+    <string name="viz_nebula_desc">Ruhig: grüne und violette Lichtvorhänge wogen über den Bergen und leuchten mit der Musik.</string>
     <string name="viz_heart">Lichtherz</string>
     <string name="viz_heart_desc">Dazwischen: ein Lichtstern, der mit dem Bass pulsiert, umhüllt von Schwaden.</string>
     <string name="viz_dance">Tanzende Lichter</string>

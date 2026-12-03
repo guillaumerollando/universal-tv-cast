@@ -25,10 +25,9 @@ internal object VizShaders {
         Visualizer.Style.KALEIDO -> Gpu(KALEIDO)
         Visualizer.Style.LAVA -> Gpu(LAVA)
         Visualizer.Style.MAGIC_FIRE -> Gpu(MAGIC_FIRE, Embers(camp = false))
-        Visualizer.Style.NEBULA -> Gpu(FLUID.replace("KIND", "0.0"), flow = 1f)
-        Visualizer.Style.LIGHT_INK -> Gpu(FLUID.replace("KIND", "1.0"), flow = 0.7f)
+        Visualizer.Style.NEBULA -> Gpu(AURORA, flow = 1f)
         Visualizer.Style.LIGHT_HEART -> Gpu(HEART, flow = 1.2f)
-        Visualizer.Style.LIGHT_DANCE -> Gpu(DANCE, flow = 1f)
+        Visualizer.Style.LIGHT_DANCE -> Gpu(DANCE, flow = 1.5f)
         else -> null
     }
 
@@ -38,6 +37,7 @@ internal object VizShaders {
         private val spec: Bitmap = Bitmap.createBitmap(48, 1, Bitmap.Config.ARGB_8888)
         private val px = IntArray(48)
         private var ft = 0f
+        private var env = 0f
 
         override fun draw(c: Canvas, s: Snd): Boolean {
             if (Build.VERSION.SDK_INT < 33 || !c.isHardwareAccelerated) return false
@@ -62,6 +62,9 @@ internal object VizShaders {
             sh.setFloatUniform("kick", s.kick)
             sh.setFloatUniform("hue", s.hue)
             sh.setFloatUniform("beat", s.beatAge.coerceAtMost(9f))
+            val target = (s.kick * 0.8f + s.pulse * 0.4f).coerceIn(0f, 1f)
+            env += (target - env) * (if (target > env) 0.16f else 0.027f)
+            sh.setFloatUniform("env", env)
             paint.shader = sh
             c.drawRect(0f, 0f, OUT_W, OUT_H, paint)
         }
@@ -111,6 +114,7 @@ internal object VizShaders {
         uniform float kick;
         uniform float hue;
         uniform float beat;   // secondes depuis le dernier battement
+        uniform float env;    // battements lissés : monte en ~0,25 s, retombe en ~1,5 s (jamais de saut)
         float band(float p) { return spec.eval(float2(clamp(p, 0.0, 1.0) * 0.85 * 47.0 + 0.5, 0.5)).r; }
         float hash(float2 p) { p = fract(p * float2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
         float vnoise(float2 p) {
@@ -358,28 +362,35 @@ internal object VizShaders {
         }
     """
 
-    /** Nébuleuse (KIND 0) et encre de lumière (KIND 1) : volutes qui s'enroulent comme de la fumée dans l'eau. */
-    private const val FLUID = LIGHT + """
+    /**
+     * Aurore boréale (« Nébuleuse ») : trois rideaux de lumière, verts en bas et violets en haut, qui ondulent
+     * au-dessus de montagnes sombres sous un ciel étoilé. Ils montent et brillent avec la musique ; à chaque battement,
+     * une vague de lumière court le long des rideaux ; leurs rayons verticaux bougent avec le courant.
+     */
+    private const val AURORA = """
         half4 main(float2 fc) {
-            float kind = KIND;
-            float x = (fc.x - res.x * 0.5) / res.y; float y = (fc.y - res.y * 0.5) / res.y;
-            float sc = kind < 0.5 ? 2.2 : 1.6;
-            float2 q = float2(fbm(float2(x * sc + ft * 0.15, y * sc - ft * 0.1)), fbm(float2(x * sc + 5.2 - ft * 0.12, y * sc + 1.3 + ft * 0.08)));
-            float2 r = float2(fbm(float2(x * sc + 4.0 * q.x + 1.7 + ft * 0.2, y * sc + 4.0 * q.y + 9.2)), fbm(float2(x * sc + 4.0 * q.x + 8.3, y * sc + 4.0 * q.y + 2.8 - ft * 0.15)));
-            float f = fbm(float2(x * sc + 4.0 * r.x, y * sc + 4.0 * r.y));
-            float dens; float3 bg;
-            if (kind < 0.5) {
-                float fall = pow(max(0.0, 1.0 - length(float2(x * 0.7, y)) / 0.72), 1.2);
-                dens = max(0.0, f * 2.0 - 0.68) * 2.7 * fall;
-                bg = float3(4.0, 4.0, 12.0) / 255.0;
-                float hs = hash(floor(fc / 4.0));
-                if (hs > 0.9975) { bg += float3(0.5) * (0.4 + 0.6 * max(0.0, sin(t * 2.0 + hs * 30.0))); }
-            } else {
-                float fall = max(0.0, 1.0 - length(float2(x * 0.55, y * 0.85)) / 0.9);
-                dens = pow(max(0.0, f * 2.4 - 1.05), 0.8) * 2.4 * fall;
-                bg = float3(6.0, 8.0, 18.0) / 255.0;
+            float X = fc.x / res.y; float Y = 1.0 - fc.y / res.y;
+            float3 col = mix(float3(0.02, 0.05, 0.10), float3(0.0, 0.01, 0.035), Y);
+            float hs = hash(floor(fc / 3.0));
+            if (hs > 0.9975) { col += float3(0.55) * (0.5 + 0.5 * sin(t * 1.5 + hs * 40.0)) * smoothstep(0.25, 0.6, Y); }
+            float wave = env;
+            for (int i = 0; i < 3; i++) {
+                float fi = float(i);
+                float wav = fbm(float2(X * (0.8 + fi * 0.35) + ft * 0.06 * (1.0 + fi * 0.5) + fi * 7.0, ft * 0.07 + fi * 3.0));
+                float y0 = 0.36 + fi * 0.11 + (wav - 0.5) * 0.34 + 0.035 * sin(X * 3.0 + ft * 0.5 + fi * 2.0);
+                float d = Y - y0;
+                float h = 0.16 + 0.22 * band(0.08 + fi * 0.28) + bass * 0.10;
+                float curtain = d < 0.0 ? exp(d * 70.0) : exp(-d / h);
+                float rays = pow(0.35 + 0.65 * fbm(float2(X * 26.0 + wav * 7.0 + fi * 11.0, ft * 0.8 + fi * 5.0)), 1.7);
+                float run = exp(-pow(fract(X * 0.22 - ft * 0.12 - fi * 0.31) * 5.0 - 2.5, 2.0) * 2.0);
+                float k = curtain * rays * (0.45 + pulse * 0.55 + 0.25 * band(0.5) + 0.9 * wave * run);
+                float hh = 0.36 + (hue / 360.0 - 0.5) * 0.08 - fi * 0.03;
+                float3 c = mix(hsv(hh, 0.85, 1.0), hsv(hh + 0.42, 0.65, 1.0), smoothstep(0.0, h * 1.4, d));
+                col += c * k * 0.85;
             }
-            return half4(half3(lightCol(clamp(r.x * 1.4 - 0.2, 0.0, 1.0), dens, bg)), 1.0);
+            float m = 0.15 + 0.07 * fbm(float2(X * 1.6, 3.0)) + 0.025 * fbm(float2(X * 7.0, 1.0));
+            if (Y < m) { col = float3(0.008, 0.012, 0.025) + col * 0.06; }
+            return half4(half3(col), 1.0);
         }
     """
 
@@ -398,15 +409,31 @@ internal object VizShaders {
         }
     """
 
-    /** Lumières dansantes : des voiles de lumière colorée qui ondulent sur tout l'écran, comme un fluide. */
+    /**
+     * Lumières dansantes : des voiles de lumière colorée qui ondulent sur tout l'écran, comme un fluide. À chaque
+     * battement, un tourbillon naît à un endroit tiré au hasard : le fluide y tourne vite puis se calme (~1 s) ; un
+     * second, plus doux, suit les aigus. Le courant général accélère avec les basses.
+     */
     private const val DANCE = """
+        float2 swirl(float2 p, float2 c, float amt, float rad) {
+            float2 d = p - c; float k = amt * exp(-dot(d, d) / rad);
+            float cs = cos(k); float sn = sin(k);
+            return c + float2(d.x * cs - d.y * sn, d.x * sn + d.y * cs);
+        }
         half4 main(float2 fc) {
             float x = (fc.x - res.x * 0.5) / res.y; float y = (fc.y - res.y * 0.5) / res.y;
+            // Deux tourbillons qui se promènent lentement (jamais de saut) ; leur force suit la musique, lissée.
+            float2 c1 = float2(0.6 * sin(t * 0.13 + 1.0), 0.32 * sin(t * 0.17 + 2.0));
+            float2 c2 = float2(0.55 * sin(t * 0.11 + 4.0), 0.3 * cos(t * 0.19));
+            float2 p = swirl(float2(x, y), c1, 2.4 * env, 0.07);
+            p = swirl(p, c2, 1.2 * (band(0.7) + band(0.85)) * 0.5 + 0.8 * env, 0.10);
             float sc = 1.3;
-            float2 q = float2(fbm(float2(x * sc + ft * 0.12, y * sc - ft * 0.08)), fbm(float2(x * sc + 5.2 - ft * 0.1, y * sc + 1.3 + ft * 0.07)));
-            float2 r = float2(fbm(float2(x * sc + 3.5 * q.x + 1.7 + ft * 0.15, y * sc + 3.5 * q.y + 9.2)), fbm(float2(x * sc + 3.5 * q.x + 8.3, y * sc + 3.5 * q.y + 2.8 - ft * 0.12)));
-            float f = fbm(float2(x * sc + 3.5 * r.x, y * sc + 3.5 * r.y));
-            float bright = 0.8 + pulse * 0.45 + 0.3 * exp(-beat * 5.0);
+            float2 q = float2(fbm(float2(p.x * sc + ft * 0.12, p.y * sc - ft * 0.08)), fbm(float2(p.x * sc + 5.2 - ft * 0.1, p.y * sc + 1.3 + ft * 0.07)));
+            float2 r = float2(fbm(float2(p.x * sc + 3.5 * q.x + 1.7 + ft * 0.15, p.y * sc + 3.5 * q.y + 9.2)), fbm(float2(p.x * sc + 3.5 * q.x + 8.3, p.y * sc + 3.5 * q.y + 2.8 - ft * 0.12)));
+            float f = fbm(float2(p.x * sc + 3.5 * r.x, p.y * sc + 3.5 * r.y));
+            float2 d1 = float2(x, y) - c1;
+            float local = 0.3 * env * exp(-dot(d1, d1) / 0.08);
+            float bright = 0.8 + pulse * 0.45 + 0.3 * exp(-beat * 5.0) + local;
             float k = smoothstep(0.18, 0.68, f);
             float3 c = hsv(hue / 360.0 + f * 0.55 + r.x * 0.3, 0.7, 0.22 + 0.9 * pow(k, 1.1) * bright);
             c += float3(1.0) * pow(max(0.0, k - 0.7), 2.0) * 2.0 * bright;

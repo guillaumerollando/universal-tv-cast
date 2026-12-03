@@ -77,6 +77,7 @@
     <string name="amb_viz_hint">Marca uno para dejarlo fijo, o varios para que se alternen.</string>
     <string name="amb_viz_all">Todos</string>
     <string name="amb_viz_one">Solo uno</string>
+    <string name="amb_apply">Aplicar en la TV</string>
     <string name="amb_viz_switch">Cambiar de visualizador</string>
     <string name="amb_start">Iniciar en la TV</string>
     <string name="amb_next">Foto siguiente</string>
@@ -258,10 +259,8 @@
     <string name="viz_jelly_desc">Tranquilo: medusas luminosas que nadan con los graves en el azul profundo.</string>
     <string name="viz_magicfire">Llamas mágicas</string>
     <string name="viz_magicfire_desc">Vivo: un muro de llamas de colores cambiantes que suben con la música.</string>
-    <string name="viz_nebula">Nebulosa</string>
-    <string name="viz_nebula_desc">Tranquilo: una nube de luz que gira entre las estrellas, más rápido con los graves.</string>
-    <string name="viz_ink">Tinta de luz</string>
-    <string name="viz_ink_desc">Tranquilo: volutas de tinta luminosa que se despliegan despacio, como en el agua.</string>
+    <string name="viz_nebula">Aurora boreal</string>
+    <string name="viz_nebula_desc">Tranquilo: cortinas de luz verde y violeta ondulan sobre las montañas y brillan con la música.</string>
     <string name="viz_heart">Corazón de luz</string>
     <string name="viz_heart_desc">Intermedio: una estrella de luz que late con los graves, rodeada de volutas.</string>
     <string name="viz_dance">Luces danzantes</string>

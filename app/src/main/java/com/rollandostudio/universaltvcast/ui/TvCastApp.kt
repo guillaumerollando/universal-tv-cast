@@ -360,7 +360,7 @@ fun TvCastApp() {
             Box(Modifier.graphicsLayer {
                 val f = if (tab == Tab.BROWSER) browserBars else 1f
                 translationY = size.height * (1f - f); alpha = f
-            }) { PillTabBar(tab, state.active, haze, search = showSearch) { Nav.iptv.value = null; Nav.tab.value = it } }
+            }) { PillTabBar(tab, state.active, haze, search = showSearch, solid = tab == Tab.BROWSER) { Nav.iptv.value = null; Nav.tab.value = it } }
         },
     ) { padding ->
         // Les écrans défilent sous la barre d'onglets (sauf le navigateur) et finissent au-dessus d'elle.
@@ -368,9 +368,9 @@ fun TvCastApp() {
         Box(Modifier.padding(top = padding.calculateTopPadding()).fillMaxSize()
             .then(if (tab != Tab.BROWSER) Modifier.nestedScroll(headerScroll) else Modifier)
             // Pas de flou derrière la barre d'onglets sur le navigateur : la capture continue de la page web la faisait
-            // clignoter (et la page ne passe pas sous la barre).
-            .then(if (tab != Tab.BROWSER) Modifier.hazeSource(haze) else Modifier)
-            .then(if (tab == Tab.BROWSER) Modifier.padding(bottom = bottom * browserBars) else Modifier)) {
+            // clignoter. La page va jusqu'en bas, sous la barre (fond plein), qui s'escamote quand on fait défiler :
+            // pas de bande noire autour de la barre, et la page n'est pas redimensionnée à chaque image quand elle revient.
+            .then(if (tab != Tab.BROWSER) Modifier.hazeSource(haze) else Modifier)) {
             androidx.compose.runtime.CompositionLocalProvider(LocalBottomInset provides if (tab == Tab.BROWSER) 0.dp else bottom) {
             // « Retour » ailleurs que sur l'accueil (lecture, recherche, navigateur sans page précédente) : on revient à
             // l'accueil plutôt que de quitter l'appli. Le navigateur garde la priorité tant qu'il a une page précédente.

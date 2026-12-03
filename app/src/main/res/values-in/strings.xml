@@ -617,10 +617,8 @@
     <string name="viz_jelly_desc">Tenang: ubur-ubur bercahaya berenang mengikuti bass.</string>
     <string name="viz_magicfire">Api ajaib</string>
     <string name="viz_magicfire_desc">Ceria: dinding api berwarna berubah-ubah naik mengikuti musik.</string>
-    <string name="viz_nebula">Nebula</string>
-    <string name="viz_nebula_desc">Tenang: awan cahaya berputar di antara bintang.</string>
-    <string name="viz_ink">Tinta cahaya</string>
-    <string name="viz_ink_desc">Tenang: tinta bercahaya menyebar seperti di air.</string>
+    <string name="viz_nebula">Aurora</string>
+    <string name="viz_nebula_desc">Tenang: tirai cahaya hijau dan ungu berombak di atas pegunungan dan berpendar mengikuti musik.</string>
     <string name="viz_heart">Hati cahaya</string>
     <string name="viz_heart_desc">Sedang: bintang cahaya berdenyut mengikuti bass.</string>
     <string name="viz_dance">Cahaya menari</string>
@@ -630,6 +628,7 @@
     <string name="amb_viz_hint">Centang satu agar tetap, atau beberapa agar bergantian.</string>
     <string name="amb_viz_all">Semua</string>
     <string name="amb_viz_one">Satu saja</string>
+    <string name="amb_apply">Terapkan di TV</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>

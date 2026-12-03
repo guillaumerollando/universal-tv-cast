@@ -617,10 +617,8 @@
     <string name="viz_jelly_desc">平静：发光水母随低音游动。</string>
     <string name="viz_magicfire">魔法火焰</string>
     <string name="viz_magicfire_desc">活泼：变换色彩的火焰墙随音乐升起。</string>
-    <string name="viz_nebula">星云</string>
-    <string name="viz_nebula_desc">平静：光之云在星空中旋转。</string>
-    <string name="viz_ink">光之墨</string>
-    <string name="viz_ink_desc">平静：发光的墨水在水中缓缓散开。</string>
+    <string name="viz_nebula">极光</string>
+    <string name="viz_nebula_desc">平静：绿色与紫色的光幕在群山之上起伏，随音乐闪耀。</string>
     <string name="viz_heart">光之心</string>
     <string name="viz_heart_desc">适中：随低音跳动的光之星，被涡旋围绕。</string>
     <string name="viz_dance">舞动光影</string>
@@ -630,6 +628,7 @@
     <string name="amb_viz_hint">勾选一个则固定显示，勾选多个则轮流切换。</string>
     <string name="amb_viz_all">全部</string>
     <string name="amb_viz_one">只要一个</string>
+    <string name="amb_apply">应用到电视</string>
     <plurals name="browser_found">
         <item quantity="other">%d 个视频</item>
     </plurals>

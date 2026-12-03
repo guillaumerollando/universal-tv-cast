@@ -616,10 +616,8 @@
   "viz_jelly_desc": "Spokojnie: świecące meduzy płyną na basach.",
   "viz_magicfire": "Magiczne płomienie",
   "viz_magicfire_desc": "Żywy: ściana płomieni o zmiennych kolorach rośnie z muzyką.",
-  "viz_nebula": "Mgławica",
-  "viz_nebula_desc": "Spokojnie: obłok światła wiruje wśród gwiazd.",
-  "viz_ink": "Atrament światła",
-  "viz_ink_desc": "Spokojnie: smugi świecącego atramentu jak w wodzie.",
+  "viz_nebula": "Zorza polarna",
+  "viz_nebula_desc": "Spokojny: zielono-fioletowe kurtyny światła falują nad górami i rozbłyskują z muzyką.",
   "viz_heart": "Serce światła",
   "viz_heart_desc": "Pośrodku: gwiazda światła pulsuje z basem.",
   "viz_dance": "Tańczące światła",
@@ -628,7 +626,8 @@
   "amb_ideas": "Pomysły do wypróbowania",
   "amb_viz_hint": "Zaznacz jeden, by został, lub kilka, by się zmieniały.",
   "amb_viz_all": "Wszystkie",
-  "amb_viz_one": "Tylko jeden"
+  "amb_viz_one": "Tylko jeden",
+  "amb_apply": "Zastosuj na telewizorze"
  },
  "plurals": {
   "browser_found": {

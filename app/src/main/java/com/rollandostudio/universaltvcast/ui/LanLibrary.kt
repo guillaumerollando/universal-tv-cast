@@ -202,7 +202,7 @@ internal fun LanFolderView(
         }
         // « Au hasard » (un film pas encore vu, parmi ceux affichés) et les genres présents dans le dossier.
         if (!episodesMode && videos0.size >= 2) item(span = full, key = "chips") {
-            androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            androidx.compose.foundation.lazy.LazyRow(Modifier.bleed(14.dp), contentPadding = PaddingValues(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item {
                     androidx.compose.material3.AssistChip(
                         onClick = {

@@ -77,6 +77,7 @@
     <string name="amb_viz_hint">Spunta uno per tenerlo, o più di uno perché si alternino.</string>
     <string name="amb_viz_all">Tutti</string>
     <string name="amb_viz_one">Solo uno</string>
+    <string name="amb_apply">Applica sulla TV</string>
     <string name="amb_viz_switch">Cambia visualizzatore</string>
     <string name="amb_start">Avvia sulla TV</string>
     <string name="amb_next">Foto successiva</string>
@@ -258,10 +259,8 @@
     <string name="viz_jelly_desc">Calmo: meduse luminose che nuotano sui bassi, nel blu profondo.</string>
     <string name="viz_magicfire">Fiamme magiche</string>
     <string name="viz_magicfire_desc">Vivace: un muro di fiamme dai colori cangianti che salgono con la musica.</string>
-    <string name="viz_nebula">Nebulosa</string>
-    <string name="viz_nebula_desc">Calmo: una nube di luce che vortica tra le stelle, più veloce sui bassi.</string>
-    <string name="viz_ink">Inchiostro di luce</string>
-    <string name="viz_ink_desc">Calmo: volute di inchiostro luminoso che si dispiegano piano, come nell’acqua.</string>
+    <string name="viz_nebula">Aurora boreale</string>
+    <string name="viz_nebula_desc">Calmo: tende di luce verde e viola ondeggiano sopra le montagne e si accendono con la musica.</string>
     <string name="viz_heart">Cuore di luce</string>
     <string name="viz_heart_desc">Via di mezzo: una stella di luce che pulsa con i bassi, avvolta da volute.</string>
     <string name="viz_dance">Luci danzanti</string>

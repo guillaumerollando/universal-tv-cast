@@ -617,10 +617,8 @@
     <string name="viz_jelly_desc">สงบ: แมงกะพรุนเรืองแสงว่ายตามเสียงเบส</string>
     <string name="viz_magicfire">เปลวไฟเวทมนตร์</string>
     <string name="viz_magicfire_desc">คึกคัก: กำแพงไฟเปลี่ยนสีลุกขึ้นตามเพลง</string>
-    <string name="viz_nebula">เนบิวลา</string>
-    <string name="viz_nebula_desc">สงบ: เมฆแสงหมุนวนท่ามกลางดวงดาว</string>
-    <string name="viz_ink">หมึกแสง</string>
-    <string name="viz_ink_desc">สงบ: หมึกเรืองแสงค่อยๆ แผ่ออกเหมือนในน้ำ</string>
+    <string name="viz_nebula">แสงเหนือ</string>
+    <string name="viz_nebula_desc">สงบ: ม่านแสงสีเขียวและม่วงพลิ้วไหวเหนือภูเขาและเปล่งประกายตามเสียงเพลง</string>
     <string name="viz_heart">หัวใจแสง</string>
     <string name="viz_heart_desc">กลางๆ: ดาวแสงเต้นตามเสียงเบส ล้อมด้วยวังวน</string>
     <string name="viz_dance">แสงเต้นรำ</string>
@@ -630,6 +628,7 @@
     <string name="amb_viz_hint">เลือกหนึ่งอันเพื่อแสดงค้างไว้ หรือหลายอันเพื่อสลับกัน</string>
     <string name="amb_viz_all">ทั้งหมด</string>
     <string name="amb_viz_one">อันเดียว</string>
+    <string name="amb_apply">ใช้กับทีวี</string>
     <plurals name="browser_found">
         <item quantity="other">%d วิดีโอ</item>
     </plurals>

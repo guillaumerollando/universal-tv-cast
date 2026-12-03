@@ -616,10 +616,8 @@
   "viz_jelly_desc": "平靜：發光水母隨低音游動。",
   "viz_magicfire": "魔法火焰",
   "viz_magicfire_desc": "活潑：變換色彩的火焰牆隨音樂升起。",
-  "viz_nebula": "星雲",
-  "viz_nebula_desc": "平靜：光之雲在星空中旋轉。",
-  "viz_ink": "光之墨",
-  "viz_ink_desc": "平靜：發光的墨水在水中緩緩散開。",
+  "viz_nebula": "極光",
+  "viz_nebula_desc": "平靜：綠色與紫色的光幕在群山之上起伏，隨音樂閃耀。",
   "viz_heart": "光之心",
   "viz_heart_desc": "適中：隨低音跳動的光之星，被渦旋圍繞。",
   "viz_dance": "舞動光影",
@@ -628,7 +626,8 @@
   "amb_ideas": "試試這些搭配",
   "amb_viz_hint": "勾選一個則固定顯示，勾選多個則輪流切換。",
   "amb_viz_all": "全部",
-  "amb_viz_one": "只要一個"
+  "amb_viz_one": "只要一個",
+  "amb_apply": "套用到電視"
  },
  "plurals": {
   "browser_found": {

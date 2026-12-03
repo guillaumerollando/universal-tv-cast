@@ -617,10 +617,8 @@
     <string name="viz_jelly_desc">هادئ: قناديل مضيئة تسبح مع الإيقاع المنخفض.</string>
     <string name="viz_magicfire">لهب سحري</string>
     <string name="viz_magicfire_desc">حيوي: جدار من لهب متغيّر الألوان يرتفع مع الموسيقى.</string>
-    <string name="viz_nebula">سديم</string>
-    <string name="viz_nebula_desc">هادئ: سحابة ضوء تدور بين النجوم.</string>
-    <string name="viz_ink">حبر الضوء</string>
-    <string name="viz_ink_desc">هادئ: حبر مضيء ينتشر ببطء كأنه في الماء.</string>
+    <string name="viz_nebula">الشفق القطبي</string>
+    <string name="viz_nebula_desc">هادئ: ستائر من الضوء الأخضر والبنفسجي تتموّج فوق الجبال وتتوهّج مع الموسيقى.</string>
     <string name="viz_heart">قلب الضوء</string>
     <string name="viz_heart_desc">متوسط: نجمة ضوء تنبض مع الإيقاع المنخفض.</string>
     <string name="viz_dance">أضواء راقصة</string>
@@ -630,6 +628,7 @@
     <string name="amb_viz_hint">اختر واحدًا ليبقى، أو عدة ليتناوبوا.</string>
     <string name="amb_viz_all">الكل</string>
     <string name="amb_viz_one">واحد فقط</string>
+    <string name="amb_apply">تطبيق على التلفاز</string>
     <plurals name="browser_found">
         <item quantity="zero">%d فيديو</item>
         <item quantity="one">%d فيديو</item>

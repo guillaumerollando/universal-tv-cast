@@ -616,10 +616,8 @@
   "viz_jelly_desc": "Tenang: ubur-ubur bercahaya berenang mengikuti bass.",
   "viz_magicfire": "Api ajaib",
   "viz_magicfire_desc": "Ceria: dinding api berwarna berubah-ubah naik mengikuti musik.",
-  "viz_nebula": "Nebula",
-  "viz_nebula_desc": "Tenang: awan cahaya berputar di antara bintang.",
-  "viz_ink": "Tinta cahaya",
-  "viz_ink_desc": "Tenang: tinta bercahaya menyebar seperti di air.",
+  "viz_nebula": "Aurora",
+  "viz_nebula_desc": "Tenang: tirai cahaya hijau dan ungu berombak di atas pegunungan dan berpendar mengikuti musik.",
   "viz_heart": "Hati cahaya",
   "viz_heart_desc": "Sedang: bintang cahaya berdenyut mengikuti bass.",
   "viz_dance": "Cahaya menari",
@@ -628,7 +626,8 @@
   "amb_ideas": "Ide untuk dicoba",
   "amb_viz_hint": "Centang satu agar tetap, atau beberapa agar bergantian.",
   "amb_viz_all": "Semua",
-  "amb_viz_one": "Satu saja"
+  "amb_viz_one": "Satu saja",
+  "amb_apply": "Terapkan di TV"
  },
  "plurals": {
   "browser_found": {

@@ -1939,6 +1939,18 @@
   "amb_viz_one": {
    "en": "Just one",
    "fr": "Un seul"
+  },
+  "amb_apply": {
+   "en": "Apply on the TV",
+   "fr": "Appliquer sur la télé"
+  },
+  "viz_nebula": {
+   "en": "Northern lights",
+   "fr": "Aurore boréale"
+  },
+  "viz_nebula_desc": {
+   "en": "Calm: curtains of green and violet light ripple above the mountains and glow with the music.",
+   "fr": "Calme : des rideaux de lumière verts et violets ondulent au-dessus des montagnes et s’illuminent avec la musique."
   }
  },
  "plurals": {

@@ -130,6 +130,7 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
     private var statSumNs = 0L
     private var statMaxNs = 0L
     private var statAt = System.currentTimeMillis()
+    private var statMinutes = 0
     @Volatile private var lastAudioPts = -1L
     @Volatile private var catchUps = 0
     private fun stats(ns: Long) {
@@ -140,6 +141,7 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
         val fill = subscribers.maxOfOrNull { it.size } ?: 0
         Log.i(TAG, "relevé : ${statFrames * 1000 / (now - statAt)} im/s, dessin moyen ${statSumNs / max(1, statFrames) / 1_000_000} ms " +
             "(max ${statMaxNs / 1_000_000}, lentes $statSlow), son en avance de $lead ms, file télé $fill, rattrapages $catchUps")
+        if (++statMinutes % 10 == 0) AmbLog.add("relevé : ${statFrames * 1000 / (now - statAt)} im/s, son en avance de $lead ms, file télé $fill, télés branchées ${subscribers.size}, rattrapages $catchUps")
         statFrames = 0; statSlow = 0; statSumNs = 0; statMaxNs = 0; statAt = now
     }
 
@@ -185,6 +187,7 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
             runCatching { surface.release() }
             subscribers.forEach { it.offer(ByteArray(0)) }
             Log.i(TAG, "flux du diaporama arrêté")
+            AmbLog.add("flux arrêté")
         }
     }
 
@@ -251,8 +254,8 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
             // prochaine image clé (un petit saut, au lieu d'un arrêt au bout d'une demi-heure).
             // Retard qui s'installe (plus de ~4 s en attente) : on le rattrape tout de suite, d'un petit saut propre
             // à cette image clé, avant que la télé ne s'essouffle à courir après le direct.
-            if (key && q.size > 280) { q.clear(); catchUps++; Log.i(TAG, "client en retard de ~4 s : on repart de cette image clé") }
-            if (!q.offer(live)) { q.clear(); waiting.add(q); catchUps++; Log.i(TAG, "client en retard : on rattrape le direct") }
+            if (key && q.size > 280) { q.clear(); catchUps++; Log.i(TAG, "client en retard de ~4 s : on repart de cette image clé"); AmbLog.add("télé en retard de ~4 s : petit saut au direct") }
+            if (!q.offer(live)) { q.clear(); waiting.add(q); catchUps++; Log.i(TAG, "client en retard : on rattrape le direct"); AmbLog.add("télé en retard (file pleine) : on rattrape le direct") }
         }
     }
 
@@ -283,9 +286,11 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
 
     /** Flux continu : les paquets arrivent dans la file, en commençant à la prochaine image clé. Fin = tableau vide. */
     // Environ 30 s de marge (images et trames son) avant de devoir rattraper le direct.
-    fun subscribe(): BlockingQueue<ByteArray> = ArrayBlockingQueue<ByteArray>(2000).also { waiting += it; subscribers += it }
-    fun unsubscribe(q: BlockingQueue<ByteArray>) { subscribers.remove(q) }
+    fun subscribe(): BlockingQueue<ByteArray> = ArrayBlockingQueue<ByteArray>(2000).also { waiting += it; subscribers += it; AmbLog.add("télé branchée sur le flux") }
+    fun unsubscribe(q: BlockingQueue<ByteArray>) { if (subscribers.remove(q)) AmbLog.add("télé débranchée du flux") }
     val alive: Boolean get() = running
+    /** Télés branchées sur le flux continu (DLNA) en ce moment. */
+    val clients: Int get() = subscribers.size
 }
 
 /**

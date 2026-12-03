@@ -83,6 +83,7 @@ import com.rollandostudio.universaltvcast.cast.Phase
 import com.rollandostudio.universaltvcast.cast.TvCast
 import com.rollandostudio.universaltvcast.cast.Visualizer
 import androidx.compose.foundation.border
+import androidx.compose.animation.togetherWith
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Forest
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -122,6 +123,8 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
     val photos by Look.photos.collectAsState()
     val vizSet by Ambiance.vizSet.collectAsState()
     val tv by TvCast.state.collectAsState()
+    // Une ambiance passe déjà : les réglages ne changent la télé qu'avec « Appliquer sur la télé ».
+    val running = tv.ambiance != null && Ambiance.running()
     var busy by remember { mutableStateOf(false) }
     var radioPicker by remember { mutableStateOf(false) }
     var manage by remember { mutableStateOf(false) }
@@ -169,7 +172,7 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
                 val presets by Ambiance.presets.collectAsState()
                 AmbCard(Icons.Rounded.Favorite, stringResource(R.string.amb_presets)) {
                     if (presets.isEmpty()) AmbNote(stringResource(R.string.amb_presets_hint))
-                    else androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    else androidx.compose.foundation.lazy.LazyRow(Modifier.bleed(16.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(presets.size) { i ->
                             val p = presets[i]
                             PresetCard(p, enabled = unlocked) {
@@ -179,7 +182,7 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
                         }
                     }
                     AmbLabel(stringResource(R.string.amb_ideas))
-                    androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    androidx.compose.foundation.lazy.LazyRow(Modifier.bleed(16.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(IDEAS.size) { i ->
                             val idea = IDEAS[i]
                             IdeaCard(idea, selected = theme == idea.theme && mood == idea.mood && (idea.viz == null || vizSet == idea.viz)) {
@@ -279,13 +282,13 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
                             onClick = {
                                 // Pas encore de télé choisie : on la choisit d'abord (sinon l'écran de lecture serait vide).
                                 if (TvCast.state.value.renderer == null) { onDismiss(); Nav.tvs.value = true }
-                                else { Ambiance.start(); Nav.tab.value = Tab.PLAYER; onDismiss() }
+                                else { if (running) Ambiance.apply() else Ambiance.start(); Nav.tab.value = Tab.PLAYER; onDismiss() }
                             },
                             enabled = !busy, modifier = Modifier.fillMaxWidth().height(52.dp),
                         ) {
                             Icon(Icons.Rounded.Tv, null)
                             Spacer(Modifier.width(10.dp))
-                            Text(stringResource(R.string.amb_start))
+                            Text(stringResource(if (running) R.string.amb_apply else R.string.amb_start))
                         }
                         OutlinedButton(onClick = { saving = true }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
                             Icon(Icons.Rounded.StarBorder, null, Modifier.size(18.dp))
@@ -353,7 +356,7 @@ private val IDEAS = listOf(
     Idea(Ambiance.Theme.MOUNTAINS, Ambiance.Mood.CLASSICAL),
     Idea(Ambiance.Theme.LAKES, Ambiance.Mood.PIANO),
     Idea(Ambiance.Theme.SPACE, Ambiance.Mood.LOUNGE),
-    Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.HIPHOP, listOf(Visualizer.Style.BARS, Visualizer.Style.SYNTHWAVE, Visualizer.Style.DISCO, Visualizer.Style.MEMPHIS)),
+    Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.HIPHOP, listOf(Visualizer.Style.BARS, Visualizer.Style.CIRCLE, Visualizer.Style.GROOVY, Visualizer.Style.SYNTHWAVE, Visualizer.Style.MEMPHIS)),
     Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.LOFI, listOf(Visualizer.Style.JAPAN_SEA, Visualizer.Style.CUTOUTS, Visualizer.Style.LAVA, Visualizer.Style.JELLYFISH)),
     Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.ELECTRO, listOf(Visualizer.Style.TUNNEL, Visualizer.Style.KALEIDO, Visualizer.Style.MAGIC_FIRE, Visualizer.Style.NEBULA, Visualizer.Style.LIGHT_DANCE)),
 )
@@ -489,11 +492,17 @@ fun AmbiancePlayer(state: CastState) {
             if (state.phase == Phase.SENDING) androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.BottomCenter))
         }
         // Le morceau qui passe (quand la radio le dit).
-        now.track?.let {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        // Changement de morceau : l'ancien glisse vers le bas en s'effaçant, le nouveau monte en apparaissant.
+        androidx.compose.animation.AnimatedContent(now.track, label = "morceau", transitionSpec = {
+            (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(500, 150)) +
+                androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(500, 150)) { -it / 2 })
+                .togetherWith(androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(250)) +
+                    androidx.compose.animation.slideOutVertically(androidx.compose.animation.core.tween(250)) { it / 3 })
+        }) { t ->
+            if (t != null) Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.MusicNote, null, tint = c.primary, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(it, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(t, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
         now.credit?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis) }

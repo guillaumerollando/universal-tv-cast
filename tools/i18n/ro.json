@@ -616,10 +616,8 @@
   "viz_jelly_desc": "Calm: meduze luminoase care înoată pe bas.",
   "viz_magicfire": "Flăcări magice",
   "viz_magicfire_desc": "Viu: un zid de flăcări în culori schimbătoare care urcă cu muzica.",
-  "viz_nebula": "Nebuloasă",
-  "viz_nebula_desc": "Calm: un nor de lumină care se rotește printre stele.",
-  "viz_ink": "Cerneală de lumină",
-  "viz_ink_desc": "Calm: volute de cerneală luminoasă, ca în apă.",
+  "viz_nebula": "Aurora boreală",
+  "viz_nebula_desc": "Calm: perdele de lumină verde și violetă se unduiesc deasupra munților și strălucesc cu muzica.",
   "viz_heart": "Inimă de lumină",
   "viz_heart_desc": "La mijloc: o stea de lumină care pulsează pe bas.",
   "viz_dance": "Lumini dansante",
@@ -628,7 +626,8 @@
   "amb_ideas": "Idei de încercat",
   "amb_viz_hint": "Bifează unul ca să rămână, sau mai multe ca să alterneze.",
   "amb_viz_all": "Toate",
-  "amb_viz_one": "Doar unul"
+  "amb_viz_one": "Doar unul",
+  "amb_apply": "Aplică pe televizor"
  },
  "plurals": {
   "browser_found": {

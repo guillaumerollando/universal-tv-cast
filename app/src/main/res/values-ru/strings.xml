@@ -617,10 +617,8 @@
     <string name="viz_jelly_desc">Спокойно: светящиеся медузы плывут на басах.</string>
     <string name="viz_magicfire">Волшебное пламя</string>
     <string name="viz_magicfire_desc">Живо: стена пламени переменчивых цветов растёт с музыкой.</string>
-    <string name="viz_nebula">Туманность</string>
-    <string name="viz_nebula_desc">Спокойно: облако света кружится среди звёзд.</string>
-    <string name="viz_ink">Световые чернила</string>
-    <string name="viz_ink_desc">Спокойно: светящиеся чернила растекаются, как в воде.</string>
+    <string name="viz_nebula">Северное сияние</string>
+    <string name="viz_nebula_desc">Спокойно: зелёные и фиолетовые занавесы света колышутся над горами и вспыхивают в такт музыке.</string>
     <string name="viz_heart">Сердце света</string>
     <string name="viz_heart_desc">Посередине: звезда света пульсирует с басом.</string>
     <string name="viz_dance">Танцующие огни</string>
@@ -630,6 +628,7 @@
     <string name="amb_viz_hint">Отметьте один, чтобы оставить его, или несколько — они будут сменяться.</string>
     <string name="amb_viz_all">Все</string>
     <string name="amb_viz_one">Только один</string>
+    <string name="amb_apply">Применить на телевизоре</string>
     <plurals name="browser_found">
         <item quantity="one">%d видео</item>
         <item quantity="few">%d видео</item>

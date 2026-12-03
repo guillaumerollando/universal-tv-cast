@@ -77,6 +77,7 @@
     <string name="amb_viz_hint">Marque um para mantê-lo, ou vários para alternarem.</string>
     <string name="amb_viz_all">Todos</string>
     <string name="amb_viz_one">Só um</string>
+    <string name="amb_apply">Aplicar na TV</string>
     <string name="amb_viz_switch">Trocar de visualizador</string>
     <string name="amb_start">Iniciar na TV</string>
     <string name="amb_next">Próxima foto</string>
@@ -258,10 +259,8 @@
     <string name="viz_jelly_desc">Calmo: águas-vivas luminosas que nadam nos graves, no azul profundo.</string>
     <string name="viz_magicfire">Chamas mágicas</string>
     <string name="viz_magicfire_desc">Vivo: um muro de chamas de cores mutantes que sobem com a música.</string>
-    <string name="viz_nebula">Nebulosa</string>
-    <string name="viz_nebula_desc">Calmo: uma nuvem de luz que gira entre as estrelas, mais rápido nos graves.</string>
-    <string name="viz_ink">Tinta de luz</string>
-    <string name="viz_ink_desc">Calmo: volutas de tinta luminosa que se abrem devagar, como na água.</string>
+    <string name="viz_nebula">Aurora boreal</string>
+    <string name="viz_nebula_desc">Calmo: cortinas de luz verde e violeta ondulam sobre as montanhas e brilham com a música.</string>
     <string name="viz_heart">Coração de luz</string>
     <string name="viz_heart_desc">Meio-termo: uma estrela de luz que pulsa com os graves, envolta em volutas.</string>
     <string name="viz_dance">Luzes dançantes</string>

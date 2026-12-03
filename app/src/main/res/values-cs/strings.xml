@@ -617,10 +617,8 @@
     <string name="viz_jelly_desc">Klidný: zářící medúzy plavou na basech.</string>
     <string name="viz_magicfire">Kouzelné plameny</string>
     <string name="viz_magicfire_desc">Živý: stěna plamenů měnících barvy roste s hudbou.</string>
-    <string name="viz_nebula">Mlhovina</string>
-    <string name="viz_nebula_desc">Klidný: oblak světla víří mezi hvězdami.</string>
-    <string name="viz_ink">Světelný inkoust</string>
-    <string name="viz_ink_desc">Klidný: proudy zářícího inkoustu jako ve vodě.</string>
+    <string name="viz_nebula">Polární záře</string>
+    <string name="viz_nebula_desc">Klidné: závěsy zeleného a fialového světla se vlní nad horami a rozzáří se s hudbou.</string>
     <string name="viz_heart">Světelné srdce</string>
     <string name="viz_heart_desc">Mezi tím: hvězda světla pulzuje s basy.</string>
     <string name="viz_dance">Tančící světla</string>
@@ -630,6 +628,7 @@
     <string name="amb_viz_hint">Zaškrtni jeden, aby zůstal, nebo víc, aby se střídaly.</string>
     <string name="amb_viz_all">Vše</string>
     <string name="amb_viz_one">Jen jeden</string>
+    <string name="amb_apply">Použít na televizi</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="few">%d videa</item>

@@ -103,7 +103,7 @@ object Ambiance {
         val list = Visualizer.Style.entries.filter { it in v }.ifEmpty { listOf(Visualizer.Style.BARS) }
         _vizSet.value = list
         prefs.edit().putString("viz_set", list.joinToString(",") { it.name }).apply()
-        viz?.playlist = list
+        // Pas de changement en direct sur la télé : il s'applique avec « Appliquer sur la télé » ([apply]).
     }
     /** Coche ou décoche un visualiseur (il en reste toujours un). */
     fun toggleViz(v: Visualizer.Style) {
@@ -198,6 +198,7 @@ object Ambiance {
         app = ctx.applicationContext
         val p = prefs
         MyMusic.init(app)
+        AmbLog.init(app)
         RadioPreview.init(app)
         // Liste des visualiseurs ; avant, un seul style (ou « Tour à tour » : tous).
         _vizSet.value = p.getString("viz_set", null)?.split(",")?.mapNotNull { n -> Visualizer.Style.entries.firstOrNull { it.name == n } }?.ifEmpty { null }
@@ -231,7 +232,7 @@ object Ambiance {
     fun setTheme(t: Theme) { _theme.value = t; prefs.edit().putString("theme", t.name).apply() }
     fun setMood(m: Mood) { _mood.value = m; prefs.edit().putString("mood", m.name).apply() }
     fun setClock(on: Boolean) { _clock.value = on; prefs.edit().putBoolean("clock", on).apply() }
-    fun setSeconds(s0: Int) { val s = s0.coerceIn(10, 3600); _seconds.value = s; prefs.edit().putInt("seconds", s).apply(); current?.slideMs = s * 1000L; viz?.autoMs = s * 1000L }
+    fun setSeconds(s0: Int) { val s = s0.coerceIn(10, 3600); _seconds.value = s; prefs.edit().putInt("seconds", s).apply() }
 
     @Volatile private var current: SlideStream? = null
     @Volatile private var feed: Radio.Feed? = null
@@ -254,6 +255,28 @@ object Ambiance {
                 ambiance = Now(theme.value, mood.value, null, null)) }
         }
         launch()
+    }
+
+    /** Heure affichée sur la télé : celle choisie au lancement (ou au dernier « Appliquer »), pas en direct. */
+    @Volatile private var shownClock = true
+    @Volatile private var runningRadioUrl: String? = null
+
+    /** Une ambiance passe sur la télé : la fenêtre propose « Appliquer sur la télé » au lieu de « Lancer ». */
+    fun running(): Boolean = current?.alive == true && TvCast._state.value.ambiance != null
+
+    /**
+     * « Appliquer sur la télé » pendant une ambiance : mêmes photos et même musique → visualiseurs, durée et heure
+     * changent tout de suite, sans couper l'image ni le son ; photos ou musique changées → l'ambiance repart.
+     */
+    fun apply() {
+        val st = current
+        val now = TvCast._state.value.ambiance
+        val sameRadio = mood.value != Mood.MY_RADIO || myRadio.value?.url == runningRadioUrl
+        if (st == null || !st.alive || now == null || now.theme != theme.value || now.mood != mood.value || !sameRadio) { start(); return }
+        st.slideMs = seconds.value * 1000L
+        viz?.let { it.playlist = vizSet.value; it.autoMs = st.slideMs }
+        shownClock = clock.value
+        AmbLog.add("réglages appliqués sans couper")
     }
 
     private fun launch() = TvCast.exec {
@@ -282,6 +305,8 @@ object Ambiance {
         st.cover = true
         st.fadeMs = 1800
         st.slideMs = seconds.value * 1000L
+        shownClock = clock.value
+        runningRadioUrl = myRadio.value?.url.takeIf { md == Mood.MY_RADIO }
         st.overlay = overlay()
         current = st
         val images = Images(th)
@@ -351,6 +376,7 @@ object Ambiance {
                     fd.run(st)
                     if (!st.alive || current !== st || md == Mood.MY_MUSIC) break
                     Log.i(TAG, "radio coupée : on en cherche une autre")
+                    AmbLog.add("radio ${fd.station.name} coupée : on en cherche une autre")
                     Thread.sleep(2000)
                     val candidates = when (md) {
                         Mood.MY_RADIO -> listOfNotNull(myRadio.value)
@@ -368,6 +394,8 @@ object Ambiance {
         CastService.start(app)
         TvCast._state.update { it.copy(phase = Phase.PLAYING, ambiance = Now(th, md, f?.station?.name, credit, track)) }
         Log.i(TAG, "ambiance sur ${chosen.name} : ${th.name}, radio ${f?.station?.name ?: "aucune"}")
+        AmbLog.add("départ sur ${chosen.name} : ${th.name}, radio ${f?.station?.name ?: "aucune"}")
+        watchTv(st, TvCast.via ?: chosen)
         loop?.cancel()
         loop = TvCast.scope.launch(Dispatchers.IO) {
             var next = if (th == Theme.VISUALIZER) null else images.next()
@@ -394,6 +422,64 @@ object Ambiance {
         }
     }
 
+    @Volatile private var watch: kotlinx.coroutines.Job? = null
+
+    /**
+     * Veille sur la télé pendant l'ambiance (télés DLNA) : certaines (vu sur une Philips, au bout d'une heure environ)
+     * arrêtent d'elles-mêmes de lire le flux en direct, sans rien dire. Personne n'est plus branché sur le flux et la
+     * télé se dit à l'arrêt : on relance la lecture. La télé ne répond plus du tout (éteinte) pendant une minute :
+     * l'ambiance s'arrête proprement, et l'appli ne se dit plus « en diffusion ».
+     */
+    private fun watchTv(st: SlideStream, r: com.rollandostudio.universaltvcast.dlna.Renderer) {
+        watch?.cancel()
+        if (r.cast) return // Google Cast : le lecteur de la télé lit le direct HLS et se signale lui-même
+        watch = TvCast.scope.launch(Dispatchers.IO) {
+            delay(30_000) // le temps que la télé s'installe
+            var stoppedChecks = 0
+            var silentSince = 0L
+            var relaunches = 0
+            var lastRelaunch = 0L
+            while (isActive && st.alive && current === st) {
+                delay(10_000)
+                if (st.clients > 0) { stoppedChecks = 0; silentSince = 0L; continue } // la télé lit le flux
+                val state = runCatching { com.rollandostudio.universaltvcast.dlna.Dlna.transportState(r) }.getOrNull()
+                val now = System.currentTimeMillis()
+                when (state) {
+                    null -> {
+                        if (silentSince == 0L) { silentSince = now; AmbLog.add("la télé ne répond plus") }
+                        if (now - silentSince > 60_000) {
+                            AmbLog.add("télé injoignable depuis une minute : ambiance arrêtée")
+                            if (current === st) TvCast.stop()
+                            break
+                        }
+                    }
+                    "PAUSED_PLAYBACK" -> { stoppedChecks = 0; silentSince = 0L } // mise en pause à la télécommande : on la laisse
+                    else -> {
+                        // Arrêtée, ou coincée en « TRANSITIONING » (vu sur la Philips : l'adresse reçue, jamais lue), ou
+                        // « PLAYING » sans être branchée : deux relevés de suite (20 s) sans lire le flux, on relance.
+                        silentSince = 0L
+                        if (++stoppedChecks < 2) continue
+                        stoppedChecks = 0
+                        // Relancée il y a moins de 2 min et de nouveau à l'arrêt, trois fois : on n'insiste plus.
+                        relaunches = if (now - lastRelaunch < 120_000) relaunches + 1 else 1
+                        if (relaunches > 3) {
+                            AmbLog.add("la télé s'arrête sans cesse ($state) : ambiance arrêtée")
+                            if (current === st) TvCast.stop()
+                            break
+                        }
+                        lastRelaunch = now
+                        AmbLog.add("la télé ne lit plus le flux ($state) : Stop puis relance")
+                        Log.i(TAG, "la télé ne lit plus le flux ($state) : relance")
+                        runCatching { com.rollandostudio.universaltvcast.dlna.Dlna.stop(r) }
+                        delay(1500)
+                        runCatching { Album.sendStreamToTv(r, st, app.getString(R.string.amb_title)) }
+                            .onFailure { AmbLog.add("relance refusée : ${it.message}") }
+                    }
+                }
+            }
+        }
+    }
+
     /** Photo suivante tout de suite. */
     fun skip() {
         // Visualiseur : « suivant » passe au style suivant.
@@ -401,7 +487,7 @@ object Ambiance {
             val v = viz ?: return
             // Plusieurs choisis : le suivant de la liste ; un seul : on passe au style suivant (qui devient le choix).
             if (v.playlist.size > 1) v.next()
-            else { val all = Visualizer.Style.entries; setVizSet(listOf(all[(all.indexOf(v.current) + 1).mod(all.size)])) }
+            else { val all = Visualizer.Style.entries; setVizSet(listOf(all[(all.indexOf(v.current) + 1).mod(all.size)])); v.playlist = vizSet.value }
             return
         }
         current?.let { st -> TvCast.scope.launch(Dispatchers.IO) { Images(theme.value).next()?.let { showImage(st, it) } } }
@@ -436,27 +522,46 @@ object Ambiance {
         val note = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 30f; typeface = regular; textAlign = Paint.Align.RIGHT; setShadowLayer(10f, 0f, 2f, 0x88000000.toInt()) }
         val timeFmt = android.text.format.DateFormat.getTimeFormat(app)
         val dateFmt = java.text.SimpleDateFormat("EEEE d MMMM", java.util.Locale.getDefault())
+        var shownSong: String? = null
+        var prevSong: String? = null
+        var songAt = 0L
+        /** Le morceau en bas à droite, avec une opacité [a] (0 à 1), décalé de [dy] vers le bas, note grossie de [noteK]. */
+        fun drawSong(c: Canvas, s: String, a: Float, dy: Float, noteK: Float) {
+            fun cut(t: String, n: Int) = if (t.length > n) t.take(n - 1) + "…" else t
+            // « Artiste - Titre » : deux lignes ; sinon le texte tel quel.
+            val parts = s.split(" - ", limit = 2)
+            val (title, artist) = if (parts.size == 2) parts[1].trim() to parts[0].trim() else s to ""
+            val right = SlideStream.W - 40f
+            val yTitle = (if (artist.isEmpty()) SlideStream.H - 62f else SlideStream.H - 92f) - dy
+            val alpha = (a * 255).toInt().coerceIn(0, 255)
+            songTitle.alpha = alpha * 0xF2 / 255; songArtist.alpha = alpha * 0xB3 / 255
+            note.color = com.rollandostudio.universaltvcast.data.Look.accentNow().argb.toInt(); note.alpha = alpha
+            note.textSize = 30f * noteK
+            val t = cut(title, 48)
+            c.drawText(t, right, yTitle, songTitle)
+            c.drawText("♪", right - songTitle.measureText(t) - 14f, yTitle, note)
+            if (artist.isNotEmpty()) c.drawText(cut(artist, 56), right, SlideStream.H - 60f - dy, songArtist)
+        }
         return { c ->
-            val showClock = clock.value
+            val showClock = shownClock
             val song = track
-            if (showClock || credit != null || song != null) c.drawRect(0f, SlideStream.H * 0.62f, SlideStream.W.toFloat(), SlideStream.H.toFloat(), shade)
+            if (showClock || credit != null || song != null || prevSong != null) c.drawRect(0f, SlideStream.H * 0.62f, SlideStream.W.toFloat(), SlideStream.H.toFloat(), shade)
             if (showClock) {
                 val now = java.util.Date()
                 c.drawText(timeFmt.format(now), 96f, SlideStream.H - 150f, time)
                 c.drawText(dateFmt.format(now).replaceFirstChar { it.titlecase() }, 100f, SlideStream.H - 92f, date)
             }
-            song?.let {
-                fun cut(t: String, n: Int) = if (t.length > n) t.take(n - 1) + "…" else t
-                // « Artiste - Titre » : deux lignes ; sinon le texte tel quel.
-                val parts = it.split(" - ", limit = 2)
-                val (title, artist) = if (parts.size == 2) parts[1].trim() to parts[0].trim() else it to ""
-                val right = SlideStream.W - 40f
-                val yTitle = if (artist.isEmpty()) SlideStream.H - 62f else SlideStream.H - 92f
-                note.color = com.rollandostudio.universaltvcast.data.Look.accentNow().argb.toInt()
-                val t = cut(title, 48)
-                c.drawText(t, right, yTitle, songTitle)
-                c.drawText("♪", right - songTitle.measureText(t) - 14f, yTitle, note)
-                if (artist.isNotEmpty()) c.drawText(cut(artist, 56), right, SlideStream.H - 60f, songArtist)
+            // Changement de morceau : l'ancien titre glisse vers le bas en s'effaçant, le nouveau monte en apparaissant
+            // (0,7 s, ralenti en fin de course), et la note bat une fois.
+            if (song != shownSong) { prevSong = shownSong; shownSong = song; songAt = System.currentTimeMillis() }
+            val age = (System.currentTimeMillis() - songAt).toFloat()
+            val tIn = (age / 700f).coerceIn(0f, 1f)
+            val tOut = (age / 450f).coerceIn(0f, 1f)
+            fun easeOut(t: Float) = 1f - (1f - t) * (1f - t) * (1f - t)
+            if (tOut < 1f) prevSong?.let { drawSong(c, it, 1f - tOut, 18f * easeOut(tOut), 1f) }
+            shownSong?.let {
+                val beat = if (tIn < 1f) 1f + 0.35f * kotlin.math.sin(kotlin.math.PI.toFloat() * tIn) else 1f
+                drawSong(c, it, easeOut(tIn), -26f * (1f - easeOut(tIn)), beat)
             }
             credit?.let { c.drawText(it, SlideStream.W - 40f, SlideStream.H - 28f, small) }
         }

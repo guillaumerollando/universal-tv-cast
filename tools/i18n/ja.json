@@ -616,10 +616,8 @@
   "viz_jelly_desc": "落ち着き：光るクラゲが低音で泳ぐ。",
   "viz_magicfire": "魔法の炎",
   "viz_magicfire_desc": "にぎやか：色の変わる炎の壁が音楽で立ち上がる。",
-  "viz_nebula": "星雲",
-  "viz_nebula_desc": "落ち着き：星の間で渦巻く光の雲。",
-  "viz_ink": "光のインク",
-  "viz_ink_desc": "落ち着き：光るインクが水中のように広がる。",
+  "viz_nebula": "オーロラ",
+  "viz_nebula_desc": "穏やか：緑と紫の光のカーテンが山の上で揺れ、音楽に合わせて輝きます。",
   "viz_heart": "光の心臓",
   "viz_heart_desc": "中間：低音で脈打つ光の星と渦。",
   "viz_dance": "踊る光",
@@ -628,7 +626,8 @@
   "amb_ideas": "おすすめの組み合わせ",
   "amb_viz_hint": "1つ選ぶとそのまま、複数選ぶと順番に切り替わります。",
   "amb_viz_all": "すべて",
-  "amb_viz_one": "1つだけ"
+  "amb_viz_one": "1つだけ",
+  "amb_apply": "テレビに反映"
  },
  "plurals": {
   "browser_found": {

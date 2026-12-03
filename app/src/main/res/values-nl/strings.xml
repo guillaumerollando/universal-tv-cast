@@ -77,6 +77,7 @@
     <string name="amb_viz_hint">Vink er één aan om hem te houden, of meerdere om af te wisselen.</string>
     <string name="amb_viz_all">Alle</string>
     <string name="amb_viz_one">Eén</string>
+    <string name="amb_apply">Toepassen op de tv</string>
     <string name="amb_viz_switch">Van visualizer wisselen</string>
     <string name="amb_start">Starten op de tv</string>
     <string name="amb_next">Volgende foto</string>
@@ -258,10 +259,8 @@
     <string name="viz_jelly_desc">Rustig: lichtgevende kwallen die op de bas zwemmen, in het diepe blauw.</string>
     <string name="viz_magicfire">Magische vlammen</string>
     <string name="viz_magicfire_desc">Levendig: een muur van vlammen in wisselende kleuren die meestijgen met de muziek.</string>
-    <string name="viz_nebula">Nevel</string>
-    <string name="viz_nebula_desc">Rustig: een lichtwolk die tussen de sterren wervelt, sneller op de bas.</string>
-    <string name="viz_ink">Inkt van licht</string>
-    <string name="viz_ink_desc">Rustig: slierten lichtgevende inkt die zich langzaam ontvouwen, als in water.</string>
+    <string name="viz_nebula">Noorderlicht</string>
+    <string name="viz_nebula_desc">Rustig: groene en paarse lichtgordijnen golven boven de bergen en lichten op met de muziek.</string>
     <string name="viz_heart">Lichtend hart</string>
     <string name="viz_heart_desc">Daartussenin: een lichtster die meeklopt met de bas, omringd door slierten.</string>
     <string name="viz_dance">Dansende lichten</string>

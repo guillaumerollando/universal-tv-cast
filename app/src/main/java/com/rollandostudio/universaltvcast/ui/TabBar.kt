@@ -62,7 +62,7 @@ private data class TabSpec(val tab: Tab, val icon: ImageVector, val label: Strin
  * et un indicateur ambré qui glisse d'un onglet à l'autre (≈ 0,2 s, sans rebond). Rien ne change de taille.
  */
 @Composable
-fun PillTabBar(tab: Tab, casting: Boolean, haze: dev.chrisbanes.haze.HazeState, search: Boolean = false, onSelect: (Tab) -> Unit) {
+fun PillTabBar(tab: Tab, casting: Boolean, haze: dev.chrisbanes.haze.HazeState, search: Boolean = false, solid: Boolean = false, onSelect: (Tab) -> Unit) {
     val c = MaterialTheme.colorScheme
     val tabs = listOfNotNull(
         TabSpec(Tab.HOME, Icons.Rounded.Home, stringResource(R.string.tab_home)),
@@ -88,7 +88,8 @@ fun PillTabBar(tab: Tab, casting: Boolean, haze: dev.chrisbanes.haze.HazeState, 
             border = BorderStroke(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.12f)),
             modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth()
                 .clip(shape)
-                .then(if (saving) Modifier.background(c.surfaceContainerHigh.copy(alpha = 0.97f)) else Modifier.hazeEffect(haze, HazeStyle(
+                // Fond plein sur le navigateur (la page passe dessous, sans flou) et en économie d'énergie.
+                .then(if (saving || solid) Modifier.background(if (solid) androidx.compose.ui.graphics.Color(0xFF12241F).copy(alpha = 0.96f) else c.surfaceContainerHigh.copy(alpha = 0.97f)) else Modifier.hazeEffect(haze, HazeStyle(
                     backgroundColor = c.background,
                     tint = HazeTint(androidx.compose.ui.graphics.Color(0xFF12241F).copy(alpha = 0.72f)),
                     blurRadius = 28.dp,

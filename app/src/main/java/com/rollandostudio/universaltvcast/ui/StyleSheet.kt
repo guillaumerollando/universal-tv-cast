@@ -221,13 +221,13 @@ fun StyleSheet(onDismiss: () -> Unit) {
             if (idle == Look.Idle.CLOCK) item {
                 val face by Look.clockFace.collectAsState(); val clockBg by Look.clockBg.collectAsState()
                 Column(dim, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    androidx.compose.foundation.lazy.LazyRow(Modifier.bleed(20.dp), contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(listOf(Look.ClockFace.BIG to R.string.clock_big, Look.ClockFace.THIN to R.string.clock_thin,
                             Look.ClockFace.ANALOG to R.string.clock_analog, Look.ClockFace.FLIP to R.string.clock_flip)) { (f, label) ->
                             FilterChip(selected = face == f, enabled = enabled, onClick = { Look.setClockFace(f) }, label = { Text(stringResource(label)) })
                         }
                     }
-                    androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    androidx.compose.foundation.lazy.LazyRow(Modifier.bleed(20.dp), contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(listOf(Look.ClockBg.GLOW to R.string.clock_bg_glow, Look.ClockBg.GRADIENT to R.string.clock_bg_gradient,
                             Look.ClockBg.BLACK to R.string.clock_bg_black)) { (b, label) ->
                             FilterChip(selected = clockBg == b, enabled = enabled, onClick = { Look.setClockBg(b) }, label = { Text(stringResource(label)) })

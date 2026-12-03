@@ -1,5 +1,6 @@
 package com.rollandostudio.universaltvcast.ui
 
+import androidx.compose.ui.layout.layout
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -332,3 +333,16 @@ class WidgetListService : RemoteViewsService() {
         override fun hasStableIds() = false
     }
 }
+
+/**
+ * Une rangée qui défile, posée dans un bloc à marges (fenêtre, carte) : elle déborde de [h] de chaque côté jusqu'au
+ * bord de l'écran, comme les rangées de l'accueil ; on lui donne `contentPadding = PaddingValues(horizontal = h)`
+ * pour que son premier élément reste aligné sur le texte du bloc.
+ */
+fun androidx.compose.ui.Modifier.bleed(h: androidx.compose.ui.unit.Dp): androidx.compose.ui.Modifier =
+    this.layout { measurable, constraints ->
+        val extra = h.roundToPx() * 2
+        val c = if (constraints.hasBoundedWidth) constraints.copy(minWidth = constraints.minWidth + extra, maxWidth = constraints.maxWidth + extra) else constraints
+        val p = measurable.measure(c)
+        layout(p.width - extra, p.height) { p.place(-extra / 2, 0) }
+    }

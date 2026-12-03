@@ -617,10 +617,8 @@
     <string name="viz_jelly_desc">Êm dịu: sứa phát sáng bơi theo tiếng bass.</string>
     <string name="viz_magicfire">Lửa phép thuật</string>
     <string name="viz_magicfire_desc">Sôi động: bức tường lửa đổi màu bốc lên theo nhạc.</string>
-    <string name="viz_nebula">Tinh vân</string>
-    <string name="viz_nebula_desc">Êm dịu: đám mây ánh sáng xoáy giữa các vì sao.</string>
-    <string name="viz_ink">Mực ánh sáng</string>
-    <string name="viz_ink_desc">Êm dịu: những dải mực phát sáng lan ra như trong nước.</string>
+    <string name="viz_nebula">Cực quang</string>
+    <string name="viz_nebula_desc">Êm dịu: những tấm màn ánh sáng xanh lục và tím gợn sóng trên núi và rực sáng theo nhạc.</string>
     <string name="viz_heart">Trái tim ánh sáng</string>
     <string name="viz_heart_desc">Vừa phải: ngôi sao ánh sáng đập theo bass.</string>
     <string name="viz_dance">Ánh sáng nhảy múa</string>
@@ -630,6 +628,7 @@
     <string name="amb_viz_hint">Chọn một để giữ nguyên, hoặc nhiều để thay phiên nhau.</string>
     <string name="amb_viz_all">Tất cả</string>
     <string name="amb_viz_one">Chỉ một</string>
+    <string name="amb_apply">Áp dụng trên TV</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>

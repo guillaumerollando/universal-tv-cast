@@ -599,7 +599,8 @@ fun AmbiancePlayer(state: CastState) {
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(if (now.theme == Ambiance.Theme.VISUALIZER) R.string.viz_next else R.string.amb_next), maxLines = 1)
             }
-            OutlinedButton(onClick = { TvCast.stop() }, modifier = Modifier.weight(1f).height(52.dp)) {
+            // En préparation : on annule le départ (sinon l’arrêt attendait la fin du départ, puis coupait l’ambiance qui venait de démarrer).
+            OutlinedButton(onClick = { if (state.phase == Phase.SENDING) TvCast.cancel() else TvCast.stop() }, modifier = Modifier.weight(1f).height(52.dp)) {
                 Icon(Icons.Rounded.Stop, null)
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.action_stop), maxLines = 1)

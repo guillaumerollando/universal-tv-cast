@@ -516,7 +516,19 @@ object Ambiance {
         watch?.cancel()
         if (r.cast) return // Google Cast : le lecteur de la télé lit le direct HLS et se signale lui-même
         watch = TvCast.scope.launch(Dispatchers.IO) {
-            delay(30_000) // le temps que la télé s'installe
+            // La Philips abandonne parfois un envoi (l'adresse reçue, jamais lue) : si elle n'est pas venue chercher le
+            // flux au bout de 8 s, on le lui renvoie aussitôt (deux fois au plus), au lieu de la laisser muette une minute.
+            for (attempt in 1..2) {
+                var waited = 0
+                while (waited < 8000 && st.clients == 0 && st.alive && current === st) { delay(500); waited += 500 }
+                if (!st.alive || current !== st || st.clients > 0) break
+                AmbLog.add("la télé n'est pas venue chercher le flux : nouvel envoi ($attempt)")
+                runCatching { com.rollandostudio.universaltvcast.dlna.Dlna.stop(r) }
+                delay(1500)
+                runCatching { Album.sendStreamToTv(r, st, app.getString(R.string.amb_title)) }
+                    .onFailure { AmbLog.add("nouvel envoi refusé : ${it.message}") }
+            }
+            delay(20_000) // le temps que la télé s'installe
             var stoppedChecks = 0
             var silentSince = 0L
             var relaunches = 0

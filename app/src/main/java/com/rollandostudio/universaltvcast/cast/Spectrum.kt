@@ -66,11 +66,28 @@ class Spectrum(private val streamType: Int) {
         best ?: frames.firstOrNull()
     }
 
-    private fun open(): MediaCodec {
-        val mime = if (streamType == 0x03) MediaFormat.MIMETYPE_AUDIO_MPEG else MediaFormat.MIMETYPE_AUDIO_AAC
-        val f = MediaFormat.createAudioFormat(mime, 44100, 2)
-        if (streamType != 0x03) f.setInteger(MediaFormat.KEY_IS_ADTS, 1)
-        return MediaCodec.createDecoderByType(mime).apply { configure(f, null, null, 0); start() }
+    private fun open(first: ByteArray?): MediaCodec {
+        if (streamType == 0x03) {
+            val f = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_MPEG, 44100, 2)
+            return MediaCodec.createDecoderByType(MediaFormat.MIMETYPE_AUDIO_MPEG).apply { configure(f, null, null, 0); start() }
+        }
+        // AAC : le décodeur d'Android ne lit pas toujours les en-têtes ADTS tout seul (il restait muet sur NIA, Caprice…).
+        // On lui donne la configuration tirée de l'en-tête de la première trame, puis les trames sans leur en-tête.
+        val h = first ?: throw IllegalStateException("pas encore de trame")
+        val obj = ((h[2].toInt() shr 6) and 3) + 1
+        val sf = (h[2].toInt() shr 2) and 0xF
+        val ch = ((h[2].toInt() and 1) shl 2) or ((h[3].toInt() shr 6) and 3)
+        val rates = intArrayOf(96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350)
+        val f = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, rates.getOrElse(sf) { 44100 }, max(1, ch))
+        f.setByteBuffer("csd-0", java.nio.ByteBuffer.wrap(byteArrayOf(((obj shl 3) or (sf shr 1)).toByte(), (((sf and 1) shl 7) or (ch shl 3)).toByte())))
+        return MediaCodec.createDecoderByType(MediaFormat.MIMETYPE_AUDIO_AAC).apply { configure(f, null, null, 0); start() }
+    }
+
+    /** Une trame AAC sans son en-tête ADTS (7 octets, 9 avec contrôle d'erreur) ; MP3 : telle quelle. */
+    private fun payload(d: ByteArray): Pair<Int, Int> {
+        if (streamType == 0x03 || d.size < 9 || (d[0].toInt() and 0xFF) != 0xFF || (d[1].toInt() and 0xF0) != 0xF0) return 0 to d.size
+        val hl = if ((d[1].toInt() and 1) == 1) 7 else 9
+        return hl to d.size - hl
     }
 
     /**
@@ -81,7 +98,13 @@ class Spectrum(private val streamType: Int) {
         val info = MediaCodec.BufferInfo()
         var failures = 0
         while (running) {
-            val c = runCatching { open() }.getOrElse { Log.i(TAG, "décodeur indisponible : ${it.message}"); Thread.sleep(1000); continue }
+            // AAC : il faut une première trame pour connaître le format.
+            if (streamType != 0x03 && pending == null) {
+                val first = input.take()
+                if (!running || first.second < 0) break
+                pending = first
+            }
+            val c = runCatching { open(pending?.first) }.getOrElse { Log.i(TAG, "décodeur indisponible : ${it.message}"); Thread.sleep(1000); continue }
             codec = c
             // Trames données au décodeur depuis sa dernière sortie : trop, il est muet (bloqué sans erreur) → refait.
             var silent = 0
@@ -99,8 +122,9 @@ class Spectrum(private val streamType: Int) {
                     if (inIdx >= 0) {
                         val buf = c.getInputBuffer(inIdx)!!
                         buf.clear()
-                        val n = min(data.size, buf.remaining())
-                        buf.put(data, 0, n)
+                        val (off, len) = payload(data)
+                        val n = min(len, buf.remaining())
+                        buf.put(data, off, n)
                         // L'heure du flux (90 kHz) passe dans le décodeur sous forme de µs.
                         c.queueInputBuffer(inIdx, 0, n, pts * 100 / 9, 0)
                     }

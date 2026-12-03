@@ -60,24 +60,44 @@ object Ambiance {
     enum class Mood(val tags: List<String>, @param:StringRes val label: Int, val safe: List<Radio.Station> = emptyList(),
                     val picks: List<Radio.Station> = emptyList()) {
         NONE(emptyList(), R.string.amb_mood_none),
-        LOUNGE(listOf("chillout", "lounge"), R.string.amb_mood_lounge, listOf(soma("Groove Salad", "groovesalad"), soma("Illinois Street Lounge", "illstreet"))),
-        JAZZ(listOf("smooth jazz", "jazz"), R.string.amb_mood_jazz, listOf(rf("FIP Jazz", "fipjazz", 65), soma("Sonic Universe", "sonicuniverse"))),
-        CLASSICAL(listOf("classical"), R.string.amb_mood_classical, listOf(rf("France Musique Classique Plus", "francemusiqueclassiqueplus"), rf("France Musique Baroque", "francemusiquebaroque", 408))),
-        LOFI(listOf("lofi", "lo-fi"), R.string.amb_mood_lofi, listOf(soma("Fluid", "fluid"), soma("Groove Salad", "groovesalad"))),
-        AMBIENT(listOf("ambient"), R.string.amb_mood_ambient, listOf(soma("Drone Zone", "dronezone"), soma("Deep Space One", "deepspaceone"))),
-        PIANO(listOf("piano"), R.string.amb_mood_piano, listOf(rf("France Musique Piano Zen", "francemusiquepianozen", 410), rf("France Musique Easy Classique", "francemusiqueeasyclassique"))),
-        // Choisies avec Guillaume (2026-12-03) : rap des années 90 d'abord.
+        // Radios triées sur le volet (2026-12-03) : joignables partout, sans pub autant que possible, avec le titre du
+        // morceau, 128 kb/s ou plus ; vérifiées une à une (réponse, titre, pas de pub en 5 min d'écoute).
+        LOUNGE(listOf("chillout", "lounge"), R.string.amb_mood_lounge, picks = listOf(
+            soma("Groove Salad", "groovesalad"), soma("Secret Agent", "secretagent"), soma("Illinois Street Lounge", "illstreet"),
+            soma("Groove Salad Classic", "gsclassic"), soma("Lush", "lush"))),
+        JAZZ(listOf("smooth jazz", "jazz"), R.string.amb_mood_jazz, picks = listOf(
+            Radio.Station("Radio Swiss Jazz", "https://stream.srg-ssr.ch/m/rsj/mp3_128"), rf("FIP Jazz", "fipjazz", 65),
+            Radio.Station("Linn Jazz", "http://radio.linn.co.uk:8000/autodj"), Radio.Station("Jazz24", "https://knkx-live-a.edge.audiocdn.com/6285_128k"),
+            soma("Sonic Universe", "sonicuniverse"), rf("France Musique La Jazz", "francemusiquelajazz", 405))),
+        CLASSICAL(listOf("classical"), R.string.amb_mood_classical, picks = listOf(
+            Radio.Station("Radio Swiss Classic", "https://stream.srg-ssr.ch/m/rsc_fr/mp3_128"), rf("France Musique Classique Plus", "francemusiqueclassiqueplus"),
+            Radio.Station("Linn Classical", "http://radio.linn.co.uk:8004/autodj"), rf("France Musique Easy Classique", "francemusiqueeasyclassique"),
+            Radio.Station("Venice Classic Radio", "https://uk2.streamingpulse.com/ssl/vcr1"), rf("France Musique Baroque", "francemusiquebaroque", 408))),
+        LOFI(listOf("lofi", "lo-fi"), R.string.amb_mood_lofi, picks = listOf(
+            soma("Fluid", "fluid"), Radio.Station("NIA Radio Lo-Fi", "https://radio.nia.nc/radio/8020/lofi-hq-stream.aac"),
+            Radio.Station("Chillofi", "http://streams.dez.ovh:8000/radio.mp3"), Radio.Station("LoFi Radio", "http://live.lofiradio.ru:8000/lofi_mp3_320"),
+            Radio.Station("Nightride FM Chillsynth", "https://stream.nightride.fm/chillsynth.mp3"))),
+        AMBIENT(listOf("ambient"), R.string.amb_mood_ambient, picks = listOf(
+            soma("Drone Zone", "dronezone"), Radio.Station("Ambient Sleeping Pill", "https://radio.stereoscenic.com/asp-h"),
+            soma("Deep Space One", "deepspaceone"), soma("Synphaera", "synphaera"), Radio.Station("Ambient Modern", "https://radio.stereoscenic.com/mod-h"))),
+        PIANO(listOf("piano"), R.string.amb_mood_piano, picks = listOf(
+            rf("France Musique Piano Zen", "francemusiquepianozen", 410),
+            Radio.Station("YourClassical Peaceful Piano", "https://peacefulpiano.stream.publicradio.org/peacefulpiano.mp3"))),
+        // Rap des années 90 d'abord (choix de Guillaume).
         HIPHOP(listOf("hiphop", "hip-hop", "rap"), R.string.amb_mood_hiphop, picks = listOf(
             Radio.Station("90s90s HipHop & Rap", "http://streams.90s90s.de/hiphop/mp3-192/streams.90s90s.de/"),
-            Radio.Station("West Coast – G-Funk & Hip-Hop", "https://r.bgp.rodeo/listen/west_coast/radio.mp3"),
-            Radio.Station("181.FM Old School Hip-Hop", "http://listen.181fm.com/181-oldschool_128k.mp3"),
             rf("FIP Hip-Hop", "fiphiphop", 95),
-            Radio.Station("215god's Classic Mixtape", "https://mptserver.online/listen/215godcmh/radio.mp3"))),
+            Radio.Station("West Coast – G-Funk & Hip-Hop", "https://r.bgp.rodeo/listen/west_coast/radio.mp3"),
+            Radio.Station("215god's Classic Mixtape", "https://mptserver.online/listen/215godcmh/radio.mp3"),
+            soma("Fluid", "fluid"))),
         REGGAE(listOf("reggae", "dub"), R.string.amb_mood_reggae, picks = listOf(
-            Radio.Station("La Grosse Radio Reggae", "https://hd.lagrosseradio.info/lagrosseradio-reggae-192.mp3"), rf("FIP Reggae", "fipreggae", 71))),
-        // Sans pub (l'annuaire en avait sur l'électro).
+            Radio.Station("La Grosse Radio Reggae", "https://hd.lagrosseradio.info/lagrosseradio-reggae-192.mp3"), rf("FIP Reggae", "fipreggae", 71),
+            soma("Heavyweight Reggae", "reggae"), Radio.Station("Alpha Boys School Radio", "https://alphaboys-live.streamguys1.com/alphaboys.mp3"),
+            Radio.Station("Rastapuls", "http://radio.rastapuls.com:8000/rastapuls"))),
         ELECTRO(listOf("electronic", "electro"), R.string.amb_mood_electro, picks = listOf(
-            rf("FIP Electro", "fipelectro", 74), soma("Beat Blender", "beatblender"), soma("Space Station Soma", "spacestation"))),
+            rf("FIP Electro", "fipelectro", 74), soma("Beat Blender", "beatblender"), soma("Space Station Soma", "spacestation"),
+            soma("cliqhop idm", "cliqhop"), Radio.Station("Nightride FM Datawave", "https://stream.nightride.fm/datawave.mp3"),
+            Radio.Station("Brokenbeats", "https://stream.brokenbeats.net/tune"))),
         /** La radio choisie par l'utilisateur (« Mes radios »). */
         MY_RADIO(emptyList(), R.string.amb_mood_myradio),
         /** Les morceaux du téléphone (« Ma musique »). */
@@ -348,9 +368,12 @@ object Ambiance {
             st.enableAudio(f.streamType); feed = f
             // Le morceau qui passe : sur le téléphone et, discrètement, sur la télé (pas le nom de la radio redit).
             f.onTitle = { t ->
-                val clean = t.replace(Regex("\\s+"), " ").trim()
-                val sameAsStation = fold(clean).let { c -> c == fold(f.station.name) || fold(f.station.name).contains(c) }
-                track = clean.takeIf { it.length > 2 && !sameAsStation }
+                // Un indicatif de la radio (pas un morceau) : on garde le titre d'avant.
+                val clean = cleanTitle(t)
+                if (clean != null) {
+                    val sameAsStation = fold(clean).let { c -> c == fold(f.station.name) || fold(f.station.name).contains(c) }
+                    track = clean.takeIf { it.length > 2 && !sameAsStation }
+                }
                 TvCast._state.update { s -> if (s.ambiance != null) s.copy(ambiance = s.ambiance.copy(track = track)) else s }
             }
         }
@@ -527,7 +550,8 @@ object Ambiance {
     fun radioChoices(): List<Radio.Station> = when (val md = TvCast._state.value.ambiance?.mood) {
         Mood.MY_RADIO -> myRadios.value
         null, Mood.NONE, Mood.MY_MUSIC -> emptyList()
-        else -> md.stations().take(12)
+        // Seulement les radios choisies du style (pas les radios de l'annuaire, tirées au hasard).
+        else -> md.picks.ifEmpty { md.stations().take(12) }
     }
 
     /** Radio à prendre au prochain lancement (choisie dans la liste mais d'un autre format que celle qui jouait). */
@@ -555,6 +579,20 @@ object Ambiance {
     private val _radioFailed = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     /** La radio choisie ne répond pas (l'écran le dit). */
     val radioFailed: kotlinx.coroutines.flow.SharedFlow<Unit> = _radioFailed
+
+    /**
+     * Le titre tel qu'on l'affiche : sans les codes que certaines radios collent à la fin (« [48] », « [Rastapuls.com] »,
+     * « {+info: …} »), « "Titre" - Compositeur - » remis en « Compositeur - Titre » ; null pour un indicatif de la radio
+     * (« -- ID… », « SomaFM - … ID », une adresse web) : on garde alors le titre d'avant.
+     */
+    private fun cleanTitle(raw: String): String? {
+        var t = raw.replace(Regex("\\s+"), " ").trim()
+        if (t.startsWith("--") || t.contains("www.", true) || Regex("(?i)^somafm\\b").containsMatchIn(t) || Regex("(?i)\\bID\\s*\\d*$").containsMatchIn(t)) return null
+        t = t.replace(Regex("\\s*\\{[^}]*\\}\\s*$"), "")
+        while (true) { val u = t.replace(Regex("\\s*\\[(?![Ff](?:ea)?t\\.?\\s)[^\\]]{1,24}\\]\\s*$"), ""); if (u == t) break; t = u }
+        Regex("^\"(.+?)\"\\s*-\\s*(.+?)\\s*-?\\s*$").find(t)?.let { m -> t = m.groupValues[2] + " - " + m.groupValues[1] }
+        return t.trim().trimEnd('-', ' ').ifEmpty { null }
+    }
 
     /** Photo suivante tout de suite. */
     fun skip() {

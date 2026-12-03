@@ -2102,3 +2102,11 @@ navigateur pas vérifiée en mouvement ; pas poussé.
 - **Vérifié sur émulateur + fausse télé** avec un lecteur de contrôle (`ptscheck.py`, horodatages du flux reçu) :
   3 changements sans coupure (90s90s → West Coast → 181.FM → 215god → 90s90s) : 0 recul, 0 trou > 300 ms, son
   comme image ; vers FIP Hip-Hop (autre fréquence) : ancien flux fini proprement, nouveau flux sain, titre FIP affiché.
+- **Radios choisies pour chaque style** (demande de Guillaume : une proposition de qualité, lisible partout) : 2 à 6
+  radios par style, vérifiées (réponse, titre du morceau, joignables dans le monde, pas de pub en 5 min d'écoute,
+  ≥ 128 kb/s) ; « Choisir une radio » ne montre plus qu'elles (l'annuaire ne sert qu'en secours). Écartées : 181.FM
+  (pubs : « THIS STATION WILL CONTINUE AFTER THIS BREAK »), laut.fm et zeno.fm (pubs), Radio Art / Whisperings (pubs,
+  96 kb/s), Radio Paradise (refuse plusieurs connexions depuis une même adresse), BBC (bloquée hors du Royaume-Uni)…
+  Piano : seulement 2 radios passent tous les critères. Scripts de test : `tools/` non ; voir la recherche du 3/12.
+- Titres nettoyés (`cleanTitle`) : codes de fin retirés (« [48] », « {+info…} »), « "Titre" - Compositeur - » remis
+  dans l'ordre, indicatifs ignorés (« -- ID… », « SomaFM - … ID », adresses web) en gardant le titre d'avant.

@@ -60,6 +60,8 @@ internal data class Detail(
     val logo: String? = null,
     val genres: List<String> = emptyList(),
     val durationSec: Double? = null,
+    /** Note IMDb sur 10 (affichée « ★ 8,8 IMDb » : on sait d'où elle vient). */
+    val rating: Double? = null,
     val plot: String? = null,
     val series: Boolean = false,
     val watchUrl: String? = null,
@@ -88,6 +90,10 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
         val m = (s / 60).toInt(); if (m >= 60) stringResource(R.string.detail_hm, m / 60, m % 60) else stringResource(R.string.detail_m, m)
     } ?: extra?.runtime
     val plot = d.plot?.takeIf { it.isNotBlank() } ?: extra?.description
+    // Titre dans la langue du téléphone ; s'il diffère, le logo (le titre d'origine dessiné) n'est pas montré.
+    val title = extra?.title ?: d.title
+    val logo = d.logo?.takeIf { extra?.title == null || extra?.title.equals(d.title, ignoreCase = true) }
+    val rating = (d.rating ?: extra?.rating)?.takeIf { it > 0 }
     var open by remember { mutableStateOf(false) }
     val maxH = (LocalConfiguration.current.screenHeightDp * 0.62f).dp
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -98,16 +104,17 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
                 RemoteImage(d.image, Modifier.fillMaxWidth().height(170.dp))
                 Box(Modifier.fillMaxWidth().height(170.dp).background(Brush.verticalGradient(0.35f to Color.Transparent, 1f to c.surfaceContainerLow)))
                 Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 18.dp, vertical = 10.dp)) {
-                    var logoOk by remember(d.logo) { mutableStateOf(false) }
-                    if (d.logo != null) RemoteImage(d.logo, Modifier.height(if (logoOk) 54.dp else 0.dp).width(220.dp),
+                    var logoOk by remember(logo) { mutableStateOf(false) }
+                    if (logo != null) RemoteImage(logo, Modifier.height(if (logoOk) 54.dp else 0.dp).width(220.dp),
                         contentScale = androidx.compose.ui.layout.ContentScale.Fit, alignment = Alignment.BottomStart, onState = { logoOk = it })
-                    if (!logoOk) Text(d.title, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold,
+                    if (!logoOk || logo == null) Text(title, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold,
                         shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.6f), blurRadius = 12f)), maxLines = 2,
                         overflow = TextOverflow.Ellipsis)
                 }
             }
             Column(Modifier.padding(horizontal = 18.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val meta = listOfNotNull(year?.toString(), duration, genres.joinToString(", ").ifEmpty { null }).joinToString("  ·  ")
+                val note = rating?.let { "★ " + String.format(java.util.Locale.getDefault(), "%.1f", it) + " IMDb" }
+                val meta = listOfNotNull(year?.toString(), duration, note, genres.joinToString(", ").ifEmpty { null }).joinToString("  ·  ")
                 if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
                 // Résumé : quatre lignes, le reste d'un toucher.
                 if (plot != null) Text(plot, style = MaterialTheme.typography.bodyMedium, maxLines = if (open) 30 else 4,

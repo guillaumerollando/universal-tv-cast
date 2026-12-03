@@ -147,8 +147,11 @@ internal fun detailOf(i: HomeFeed.Item, onVodSeries: (HomeFeed.Vod) -> Unit): De
         val t = i.tile
         val m = t.movie
         val f = m ?: t.episodes!!.first()
-        Detail(title = t.title, year = m?.year, image = f.backdrop ?: f.poster, logo = f.logo, genres = m?.genres.orEmpty(),
-            series = m == null, watchUrl = m?.url, lookup = if (f.known) t.title to m?.year else null, onPlay = { openTile(t) })
+        Detail(title = t.title, year = m?.year, image = f.backdrop ?: f.poster, logo = f.logo, genres = m?.genres.orEmpty(), rating = m?.rating,
+            // L'annuaire se cherche avec le titre tiré du fichier (le titre affiché peut être traduit).
+            series = m == null, watchUrl = m?.url,
+            lookup = if (f.known) com.rollandostudio.universaltvcast.lan.Catalog.parse(f.name).let { p -> p.title to (m?.year ?: p.year) } else null,
+            onPlay = { openTile(t) })
     }
     is HomeFeed.Vod -> {
         val mv = i.movie

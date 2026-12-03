@@ -36,6 +36,8 @@ object Videotheque {
         val series: String?, val seriesRef: String?, val seriesTitle: String?,
         val title: String, val year: Int?, val poster: String?, val backdrop: String?, val logo: String?,
         val genres: List<String>, val rating: Double?, val known: Boolean,
+        /** Identifiant IMDb, et langue dans laquelle [title] (ou [seriesTitle]) a été traduit. */
+        val imdb: String? = null, val lang: String? = null,
     )
 
     private lateinit var app: Context
@@ -53,7 +55,14 @@ object Videotheque {
     fun init(ctx: Context) {
         app = ctx.applicationContext
         _roots.value = readRoots()
-        scope.launch { _items.value = readItems() }
+        scope.launch {
+            _items.value = readItems()
+            // Titres pas encore traduits dans la langue du téléphone (inventaire d'avant, langue changée) : tout de suite.
+            if (_items.value.any { it.known && it.lang != Localized.lang } && !_scanning.value) {
+                _scanning.value = true
+                try { enrich() } finally { writeItems(_items.value); _scanning.value = false }
+            }
+        }
     }
 
     // ------------------------------------------------------------------ dossiers choisis
@@ -195,8 +204,10 @@ object Videotheque {
     private suspend fun enrich() {
         val all = _items.value
         // Films : chacun son affiche ; séries : une fois par série (le nom de son dossier, sinon celui des fichiers).
-        val todo = all.filter { it.series == null && !it.known && it.url !in asked }
-        val shows = all.filter { it.series != null && !it.known && it.url !in asked }.groupBy { it.series!! }
+        // À faire : ce qui n'est pas encore reconnu, et ce qui l'est mais pas encore dans la langue du téléphone.
+        fun todo(i: Item) = (!i.known && i.url !in asked) || (i.known && i.lang != Localized.lang)
+        val todo = all.filter { it.series == null && todo(it) }
+        val shows = all.filter { it.series != null && todo(it) }.groupBy { it.series!! }
         var done = 0
         val patch = HashMap<String, Item>()
         fun publish() {
@@ -207,16 +218,18 @@ object Videotheque {
         for (i in todo) {
             asked += i.url
             val info = runCatching { Catalog.info(i.name, asSeries = false) }.getOrNull() ?: continue
-            patch[i.url] = i.copy(title = info.title, year = info.year, poster = info.poster, backdrop = info.backdrop, logo = info.logo,
-                genres = info.genres, rating = info.rating, known = info.poster != null || !Catalog.online)
+            val local = runCatching { Localized.title(info.imdb) }.getOrNull()
+            patch[i.url] = i.copy(title = local ?: info.title, year = info.year, poster = info.poster, backdrop = info.backdrop, logo = info.logo,
+                genres = info.genres, rating = info.rating, known = info.poster != null || !Catalog.online, imdb = info.imdb, lang = Localized.lang)
             if (++done % 25 == 0) { publish(); writeItems(_items.value) }
         }
         for ((_, eps) in shows) {
             eps.forEach { asked += it.url }
             val name = eps.first().seriesTitle ?: eps.first().title
             val info = runCatching { Catalog.series(name) }.getOrNull()
-            for (e in eps) patch[e.url] = e.copy(seriesTitle = info?.title ?: name, poster = info?.poster, backdrop = info?.backdrop,
-                logo = info?.logo, known = info?.poster != null || !Catalog.online)
+            val local = runCatching { Localized.title(info?.imdb) }.getOrNull()
+            for (e in eps) patch[e.url] = e.copy(seriesTitle = local ?: info?.title ?: name, poster = info?.poster, backdrop = info?.backdrop,
+                logo = info?.logo, known = info?.poster != null || !Catalog.online, imdb = info?.imdb, lang = Localized.lang)
             if (++done % 10 == 0) publish()
         }
         publish()
@@ -305,7 +318,7 @@ object Videotheque {
             Item(o.getString("u"), o.getString("r"), o.getString("n"), o.getString("root"), s("m"), o.optLong("d").takeIf { it > 0 },
                 s("s"), s("sr"), s("st"), o.getString("t"), o.optInt("y").takeIf { it > 0 }, s("p"), s("b"), s("l"),
                 o.optJSONArray("g")?.let { g -> (0 until g.length()).map { g.getString(it) } } ?: emptyList(),
-                o.optDouble("ra").takeIf { !it.isNaN() }, o.optBoolean("k"))
+                o.optDouble("ra").takeIf { !it.isNaN() }, o.optBoolean("k"), s("im"), s("lg"))
         } }.also { list -> list.filter { it.known || it.poster != null }.forEach { asked += it.url } }
     }.getOrDefault(emptyList())
 
@@ -319,6 +332,7 @@ object Videotheque {
             i.seriesRef?.let { o.put("sr", it) }; i.seriesTitle?.let { o.put("st", it) }; i.year?.let { o.put("y", it) }
             i.poster?.let { o.put("p", it) }; i.backdrop?.let { o.put("b", it) }; i.logo?.let { o.put("l", it) }
             if (i.genres.isNotEmpty()) o.put("g", JSONArray(i.genres)); i.rating?.let { o.put("ra", it) }
+            i.imdb?.let { o.put("im", it) }; i.lang?.let { o.put("lg", it) }
             a.put(o)
         }
         runCatching { val tmp = File(file.path + ".tmp"); tmp.writeText(a.toString()); tmp.renameTo(file) }

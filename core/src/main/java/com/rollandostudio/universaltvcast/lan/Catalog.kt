@@ -37,6 +37,8 @@ object Catalog {
         /** Genres (codes anglais de l'annuaire : « Drama », « Sci-Fi »…) et note IMDb sur 10. */
         val genres: List<String> = emptyList(),
         val rating: Double? = null,
+        /** Identifiant IMDb (« tt1375666 ») : pour le titre et le résumé dans la langue du téléphone. */
+        val imdb: String? = null,
     ) {
         val isEpisode: Boolean get() = season != null && episode != null
     }
@@ -190,7 +192,7 @@ object Catalog {
                 backdrop = m.optString("background").ifEmpty { null },
                 episodeTitle = name, still = "https://episodes.metahub.space/$id/${base.season}/${base.episode}/w780.jpg")
         } else base.copy(
-            title = title, year = base.year ?: m.optString("year").take(4).toIntOrNull(), poster = poster,
+            title = title, year = base.year ?: m.optString("year").take(4).toIntOrNull(), poster = poster, imdb = id.takeIf { it.startsWith("tt") },
             backdrop = m.optString("background").ifEmpty { null } ?: "https://images.metahub.space/background/medium/$id/img",
             logo = "https://images.metahub.space/logo/medium/$id/img", genres = genres, rating = rating,
         )
@@ -221,16 +223,19 @@ object Catalog {
     }
 
     /** Ce que montre la fiche d'un film ou d'une série : résumé, durée, genres, année (null si l'annuaire ne le connaît pas). */
-    data class Overview(val description: String?, val runtime: String?, val genres: List<String>, val year: Int?)
+    /** [rating] : note IMDb sur 10 ; [title] et [description] dans la langue du téléphone quand on les trouve. */
+    data class Overview(val description: String?, val runtime: String?, val genres: List<String>, val year: Int?,
+                        val rating: Double?, val title: String?)
 
     suspend fun overview(title: String, year: Int?, series: Boolean): Overview? {
         if (!online || title.length < 2) return null
         val m = lookup(title, year, series) ?: return null
         // Fiche demandée avant que le résumé ne soit gardé : on la redemande une fois.
         if (m.has("g") && !m.has("desc") && !m.has("d2")) synchronized(m) { m.remove("g"); m.put("d2", true) }
-        val (genres, _) = details(m, if (series) "series" else "movie")
-        return Overview(m.optString("desc").ifEmpty { null }, m.optString("rt").ifEmpty { null }, genres,
-            year ?: m.optString("year").take(4).toIntOrNull())
+        val (genres, rating) = details(m, if (series) "series" else "movie")
+        val id = m.optString("id").takeIf { it.startsWith("tt") }
+        return Overview(Localized.synopsis(id) ?: m.optString("desc").ifEmpty { null }, m.optString("rt").ifEmpty { null }, genres,
+            year ?: m.optString("year").take(4).toIntOrNull(), rating, Localized.title(id))
     }
 
     /** Une série d'après le nom de son dossier (« Breaking Bad »), pour l'affiche du dossier. */
@@ -239,7 +244,7 @@ object Catalog {
         if (!online || base.title.length < 2) return null
         val m = lookup(base.title, base.year, true) ?: return null
         val id = m.optString("id")
-        return Info(m.optString("name").ifEmpty { base.title }, poster = m.optString("poster").ifEmpty { null }
+        return Info(m.optString("name").ifEmpty { base.title }, imdb = id.takeIf { it.startsWith("tt") }, poster = m.optString("poster").ifEmpty { null }
             ?: "https://images.metahub.space/poster/medium/$id/img",
             backdrop = m.optString("background").ifEmpty { null }, logo = "https://images.metahub.space/logo/medium/$id/img")
     }

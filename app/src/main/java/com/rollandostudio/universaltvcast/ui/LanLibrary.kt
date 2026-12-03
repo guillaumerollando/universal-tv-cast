@@ -194,7 +194,7 @@ internal fun LanFolderView(
     detailFor?.let { v ->
         val i = info(v)
         DetailSheet(Detail(title = i.title, year = i.year, image = i.backdrop ?: i.poster ?: sidecar(v)?.let(::uriOf), logo = i.logo,
-            genres = i.genres, durationSec = v.duration, watchUrl = lanUrl(v), lookup = if (i.poster != null) i.title to i.year else null,
+            genres = i.genres, durationSec = v.duration, rating = i.rating, watchUrl = lanUrl(v), lookup = if (i.poster != null) i.title to i.year else null,
             onPlay = { play(v) })) { detailFor = null }
     }
 

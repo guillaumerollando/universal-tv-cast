@@ -2139,3 +2139,7 @@ navigateur pas vérifiée en mouvement ; pas poussé.
   en premier (piano : Peaceful Piano puis Piano Zen). Tunnel : flashs sur la drum and bass → spectre, taille, éclat et
   vitesse avec inertie, écart clair/sombre resserré ; teinte de tous les visualiseurs lissée (elle suivait la brillance
   du son image par image).
+- Tunnel trop sage après l'adoucissement (Guillaume : « on se fait un peu chier ») : jeu de lumière local ajouté —
+  18 étincelles au hasard à chaque battement (halo + cœur blanc chaud, ~0,7 s), anneau de lumière né au fond sur une
+  basse qui file vers soi, teintes qui varient avec la profondeur, rotation qui accélère en douceur avec les aigus.
+  Vérifié en vidéo du flux (émulateur, Jungletrain). Jungletrain (« ICY 200 OK ») marche bien dans l'appli, titre compris.

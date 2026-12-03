@@ -364,9 +364,23 @@ class Visualizer(private val source: (Long) -> Spectrum.Frame?) {
     /** Trajet du tunnel (en rayons du tunnel) : des virages lents et amples. */
     private fun tunnelX(s: Float) = sin(s * 0.16f) * 1.5f + sin(s * 0.07f) * 0.9f
     private fun tunnelY(s: Float) = cos(s * 0.12f) * 0.8f + sin(s * 0.05f) * 0.5f
-    /** Tunnel : spectre et vitesse avec de l'inertie (monte en ~0,25 s, redescend en ~1 s) : pas d'éclats sur la drum and bass. */
+    /**
+     * Tunnel : spectre et vitesse avec de l'inertie (monte en ~0,25 s, redescend en ~1 s) : pas d'éclats plein écran
+     * sur la drum and bass. Le jeu de lumière est local : à chaque battement, une douzaine de points tirés au hasard
+     * s'allument en blanc chaud puis s'éteignent (~0,5 s) ; une basse forte fait naître au fond un anneau de lumière
+     * qui file vers soi avec le tunnel ; la couleur change avec la profondeur ; la rotation accélère en douceur.
+     */
     private val tunSm = FloatArray(n)
     private var tunSpeed = 0.08f
+    private var tunSpin = 0f
+    private var tunSpinSpeed = 0.005f
+    private var tunPrevKick = 0f
+    /** Étincelles : (anneau, colonne) → éclat (0 à 1). */
+    private val sparks = HashMap<Long, Float>()
+    /** Anneaux allumés : position (en profondeur) → éclat. */
+    private val litRings = HashMap<Int, Float>()
+    private val tunRnd = java.util.Random(5)
+    private val rgbW = Color.rgb(255, 244, 220)
     private fun tunnel(c: Canvas) {
         softSpectrum()
         for (i in 0 until n) { val v = soft[i]; tunSm[i] += (v - tunSm[i]) * (if (v > tunSm[i]) 0.16f else 0.04f) }
@@ -374,24 +388,42 @@ class Visualizer(private val source: (Long) -> Spectrum.Frame?) {
         val target = 0.06f + bass * 0.14f + pulse * 0.05f
         tunSpeed += (target - tunSpeed) * 0.05f
         tunnelS += tunSpeed
+        var treble = 0f; for (i in n * 2 / 3 until n) treble += tunSm[i]; treble /= (n - n * 2 / 3)
+        tunSpinSpeed += ((0.004f + treble * 0.02f) - tunSpinSpeed) * 0.03f
+        tunSpin += tunSpinSpeed
         val s0 = tunnelS
         val x0 = tunnelX(s0); val y0 = tunnelY(s0)
         val f = 620f * sc
         val step = 0.5f
         val first = kotlin.math.ceil(s0 / step) * step
         val cols = 16
-        val spin = s0 * 0.08f
+        val spin = tunSpin
         val margin = 60f * sc
+        // Battement : des étincelles éparses, et un anneau de lumière au fond sur une basse forte.
+        val beat = kick > 0.5f && tunPrevKick <= 0.5f
+        tunPrevKick = kick
+        val firstIdx = kotlin.math.round(first / step).toInt()
+        if (beat) {
+            repeat(18) {
+                val ring = firstIdx + 2 + tunRnd.nextInt(22)
+                sparks[ring.toLong() * 64 + tunRnd.nextInt(cols)] = 1f
+            }
+            if (bass > 0.35f) litRings[firstIdx + 26] = 1f
+        }
+        sparks.entries.removeAll { e -> e.setValue(e.value * 0.93f); e.value < 0.04f || (e.key / 64).toInt() < firstIdx }
+        litRings.entries.removeAll { e -> e.setValue(e.value * 0.985f); e.value < 0.04f || e.key < firstIdx }
         p.style = Paint.Style.FILL
         // Du plus lointain au plus proche.
         for (k in 29 downTo 0) {
             val sw = first + k * step
+            val idx = firstIdx + k
             val d = sw - s0 + 0.3f
             val fog = (1f - d / 15f).coerceAtLeast(0f).toDouble().pow(1.4).toFloat()
             if (fog < 0.02f) continue
             val x = W / 2 + (tunnelX(sw) - x0) * f / d
             val y = H * 0.47f + (tunnelY(sw) - y0) * f / d
             val r = f / d
+            val lit = litRings[idx] ?: 0f
             for (j in 0 until cols) {
                 val th = j * 2 * PI.toFloat() / cols + spin
                 val u = kotlin.math.abs(j.toFloat() / cols * 2 - 1)
@@ -399,11 +431,20 @@ class Visualizer(private val source: (Long) -> Spectrum.Frame?) {
                 val rr = r * (1f - band * 0.08f)
                 val px = x + cos(th) * rr; val py = y + sin(th) * rr
                 if (px < -margin || px > W + margin || py < -margin || py > H + margin) continue
-                val sz = max(1.5f, 9f / d * (0.8f + band * 0.5f)) * sc
-                val col = pal(u * 0.8f)
+                val spark = sparks[idx.toLong() * 64 + j] ?: 0f
+                val glow = max(spark, lit * 0.8f)
+                val sz = max(1.5f, 9f / d * (0.8f + band * 0.5f + glow * 1.6f)) * sc
+                // La couleur glisse avec la profondeur : des bandes de teintes qui défilent vers soi.
+                val col = pal(u * 0.6f + ((idx % 12) / 12f) * 0.5f)
                 val al = fog * (0.55f + band * 0.35f)
-                p.color = alpha(col, (al * 45).toInt()); c.drawCircle(px, py, sz * 2.2f, p)
-                p.color = alpha(col, (al * 200).toInt()); c.drawCircle(px, py, sz, p)
+                p.color = alpha(col, (al * 60).toInt()); c.drawCircle(px, py, sz * 2.2f, p)
+                p.color = alpha(col, (al * 235).toInt()); c.drawCircle(px, py, sz, p)
+                if (glow > 0.05f) {
+                    // Éclat : un grand halo à la couleur du point, puis un cœur blanc chaud.
+                    p.color = alpha(col, (fog * glow * 90).toInt()); c.drawCircle(px, py, sz * 5f, p)
+                    p.color = alpha(mix(Color.WHITE, col, 0.35f), (fog * glow * 150).toInt()); c.drawCircle(px, py, sz * 2.6f, p)
+                    p.color = alpha(rgbW, (fog * glow * 255).toInt()); c.drawCircle(px, py, sz * 1.1f, p)
+                }
             }
         }
     }

@@ -112,7 +112,11 @@ private fun LibHeader(title: String, more: Boolean, onMore: () -> Unit) {
 @Composable
 private fun FeedCard(i: HomeFeed.Item, onClick: () -> Unit) {
     val series = (i as? HomeFeed.Lib)?.tile?.episodes != null || (i as? HomeFeed.Vod)?.series != null
-    MediaCard(i.title, i.poster, rating = i.rating, icon = if (series) Icons.Rounded.VideoLibrary else Icons.Rounded.Movie, onClick = onClick)
+    // Film libre dont l'« affiche » est une image tirée du film (Internet Archive) : le titre est écrit dessus,
+    // sinon on ne sait pas ce que c'est. Pas de note : sans source affichée, elle n'apprend rien.
+    val v = i as? HomeFeed.Vod
+    val frame = v != null && i.poster != null && v.movie?.url?.contains("archive.org/download") == true && i.poster?.contains("wikimedia") != true
+    MediaCard(i.title, i.poster, caption = frame, icon = if (series) Icons.Rounded.VideoLibrary else Icons.Rounded.Movie, onClick = onClick)
 }
 
 /** Toute une rangée en grille (« Tout voir »), plein écran. */

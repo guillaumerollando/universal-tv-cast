@@ -2135,3 +2135,7 @@ navigateur pas vérifiée en mouvement ; pas poussé.
   chaque connexion. Toutes les radios Radio France retirées. Les 35 autres radios des listes : 0,01 à 0,68 (musique
   répétitive), aucune séquence insérée. Plus de recours à l'annuaire pour les styles qui ont une liste.
   Piano : une seule radio (YourClassical Peaceful Piano). Classique : Linn, Venice Classic, YourClassical Relax.
+- Guillaume : une pub de temps en temps sur une radio, « c'est la vie » → Radio France remise dans les listes, jamais
+  en premier (piano : Peaceful Piano puis Piano Zen). Tunnel : flashs sur la drum and bass → spectre, taille, éclat et
+  vitesse avec inertie, écart clair/sombre resserré ; teinte de tous les visualiseurs lissée (elle suivait la brillance
+  du son image par image).

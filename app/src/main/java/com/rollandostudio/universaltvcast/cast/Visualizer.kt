@@ -84,6 +84,7 @@ class Visualizer(private val source: (Long) -> Spectrum.Frame?) {
     private var hue = 0f
     private var hueReady = false
     private var hueNow = hue
+    private var centroidSm = 0.4f
     private var colA = accent
     private var colB = accent
 
@@ -127,7 +128,9 @@ class Visualizer(private val source: (Long) -> Spectrum.Frame?) {
         val centroid = if (den > 0.01f) num / den / n else 0.5f
         if (!hueReady) { val h = FloatArray(3); Color.colorToHSV(accent, h); hue = h[0]; hueReady = true }
         hue = (hue + dt * 4f + kick * 1.2f) % 360f // ~4°/s, et ~8° de plus à chaque battement
-        hueNow = hue + (centroid - 0.4f) * 120f
+        // Chaud ou froid selon le son, mais lissé (~1 s) : suivi image par image, la teinte clignotait sur les aigus.
+        centroidSm += (centroid - centroidSm) * 0.05f
+        hueNow = hue + (centroidSm - 0.4f) * 120f
         colA = pal(0f); colB = pal(1f)
         val second = colB
         if (playlist.size > 1 && System.currentTimeMillis() - shownAt >= max(10_000L, autoMs)) next()
@@ -361,10 +364,16 @@ class Visualizer(private val source: (Long) -> Spectrum.Frame?) {
     /** Trajet du tunnel (en rayons du tunnel) : des virages lents et amples. */
     private fun tunnelX(s: Float) = sin(s * 0.16f) * 1.5f + sin(s * 0.07f) * 0.9f
     private fun tunnelY(s: Float) = cos(s * 0.12f) * 0.8f + sin(s * 0.05f) * 0.5f
+    /** Tunnel : spectre et vitesse avec de l'inertie (monte en ~0,25 s, redescend en ~1 s) : pas d'éclats sur la drum and bass. */
+    private val tunSm = FloatArray(n)
+    private var tunSpeed = 0.08f
     private fun tunnel(c: Canvas) {
         softSpectrum()
+        for (i in 0 until n) { val v = soft[i]; tunSm[i] += (v - tunSm[i]) * (if (v > tunSm[i]) 0.16f else 0.04f) }
         val sc = W / 1280f
-        tunnelS += 0.06f + bass * 0.14f + pulse * 0.05f
+        val target = 0.06f + bass * 0.14f + pulse * 0.05f
+        tunSpeed += (target - tunSpeed) * 0.05f
+        tunnelS += tunSpeed
         val s0 = tunnelS
         val x0 = tunnelX(s0); val y0 = tunnelY(s0)
         val f = 620f * sc
@@ -386,13 +395,13 @@ class Visualizer(private val source: (Long) -> Spectrum.Frame?) {
             for (j in 0 until cols) {
                 val th = j * 2 * PI.toFloat() / cols + spin
                 val u = kotlin.math.abs(j.toFloat() / cols * 2 - 1)
-                val band = softAt(u * 0.85f * (n - 1))
-                val rr = r * (1f - band * 0.12f)
+                val band = tunSm[(u * 0.85f * (n - 1)).toInt().coerceIn(0, n - 1)]
+                val rr = r * (1f - band * 0.08f)
                 val px = x + cos(th) * rr; val py = y + sin(th) * rr
                 if (px < -margin || px > W + margin || py < -margin || py > H + margin) continue
-                val sz = max(1.5f, 9f / d * (0.6f + band)) * sc
+                val sz = max(1.5f, 9f / d * (0.8f + band * 0.5f)) * sc
                 val col = pal(u * 0.8f)
-                val al = fog * (0.35f + band * 0.65f)
+                val al = fog * (0.55f + band * 0.35f)
                 p.color = alpha(col, (al * 45).toInt()); c.drawCircle(px, py, sz * 2.2f, p)
                 p.color = alpha(col, (al * 200).toInt()); c.drawCircle(px, py, sz, p)
             }

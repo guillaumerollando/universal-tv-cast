@@ -62,18 +62,22 @@ object Ambiance {
         NONE(emptyList(), R.string.amb_mood_none),
         // Radios triées sur le volet (2026-12-03) : joignables partout, sans pub, avec le titre du morceau, 128 kb/s ou plus ;
         // vérifiées une à une (réponse, titre, 5 à 18 min d'écoute sans pub, et pas de séquence glissée au début de chaque
-        // écoute : deux connexions à 12 s d'écart commencent différemment). Radio France écartée : FIP et France Musique
-        // glissent ~30 s (de pub, selon Guillaume) au début de chaque connexion d'une appli extérieure.
+        // écoute : deux connexions à 12 s d'écart commencent différemment). Radio France (FIP, France Musique) glisse ~30 s
+        // (une pub, parfois) au début de chaque écoute : gardée pour sa qualité (Guillaume : « une pub de temps en temps,
+        // c'est la vie »), mais jamais en premier.
         LOUNGE(listOf("chillout", "lounge"), R.string.amb_mood_lounge, picks = listOf(
             soma("Groove Salad", "groovesalad"), soma("Secret Agent", "secretagent"), soma("Illinois Street Lounge", "illstreet"),
             soma("Groove Salad Classic", "gsclassic"), soma("Lush", "lush"))),
         // Musique seulement, sans voix entre les morceaux d'abord (Radio Swiss annonce les morceaux : en dernier).
         JAZZ(listOf("smooth jazz", "jazz"), R.string.amb_mood_jazz, picks = listOf(
             Radio.Station("Linn Jazz", "http://radio.linn.co.uk:8000/autodj"), soma("Sonic Universe", "sonicuniverse"),
-            Radio.Station("Jazz24", "https://knkx-live-a.edge.audiocdn.com/6285_128k"), Radio.Station("Radio Swiss Jazz", "https://stream.srg-ssr.ch/m/rsj/mp3_128"))),
+            Radio.Station("Jazz24", "https://knkx-live-a.edge.audiocdn.com/6285_128k"), rf("FIP Jazz", "fipjazz", 65),
+            rf("France Musique La Jazz", "francemusiquelajazz", 405), Radio.Station("Radio Swiss Jazz", "https://stream.srg-ssr.ch/m/rsj/mp3_128"))),
         CLASSICAL(listOf("classical"), R.string.amb_mood_classical, picks = listOf(
             Radio.Station("Linn Classical", "http://radio.linn.co.uk:8004/autodj"), Radio.Station("Venice Classic Radio", "https://uk2.streamingpulse.com/ssl/vcr1"),
-            Radio.Station("YourClassical Relax", "https://relax.stream.publicradio.org/relax.mp3"))),
+            Radio.Station("YourClassical Relax", "https://relax.stream.publicradio.org/relax.mp3"),
+            rf("France Musique Classique Plus", "francemusiqueclassiqueplus"), rf("France Musique Baroque", "francemusiquebaroque", 408),
+            rf("France Musique Easy Classique", "francemusiqueeasyclassique"))),
         LOFI(listOf("lofi", "lo-fi"), R.string.amb_mood_lofi, picks = listOf(
             soma("Fluid", "fluid"), Radio.Station("NIA Radio Lo-Fi", "https://radio.nia.nc/radio/8020/lofi-hq-stream.aac"),
             Radio.Station("Chillofi", "http://streams.dez.ovh:8000/radio.mp3"), Radio.Station("LoFi Radio", "http://live.lofiradio.ru:8000/lofi_mp3_320"),
@@ -81,19 +85,19 @@ object Ambiance {
         AMBIENT(listOf("ambient"), R.string.amb_mood_ambient, picks = listOf(
             soma("Drone Zone", "dronezone"), Radio.Station("Ambient Sleeping Pill", "https://radio.stereoscenic.com/asp-h"),
             soma("Deep Space One", "deepspaceone"), soma("Synphaera", "synphaera"), Radio.Station("Ambient Modern", "https://radio.stereoscenic.com/mod-h"))),
-        // Une seule radio de piano passe tous les critères (les autres : pubs, 96 kb/s ou pas de titre).
         PIANO(listOf("piano"), R.string.amb_mood_piano, picks = listOf(
-            Radio.Station("YourClassical Peaceful Piano", "https://peacefulpiano.stream.publicradio.org/peacefulpiano.mp3"))),
+            Radio.Station("YourClassical Peaceful Piano", "https://peacefulpiano.stream.publicradio.org/peacefulpiano.mp3"),
+            rf("France Musique Piano Zen", "francemusiquepianozen", 410))),
         // Rap des années 90 d'abord (choix de Guillaume).
         HIPHOP(listOf("hiphop", "hip-hop", "rap"), R.string.amb_mood_hiphop, picks = listOf(
             Radio.Station("90s90s HipHop & Rap", "http://streams.90s90s.de/hiphop/mp3-192/streams.90s90s.de/"),
             Radio.Station("West Coast – G-Funk & Hip-Hop", "https://r.bgp.rodeo/listen/west_coast/radio.mp3"),
             Radio.Station("215god's Classic Mixtape", "https://mptserver.online/listen/215godcmh/radio.mp3"),
-            soma("Fluid", "fluid"))),
+            rf("FIP Hip-Hop", "fiphiphop", 95), soma("Fluid", "fluid"))),
         REGGAE(listOf("reggae", "dub"), R.string.amb_mood_reggae, picks = listOf(
             Radio.Station("La Grosse Radio Reggae", "https://hd.lagrosseradio.info/lagrosseradio-reggae-192.mp3"),
             soma("Heavyweight Reggae", "reggae"), Radio.Station("Alpha Boys School Radio", "https://alphaboys-live.streamguys1.com/alphaboys.mp3"),
-            Radio.Station("Rastapuls", "http://radio.rastapuls.com:8000/rastapuls"))),
+            Radio.Station("Rastapuls", "http://radio.rastapuls.com:8000/rastapuls"), rf("FIP Reggae", "fipreggae", 71))),
         // Électronique franche (techno, drum and bass, IDM, psytrance), pas de funk ni d'ambient planant (Guillaume) ;
         // écoutées 18 min chacune sans pub ni voix.
         ELECTRO(listOf("electronic", "electro"), R.string.amb_mood_electro, picks = listOf(
@@ -101,7 +105,7 @@ object Ambiance {
             Radio.Station("DnBRadio", "https://azura.drmnbss.org/listen/dnbradio/radio.mp3"),
             soma("cliqhop idm", "cliqhop"),
             Radio.Station("Radio Caprice Dark Techno", "http://79.111.14.76:9139/"),
-            Radio.Station("PsyStream", "http://radio.psymusic.co.uk:8040/radio1_192k.mp3"))),
+            Radio.Station("PsyStream", "http://radio.psymusic.co.uk:8040/radio1_192k.mp3"), rf("FIP Electro", "fipelectro", 74))),
         /** La radio choisie par l'utilisateur (« Mes radios »). */
         MY_RADIO(emptyList(), R.string.amb_mood_myradio),
         /** Les morceaux du téléphone (« Ma musique »). */

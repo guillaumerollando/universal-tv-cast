@@ -176,9 +176,10 @@ object Ambiance {
     fun suggestedName(): String = app.getString(theme.value.label) + " · " +
         (if (mood.value == Mood.MY_RADIO) myRadio.value?.name ?: app.getString(mood.value.label) else app.getString(mood.value.label))
 
-    fun savePreset(name: String) {
+    /** Garde l'ambiance réglée sous [name] ; [color] : sa couleur (celle de l'idée d'où elle vient), sinon celle de l'Ambiance. */
+    fun savePreset(name: String, color: Long? = null) {
         val p = Preset(name.trim().ifEmpty { suggestedName() }.take(40), theme.value, mood.value, myRadio.value.takeIf { mood.value == Mood.MY_RADIO },
-            clock.value, seconds.value, viz = vizSet.value.takeIf { theme.value == Theme.VISUALIZER })
+            clock.value, seconds.value, viz = vizSet.value.takeIf { theme.value == Theme.VISUALIZER }, color = color)
         _presets.value = (_presets.value.filter { it.name != p.name } + p).take(12)
         writePresets()
     }

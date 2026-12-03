@@ -371,23 +371,23 @@ private fun AmbNote(text: String) =
  * Une idée d'ambiance toute faite : des images, un style de musique, pour le visualiseur ceux qui vont avec, et la
  * durée de chaque photo ou visualiseur ([seconds]) : longue pour les ambiances calmes, courte pour les rythmées.
  */
-private class Idea(val theme: Ambiance.Theme, val mood: Ambiance.Mood, val seconds: Int, val viz: List<Visualizer.Style>? = null) {
+private class Idea(val theme: Ambiance.Theme, val mood: Ambiance.Mood, val seconds: Int, val color: Long, val viz: List<Visualizer.Style>? = null) {
     fun matches(t: Ambiance.Theme, m: Ambiance.Mood, v: List<Visualizer.Style>) = t == theme && m == mood && (viz == null || v == viz)
     fun apply() { Ambiance.setTheme(theme); Ambiance.setMood(mood); viz?.let { Ambiance.setVizSet(it) }; Ambiance.setSeconds(seconds) }
 }
 
 // Par ordre d'intérêt probable, en alternant visualiseur et photos (choix de Guillaume, 2026-12-03).
 private val IDEAS = listOf(
-    Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.LOFI, 90, listOf(Visualizer.Style.JAPAN_SEA, Visualizer.Style.CUTOUTS, Visualizer.Style.LAVA, Visualizer.Style.JELLYFISH)),
-    Idea(Ambiance.Theme.MOUNTAINS, Ambiance.Mood.CLASSICAL, 180),
-    Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.HIPHOP, 60, listOf(Visualizer.Style.BARS, Visualizer.Style.CIRCLE, Visualizer.Style.GROOVY, Visualizer.Style.SYNTHWAVE, Visualizer.Style.MEMPHIS)),
-    Idea(Ambiance.Theme.CITIES, Ambiance.Mood.JAZZ, 120),
+    Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.LOFI, 90, 0xFF8E5BD6, listOf(Visualizer.Style.JAPAN_SEA, Visualizer.Style.CUTOUTS, Visualizer.Style.LAVA, Visualizer.Style.JELLYFISH)),
+    Idea(Ambiance.Theme.MOUNTAINS, Ambiance.Mood.CLASSICAL, 180, 0xFFB8862F),
+    Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.HIPHOP, 60, 0xFFE0603A, listOf(Visualizer.Style.BARS, Visualizer.Style.CIRCLE, Visualizer.Style.GROOVY, Visualizer.Style.SYNTHWAVE, Visualizer.Style.MEMPHIS)),
+    Idea(Ambiance.Theme.CITIES, Ambiance.Mood.JAZZ, 120, 0xFF2E5FB8),
     // Psyché et hypnotique (choix de Guillaume).
-    Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.ELECTRO, 60, listOf(Visualizer.Style.WAVE, Visualizer.Style.TUNNEL, Visualizer.Style.MANDALA, Visualizer.Style.LIGHT_HEART)),
-    Idea(Ambiance.Theme.LANDSCAPES, Ambiance.Mood.REGGAE, 90),
-    Idea(Ambiance.Theme.LAKES, Ambiance.Mood.PIANO, 180),
-    Idea(Ambiance.Theme.FORESTS, Ambiance.Mood.AMBIENT, 180),
-    Idea(Ambiance.Theme.SPACE, Ambiance.Mood.LOUNGE, 120),
+    Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.ELECTRO, 60, 0xFFD6338F, listOf(Visualizer.Style.WAVE, Visualizer.Style.TUNNEL, Visualizer.Style.MANDALA, Visualizer.Style.LIGHT_HEART)),
+    Idea(Ambiance.Theme.LANDSCAPES, Ambiance.Mood.REGGAE, 90, 0xFF2E9E57),
+    Idea(Ambiance.Theme.LAKES, Ambiance.Mood.PIANO, 180, 0xFF4F6E8F),
+    Idea(Ambiance.Theme.FORESTS, Ambiance.Mood.AMBIENT, 180, 0xFF2F8C7A),
+    Idea(Ambiance.Theme.SPACE, Ambiance.Mood.LOUNGE, 120, 0xFFC25A7C),
 )
 
 /** L'icône d'un thème d'images (cartes d'ambiance). */
@@ -427,8 +427,8 @@ private fun AmbTile(icon: androidx.compose.ui.graphics.vector.ImageVector, title
 private fun IdeaCard(idea: Idea, selected: Boolean, onClick: () -> Unit) =
     // Visualiseur : c'est la musique qui distingue les idées (« Électro », sous-titre « Visualiseur »).
     if (idea.theme == Ambiance.Theme.VISUALIZER)
-        AmbTile(themeIcon(idea.theme), stringResource(idea.mood.label), stringResource(idea.theme.label), selected = selected, onClick = onClick)
-    else AmbTile(themeIcon(idea.theme), stringResource(idea.theme.label), stringResource(idea.mood.label), selected = selected, onClick = onClick)
+        AmbTile(themeIcon(idea.theme), stringResource(idea.mood.label), stringResource(idea.theme.label), color = Color(idea.color), selected = selected, onClick = onClick)
+    else AmbTile(themeIcon(idea.theme), stringResource(idea.theme.label), stringResource(idea.mood.label), color = Color(idea.color), selected = selected, onClick = onClick)
 
 /** Une ambiance gardée : toucher la lance ; appui long propose de la retirer. */
 @Composable
@@ -736,7 +736,11 @@ private fun SavePresetDialog(onDismiss: () -> Unit) {
                     label = { Text(stringResource(R.string.amb_preset_name)) })
             }
         },
-        confirmButton = { androidx.compose.material3.TextButton(onClick = { Ambiance.savePreset(name); onDismiss() }) { Text(stringResource(R.string.action_save)) } },
+        // Gardée depuis une idée : elle en garde la couleur (sur l'accueil aussi).
+        confirmButton = { androidx.compose.material3.TextButton(onClick = {
+            val c = IDEAS.firstOrNull { it.matches(Ambiance.theme.value, Ambiance.mood.value, Ambiance.vizSet.value) }?.color
+            Ambiance.savePreset(name, c); onDismiss()
+        }) { Text(stringResource(R.string.action_save)) } },
         dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }

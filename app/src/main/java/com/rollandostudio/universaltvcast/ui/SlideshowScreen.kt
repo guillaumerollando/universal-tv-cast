@@ -111,7 +111,6 @@ fun SlideshowScreen(state: CastState) {
             style = MaterialTheme.typography.labelLarge, color = if (sl.auto) c.primary else c.onSurfaceVariant,
             modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
-        TvVolume(state)
         if (sl.uris.size > 1) {
             LazyRow(state = strip, contentPadding = PaddingValues(horizontal = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 itemsIndexed(sl.uris) { i, u ->

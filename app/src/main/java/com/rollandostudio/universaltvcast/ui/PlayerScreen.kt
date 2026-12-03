@@ -289,7 +289,6 @@ fun PlayerScreen(state: CastState, onChooseTv: () -> Unit) {
         SkipSegmentButton(state, Modifier.align(Alignment.End))
         Progress(state)
         Controls(state)
-        TvVolume(state)
         // Un seul écran pour les deux : sur la télé, ou sur ce téléphone (finir l'épisode dans son lit), au même endroit.
         if (tvAvailable || (state.active && !state.onPhone)) OutlinedButton(
             onClick = {

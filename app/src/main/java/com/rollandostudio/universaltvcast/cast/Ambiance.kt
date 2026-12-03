@@ -79,7 +79,8 @@ object Ambiance {
             rf("France Musique Classique Plus", "francemusiqueclassiqueplus"), rf("France Musique Baroque", "francemusiquebaroque", 408),
             rf("France Musique Easy Classique", "francemusiqueeasyclassique"))),
         LOFI(listOf("lofi", "lo-fi"), R.string.amb_mood_lofi, picks = listOf(
-            soma("Fluid", "fluid"), Radio.Station("NIA Radio Lo-Fi", "https://radio.nia.nc/radio/8020/lofi-hq-stream.aac"),
+            // SomaFM Fluid retirée : trop ambient pour du lo-fi (Guillaume). Elle reste en hip-hop.
+            Radio.Station("NIA Radio Lo-Fi", "https://radio.nia.nc/radio/8020/lofi-hq-stream.aac"),
             Radio.Station("Chillofi", "http://streams.dez.ovh:8000/radio.mp3"), Radio.Station("LoFi Radio", "http://live.lofiradio.ru:8000/lofi_mp3_320"),
             Radio.Station("Nightride FM Chillsynth", "https://stream.nightride.fm/chillsynth.mp3"))),
         AMBIENT(listOf("ambient"), R.string.amb_mood_ambient, picks = listOf(

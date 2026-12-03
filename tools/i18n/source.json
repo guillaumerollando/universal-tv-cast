@@ -836,6 +836,20 @@
    "en": "See all",
    "fr": "Tout voir"
   },
+  "home_lib_recent": "Recently added",
+  "home_lib_other": "Other videos",
+  "home_lib_scanning": "Building your video library…",
+  "lib_show_on_home": "Show on the home screen",
+  "lib_remove_home": "Remove from the home screen",
+  "lib_on_home": "Its films and series will appear on the home screen.",
+  "lib_off_home": "Removed from the home screen.",
+  "sources_videos": "My videos",
+  "sources_videos_sub": "Network folders that fill the home screen with their films and series.",
+  "sources_videos_empty": "Open a folder of your computer or NAS and tap the house to add it here.",
+  "sources_videos_add": "Add a folder",
+  "sources_videos_refresh": "Refresh",
+  "sources_videos_remove": "Remove",
+  "sources_videos_count": "%1$d videos",
   "home_sites": {
    "en": "My sites",
    "fr": "Mes sites"

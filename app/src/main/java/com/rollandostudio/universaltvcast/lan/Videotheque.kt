@@ -1,0 +1,309 @@
+package com.rollandostudio.universaltvcast.lan
+
+import android.content.Context
+import android.util.Log
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+
+/**
+ * La vidéothèque de l'accueil : les dossiers du réseau choisis (« Afficher sur l'accueil », ou tout un NAS) sont
+ * inventoriés en arrière-plan, et leurs films et séries remontent sur l'accueil en rangées d'affiches, comme Netflix.
+ *
+ * L'inventaire est gardé sur le téléphone (l'accueil s'affiche tout de suite, même avec des milliers de films, même
+ * NAS éteint) ; on ne cherche l'affiche que des vidéos nouvelles. Ne sont gardées que les vraies vidéos (pas les
+ * extraits, bandes-annonces, fichiers minuscules), et pas les dossiers techniques des NAS (corbeille, @eaDir…).
+ */
+object Videotheque {
+    private const val TAG = "TvCastVideotheque"
+
+    /** Un dossier qui alimente l'accueil ([on] : interrupteur dans Sources, sans l'oublier). */
+    data class Root(val kind: LanDevice.Kind, val host: String, val port: Int, val deviceName: String, val ref: String,
+                    val title: String, val share: String? = null, val location: String? = null, val on: Boolean = true) {
+        val key: String get() = "${kind.name}:$host:$port:$ref"
+        fun device() = LanDevice(kind, deviceName, host, port, location = location, share = share)
+    }
+
+    /** Une vidéo inventoriée. [series] : nom de la série (épisode) ; [known] : reconnue par l'annuaire (affiche…). */
+    data class Item(
+        val url: String, val ref: String, val name: String, val root: String, val mime: String?, val date: Long?,
+        val series: String?, val seriesRef: String?, val seriesTitle: String?,
+        val title: String, val year: Int?, val poster: String?, val backdrop: String?, val logo: String?,
+        val genres: List<String>, val rating: Double?, val known: Boolean,
+    )
+
+    private lateinit var app: Context
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val prefs get() = app.getSharedPreferences("videotheque", Context.MODE_PRIVATE)
+    private val file get() = File(app.filesDir, "videotheque.json")
+
+    private val _roots = MutableStateFlow<List<Root>>(emptyList())
+    val roots: StateFlow<List<Root>> = _roots
+    private val _items = MutableStateFlow<List<Item>>(emptyList())
+    val items: StateFlow<List<Item>> = _items
+    private val _scanning = MutableStateFlow(false)
+    val scanning: StateFlow<Boolean> = _scanning
+
+    fun init(ctx: Context) {
+        app = ctx.applicationContext
+        _roots.value = readRoots()
+        scope.launch { _items.value = readItems() }
+    }
+
+    // ------------------------------------------------------------------ dossiers choisis
+
+    fun isRoot(d: LanDevice, ref: String?) = _roots.value.any { it.key == "${d.kind.name}:${d.host}:${d.port}:${ref.orEmpty()}" }
+
+    /** Ajoute ce dossier à l'accueil (ou le retire), puis met l'inventaire à jour. */
+    @Synchronized
+    fun toggle(d: LanDevice, ref: String?, title: String) {
+        val r = Root(d.kind, d.host, d.port, d.name, ref.orEmpty(), title, d.share, d.location)
+        val cur = _roots.value
+        saveRoots(if (cur.any { it.key == r.key }) cur.filter { it.key != r.key } else cur + r)
+        refresh(force = true)
+    }
+
+    /** Interrupteur de Sources : un dossier éteint ne nourrit plus l'accueil, mais reste dans la liste. */
+    @Synchronized
+    fun setOn(key: String, on: Boolean) {
+        saveRoots(_roots.value.map { if (it.key == key) it.copy(on = on) else it })
+        if (on) refresh(force = true)
+    }
+
+    @Synchronized
+    fun remove(key: String) {
+        saveRoots(_roots.value.filter { it.key != key })
+        _items.value = _items.value.filter { it.root != key }; writeItems(_items.value)
+    }
+
+    /** Ce que montre l'accueil : les vidéos des dossiers allumés. */
+    fun visible(all: List<Item>, roots: List<Root>): List<Item> {
+        val on = roots.filter { it.on }.map { it.key }.toSet()
+        return all.filter { it.root in on }
+    }
+
+    private fun readRoots(): List<Root> = runCatching {
+        val a = JSONArray(prefs.getString("roots", "[]"))
+        (0 until a.length()).map { i -> a.getJSONObject(i).let { o ->
+            Root(LanDevice.Kind.valueOf(o.getString("kind")), o.getString("host"), o.optInt("port", -1), o.getString("device"),
+                o.optString("ref"), o.getString("title"), o.optString("share").ifEmpty { null }, o.optString("location").ifEmpty { null },
+                o.optBoolean("on", true))
+        } }
+    }.getOrDefault(emptyList())
+
+    private fun saveRoots(next: List<Root>) {
+        _roots.value = next
+        val a = JSONArray()
+        next.forEach { r ->
+            a.put(JSONObject().put("kind", r.kind.name).put("host", r.host).put("port", r.port).put("device", r.deviceName)
+                .put("ref", r.ref).put("title", r.title).put("share", r.share.orEmpty()).put("location", r.location.orEmpty()).put("on", r.on))
+        }
+        prefs.edit().putString("roots", a.toString()).apply()
+    }
+
+    // ------------------------------------------------------------------ inventaire
+
+    /** Met l'inventaire à jour : au plus toutes les 6 heures, sauf [force] (dossier ajouté, « Actualiser »). */
+    fun refresh(force: Boolean = false) {
+        if (!::app.isInitialized || _scanning.value) return
+        if (!force && System.currentTimeMillis() - prefs.getLong("scannedAt", 0L) < 6 * 3_600_000L) return
+        val roots = _roots.value.filter { it.on }
+        if (roots.isEmpty()) return
+        _scanning.value = true
+        scope.launch {
+            try {
+                val old = _items.value.associateBy { it.url }
+                val next = ArrayList(_items.value.filter { i -> roots.none { it.key == i.root } && _roots.value.any { it.key == i.root } })
+                for (root in roots) {
+                    val found = runCatching { walk(root) }.onFailure { Log.i(TAG, "dossier ${root.title} illisible : ${it.message}") }.getOrNull()
+                    // Appareil éteint ou hors de la maison : on garde ce qu'on savait de lui.
+                    if (found == null) { next += _items.value.filter { it.root == root.key }; continue }
+                    next += found.map { f -> old[f.url]?.copy(date = f.date) ?: f }
+                }
+                _items.value = next.toList()
+                // Affiches et genres des vidéos nouvelles, par paquets (l'accueil se remplit au fur et à mesure).
+                enrich()
+                prefs.edit().putLong("scannedAt", System.currentTimeMillis()).apply()
+            } catch (e: Exception) {
+                Log.w(TAG, "inventaire", e)
+            } finally {
+                writeItems(_items.value)
+                _scanning.value = false
+            }
+        }
+    }
+
+    private val SKIP_DIR = Regex("^(\\.|@|#|\\$)|recycle|corbeille|snapshot|lost\\+found|system volume information|\\bthumbs?\\b|\\bextras?\\b|featurettes?|behind the scenes|bonus", RegexOption.IGNORE_CASE)
+    private val NOT_FILM = Regex("\\bsample\\b|trailer|bande[ ._-]?annonce|teaser|featurette|making[ ._-]?of", RegexOption.IGNORE_CASE)
+    private val SEASON_DIR = Regex("^(season|saison|staffel|temporada|stagione|seizoen|s)\\s*\\d{1,2}\\b|^specials?$", RegexOption.IGNORE_CASE)
+
+    /** Les vidéos d'un dossier et de ses sous-dossiers (sans leurs affiches : [enrich] s'en charge). */
+    private fun walk(root: Root): List<Item> {
+        var d = root.device()
+        if (d.kind == LanDevice.Kind.MEDIA_SERVER) {
+            d = d.location?.let { runCatching { MediaServers.describe(it) }.getOrNull() }
+                ?: MediaServers.probe(d.host, d.port.takeIf { it > 0 }) ?: error("serveur introuvable")
+        }
+        val out = ArrayList<Item>()
+        // (dossier, chaîne de ses parents : nom et référence), en largeur, jusqu'à 12 niveaux et 30 000 vidéos.
+        val queue = ArrayDeque<Pair<String, List<Pair<String, String>>>>()
+        queue += root.ref to listOf(root.title to root.ref)
+        var listed = 0
+        while (queue.isNotEmpty() && out.size < 30_000 && listed < 20_000) {
+            val (ref, parents) = queue.removeFirst()
+            val entries = runCatching {
+                if (d.kind == LanDevice.Kind.MEDIA_SERVER) MediaServers.browse(d, ref.ifEmpty { "0" })
+                else if (ref.isEmpty()) Smb.shares(d) else Smb.list(d, ref)
+            }.getOrElse { if (listed == 0) throw it else emptyList() }
+            listed++
+            for (e in entries) {
+                if (e.folder) {
+                    if (parents.size < 12 && !SKIP_DIR.containsMatchIn(e.name)) queue += e.ref to (parents + (e.name to e.ref))
+                    continue
+                }
+                if (e.kind != LanEntry.Kind.VIDEO || NOT_FILM.containsMatchIn(e.name)) continue
+                // Assez gros (100 Mo) ou assez long (15 min) pour être un film ou un épisode, quand on le sait.
+                if (e.size != null && e.size in 1 until 100L * 1024 * 1024) continue
+                if (e.duration != null && e.duration in 1.0..900.0) continue
+                val p = Catalog.parse(e.name)
+                // Un épisode : sa série est le dossier qui le contient (ou celui au-dessus d'un dossier « Saison 2 »).
+                val seriesDir = if (p.isEpisode) {
+                    val parent = parents.last()
+                    if (SEASON_DIR.containsMatchIn(parent.first) && parents.size >= 2) parents[parents.size - 2] else parent
+                } else null
+                val url = if (d.kind == LanDevice.Kind.SHARE) Smb.contentUri(d, e.ref).toString() else e.ref
+                out += Item(url, e.ref, e.name, root.key, e.mime, e.date,
+                    series = if (p.isEpisode) p.title.lowercase() else null, seriesRef = seriesDir?.second,
+                    seriesTitle = seriesDir?.first ?: if (p.isEpisode) p.title else null,
+                    title = p.title, year = p.year, poster = null, backdrop = null, logo = null, genres = emptyList(), rating = null,
+                    known = false)
+            }
+        }
+        Log.i(TAG, "${root.title} : ${out.size} vidéos ($listed dossiers)")
+        return out
+    }
+
+    /** Ce qu'on a demandé à l'annuaire, par vidéo (même sans réponse) : on ne redemande pas à chaque inventaire. */
+    private val asked = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+    private suspend fun enrich() {
+        val all = _items.value
+        // Films : chacun son affiche ; séries : une fois par série (le nom de son dossier, sinon celui des fichiers).
+        val todo = all.filter { it.series == null && !it.known && it.url !in asked }
+        val shows = all.filter { it.series != null && !it.known && it.url !in asked }.groupBy { it.series!! }
+        var done = 0
+        val patch = HashMap<String, Item>()
+        fun publish() {
+            if (patch.isEmpty()) return
+            _items.value = _items.value.map { patch[it.url] ?: it }
+            patch.clear()
+        }
+        for (i in todo) {
+            asked += i.url
+            val info = runCatching { Catalog.info(i.name, asSeries = false) }.getOrNull() ?: continue
+            patch[i.url] = i.copy(title = info.title, year = info.year, poster = info.poster, backdrop = info.backdrop, logo = info.logo,
+                genres = info.genres, rating = info.rating, known = info.poster != null || !Catalog.online)
+            if (++done % 25 == 0) { publish(); writeItems(_items.value) }
+        }
+        for ((_, eps) in shows) {
+            eps.forEach { asked += it.url }
+            val name = eps.first().seriesTitle ?: eps.first().title
+            val info = runCatching { Catalog.series(name) }.getOrNull()
+            for (e in eps) patch[e.url] = e.copy(seriesTitle = info?.title ?: name, poster = info?.poster, backdrop = info?.backdrop,
+                logo = info?.logo, known = info?.poster != null || !Catalog.online)
+            if (++done % 10 == 0) publish()
+        }
+        publish()
+    }
+
+    // ------------------------------------------------------------------ rangées de l'accueil (téléphone et télé)
+
+    /** Une tuile : un film (lu d'un appui) ou une série (ses épisodes ; ouvre son dossier). */
+    data class Tile(val key: String, val title: String, val poster: String?, val rating: Double?, val date: Long,
+                    val movie: Item?, val episodes: List<Item>?)
+
+    /** Sorte de rangée (son titre est donné par l'écran, dans sa langue) ; [genre] : code de l'annuaire (« Drama »). */
+    enum class RowKind { RECENT, MOVIES, SERIES, GENRE, RANDOM, OTHER }
+    data class Row(val kind: RowKind, val tiles: List<Tile>, val genre: String? = null)
+
+    /**
+     * Les rangées, comme Netflix : ajoutés récemment (sans ce qui est déjà vu), films, séries, les trois genres les
+     * plus fournis (6 titres au moins), au hasard (change chaque jour), puis les vidéos non reconnues.
+     */
+    fun homeRows(all: List<Item>, roots: List<Root>, watched: Map<String, LanStore.Watch>): List<Row> {
+        val items = visible(all, roots)
+        if (items.isEmpty()) return emptyList()
+        val coll = java.text.Collator.getInstance()
+        val movies = items.filter { it.series == null }.map { Tile(it.url, it.title, it.poster, it.rating, it.date ?: 0L, it, null) }
+        val shows = items.filter { it.series != null }.groupBy { it.root + "|" + it.series }.map { (k, eps) ->
+            val f = eps.first()
+            Tile(k, f.seriesTitle ?: f.title, f.poster, null, eps.maxOf { it.date ?: 0L }, null, eps)
+        }
+        fun known(t: Tile) = (t.movie ?: t.episodes!!.first()).known
+        fun seen(t: Tile) = t.movie?.let { watched[it.url]?.finished == true } ?: t.episodes!!.all { watched[it.url]?.finished == true }
+        val byTitle = Comparator<Tile> { a, b -> coll.compare(a.title, b.title) }
+        val k = (movies + shows).filter(::known)
+        val out = ArrayList<Row>()
+        k.filterNot(::seen).sortedByDescending { it.date }.take(30).takeIf { it.isNotEmpty() }?.let { out += Row(RowKind.RECENT, it) }
+        movies.filter(::known).sortedWith(byTitle).takeIf { it.isNotEmpty() }?.let { out += Row(RowKind.MOVIES, it) }
+        shows.filter(::known).sortedWith(byTitle).takeIf { it.isNotEmpty() }?.let { out += Row(RowKind.SERIES, it) }
+        val genres = movies.filter(::known).flatMap { it.movie!!.genres }.groupingBy { it }.eachCount()
+            .filterValues { it >= 6 }.entries.sortedByDescending { it.value }.take(3).map { it.key }
+        for (g in genres) out += Row(RowKind.GENRE, movies.filter { known(it) && g in it.movie!!.genres }.sortedByDescending { it.date }, g)
+        if (k.size >= 8) out += Row(RowKind.RANDOM, k.shuffled(java.util.Random(System.currentTimeMillis() / 86_400_000L)).take(30))
+        (movies + shows).filterNot(::known).sortedByDescending { it.date }.takeIf { it.isNotEmpty() }?.let { out += Row(RowKind.OTHER, it) }
+        return out
+    }
+
+    /** De quoi lire un film de la vidéothèque (reprise où on en était), et l'appareil qui le sert. */
+    fun play(i: Item): Pair<com.rollandostudio.universaltvcast.cast.Media, LanDevice>? {
+        val root = _roots.value.firstOrNull { it.key == i.root } ?: return null
+        val w = LanStore.watched.value[i.url]
+        return com.rollandostudio.universaltvcast.cast.Media(url = i.url, title = i.title, mime = i.mime ?: Lan.mimeOf(i.name), fileName = i.name,
+            posterUrl = i.poster, backdropUrl = i.backdrop, logoUrl = i.logo,
+            startSec = if (w != null && w.progress != null) w.pos - 5 else 0.0) to root.device()
+    }
+
+    /** Le dossier d'une série (ses saisons et épisodes), à ouvrir dans le navigateur du réseau. */
+    fun seriesFolder(t: Tile): LanStore.Folder? {
+        val first = t.episodes?.firstOrNull() ?: return null
+        val root = _roots.value.firstOrNull { it.key == first.root } ?: return null
+        val ref = first.seriesRef ?: return null
+        return LanStore.Folder(root.kind, root.host, root.port, root.deviceName, ref, t.title, root.share, root.location)
+    }
+
+    // ------------------------------------------------------------------ fichier
+
+    private fun readItems(): List<Item> = runCatching {
+        if (!file.exists()) return emptyList()
+        val a = JSONArray(file.readText())
+        (0 until a.length()).map { k -> a.getJSONObject(k).let { o ->
+            fun s(n: String) = o.optString(n).ifEmpty { null }
+            Item(o.getString("u"), o.getString("r"), o.getString("n"), o.getString("root"), s("m"), o.optLong("d").takeIf { it > 0 },
+                s("s"), s("sr"), s("st"), o.getString("t"), o.optInt("y").takeIf { it > 0 }, s("p"), s("b"), s("l"),
+                o.optJSONArray("g")?.let { g -> (0 until g.length()).map { g.getString(it) } } ?: emptyList(),
+                o.optDouble("ra").takeIf { !it.isNaN() }, o.optBoolean("k"))
+        } }.also { list -> list.filter { it.known || it.poster != null }.forEach { asked += it.url } }
+    }.getOrDefault(emptyList())
+
+    @Synchronized
+    private fun writeItems(list: List<Item>) {
+        if (!::app.isInitialized) return
+        val a = JSONArray()
+        list.forEach { i ->
+            val o = JSONObject().put("u", i.url).put("r", i.ref).put("n", i.name).put("root", i.root).put("t", i.title).put("k", i.known)
+            i.mime?.let { o.put("m", it) }; i.date?.let { o.put("d", it) }; i.series?.let { o.put("s", it) }
+            i.seriesRef?.let { o.put("sr", it) }; i.seriesTitle?.let { o.put("st", it) }; i.year?.let { o.put("y", it) }
+            i.poster?.let { o.put("p", it) }; i.backdrop?.let { o.put("b", it) }; i.logo?.let { o.put("l", it) }
+            if (i.genres.isNotEmpty()) o.put("g", JSONArray(i.genres)); i.rating?.let { o.put("ra", it) }
+            a.put(o)
+        }
+        runCatching { val tmp = File(file.path + ".tmp"); tmp.writeText(a.toString()); tmp.renameTo(file) }
+    }
+}

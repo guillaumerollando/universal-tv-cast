@@ -219,6 +219,8 @@ fun HomeScreen(
                     }
                 }
             }
+            // La vidéothèque du réseau (dossiers « sur l'accueil ») : films et séries en rangées d'affiches, comme Netflix.
+            item(key = "videotheque") { VideothequeRows() }
             if (channels.isNotEmpty()) item {
                 Column {
                     SectionHeader(stringResource(R.string.home_channels), null) {}
@@ -581,7 +583,7 @@ private const val ROW_MAX = 8
 
 /** Dernière tuile d'une rangée : « Tout voir », au format de ses voisines. */
 @Composable
-private fun SeeAllTile(label: String, modifier: Modifier, corner: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
+internal fun SeeAllTile(label: String, modifier: Modifier, corner: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
     Surface(onClick = onClick, shape = RoundedCornerShape(corner), color = c.surfaceContainerHigh, modifier = modifier) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {

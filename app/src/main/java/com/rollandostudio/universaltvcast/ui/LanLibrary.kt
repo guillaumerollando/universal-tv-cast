@@ -336,7 +336,7 @@ private fun WatchOverlay(w: LanStore.Watch?, modifier: Modifier = Modifier, chec
 
 /** Nom du genre dans la langue de l'appli (l'annuaire le donne en anglais). */
 @Composable
-private fun genreLabel(code: String): String {
+internal fun genreLabel(code: String): String {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val id = remember(code) {
         ctx.resources.getIdentifier("genre_" + code.replace("-", "").replace(" ", "").lowercase(), "string", ctx.packageName)

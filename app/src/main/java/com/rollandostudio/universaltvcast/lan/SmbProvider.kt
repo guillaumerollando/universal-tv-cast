@@ -30,6 +30,7 @@ class SmbProvider : ContentProvider() {
         com.rollandostudio.universaltvcast.data.ReviewPrompt.init(context!!)
         com.rollandostudio.universaltvcast.data.Look.init(context!!)
         com.rollandostudio.universaltvcast.cast.Ambiance.init(context!!)
+        Videotheque.init(context!!)
         return true
     }
 

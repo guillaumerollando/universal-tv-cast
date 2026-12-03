@@ -46,6 +46,8 @@ import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
@@ -197,6 +199,7 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
     // Ouvert depuis un dossier favori de l'accueil : directement dedans (« retour » mène à la liste des appareils).
     LaunchedEffect(start) { start?.let { go(Place(it.device(), it.ref.ifEmpty { null }, it.title)) } }
     val favs by LanStore.folders.collectAsState()
+    val libRoots by com.rollandostudio.universaltvcast.lan.Videotheque.roots.collectAsState()
     var sort by remember { mutableStateOf(LanStore.sort) }
     var sortDesc by remember { mutableStateOf(LanStore.sortDesc) }
     var hideWatched by remember { mutableStateOf(LanStore.hideWatched) }
@@ -313,6 +316,18 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
                 }
                 styleKey?.let { k -> LanStore.folders.value.firstOrNull { it.key == k } }?.let { f ->
                     FolderStyleDialog(f, justAdded = true) { styleKey = null }
+                }
+                // Maison : ce dossier (ou tout l'appareil) remplit l'accueil de ses films et séries (vidéothèque).
+                path.lastOrNull()?.let { p ->
+                    val homeOn = libRoots.any { it.key == "${p.device.kind.name}:${p.device.host}:${p.device.port}:${p.ref.orEmpty()}" }
+                    IconButton(onClick = {
+                        com.rollandostudio.universaltvcast.lan.Videotheque.toggle(p.device, p.ref, p.title)
+                        android.widget.Toast.makeText(ctx, if (homeOn) R.string.lib_off_home else R.string.lib_on_home, android.widget.Toast.LENGTH_SHORT).show()
+                    }) {
+                        Icon(if (homeOn) Icons.Rounded.Home else Icons.Outlined.Home,
+                            stringResource(if (homeOn) R.string.lib_remove_home else R.string.lib_show_on_home),
+                            tint = if (homeOn) c.primary else c.onSurface)
+                    }
                 }
                 // L'appareil entier (racine) peut aussi être mis en favori.
                 path.lastOrNull()?.let { p ->

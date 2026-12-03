@@ -34,6 +34,8 @@ import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Movie
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material3.CircularProgressIndicator
@@ -449,6 +451,46 @@ internal fun SourcesSheet(onDismiss: () -> Unit) {
             item { SourceRow(Icons.Rounded.Movie, stringResource(R.string.free_title), stringResource(R.string.free_sub), free) { Xtream.setFree(it); added(it) } }
             item { SourceRow(Icons.Rounded.PlayCircle, "PeerTube", stringResource(R.string.sources_peertube), OpenSources.Source.PEERTUBE in open) { OpenSources.set(OpenSources.Source.PEERTUBE, it); added(it) } }
             item { SourceRow(Icons.Rounded.AccountBalance, "Internet Archive", stringResource(R.string.sources_archive), OpenSources.Source.ARCHIVE in open) { OpenSources.set(OpenSources.Source.ARCHIVE, it); added(it) } }
+            // Mes vidéos : les dossiers du réseau qui remplissent l'accueil (vidéothèque), allumés ou éteints ici.
+            item {
+                val roots by com.rollandostudio.universaltvcast.lan.Videotheque.roots.collectAsState()
+                val items by com.rollandostudio.universaltvcast.lan.Videotheque.items.collectAsState()
+                val scanning by com.rollandostudio.universaltvcast.lan.Videotheque.scanning.collectAsState()
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Spacer(Modifier.height(6.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.sources_videos), style = MaterialTheme.typography.titleSmall, color = c.primary)
+                            Text(stringResource(R.string.sources_videos_sub), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+                        }
+                        if (scanning) androidx.compose.material3.CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                        else if (roots.isNotEmpty()) androidx.compose.material3.TextButton(onClick = { com.rollandostudio.universaltvcast.lan.Videotheque.refresh(force = true) }) {
+                            Text(stringResource(R.string.sources_videos_refresh))
+                        }
+                    }
+                    if (roots.isEmpty()) Text(stringResource(R.string.sources_videos_empty), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+                    roots.forEach { r ->
+                        val n = items.count { it.root == r.key }
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surfaceContainerLow)
+                            .clickable { com.rollandostudio.universaltvcast.lan.Videotheque.setOn(r.key, !r.on) }.padding(start = 14.dp, top = 10.dp, bottom = 10.dp, end = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.Lan, null, tint = c.primary, modifier = Modifier.size(26.dp))
+                            Spacer(Modifier.width(14.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(r.title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                                Text(r.deviceName + " · " + stringResource(R.string.sources_videos_count, n), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 1)
+                            }
+                            androidx.compose.material3.Switch(r.on, onCheckedChange = { com.rollandostudio.universaltvcast.lan.Videotheque.setOn(r.key, it) })
+                            androidx.compose.material3.IconButton(onClick = { com.rollandostudio.universaltvcast.lan.Videotheque.remove(r.key) }) {
+                                Icon(Icons.Rounded.Close, stringResource(R.string.sources_videos_remove), tint = c.onSurfaceVariant)
+                            }
+                        }
+                    }
+                    SourceLink(Icons.Rounded.Add, stringResource(R.string.sources_videos_add), stringResource(R.string.sources_lan_sub)) {
+                        onDismiss(); Nav.network.value = true
+                    }
+                }
+            }
             item {
                 Spacer(Modifier.height(6.dp))
                 Text(stringResource(R.string.sources_yours), style = MaterialTheme.typography.titleSmall, color = c.primary)

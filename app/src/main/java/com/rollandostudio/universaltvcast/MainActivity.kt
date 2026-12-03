@@ -61,6 +61,8 @@ class MainActivity : ComponentActivity(), SensorEventListener {
 
     override fun onResume() {
         super.onResume()
+        // Vidéothèque de l'accueil : remise à jour discrète (au plus toutes les 6 heures).
+        com.rollandostudio.universaltvcast.lan.Videotheque.refresh()
         val sm = getSystemService(SensorManager::class.java)
         sm?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { sm.registerListener(this, it, SensorManager.SENSOR_DELAY_UI) }
     }

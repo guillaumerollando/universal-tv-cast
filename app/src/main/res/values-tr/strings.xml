@@ -488,6 +488,8 @@
     <string name="amb_theme_forests">Ormanlar</string>
     <string name="amb_theme_cities">Şehirler</string>
     <string name="amb_theme_space">Uzay</string>
+    <string name="amb_theme_textures">Dokular</string>
+    <string name="amb_theme_museum">Müze</string>
     <string name="amb_mood_none">Müziksiz</string>
     <string name="amb_mood_lounge">Chill</string>
     <string name="amb_mood_jazz">Caz</string>

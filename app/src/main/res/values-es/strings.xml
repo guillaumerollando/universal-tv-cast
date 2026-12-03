@@ -87,6 +87,8 @@
     <string name="amb_theme_forests">Bosques</string>
     <string name="amb_theme_cities">Ciudades</string>
     <string name="amb_theme_space">Espacio</string>
+    <string name="amb_theme_textures">Texturas</string>
+    <string name="amb_theme_museum">Museo</string>
     <string name="amb_mood_none">Sin música</string>
     <string name="amb_mood_lounge">Chill</string>
     <string name="amb_mood_jazz">Jazz</string>

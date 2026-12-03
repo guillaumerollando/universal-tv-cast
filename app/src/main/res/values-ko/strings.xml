@@ -488,6 +488,8 @@
     <string name="amb_theme_forests">숲</string>
     <string name="amb_theme_cities">도시</string>
     <string name="amb_theme_space">우주</string>
+    <string name="amb_theme_textures">질감</string>
+    <string name="amb_theme_museum">미술관</string>
     <string name="amb_mood_none">음악 없음</string>
     <string name="amb_mood_lounge">차분한</string>
     <string name="amb_mood_jazz">재즈</string>

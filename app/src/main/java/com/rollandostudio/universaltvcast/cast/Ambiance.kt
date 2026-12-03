@@ -47,6 +47,13 @@ object Ambiance {
         FORESTS("Featured pictures of forests", R.string.amb_theme_forests),
         CITIES("Featured pictures of cityscapes", R.string.amb_theme_cities),
         SPACE("Featured pictures of astronomy", R.string.amb_theme_space),
+        /**
+         * Gros plans de matières (marbre, granit, béton, brique, rouille, mousse…), photographiées par ambientCG (CC0) pour
+         * la 3D : seules les photos « Color » sont prises (pas les cartes de relief ou de rugosité). Recadrées pour remplir l'écran.
+         */
+        TEXTURES("Marble textures by ambientCG|Granite textures by ambientCG|Onyx textures by ambientCG|Travertine textures by ambientCG|Terrazzo textures by ambientCG|Concrete textures by ambientCG|Brick textures by ambientCG|Painted bricks textures by ambientCG|Painted plaster textures by ambientCG|Plaster textures by ambientCG|Rock textures by ambientCG|Moss textures by ambientCG|Bark textures by ambientCG|Wood textures by ambientCG|Planks textures by ambientCG|Leather textures by ambientCG|Fabric textures by ambientCG|Glazed terracotta textures by ambientCG|Lava textures by ambientCG|Ice textures by ambientCG|Paving stone textures by ambientCG|Rust textures by ambientCG|Paint textures by ambientCG|Tiles by ambientCG|Wicker textures by ambientCG|Bamboo textures by ambientCG|Roofing tiles textures by ambientCG|Thatched roof textures by ambientCG|Painted wood textures by ambientCG|Metal textures by ambientCG", R.string.amb_theme_textures),
+        /** Tableaux (images remarquables de Commons, rangées par pays) : en entier, accrochés sur un mur de galerie. */
+        MUSEUM("Featured pictures of paintings", R.string.amb_theme_museum),
         /** Pas de photos : un visualiseur de la musique, dessiné en direct (voir [Visualizer]). */
         VISUALIZER(null, R.string.amb_theme_visualizer),
     }
@@ -742,18 +749,43 @@ object Ambiance {
                 return runCatching { BitmapFactory.decodeFile(path)?.let { Image(it, null) } }.getOrNull()
             }
             repeat(6) {
-                if (queue.isEmpty()) queue.addAll(titles(theme.category!!).shuffled())
+                if (queue.isEmpty()) queue.addAll(themeTitles(theme).shuffled())
                 if (queue.isEmpty()) return null
-                commons(queue.removeFirst())?.let { return it }
+                commons(queue.removeFirst(), theme)?.let { return it }
             }
             return null
         }
     }
 
+    /**
+     * Les fichiers d'un thème : ceux de ses catégories (séparées par « | ») ; pour le musée, ceux des sous-catégories
+     * (les tableaux remarquables sont rangés par pays). Une semaine en cache, comme le reste.
+     */
+    private fun themeTitles(theme: Theme): List<String> {
+        val cats = theme.category!!.split('|')
+        // Textures : autant de chaque matière (sinon le bois, très fourni, prendrait toute la place).
+        if (theme == Theme.TEXTURES) return cats.flatMap { Thread.sleep(100); titles(it, color = true).shuffled().take(8) }.distinct()
+        if (theme != Theme.MUSEUM) return cats.flatMap { titles(it) }.distinct()
+        val cache = File(app.cacheDir, "ambiance/museum.txt")
+        if (cache.exists() && System.currentTimeMillis() - cache.lastModified() < 7 * 86_400_000L) return cache.readLines().filter { it.isNotBlank() }
+        val subs = runCatching {
+            val url = "https://commons.wikimedia.org/w/api.php?action=query&list=categorymembers&cmtype=subcat&cmlimit=500&format=json&cmtitle=" +
+                java.net.URLEncoder.encode("Category:" + cats[0], "UTF-8")
+            val c = Http.open(url, mapOf("User-Agent" to UA), connectTimeout = 8000, readTimeout = 15_000)
+            val o = try { JSONObject(c.inputStream.use { String(it.readBytes()) }) } finally { c.disconnect() }
+            val a = o.getJSONObject("query").getJSONArray("categorymembers")
+            (0 until a.length()).map { a.getJSONObject(it).getString("title").removePrefix("Category:") }
+        }.getOrDefault(emptyList())
+        // Les sous-catégories une à une, sans presser le serveur de Commons.
+        val all = (listOf(cats[0]) + subs).flatMap { Thread.sleep(150); titles(it, keepCache = false) }.distinct()
+        if (all.isNotEmpty()) { cache.parentFile?.mkdirs(); cache.writeText(all.joinToString("\n")) }
+        return all
+    }
+
     /** Fichiers d'une catégorie de Commons (gardés une semaine en cache). */
-    private fun titles(category: String): List<String> {
+    private fun titles(category: String, keepCache: Boolean = true, color: Boolean = false): List<String> {
         val cache = File(app.cacheDir, "ambiance/" + category.replace(' ', '_') + ".txt")
-        if (cache.exists() && System.currentTimeMillis() - cache.lastModified() < 7 * 86_400_000L) {
+        if (keepCache && cache.exists() && System.currentTimeMillis() - cache.lastModified() < 7 * 86_400_000L) {
             return cache.readLines().filter { it.isNotBlank() }
         }
         return runCatching {
@@ -764,15 +796,20 @@ object Ambiance {
             val a = o.getJSONObject("query").getJSONArray("categorymembers")
             val list = (0 until a.length()).map { a.getJSONObject(it).getString("title") }
                 // Photos seulement (les PNG sont souvent des schémas ou des cartes), pas de panoramas ni de cartes.
-                .filter { t -> t.lowercase().let { l -> (l.endsWith(".jpg") || l.endsWith(".jpeg")) && !Regex("map|carte|diagram|panorama|pano").containsMatchIn(l) } }
-            cache.parentFile?.mkdirs(); cache.writeText(list.joinToString("\n"))
+                .filter { t -> t.lowercase().let { l ->
+                    if (color) l.endsWith(" color.png") // ambientCG : la photo de la matière
+                    else (l.endsWith(".jpg") || l.endsWith(".jpeg")) && !Regex("map|carte|diagram|panorama|pano").containsMatchIn(l)
+                } }
+            if (keepCache) { cache.parentFile?.mkdirs(); cache.writeText(list.joinToString("\n")) }
             list
         }.onFailure { Log.i(TAG, "catégorie $category : ${it.message}") }.getOrDefault(emptyList())
     }
 
     /** Une image de Commons en 1920 px de large (paysage seulement : c'est pour une télé), avec son crédit. */
-    private fun commons(title: String): Image? = runCatching {
-        val url = "https://commons.wikimedia.org/w/api.php?action=query&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1920&format=json&titles=" +
+    private fun commons(title: String, theme: Theme): Image? = runCatching {
+        // Musée : le tableau entier, dans une boîte de 1500 × 860 ; sinon 1920 px de large.
+        val size = if (theme == Theme.MUSEUM) "iiurlwidth=1500&iiurlheight=860" else "iiurlwidth=1920"
+        val url = "https://commons.wikimedia.org/w/api.php?action=query&prop=imageinfo&iiprop=url|size|extmetadata&$size&format=json&titles=" +
             java.net.URLEncoder.encode(title, "UTF-8")
         val c = Http.open(url, mapOf("User-Agent" to UA), connectTimeout = 8000, readTimeout = 15_000)
         val o = try { JSONObject(c.inputStream.use { String(it.readBytes()) }) } finally { c.disconnect() }
@@ -780,18 +817,57 @@ object Ambiance {
         val info = pages.getJSONObject(pages.keys().next()).getJSONArray("imageinfo").getJSONObject(0)
         val w = info.optInt("width"); val h = info.optInt("height")
         // Un vrai fond d'écran : large comme une télé (de 4:3 un peu large à 2,2:1, pas de panorama étiré), et grand.
-        if (w <= 0 || h <= 0 || w < h * 1.4 || w > h * 2.2 || w < 2400) return@runCatching null
+        when (theme) {
+            // Un tableau : tout format (on ne le coupe pas), assez grand pour une télé.
+            Theme.MUSEUM -> if (w <= 0 || h <= 0 || maxOf(w, h) < 1400 || w > h * 2.6 || h > w * 2.2) return@runCatching null
+            // Une matière en gros plan : tout format raisonnable, recadré pour remplir l'écran.
+            Theme.TEXTURES -> if (w <= 0 || h <= 0 || minOf(w, h) < 1200 || w > h * 2.5 || h > w * 2.5) return@runCatching null
+            else -> if (w <= 0 || h <= 0 || w < h * 1.4 || w > h * 2.2 || w < 2400) return@runCatching null
+        }
         val thumb = info.optString("thumburl").ifBlank { return@runCatching null }
         val meta = info.optJSONObject("extmetadata")
         fun field(k: String) = meta?.optJSONObject(k)?.optString("value").orEmpty()
             .replace(Regex("<[^>]+>"), "").replace(Regex("\\s+"), " ").trim()
         val artist = field("Artist").take(60)
         val license = field("LicenseShortName")
+        // Titre de l'œuvre, sans les codes Wikidata qui le suivent parfois (« label QS:Lfr,"…" »).
+        val work = field("ObjectName").replace(Regex("\\s*label QS:.*$"), "").trim().take(70)
         val ic = Http.open(thumb, mapOf("User-Agent" to UA), connectTimeout = 8000, readTimeout = 20_000)
         val bytes = try { ic.inputStream.use { it.readBytes() } } finally { ic.disconnect() }
         val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return@runCatching null
+        if (theme == Theme.MUSEUM) return@runCatching Image(gallery(bmp), listOf(work, artist, license, "Wikimedia Commons").filter { it.isNotBlank() }.joinToString(" · "))
         Image(bmp, listOf(artist, license, "Wikimedia Commons").filter { it.isNotBlank() }.joinToString(" · "))
     }.onFailure { Log.i(TAG, "image $title : ${it.message}") }.getOrNull()
+
+    /**
+     * Le tableau accroché dans une galerie : mur sombre et chaud éclairé par un spot, le tableau entier un peu au-dessus
+     * du centre (l'heure et le crédit restent en bas), un fin cadre et une ombre portée. Image 1920 × 1080.
+     */
+    private fun gallery(art: Bitmap): Bitmap {
+        val w = 1920; val h = 1080
+        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = Canvas(out)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        c.drawColor(0xFF15120F.toInt())
+        p.shader = android.graphics.RadialGradient(w / 2f, h * 0.30f, 1150f, intArrayOf(0xFF3A3129.toInt(), 0xFF221D18.toInt(), 0xFF120F0D.toInt()),
+            floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+        c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)
+        p.shader = null
+        val k = minOf(1400f / art.width, 800f / art.height)
+        val aw = art.width * k; val ah = art.height * k
+        val cx = w / 2f; val cy = h * 0.45f
+        val r = android.graphics.RectF(cx - aw / 2, cy - ah / 2, cx + aw / 2, cy + ah / 2)
+        // Ombre portée douce (quelques couches), puis un cadre fin sombre.
+        for (i in 6 downTo 1) {
+            p.color = android.graphics.Color.argb(22, 0, 0, 0)
+            c.drawRect(r.left - i * 4f + 10f, r.top - i * 4f + 22f, r.right + i * 4f + 10f, r.bottom + i * 4f + 22f, p)
+        }
+        p.color = 0xFF0C0A08.toInt()
+        c.drawRect(r.left - 14f, r.top - 14f, r.right + 14f, r.bottom + 14f, p)
+        c.drawBitmap(art, null, r, p)
+        art.recycle()
+        return out
+    }
 }
 
 /** Une radio SomaFM (flux MP3 128 kb/s). */

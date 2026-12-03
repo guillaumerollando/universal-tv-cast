@@ -488,6 +488,8 @@
     <string name="amb_theme_forests">Hutan</string>
     <string name="amb_theme_cities">Kota</string>
     <string name="amb_theme_space">Luar angkasa</string>
+    <string name="amb_theme_textures">Tekstur</string>
+    <string name="amb_theme_museum">Museum</string>
     <string name="amb_mood_none">Tanpa musik</string>
     <string name="amb_mood_lounge">Santai</string>
     <string name="amb_mood_jazz">Jazz</string>

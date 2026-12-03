@@ -488,6 +488,8 @@
     <string name="amb_theme_forests">森</string>
     <string name="amb_theme_cities">街</string>
     <string name="amb_theme_space">宇宙</string>
+    <string name="amb_theme_textures">質感</string>
+    <string name="amb_theme_museum">美術館</string>
     <string name="amb_mood_none">音楽なし</string>
     <string name="amb_mood_lounge">チル</string>
     <string name="amb_mood_jazz">ジャズ</string>

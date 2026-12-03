@@ -488,6 +488,8 @@
     <string name="amb_theme_forests">森林</string>
     <string name="amb_theme_cities">城市</string>
     <string name="amb_theme_space">太空</string>
+    <string name="amb_theme_textures">質感</string>
+    <string name="amb_theme_museum">博物館</string>
     <string name="amb_mood_none">無音樂</string>
     <string name="amb_mood_lounge">輕鬆</string>
     <string name="amb_mood_jazz">爵士</string>

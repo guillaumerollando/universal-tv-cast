@@ -488,6 +488,8 @@
     <string name="amb_theme_forests">Skogar</string>
     <string name="amb_theme_cities">Städer</string>
     <string name="amb_theme_space">Rymden</string>
+    <string name="amb_theme_textures">Texturer</string>
+    <string name="amb_theme_museum">Museum</string>
     <string name="amb_mood_none">Ingen musik</string>
     <string name="amb_mood_lounge">Chill</string>
     <string name="amb_mood_jazz">Jazz</string>

@@ -93,6 +93,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.material.icons.rounded.Forest
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Landscape
+import androidx.compose.material.icons.rounded.Texture
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.LocationCity
 import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.Schedule
@@ -400,7 +402,7 @@ internal fun ambianceColorOf(theme: Ambiance.Theme, mood: Ambiance.Mood): Long =
 // Par ordre d'intérêt probable, en alternant visualiseur et photos (choix de Guillaume, 2026-12-03).
 private val IDEAS = listOf(
     Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.LOFI, 90, 0xFF8E5BD6, listOf(Visualizer.Style.JAPAN_SEA, Visualizer.Style.CUTOUTS, Visualizer.Style.LAVA, Visualizer.Style.JELLYFISH)),
-    Idea(Ambiance.Theme.MOUNTAINS, Ambiance.Mood.CLASSICAL, 180, 0xFFB8862F),
+    Idea(Ambiance.Theme.MUSEUM, Ambiance.Mood.CLASSICAL, 180, 0xFFB8862F),
     Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.HIPHOP, 60, 0xFFE0603A, listOf(Visualizer.Style.BARS, Visualizer.Style.CIRCLE, Visualizer.Style.GROOVY, Visualizer.Style.SYNTHWAVE, Visualizer.Style.MEMPHIS)),
     Idea(Ambiance.Theme.CITIES, Ambiance.Mood.JAZZ, 120, 0xFF2E5FB8),
     // Psyché et hypnotique (choix de Guillaume).
@@ -420,6 +422,8 @@ private fun themeIcon(t: Ambiance.Theme) = when (t) {
     Ambiance.Theme.FORESTS -> Icons.Rounded.Forest
     Ambiance.Theme.CITIES -> Icons.Rounded.LocationCity
     Ambiance.Theme.SPACE -> Icons.Rounded.NightsStay
+    Ambiance.Theme.TEXTURES -> Icons.Rounded.Texture
+    Ambiance.Theme.MUSEUM -> Icons.Rounded.Palette
     Ambiance.Theme.VISUALIZER -> Icons.Rounded.GraphicEq
 }
 

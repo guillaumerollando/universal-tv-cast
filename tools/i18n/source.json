@@ -1851,6 +1851,8 @@
    "en": "Space",
    "fr": "Espace"
   },
+  "amb_theme_textures": "Textures",
+  "amb_theme_museum": "Museum",
   "amb_mood_none": {
    "en": "No music",
    "fr": "Sans musique"

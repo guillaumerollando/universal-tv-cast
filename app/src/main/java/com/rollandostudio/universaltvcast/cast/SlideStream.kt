@@ -199,6 +199,9 @@ class SlideStream private constructor(private val codec: MediaCodec, private val
     /** Horodatage vidéo (90 kHz) de l'instant présent ; -1 tant que la première image n'est pas encodée. */
     fun ptsNow(): Long = if (firstPtsUs < 0) -1L else (System.nanoTime() / 1000 - firstPtsUs) * 9 / 100 + 90_000
 
+    /** Fin (90 kHz) de la dernière trame son envoyée : la radio suivante reprend de là (le son ne recule jamais). */
+    @Volatile var audioEnd = -1L
+
     /** Ajoute une piste son au flux (MP3 : 0x03, AAC ADTS : 0x0F), annoncée dès les prochaines tables. */
     fun enableAudio(streamType: Int) { ts.audioType = streamType }
 

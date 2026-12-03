@@ -188,9 +188,14 @@ object Radio {
                         val now = stream.ptsNow()
                         if (now < 0) { off = f.start + f.length; continue } // la vidéo n'a pas commencé
                         // Départ (ou retard après une coupure) : on se recale juste devant l'image.
-                        if (pts < 0 || pts < now - 27_000) pts = now + 18_000
+                        // Le son ne recule jamais : une radio qui prend la suite d'une autre (choisie, ou après une
+                        // coupure) repart de là où la précédente s'est arrêtée. Un son qui recule désynchronise la
+                        // télé (elle cale l'image sur le son) : l'image saccade.
+                        if (pts < 0) pts = maxOf(now + 18_000, stream.audioEnd)
+                        else if (pts < now - 27_000) pts = maxOf(now + 18_000, stream.audioEnd)
                         stream.audio(buf.copyOfRange(f.start, f.start + f.length), pts)
                         pts += f.samples * 90_000L / f.rate
+                        stream.audioEnd = pts
                         off = f.start + f.length
                         // Pas plus de 1,5 s d'avance (la radio envoie souvent une réserve d'un coup au départ) : la télé
                         // n'a pas à garder des secondes de son d'avance en mémoire.

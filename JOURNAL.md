@@ -2090,3 +2090,8 @@ navigateur pas vérifiée en mouvement ; pas poussé.
   Titre du morceau des radios Radio France lu sur api.radiofrance.fr/livemeta (FIP 65 jazz, 71 reggae, 74 électro,
   95 hip-hop ; France Musique 408 baroque, 410 piano zen) : leurs flux n'envoient pas le titre.
 - Erreur à ne pas refaire : changer les radios de tous les styles alors que seule l'électro posait problème.
+- Saccades des visualiseurs après une quinzaine de changements de radio (Guillaume) : côté téléphone tout allait bien
+  (25 im/s, dessin 2-3 ms, aucun saut). Cause trouvée : chaque nouvelle radio (choisie, ou reprise après une coupure)
+  repartait avec un horodatage du son ~1 s en arrière de la précédente ; la télé cale l'image sur le son → saccades.
+  Corrigé : le son ne recule jamais (`SlideStream.audioEnd`, la radio suivante reprend de là). Piste possible aussi
+  pour la coupure d'~1 h (une radio coupée et reprise fait reculer le son).

@@ -2110,3 +2110,11 @@ navigateur pas vérifiée en mouvement ; pas poussé.
   Piano : seulement 2 radios passent tous les critères. Scripts de test : `tools/` non ; voir la recherche du 3/12.
 - Titres nettoyés (`cleanTitle`) : codes de fin retirés (« [48] », « {+info…} »), « "Titre" - Compositeur - » remis
   dans l'ordre, indicatifs ignorés (« -- ID… », « SomaFM - … ID », adresses web) en gardant le titre d'avant.
+- Retours de Guillaume (fin d'après-midi) : une durée par idée (calme 2-3 min, rap 30 s, électro 45 s, lo-fi 90 s,
+  reggae 90 s ; sans le pack, c'est la durée de l'idée) ; idée Électro = Onde, Tunnel, Mandala, Cœur lumineux ;
+  Vitrail sans « retour à zéro » à chaque basse (vague et éclat remplacés par `env` lissé + ondulation continue) ;
+  Lumières dansantes : aigus lissés (`hi`) et vitesse du courant lissée pour toutes les scènes GPU (`spd`) ; Mer
+  japonaise finie (ciel bokashi, Fuji, reflet du soleil sur les vagues, houle lissée) : vérifiée en vidéo du flux
+  (émulateur + fausse télé). Vitrail et Lumières dansantes (AGSL) : pas vérifiables sur émulateur, à voir sur le téléphone.
+- « 100% Acid Jazz » au piano et une radio parlée au classique : c'était la version 16h24 encore installée (annuaire) ;
+  la 16h39 a des listes choisies pour ces styles.

@@ -37,7 +37,9 @@ internal object VizShaders {
         private val spec: Bitmap = Bitmap.createBitmap(48, 1, Bitmap.Config.ARGB_8888)
         private val px = IntArray(48)
         private var ft = 0f
+        private var spd = 0.4f
         private var env = 0f
+        private var hi = 0f
 
         override fun draw(c: Canvas, s: Snd): Boolean {
             if (Build.VERSION.SDK_INT < 33 || !c.isHardwareAccelerated) return false
@@ -52,8 +54,11 @@ internal object VizShaders {
             for (i in 0 until 48) { val v = (s.soft[i].coerceIn(0f, 1f) * 255).toInt(); px[i] = Color.argb(255, v, v, v) }
             spec.setPixels(px, 0, 48, 0, 0, 48, 1)
             sh.setInputShader("spec", BitmapShader(spec, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply { filterMode = BitmapShader.FILTER_MODE_LINEAR })
-            // Temps du « fluide » : le courant avance plus vite sur les basses.
-            ft += (0.25f + s.bass * 1.1f + s.pulse * 0.4f) * flow / 25f
+            // Temps du « fluide » : le courant avance plus vite sur les basses ; sa vitesse change en douceur (~1 s),
+            // jamais d'une image à l'autre (sinon le mouvement accroche).
+            val target0 = (0.25f + s.bass * 1.1f + s.pulse * 0.4f) * flow
+            spd += (target0 - spd) * 0.04f
+            ft += spd / 25f
             sh.setFloatUniform("res", OUT_W, OUT_H)
             sh.setFloatUniform("t", s.t % 7200f)
             sh.setFloatUniform("ft", ft)
@@ -65,6 +70,8 @@ internal object VizShaders {
             val target = (s.kick * 0.8f + s.pulse * 0.4f).coerceIn(0f, 1f)
             env += (target - env) * (if (target > env) 0.16f else 0.027f)
             sh.setFloatUniform("env", env)
+            hi += ((s.soft[33] + s.soft[40]) * 0.5f - hi) * 0.06f
+            sh.setFloatUniform("hi", hi)
             paint.shader = sh
             c.drawRect(0f, 0f, OUT_W, OUT_H, paint)
         }
@@ -115,6 +122,7 @@ internal object VizShaders {
         uniform float hue;
         uniform float beat;   // secondes depuis le dernier battement
         uniform float env;    // battements lissés : monte en ~0,25 s, retombe en ~1,5 s (jamais de saut)
+        uniform float hi;     // aigus lissés (~0,7 s)
         float band(float p) { return spec.eval(float2(clamp(p, 0.0, 1.0) * 0.85 * 47.0 + 0.5, 0.5)).r; }
         float hash(float2 p) { p = fract(p * float2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
         float vnoise(float2 p) {
@@ -190,8 +198,9 @@ internal object VizShaders {
             }
             float ri = floor(id / 1000.0); float jj = id - ri * 1000.0;
             float lum = 0.85 + 0.9 * band(ri / 5.0 * 0.9 + mod(jj, 4.0) * 0.02);
-            float wave = exp(-pow((r - beat * 1.4) / 0.07, 2.0)) * exp(-beat * 1.2);
-            lum += wave * 0.9;
+            // Lumière qui enfle avec la musique et ondule doucement du centre vers le bord (jamais de retour à zéro).
+            float wave = env * (0.5 + 0.5 * sin(r * 10.0 - t * 1.6));
+            lum += wave * 0.6;
             float k = lum * flash * (1.05 - 0.45 * min(1.0, d1 / 0.16));
             float2 q = p * 300.0;
             k *= 0.85 + 0.15 * sin(q.x * 0.21 + q.y * 0.17) * sin(q.y * 0.13 - q.x * 0.07);
@@ -201,7 +210,7 @@ internal object VizShaders {
         half4 main(float2 fc) {
             float2 p = (fc - res * 0.5) / (res.y * 0.5);
             float r = length(p);
-            float flash = 1.0 + kick * 0.25 + bass * 0.15;
+            float flash = 1.0 + env * 0.3 + bass * 0.08;
             const float W = 0.62;   // rayon de la rosace (la lumière a la place de remplir la pièce)
             if (r < W * 0.965) { return half4(half3(glass(p / W, flash)), 1.0); }
             // Faisceaux : la lumière de chaque anneau, vue dans cette direction, qui s'éloigne et s'étale.
@@ -215,7 +224,7 @@ internal object VizShaders {
             L *= 1.0 / 5.0;
             // Quelques grands faisceaux plus nets qui tournent lentement.
             float m = 0.3 + 0.7 * pow(0.5 + 0.5 * sin(ang * 5.0 + t * 0.25), 2.0) + 0.3 * pow(max(0.0, sin(ang * 9.0 - t * 0.4)), 4.0);
-            float gain = 0.55 + bass * 0.7 + 0.9 * exp(-beat * 4.0);
+            float gain = 0.6 + bass * 0.35 + 0.8 * env;
             float d = r - W;
             float fall = exp(-d * 1.1) * (W / r);
             // Brume : la lumière accroche une fumée qui dérive.
@@ -426,14 +435,14 @@ internal object VizShaders {
             float2 c1 = float2(0.6 * sin(t * 0.13 + 1.0), 0.32 * sin(t * 0.17 + 2.0));
             float2 c2 = float2(0.55 * sin(t * 0.11 + 4.0), 0.3 * cos(t * 0.19));
             float2 p = swirl(float2(x, y), c1, 2.4 * env, 0.07);
-            p = swirl(p, c2, 1.2 * (band(0.7) + band(0.85)) * 0.5 + 0.8 * env, 0.10);
+            p = swirl(p, c2, 1.2 * hi + 0.8 * env, 0.10);
             float sc = 1.3;
             float2 q = float2(fbm(float2(p.x * sc + ft * 0.12, p.y * sc - ft * 0.08)), fbm(float2(p.x * sc + 5.2 - ft * 0.1, p.y * sc + 1.3 + ft * 0.07)));
             float2 r = float2(fbm(float2(p.x * sc + 3.5 * q.x + 1.7 + ft * 0.15, p.y * sc + 3.5 * q.y + 9.2)), fbm(float2(p.x * sc + 3.5 * q.x + 8.3, p.y * sc + 3.5 * q.y + 2.8 - ft * 0.12)));
             float f = fbm(float2(p.x * sc + 3.5 * r.x, p.y * sc + 3.5 * r.y));
             float2 d1 = float2(x, y) - c1;
             float local = 0.3 * env * exp(-dot(d1, d1) / 0.08);
-            float bright = 0.8 + pulse * 0.45 + 0.3 * exp(-beat * 5.0) + local;
+            float bright = 0.8 + 0.45 * env + local;
             float k = smoothstep(0.18, 0.68, f);
             float3 c = hsv(hue / 360.0 + f * 0.55 + r.x * 0.3, 0.7, 0.22 + 0.9 * pow(k, 1.1) * bright);
             c += float3(1.0) * pow(max(0.0, k - 0.7), 2.0) * 2.0 * bright;

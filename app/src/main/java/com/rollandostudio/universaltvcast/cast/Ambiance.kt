@@ -281,11 +281,11 @@ object Ambiance {
     // ------------------------------------------------------------------ lancement et arrêt
 
     /**
-     * Sans le pack soutien, l'ambiance est gratuite mais pas personnalisable : une minute par photo ou visualiseur,
-     * l'heure toujours affichée (les photos, la musique et les visualiseurs viennent d'une idée toute faite).
+     * Sans le pack soutien, l'ambiance est gratuite mais pas personnalisable : photos, musique, visualiseurs et durée
+     * viennent d'une idée toute faite ; l'heure est toujours affichée.
      */
     private fun packOn() = com.rollandostudio.universaltvcast.data.Supporter.unlocked.value
-    private fun effSeconds() = if (packOn()) seconds.value else 60
+    private fun effSeconds() = seconds.value
     private fun effClock() = if (packOn()) clock.value else true
 
     /** Lance l'ambiance sur la télé choisie. */

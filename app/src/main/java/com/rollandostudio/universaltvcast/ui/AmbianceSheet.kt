@@ -154,9 +154,9 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
         val ok = activity?.let { SupportStore.buy(it) } ?: false
         if (!ok) Toast.makeText(ctx, R.string.pack_unavailable, Toast.LENGTH_LONG).show()
     }
-    // Sans le pack, l'ambiance réglée est toujours une des idées (sinon : la première).
+    // Sans le pack, l'ambiance réglée est toujours une des idées, avec sa durée (sinon : la première).
     androidx.compose.runtime.LaunchedEffect(unlocked) {
-        if (!unlocked && IDEAS.none { it.matches(Ambiance.theme.value, Ambiance.mood.value, Ambiance.vizSet.value) }) IDEAS.first().apply()
+        if (!unlocked) (IDEAS.firstOrNull { it.matches(Ambiance.theme.value, Ambiance.mood.value, Ambiance.vizSet.value) } ?: IDEAS.first()).apply()
     }
     val sheet = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, modifier = Modifier.statusBarsPadding()) {
@@ -282,7 +282,7 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
                         Switch(clock || !unlocked, { Ambiance.setClock(it) })
                     }
                     val vizMode = theme == Ambiance.Theme.VISUALIZER
-                    if (!vizMode || vizSet.size > 1) DurationSlider(if (vizMode) R.string.amb_viz_switch else R.string.amb_each, fixed = if (unlocked) null else 60)
+                    if (!vizMode || vizSet.size > 1) DurationSlider(if (vizMode) R.string.amb_viz_switch else R.string.amb_each)
                 }
             }
             item {
@@ -367,21 +367,26 @@ private fun AmbNote(text: String) =
     Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
 /** Une idée d'ambiance toute faite : des images, un style de musique, et pour le visualiseur, ceux qui vont avec. */
-private class Idea(val theme: Ambiance.Theme, val mood: Ambiance.Mood, val viz: List<Visualizer.Style>? = null) {
+/**
+ * Une idée d'ambiance toute faite : des images, un style de musique, pour le visualiseur ceux qui vont avec, et la
+ * durée de chaque photo ou visualiseur ([seconds]) : longue pour les ambiances calmes, courte pour les rythmées.
+ */
+private class Idea(val theme: Ambiance.Theme, val mood: Ambiance.Mood, val seconds: Int, val viz: List<Visualizer.Style>? = null) {
     fun matches(t: Ambiance.Theme, m: Ambiance.Mood, v: List<Visualizer.Style>) = t == theme && m == mood && (viz == null || v == viz)
-    fun apply() { Ambiance.setTheme(theme); Ambiance.setMood(mood); viz?.let { Ambiance.setVizSet(it) } }
+    fun apply() { Ambiance.setTheme(theme); Ambiance.setMood(mood); viz?.let { Ambiance.setVizSet(it) }; Ambiance.setSeconds(seconds) }
 }
 
 private val IDEAS = listOf(
-    Idea(Ambiance.Theme.FORESTS, Ambiance.Mood.AMBIENT),
-    Idea(Ambiance.Theme.CITIES, Ambiance.Mood.JAZZ),
-    Idea(Ambiance.Theme.MOUNTAINS, Ambiance.Mood.CLASSICAL),
-    Idea(Ambiance.Theme.LAKES, Ambiance.Mood.PIANO),
-    Idea(Ambiance.Theme.SPACE, Ambiance.Mood.LOUNGE),
-    Idea(Ambiance.Theme.LANDSCAPES, Ambiance.Mood.REGGAE),
-    Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.HIPHOP, listOf(Visualizer.Style.BARS, Visualizer.Style.CIRCLE, Visualizer.Style.GROOVY, Visualizer.Style.SYNTHWAVE, Visualizer.Style.MEMPHIS)),
-    Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.LOFI, listOf(Visualizer.Style.JAPAN_SEA, Visualizer.Style.CUTOUTS, Visualizer.Style.LAVA, Visualizer.Style.JELLYFISH)),
-    Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.ELECTRO, listOf(Visualizer.Style.TUNNEL, Visualizer.Style.KALEIDO, Visualizer.Style.MAGIC_FIRE, Visualizer.Style.NEBULA, Visualizer.Style.LIGHT_DANCE)),
+    Idea(Ambiance.Theme.FORESTS, Ambiance.Mood.AMBIENT, 180),
+    Idea(Ambiance.Theme.CITIES, Ambiance.Mood.JAZZ, 120),
+    Idea(Ambiance.Theme.MOUNTAINS, Ambiance.Mood.CLASSICAL, 180),
+    Idea(Ambiance.Theme.LAKES, Ambiance.Mood.PIANO, 180),
+    Idea(Ambiance.Theme.SPACE, Ambiance.Mood.LOUNGE, 120),
+    Idea(Ambiance.Theme.LANDSCAPES, Ambiance.Mood.REGGAE, 90),
+    Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.HIPHOP, 30, listOf(Visualizer.Style.BARS, Visualizer.Style.CIRCLE, Visualizer.Style.GROOVY, Visualizer.Style.SYNTHWAVE, Visualizer.Style.MEMPHIS)),
+    Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.LOFI, 90, listOf(Visualizer.Style.JAPAN_SEA, Visualizer.Style.CUTOUTS, Visualizer.Style.LAVA, Visualizer.Style.JELLYFISH)),
+    // Psyché et hypnotique (choix de Guillaume).
+    Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.ELECTRO, 45, listOf(Visualizer.Style.WAVE, Visualizer.Style.TUNNEL, Visualizer.Style.MANDALA, Visualizer.Style.LIGHT_HEART)),
 )
 
 /** L'icône d'un thème d'images (cartes d'ambiance). */
@@ -595,9 +600,8 @@ private val DURATIONS = listOf(10, 15, 20, 30, 45) + (1..9).map { it * 60 } + li
 
 /** Durée de chaque photo (ou de chaque visualiseur) : un curseur, la valeur à droite du titre. */
 @Composable
-private fun DurationSlider(@androidx.annotation.StringRes title: Int, fixed: Int? = null) {
-    // Sans le pack : la durée appliquée (1 min), pas le réglage enregistré.
-    val seconds = fixed ?: Ambiance.seconds.collectAsState().value
+private fun DurationSlider(@androidx.annotation.StringRes title: Int) {
+    val seconds by Ambiance.seconds.collectAsState()
     var i by remember(seconds) { mutableStateOf(DURATIONS.indexOfFirst { it >= seconds }.takeIf { it >= 0 } ?: DURATIONS.lastIndex) }
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {

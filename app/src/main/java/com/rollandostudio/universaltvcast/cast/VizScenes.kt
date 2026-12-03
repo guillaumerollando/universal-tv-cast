@@ -341,17 +341,33 @@ private class Memphis : Drawn(2560f, 1440f) {
 private class JapanSea : Drawn(2560f, 1440f) {
     val hor = (h * 0.42f).toInt().toFloat()
     val paper = rgb(241, 232, 212); val indigo = rgb(28, 44, 96); val blue = rgb(64, 112, 172); val skyBlue = rgb(120, 160, 205)
-    val gold = rgb(214, 166, 64); val red = rgb(204, 52, 44)
+    val gold = rgb(214, 166, 64); val red = rgb(204, 52, 44); val prussian = rgb(36, 64, 120)
     val rnd = Random(7)
     val clouds = Array(5) { floatArrayOf(rnd.nextFloat(), 0.08f + rnd.nextFloat() * 0.22f, 0.10f + rnd.nextFloat() * 0.12f, 0.004f + rnd.nextFloat() * 0.008f) }
+    /** Ciel « bokashi » des estampes : bleu de Prusse en haut, fondu dans le papier vers l'horizon. */
+    val sky = Paint().apply { shader = LinearGradient(0f, 0f, 0f, hor * 0.62f, intArrayOf(withA(prussian, 150), withA(prussian, 0)), null, Shader.TileMode.CLAMP) }
+    /** Grain du papier : quelques fibres fixes. */
+    val fibers = Array(260) { floatArrayOf(rnd.nextFloat(), rnd.nextFloat(), 6f + rnd.nextFloat() * 22f, rnd.nextFloat() * 6.28f) }
+    /** Houle lissée : suit la musique en douceur (montée ~0,4 s, descente ~1,5 s), jamais image par image. */
+    var swell = 0.4f
 
     override fun scene(c: Canvas, s: Snd) {
         val t = s.t
         c.drawColor(paper)
+        c.drawRect(0f, 0f, w, hor, sky)
+        line.strokeWidth = 1.6f; line.color = withA(rgb(160, 140, 110), 26)
+        for (f in fibers) { val x = f[0] * w; val y = f[1] * h; c.drawLine(x, y, x + cos(f[3]) * f[2], y + sin(f[3]) * f[2], line) }
+        val target = 0.4f + s.bass * 1.2f + s.pulse * 0.4f
+        swell += (target - swell) * (if (target > swell) 0.1f else 0.027f)
         val sx = w * 0.72f; val sy = hor - h * 0.15f
-        val r = h * 0.12f * (1 + s.bass * 0.05f + s.pulse * 0.04f)
+        val r = h * 0.12f * (1 + (swell - 0.4f) * 0.04f)
         for (k in 6 downTo 1) circ(c, sx, sy, r * (1 + k * 0.08f), withA(red, 10))
         circ(c, sx, sy, r, red)
+        // Mont Fuji au loin, à gauche : indigo, sommet enneigé aux pointes irrégulières.
+        val fx = w * 0.2f; val fw = w * 0.17f; val fh = h * 0.16f
+        poly(c, floatArrayOf(fx - fw, hor + 8, fx - fw * 0.16f, hor - fh, fx + fw * 0.16f, hor - fh, fx + fw, hor + 8), withA(indigo, 215))
+        poly(c, floatArrayOf(fx - fw * 0.16f, hor - fh, fx + fw * 0.16f, hor - fh, fx + fw * 0.34f, hor - fh * 0.62f, fx + fw * 0.2f, hor - fh * 0.68f,
+            fx + fw * 0.07f, hor - fh * 0.58f, fx - fw * 0.06f, hor - fh * 0.7f, fx - fw * 0.2f, hor - fh * 0.6f, fx - fw * 0.34f, hor - fh * 0.62f), paper)
         for (cl in clouds) {
             val cx = ((cl[0] + t * cl[3]) % 1.3f - 0.15f) * w
             for (j in 0 until 3) {
@@ -366,7 +382,7 @@ private class JapanSea : Drawn(2560f, 1440f) {
             val yb = hor + (h - hor) * z.pow(1.7f)
             val rk = 14 + 190 * z.pow(1.7f)
             val off = if (k % 2 == 1) rk else 0f
-            val amp = (6 + 40 * z) * (0.4f + s.bass * 1.2f + s.pulse * 0.4f)
+            val amp = (6 + 40 * z) * swell
             var x = -2 * rk + off - (t * 30 * z) % (2 * rk)
             while (x < w + 2 * rk) {
                 val ph = x / w * 6f - t * 1.6f + k * 0.45f
@@ -380,6 +396,14 @@ private class JapanSea : Drawn(2560f, 1440f) {
                 }
                 x += 2 * rk
             }
+        }
+        // Reflet du soleil, par-dessus les vagues : de petits traits rouges et dorés qui scintillent sous lui.
+        for (i in 0 until 9) {
+            val z = (i + 1f) / 10f
+            val y = hor + 14 + (h - hor) * 0.28f * z
+            val half = r * (0.35f + 0.9f * z) * (0.75f + 0.25f * sin(t * 1.3f + i * 1.7f))
+            val col = if (i % 2 == 0) red else gold
+            seg(c, sx - half, y, sx + half, y, withA(col, (120 - i * 11).coerceAtLeast(25)), 5f + z * 6f)
         }
     }
 }

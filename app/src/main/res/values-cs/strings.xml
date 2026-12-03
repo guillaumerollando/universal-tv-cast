@@ -545,6 +545,11 @@
     <string name="detail_mark_seen">Označit jako zhlédnuté</string>
     <string name="detail_hm">%1$d h %2$02d</string>
     <string name="detail_m">%1$d min</string>
+    <string name="detail_play_ep">Přehrát S%1$d E%2$d</string>
+    <string name="detail_resume_ep">Pokračovat S%1$d E%2$d</string>
+    <string name="detail_next_ep">Další: S%1$d E%2$d</string>
+    <string name="detail_avg">≈ %1$d min</string>
+    <string name="detail_ep_list">Díly</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="few">%d videa</item>
@@ -574,5 +579,11 @@
         <item quantity="few">%d skladby</item>
         <item quantity="many">%d skladby</item>
         <item quantity="other">%d skladeb</item>
+    </plurals>
+    <plurals name="lan_seasons">
+        <item quantity="one">%d řada</item>
+        <item quantity="few">%d řady</item>
+        <item quantity="many">%d řady</item>
+        <item quantity="other">%d řad</item>
     </plurals>
 </resources>

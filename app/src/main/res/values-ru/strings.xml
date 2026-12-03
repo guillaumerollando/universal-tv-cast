@@ -545,6 +545,11 @@
     <string name="detail_mark_seen">Отметить просмотренным</string>
     <string name="detail_hm">%1$d ч %2$02d</string>
     <string name="detail_m">%1$d мин</string>
+    <string name="detail_play_ep">Смотреть S%1$d E%2$d</string>
+    <string name="detail_resume_ep">Продолжить S%1$d E%2$d</string>
+    <string name="detail_next_ep">Далее: S%1$d E%2$d</string>
+    <string name="detail_avg">≈ %1$d мин</string>
+    <string name="detail_ep_list">Серии</string>
     <plurals name="browser_found">
         <item quantity="one">%d видео</item>
         <item quantity="few">%d видео</item>
@@ -574,5 +579,11 @@
         <item quantity="few">%d трека</item>
         <item quantity="many">%d треков</item>
         <item quantity="other">%d трека</item>
+    </plurals>
+    <plurals name="lan_seasons">
+        <item quantity="one">%d сезон</item>
+        <item quantity="few">%d сезона</item>
+        <item quantity="many">%d сезонов</item>
+        <item quantity="other">%d сезона</item>
     </plurals>
 </resources>

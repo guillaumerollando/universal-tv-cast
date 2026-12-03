@@ -436,6 +436,11 @@
     <string name="action_ok">OK</string>
     <string name="live_back">Back to live</string>
     <string name="home_see_all">See all</string>
+    <string name="detail_play_ep">Play S%1$d E%2$d</string>
+    <string name="detail_resume_ep">Resume S%1$d E%2$d</string>
+    <string name="detail_next_ep">Next: S%1$d E%2$d</string>
+    <string name="detail_avg">≈ %1$d min</string>
+    <string name="detail_ep_list">Episodes</string>
     <string name="detail_play">Play</string>
     <string name="detail_resume">Resume at %1$d min</string>
     <string name="detail_episodes">See episodes</string>
@@ -545,6 +550,10 @@
     <string name="bookmark_followed_series">“%1$s” followed: the bookmark will move to each episode you watch.</string>
     <string name="bookmark_added">“%1$s” added to favorites.</string>
     <string name="bookmark_advanced">%1$s: bookmark moved to episode %2$d.</string>
+    <plurals name="lan_seasons">
+        <item quantity="one">%d season</item>
+        <item quantity="other">%d seasons</item>
+    </plurals>
     <plurals name="amb_music_count">
         <item quantity="one">%d track</item>
         <item quantity="other">%d tracks</item>

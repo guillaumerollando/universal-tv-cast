@@ -679,6 +679,11 @@ S = {
 "action_ok": ["OK", "OK", "Aceptar", "OK", "OK", "OK", "OK"],
 "live_back": ["Back to live", "Revenir au direct", "Volver al directo", "Zurück zum Live", "Torna alla diretta", "Terug naar live", "Voltar ao vivo"],
 "home_see_all": ["See all", "Tout voir", "Ver todo", "Alle ansehen", "Vedi tutto", "Alles bekijken", "Ver tudo"],
+"detail_play_ep": ["Play S%1$d E%2$d", "Lire S%1$d E%2$d", "Ver T%1$d E%2$d", "S%1$d F%2$d abspielen", "Guarda S%1$d E%2$d", "S%1$d A%2$d afspelen", "Assistir T%1$d E%2$d"],
+"detail_resume_ep": ["Resume S%1$d E%2$d", "Reprendre S%1$d E%2$d", "Seguir T%1$d E%2$d", "S%1$d F%2$d fortsetzen", "Riprendi S%1$d E%2$d", "S%1$d A%2$d hervatten", "Continuar T%1$d E%2$d"],
+"detail_next_ep": ["Next: S%1$d E%2$d", "Suivant : S%1$d E%2$d", "Siguiente: T%1$d E%2$d", "Weiter: S%1$d F%2$d", "Prossimo: S%1$d E%2$d", "Volgende: S%1$d A%2$d", "Próximo: T%1$d E%2$d"],
+"detail_avg": ["≈ %1$d min", "≈ %1$d min", "≈ %1$d min", "≈ %1$d Min.", "≈ %1$d min", "≈ %1$d min", "≈ %1$d min"],
+"detail_ep_list": ["Episodes", "Épisodes", "Episodios", "Folgen", "Episodi", "Afleveringen", "Episódios"],
 "detail_play": ["Play", "Lire", "Reproducir", "Abspielen", "Riproduci", "Afspelen", "Reproduzir"],
 "detail_resume": ["Resume at %1$d min", "Reprendre à %1$d min", "Seguir en el min %1$d", "Ab Min. %1$d fortsetzen", "Riprendi dal min %1$d", "Hervatten op %1$d min", "Continuar em %1$d min"],
 "detail_episodes": ["See episodes", "Voir les épisodes", "Ver episodios", "Folgen ansehen", "Vedi episodi", "Afleveringen bekijken", "Ver episódios"],
@@ -842,7 +847,10 @@ S = {
 "bookmark_added": ["“%1$s” added to favorites.", "« %1$s » ajouté aux favoris.", "«%1$s» añadido a favoritos.", "„%1$s“ zu Favoriten hinzugefügt.", "«%1$s» aggiunto ai preferiti.", "‘%1$s’ toegevoegd aan favorieten.", "“%1$s” adicionado aos favoritos."],
 "bookmark_advanced": ["%1$s: bookmark moved to episode %2$d.", "%1$s : marque-page avancé à l’épisode %2$d.", "%1$s: marcador avanzado al episodio %2$d.", "%1$s: Lesezeichen auf Folge %2$d gesetzt.", "%1$s: segnalibro spostato all’episodio %2$d.", "%1$s: bladwijzer naar aflevering %2$d.", "%1$s: marcador avançou para o episódio %2$d."],
 }
-PLURALS = {"amb_music_count": [
+PLURALS = {"lan_seasons": [
+ ("%d season", "%d seasons"), ("%d saison", "%d saisons"), ("%d temporada", "%d temporadas"), ("%d Staffel", "%d Staffeln"),
+ ("%d stagione", "%d stagioni"), ("%d seizoen", "%d seizoenen"), ("%d temporada", "%d temporadas")],
+"amb_music_count": [
  ("%d track", "%d tracks"), ("%d morceau", "%d morceaux"), ("%d canción", "%d canciones"), ("%d Titel", "%d Titel"),
  ("%d brano", "%d brani"), ("%d nummer", "%d nummers"), ("%d música", "%d músicas")],
 "style_photos_count": [

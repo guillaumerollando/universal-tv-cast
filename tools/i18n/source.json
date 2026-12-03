@@ -2001,7 +2001,12 @@
   "detail_hm": "%1$d h %2$02d",
   "detail_m": "%1$d min",
   "sources_where": "You’ll find this screen under the content of the home screen (“Change my sources”) and in Settings.",
-  "sources_added_body": "Its films and videos are on Home and in Search. To add or remove a source later: “Change my sources” under the home screen content, or Settings › Sources."
+  "sources_added_body": "Its films and videos are on Home and in Search. To add or remove a source later: “Change my sources” under the home screen content, or Settings › Sources.",
+  "detail_play_ep": "Play S%1$d E%2$d",
+  "detail_resume_ep": "Resume S%1$d E%2$d",
+  "detail_next_ep": "Next: S%1$d E%2$d",
+  "detail_avg": "≈ %1$d min",
+  "detail_ep_list": "Episodes"
  },
  "plurals": {
   "browser_found": {
@@ -2043,6 +2048,10 @@
     "%d photo",
     "%d photos"
    ]
+  },
+  "lan_seasons": {
+   "one": "%d season",
+   "other": "%d seasons"
   }
  }
 }

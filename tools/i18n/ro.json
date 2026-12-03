@@ -674,7 +674,12 @@
   "detail_seen": "Văzut",
   "detail_mark_seen": "Marchează ca văzut",
   "detail_hm": "%1$d h %2$02d",
-  "detail_m": "%1$d min"
+  "detail_m": "%1$d min",
+  "detail_play_ep": "Redă S%1$d E%2$d",
+  "detail_resume_ep": "Reia S%1$d E%2$d",
+  "detail_next_ep": "Următorul: S%1$d E%2$d",
+  "detail_avg": "≈ %1$d min",
+  "detail_ep_list": "Episoade"
  },
  "plurals": {
   "browser_found": {
@@ -701,6 +706,11 @@
    "one": "%d piesă",
    "few": "%d piese",
    "other": "%d de piese"
+  },
+  "lan_seasons": {
+   "one": "%d sezon",
+   "few": "%d sezoane",
+   "other": "%d de sezoane"
   }
  }
 }

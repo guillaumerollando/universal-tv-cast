@@ -545,6 +545,11 @@
     <string name="detail_mark_seen">Đánh dấu đã xem</string>
     <string name="detail_hm">%1$d giờ %2$02d</string>
     <string name="detail_m">%1$d phút</string>
+    <string name="detail_play_ep">Phát M%1$d T%2$d</string>
+    <string name="detail_resume_ep">Tiếp tục M%1$d T%2$d</string>
+    <string name="detail_next_ep">Tiếp theo: M%1$d T%2$d</string>
+    <string name="detail_avg">≈ %1$d phút</string>
+    <string name="detail_ep_list">Các tập</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>
@@ -559,5 +564,8 @@
     </plurals>
     <plurals name="amb_music_count">
         <item quantity="other">%d bài</item>
+    </plurals>
+    <plurals name="lan_seasons">
+        <item quantity="other">%d mùa</item>
     </plurals>
 </resources>

@@ -674,7 +674,12 @@
   "detail_seen": "시청함",
   "detail_mark_seen": "시청함으로 표시",
   "detail_hm": "%1$d시간 %2$02d분",
-  "detail_m": "%1$d분"
+  "detail_m": "%1$d분",
+  "detail_play_ep": "S%1$d E%2$d 재생",
+  "detail_resume_ep": "S%1$d E%2$d 이어 보기",
+  "detail_next_ep": "다음: S%1$d E%2$d",
+  "detail_avg": "약 %1$d분",
+  "detail_ep_list": "에피소드"
  },
  "plurals": {
   "browser_found": {
@@ -691,6 +696,9 @@
   },
   "amb_music_count": {
    "other": "%d곡"
+  },
+  "lan_seasons": {
+   "other": "시즌 %d개"
   }
  }
 }

@@ -545,6 +545,11 @@
     <string name="detail_mark_seen">देखा हुआ मार्क करें</string>
     <string name="detail_hm">%1$d घं %2$02d</string>
     <string name="detail_m">%1$d मिनट</string>
+    <string name="detail_play_ep">चलाएँ S%1$d E%2$d</string>
+    <string name="detail_resume_ep">जारी रखें S%1$d E%2$d</string>
+    <string name="detail_next_ep">अगला: S%1$d E%2$d</string>
+    <string name="detail_avg">≈ %1$d मिनट</string>
+    <string name="detail_ep_list">एपिसोड</string>
     <plurals name="browser_found">
         <item quantity="one">%d वीडियो</item>
         <item quantity="other">%d वीडियो</item>
@@ -564,5 +569,9 @@
     <plurals name="amb_music_count">
         <item quantity="one">%d गाना</item>
         <item quantity="other">%d गाने</item>
+    </plurals>
+    <plurals name="lan_seasons">
+        <item quantity="one">%d सीज़न</item>
+        <item quantity="other">%d सीज़न</item>
     </plurals>
 </resources>

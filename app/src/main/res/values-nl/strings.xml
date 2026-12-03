@@ -436,6 +436,11 @@
     <string name="action_ok">OK</string>
     <string name="live_back">Terug naar live</string>
     <string name="home_see_all">Alles bekijken</string>
+    <string name="detail_play_ep">S%1$d A%2$d afspelen</string>
+    <string name="detail_resume_ep">S%1$d A%2$d hervatten</string>
+    <string name="detail_next_ep">Volgende: S%1$d A%2$d</string>
+    <string name="detail_avg">≈ %1$d min</string>
+    <string name="detail_ep_list">Afleveringen</string>
     <string name="detail_play">Afspelen</string>
     <string name="detail_resume">Hervatten op %1$d min</string>
     <string name="detail_episodes">Afleveringen bekijken</string>
@@ -545,6 +550,10 @@
     <string name="bookmark_followed_series">‘%1$s’ gevolgd: de bladwijzer schuift mee met elke aflevering.</string>
     <string name="bookmark_added">‘%1$s’ toegevoegd aan favorieten.</string>
     <string name="bookmark_advanced">%1$s: bladwijzer naar aflevering %2$d.</string>
+    <plurals name="lan_seasons">
+        <item quantity="one">%d seizoen</item>
+        <item quantity="other">%d seizoenen</item>
+    </plurals>
     <plurals name="amb_music_count">
         <item quantity="one">%d nummer</item>
         <item quantity="other">%d nummers</item>

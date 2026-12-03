@@ -436,6 +436,11 @@
     <string name="action_ok">OK</string>
     <string name="live_back">Torna alla diretta</string>
     <string name="home_see_all">Vedi tutto</string>
+    <string name="detail_play_ep">Guarda S%1$d E%2$d</string>
+    <string name="detail_resume_ep">Riprendi S%1$d E%2$d</string>
+    <string name="detail_next_ep">Prossimo: S%1$d E%2$d</string>
+    <string name="detail_avg">≈ %1$d min</string>
+    <string name="detail_ep_list">Episodi</string>
     <string name="detail_play">Riproduci</string>
     <string name="detail_resume">Riprendi dal min %1$d</string>
     <string name="detail_episodes">Vedi episodi</string>
@@ -545,6 +550,11 @@
     <string name="bookmark_followed_series">«%1$s» seguita: il segnalibro avanzerà da solo a ogni episodio.</string>
     <string name="bookmark_added">«%1$s» aggiunto ai preferiti.</string>
     <string name="bookmark_advanced">%1$s: segnalibro spostato all’episodio %2$d.</string>
+    <plurals name="lan_seasons">
+        <item quantity="one">%d stagione</item>
+        <item quantity="many">%d stagioni</item>
+        <item quantity="other">%d stagioni</item>
+    </plurals>
     <plurals name="amb_music_count">
         <item quantity="one">%d brano</item>
         <item quantity="many">%d brani</item>

@@ -674,7 +674,12 @@
   "detail_seen": "Obejrzane",
   "detail_mark_seen": "Oznacz jako obejrzane",
   "detail_hm": "%1$d godz. %2$02d",
-  "detail_m": "%1$d min"
+  "detail_m": "%1$d min",
+  "detail_play_ep": "Odtwórz S%1$d E%2$d",
+  "detail_resume_ep": "Wznów S%1$d E%2$d",
+  "detail_next_ep": "Następny: S%1$d E%2$d",
+  "detail_avg": "≈ %1$d min",
+  "detail_ep_list": "Odcinki"
  },
  "plurals": {
   "browser_found": {
@@ -706,6 +711,12 @@
    "few": "%d utwory",
    "many": "%d utworów",
    "other": "%d utworu"
+  },
+  "lan_seasons": {
+   "one": "%d sezon",
+   "few": "%d sezony",
+   "many": "%d sezonów",
+   "other": "%d sezonu"
   }
  }
 }

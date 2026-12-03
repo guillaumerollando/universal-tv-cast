@@ -545,6 +545,11 @@
     <string name="detail_mark_seen">Oznacz jako obejrzane</string>
     <string name="detail_hm">%1$d godz. %2$02d</string>
     <string name="detail_m">%1$d min</string>
+    <string name="detail_play_ep">Odtwórz S%1$d E%2$d</string>
+    <string name="detail_resume_ep">Wznów S%1$d E%2$d</string>
+    <string name="detail_next_ep">Następny: S%1$d E%2$d</string>
+    <string name="detail_avg">≈ %1$d min</string>
+    <string name="detail_ep_list">Odcinki</string>
     <plurals name="browser_found">
         <item quantity="one">%d wideo</item>
         <item quantity="few">%d wideo</item>
@@ -574,5 +579,11 @@
         <item quantity="few">%d utwory</item>
         <item quantity="many">%d utworów</item>
         <item quantity="other">%d utworu</item>
+    </plurals>
+    <plurals name="lan_seasons">
+        <item quantity="one">%d sezon</item>
+        <item quantity="few">%d sezony</item>
+        <item quantity="many">%d sezonów</item>
+        <item quantity="other">%d sezonu</item>
     </plurals>
 </resources>

@@ -674,7 +674,12 @@
   "detail_seen": "Sedd",
   "detail_mark_seen": "Markera som sedd",
   "detail_hm": "%1$d h %2$02d",
-  "detail_m": "%1$d min"
+  "detail_m": "%1$d min",
+  "detail_play_ep": "Spela S%1$d A%2$d",
+  "detail_resume_ep": "Fortsätt S%1$d A%2$d",
+  "detail_next_ep": "Nästa: S%1$d A%2$d",
+  "detail_avg": "≈ %1$d min",
+  "detail_ep_list": "Avsnitt"
  },
  "plurals": {
   "browser_found": {
@@ -696,6 +701,10 @@
   "amb_music_count": {
    "one": "%d låt",
    "other": "%d låtar"
+  },
+  "lan_seasons": {
+   "one": "%d säsong",
+   "other": "%d säsonger"
   }
  }
 }

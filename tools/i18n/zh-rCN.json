@@ -674,7 +674,12 @@
   "detail_seen": "已看",
   "detail_mark_seen": "标记为已看",
   "detail_hm": "%1$d 小时 %2$02d 分",
-  "detail_m": "%1$d 分钟"
+  "detail_m": "%1$d 分钟",
+  "detail_play_ep": "播放 S%1$d E%2$d",
+  "detail_resume_ep": "继续 S%1$d E%2$d",
+  "detail_next_ep": "下一集:S%1$d E%2$d",
+  "detail_avg": "约 %1$d 分钟",
+  "detail_ep_list": "剧集"
  },
  "plurals": {
   "browser_found": {
@@ -691,6 +696,9 @@
   },
   "amb_music_count": {
    "other": "%d 首"
+  },
+  "lan_seasons": {
+   "other": "%d 季"
   }
  }
 }

@@ -674,7 +674,12 @@
   "detail_seen": "İzlendi",
   "detail_mark_seen": "İzlendi olarak işaretle",
   "detail_hm": "%1$d sa %2$02d",
-  "detail_m": "%1$d dk"
+  "detail_m": "%1$d dk",
+  "detail_play_ep": "Oynat S%1$d B%2$d",
+  "detail_resume_ep": "Devam et S%1$d B%2$d",
+  "detail_next_ep": "Sonraki: S%1$d B%2$d",
+  "detail_avg": "≈ %1$d dk",
+  "detail_ep_list": "Bölümler"
  },
  "plurals": {
   "browser_found": {
@@ -696,6 +701,10 @@
   "amb_music_count": {
    "one": "%d şarkı",
    "other": "%d şarkı"
+  },
+  "lan_seasons": {
+   "one": "%d sezon",
+   "other": "%d sezon"
   }
  }
 }

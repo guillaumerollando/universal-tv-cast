@@ -151,16 +151,49 @@ internal fun detailOf(i: HomeFeed.Item, onVodSeries: (HomeFeed.Vod) -> Unit): De
             // L'annuaire se cherche avec le titre tiré du fichier (le titre affiché peut être traduit).
             series = m == null, watchUrl = m?.url,
             lookup = if (f.known) com.rollandostudio.universaltvcast.lan.Catalog.parse(f.name).let { p -> p.title to (m?.year ?: p.year) } else null,
-            onPlay = { openTile(t) })
+            onPlay = { openTile(t) },
+            seriesInfo = if (m == null) libSeries(t) else null,
+            onEpisodes = if (m == null) ({ openTile(t) }) else null)
     }
     is HomeFeed.Vod -> {
         val mv = i.movie
         // « Big Buck Bunny (2008) » : l'année va sur la ligne d'infos, pas dans le titre.
         val parsed = com.rollandostudio.universaltvcast.lan.Catalog.parse(i.title)
-        Detail(title = parsed.title.ifBlank { i.title }, year = mv?.year ?: parsed.year ?: i.series?.year?.take(4)?.toIntOrNull(), image = i.poster, plot = i.series?.plot,
-            series = mv == null, lookup = com.rollandostudio.universaltvcast.lan.Catalog.parse(i.title).let { p -> p.title to (mv?.year ?: p.year) },
-            onPlay = { openVod(i, onVodSeries) })
+        val sr = i.series
+        Detail(title = parsed.title.ifBlank { i.title }, year = mv?.year ?: parsed.year ?: sr?.year?.take(4)?.toIntOrNull(), image = i.poster, plot = sr?.plot,
+            series = mv == null, lookup = parsed.title to (mv?.year ?: parsed.year),
+            onPlay = { openVod(i, onVodSeries) },
+            // Série d'un service : ses épisodes sont demandés à l'ouverture de la fiche, pour lancer le premier.
+            loadSeries = sr?.let { s -> { vodSeries(i.account, s) } },
+            onEpisodes = if (sr != null) ({ onVodSeries(i) }) else null)
     }
+}
+
+/** Une série de la vidéothèque : saisons, épisodes, durée moyenne, et l'épisode à lancer. */
+private fun libSeries(t: Videotheque.Tile): SeriesInfo {
+    val f = Videotheque.facts(t)
+    val watched = LanStore.watched.value
+    val next = Videotheque.nextEpisode(t, watched)
+    val p = next?.let { com.rollandostudio.universaltvcast.lan.Catalog.parse(it.name) }
+    return SeriesInfo(f.seasons, f.episodes, f.avgSec, p?.let { (it.season ?: 1) to (it.episode ?: 1) },
+        resume = next?.let { watched[it.url]?.progress } != null,
+        started = t.episodes.orEmpty().any { watched[it.url]?.let { w -> w.finished || w.progress != null } == true },
+        play = {
+            val from = next ?: return@SeriesInfo
+            val (medias, at, d) = Videotheque.playEpisodes(t, from) ?: return@SeriesInfo
+            medias.forEach { LanStore.remember(it, d) }
+            TvCast.open(medias[at]); Nav.tab.value = Tab.PLAYER
+        })
+}
+
+/** Une série d'un service : ses saisons et épisodes (demandés au service), le premier épisode à lancer. */
+private suspend fun vodSeries(a: com.rollandostudio.universaltvcast.data.Xtream.Account, s: com.rollandostudio.universaltvcast.data.Xtream.Series): SeriesInfo? {
+    val si = com.rollandostudio.universaltvcast.data.Xtream.seriesInfo(a, s)
+    if (si.episodes.isEmpty()) return null
+    val medias = com.rollandostudio.universaltvcast.data.Xtream.episodeMedias(a, s, si)
+    val first = si.episodes.first()
+    return SeriesInfo(si.episodes.map { it.season }.distinct().size, si.episodes.size, null, first.season to first.number,
+        resume = false, started = false, play = { TvCast.open(medias[0]); Nav.tab.value = Tab.PLAYER })
 }
 
 /** Un film d'un service : lu tout de suite ; une série : sa fiche (saisons, épisodes). */

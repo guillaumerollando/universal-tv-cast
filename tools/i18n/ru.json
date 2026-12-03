@@ -674,7 +674,12 @@
   "detail_seen": "Просмотрено",
   "detail_mark_seen": "Отметить просмотренным",
   "detail_hm": "%1$d ч %2$02d",
-  "detail_m": "%1$d мин"
+  "detail_m": "%1$d мин",
+  "detail_play_ep": "Смотреть S%1$d E%2$d",
+  "detail_resume_ep": "Продолжить S%1$d E%2$d",
+  "detail_next_ep": "Далее: S%1$d E%2$d",
+  "detail_avg": "≈ %1$d мин",
+  "detail_ep_list": "Серии"
  },
  "plurals": {
   "browser_found": {
@@ -706,6 +711,12 @@
    "few": "%d трека",
    "many": "%d треков",
    "other": "%d трека"
+  },
+  "lan_seasons": {
+   "one": "%d сезон",
+   "few": "%d сезона",
+   "many": "%d сезонов",
+   "other": "%d сезона"
   }
  }
 }

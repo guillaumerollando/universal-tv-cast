@@ -545,6 +545,11 @@
     <string name="detail_mark_seen">시청함으로 표시</string>
     <string name="detail_hm">%1$d시간 %2$02d분</string>
     <string name="detail_m">%1$d분</string>
+    <string name="detail_play_ep">S%1$d E%2$d 재생</string>
+    <string name="detail_resume_ep">S%1$d E%2$d 이어 보기</string>
+    <string name="detail_next_ep">다음: S%1$d E%2$d</string>
+    <string name="detail_avg">약 %1$d분</string>
+    <string name="detail_ep_list">에피소드</string>
     <plurals name="browser_found">
         <item quantity="other">동영상 %d개</item>
     </plurals>
@@ -559,5 +564,8 @@
     </plurals>
     <plurals name="amb_music_count">
         <item quantity="other">%d곡</item>
+    </plurals>
+    <plurals name="lan_seasons">
+        <item quantity="other">시즌 %d개</item>
     </plurals>
 </resources>

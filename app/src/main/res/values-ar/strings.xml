@@ -545,6 +545,11 @@
     <string name="detail_mark_seen">تعليم كمُشاهَد</string>
     <string name="detail_hm">%1$d س %2$02d</string>
     <string name="detail_m">%1$d د</string>
+    <string name="detail_play_ep">تشغيل م%1$d ح%2$d</string>
+    <string name="detail_resume_ep">استئناف م%1$d ح%2$d</string>
+    <string name="detail_next_ep">التالي: م%1$d ح%2$d</string>
+    <string name="detail_avg">≈ %1$d د</string>
+    <string name="detail_ep_list">الحلقات</string>
     <plurals name="browser_found">
         <item quantity="zero">%d فيديو</item>
         <item quantity="one">%d فيديو</item>
@@ -584,5 +589,13 @@
         <item quantity="few">%d مقاطع</item>
         <item quantity="many">%d مقطعًا</item>
         <item quantity="other">%d مقطع</item>
+    </plurals>
+    <plurals name="lan_seasons">
+        <item quantity="zero">%d موسم</item>
+        <item quantity="one">موسم واحد</item>
+        <item quantity="two">موسمان</item>
+        <item quantity="few">%d مواسم</item>
+        <item quantity="many">%d موسمًا</item>
+        <item quantity="other">%d موسم</item>
     </plurals>
 </resources>

@@ -545,6 +545,11 @@
     <string name="detail_mark_seen">Markera som sedd</string>
     <string name="detail_hm">%1$d h %2$02d</string>
     <string name="detail_m">%1$d min</string>
+    <string name="detail_play_ep">Spela S%1$d A%2$d</string>
+    <string name="detail_resume_ep">Fortsätt S%1$d A%2$d</string>
+    <string name="detail_next_ep">Nästa: S%1$d A%2$d</string>
+    <string name="detail_avg">≈ %1$d min</string>
+    <string name="detail_ep_list">Avsnitt</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d videor</item>
@@ -564,5 +569,9 @@
     <plurals name="amb_music_count">
         <item quantity="one">%d låt</item>
         <item quantity="other">%d låtar</item>
+    </plurals>
+    <plurals name="lan_seasons">
+        <item quantity="one">%d säsong</item>
+        <item quantity="other">%d säsonger</item>
     </plurals>
 </resources>

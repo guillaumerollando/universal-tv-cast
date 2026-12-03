@@ -674,7 +674,12 @@
   "detail_seen": "Đã xem",
   "detail_mark_seen": "Đánh dấu đã xem",
   "detail_hm": "%1$d giờ %2$02d",
-  "detail_m": "%1$d phút"
+  "detail_m": "%1$d phút",
+  "detail_play_ep": "Phát M%1$d T%2$d",
+  "detail_resume_ep": "Tiếp tục M%1$d T%2$d",
+  "detail_next_ep": "Tiếp theo: M%1$d T%2$d",
+  "detail_avg": "≈ %1$d phút",
+  "detail_ep_list": "Các tập"
  },
  "plurals": {
   "browser_found": {
@@ -691,6 +696,9 @@
   },
   "amb_music_count": {
    "other": "%d bài"
+  },
+  "lan_seasons": {
+   "other": "%d mùa"
   }
  }
 }

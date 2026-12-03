@@ -674,7 +674,12 @@
   "detail_seen": "視聴済み",
   "detail_mark_seen": "視聴済みにする",
   "detail_hm": "%1$d時間%2$02d分",
-  "detail_m": "%1$d分"
+  "detail_m": "%1$d分",
+  "detail_play_ep": "S%1$d E%2$dを再生",
+  "detail_resume_ep": "S%1$d E%2$dを再開",
+  "detail_next_ep": "次へ: S%1$d E%2$d",
+  "detail_avg": "約%1$d分",
+  "detail_ep_list": "エピソード"
  },
  "plurals": {
   "browser_found": {
@@ -691,6 +696,9 @@
   },
   "amb_music_count": {
    "other": "%d曲"
+  },
+  "lan_seasons": {
+   "other": "%dシーズン"
   }
  }
 }

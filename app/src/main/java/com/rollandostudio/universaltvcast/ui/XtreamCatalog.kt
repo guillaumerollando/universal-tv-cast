@@ -304,8 +304,27 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
     Column(Modifier.fillMaxSize()) {
         // Pas de réglage des sources ici : on cherche, on ne retire rien (les sources sont dans les Réglages et sur l'accueil).
         SearchPill(query, { query = it }, R.string.search_hint)
+        // Filtre : chercher dans une seule source (ses vidéos du NAS seulement, par exemple). Seulement celles qu'on a.
+        var src by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("all") }
+        val libOn = com.rollandostudio.universaltvcast.lan.Videotheque.roots.collectAsState().value.any { it.on }
+        val tvOn = com.rollandostudio.universaltvcast.data.IptvStore.lists.collectAsState().value.isNotEmpty()
+        val lanOn = remember { OpenSources.hasLan() }
+        val choices = buildList {
+            add("all" to stringResource(R.string.xtream_all))
+            if (libOn) add("lib" to stringResource(R.string.sources_videos))
+            if (accounts.isNotEmpty()) add("vod" to stringResource(R.string.search_yours))
+            if (tvOn) add("tv" to stringResource(R.string.search_tv))
+            if (lanOn) add("lan" to stringResource(R.string.search_lan))
+            if (OpenSources.Source.PEERTUBE in open) add("pt" to "PeerTube")
+            if (OpenSources.Source.ARCHIVE in open) add("ia" to "Internet Archive")
+        }
+        if (choices.none { it.first == src }) src = "all"
+        if (settled.length >= 2 && choices.size > 2) LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.padding(bottom = 8.dp)) {
+            items(choices) { (k, label) -> Pill(label, src == k) { src = k } }
+        }
         if (settled.length >= 2) {
-            MixedResults(settled, accounts, open)
+            MixedResults(settled, accounts, open, src)
         } else if (accounts.isNotEmpty()) {
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 10.dp)) {
@@ -339,22 +358,26 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
  * à la télé, ton réseau, PeerTube, Internet Archive), chacune arrivant à son rythme ; une source vide ne s'affiche pas.
  */
 @Composable
-private fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<OpenSources.Source>) {
-    val vod by produceState<List<VodItem>?>(null, q, accounts) { value = if (accounts.isEmpty()) emptyList() else vodSearch(accounts, q) }
-    val tv by produceState<List<TvHit>?>(null, q) { value = runCatching { tvSearch(q) }.getOrDefault(emptyList()) }
-    val lan by produceState<List<OpenSources.Hit>?>(null, q) { value = if (OpenSources.hasLan()) runCatching { OpenSources.lan(q) }.getOrDefault(emptyList()) else emptyList() }
-    val pt by produceState<List<OpenSources.Hit>?>(null, q, open) {
-        value = if (OpenSources.Source.PEERTUBE in open) runCatching { OpenSources.peertube(q) }.getOrDefault(emptyList()) else emptyList()
+private fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<OpenSources.Source>, src: String = "all") {
+    // [src] : une seule source (« lib », « vod », « tv », « lan », « pt », « ia ») ou toutes ; les autres ne sont pas interrogées.
+    fun on(k: String) = src == "all" || src == k
+    val vod by produceState<List<VodItem>?>(null, q, accounts, src) { value = if (accounts.isEmpty() || !on("vod")) emptyList() else vodSearch(accounts, q) }
+    val tv by produceState<List<TvHit>?>(null, q, src) { value = if (!on("tv")) emptyList() else runCatching { tvSearch(q) }.getOrDefault(emptyList()) }
+    val lan by produceState<List<OpenSources.Hit>?>(null, q, src) { value = if (OpenSources.hasLan() && on("lan")) runCatching { OpenSources.lan(q) }.getOrDefault(emptyList()) else emptyList() }
+    val pt by produceState<List<OpenSources.Hit>?>(null, q, open, src) {
+        value = if (OpenSources.Source.PEERTUBE in open && on("pt")) runCatching { OpenSources.peertube(q) }.getOrDefault(emptyList()) else emptyList()
     }
-    val ia by produceState<List<OpenSources.Hit>?>(null, q, open) {
-        value = if (OpenSources.Source.ARCHIVE in open) runCatching { OpenSources.archive(q) }.getOrDefault(emptyList()) else emptyList()
+    val ia by produceState<List<OpenSources.Hit>?>(null, q, open, src) {
+        value = if (OpenSources.Source.ARCHIVE in open && on("ia")) runCatching { OpenSources.archive(q) }.getOrDefault(emptyList()) else emptyList()
     }
     var series by remember { mutableStateOf<VodItem?>(null) }
     series?.series?.let { sr -> SeriesSheet(series!!.account, sr, onDismiss = { series = null }, onPlayed = { series = null }) }
     // Vidéothèque du réseau (inventaire gardé sur le téléphone) : tout de suite, avec les affiches, et la fiche au toucher.
     val libItems by com.rollandostudio.universaltvcast.lan.Videotheque.items.collectAsState()
     val libRoots by com.rollandostudio.universaltvcast.lan.Videotheque.roots.collectAsState()
-    val libHits = remember(q, libItems, libRoots) { com.rollandostudio.universaltvcast.lan.Videotheque.search(q, libItems, libRoots).map { com.rollandostudio.universaltvcast.data.HomeFeed.Lib(it) } }
+    val libHits = remember(q, libItems, libRoots, src) {
+        if (!on("lib")) emptyList() else com.rollandostudio.universaltvcast.lan.Videotheque.search(q, libItems, libRoots).map { com.rollandostudio.universaltvcast.data.HomeFeed.Lib(it) }
+    }
     val libRefs = remember(libItems) { libItems.map { it.ref }.toSet() }
     var detail by remember { mutableStateOf<Detail?>(null) }
     detail?.let { d -> DetailSheet(d) { detail = null } }
@@ -372,6 +395,7 @@ private fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<Op
         header(title)
         items(list, key = { it.key }, span = { if (it.wide) wide() else androidx.compose.foundation.lazy.grid.GridItemSpan(1) }) { h -> HitCard(h) }
     }
+    val tLib = stringResource(R.string.sources_videos)
     val tYours = stringResource(R.string.search_yours); val tTv = stringResource(R.string.search_tv); val tLan = stringResource(R.string.search_lan)
     val tNone = stringResource(R.string.search_none)
     // On fait défiler les résultats : le clavier s'en va (toute la place aux résultats).
@@ -386,11 +410,11 @@ private fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<Op
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (libHits.isNotEmpty()) {
-            header(tYours)
+            header(tLib)
             items(libHits, key = { it.key }) { i -> FeedCard(i) { detail = detailOf(i) { } } }
         }
         if (!vod.isNullOrEmpty()) {
-            if (libHits.isEmpty()) header(tYours)
+            header(tYours)
             items(vod!!, key = { it.key }) { v ->
                 VodTile(v) { if (v.movie != null) { TvCast.open(Xtream.movieMedia(v.account, v.movie)); Nav.tab.value = Tab.PLAYER } else series = v }
             }

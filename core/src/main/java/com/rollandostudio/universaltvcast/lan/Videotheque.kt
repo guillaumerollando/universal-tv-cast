@@ -38,6 +38,8 @@ object Videotheque {
         val genres: List<String>, val rating: Double?, val known: Boolean,
         /** Identifiant IMDb, et langue dans laquelle [title] (ou [seriesTitle]) a été traduit. */
         val imdb: String? = null, val lang: String? = null,
+        /** Durée (s), quand le serveur la donne. */
+        val dur: Double? = null,
     )
 
     private lateinit var app: Context
@@ -133,7 +135,7 @@ object Videotheque {
                     val found = runCatching { walk(root) }.onFailure { Log.i(TAG, "dossier ${root.title} illisible : ${it.message}") }.getOrNull()
                     // Appareil éteint ou hors de la maison : on garde ce qu'on savait de lui.
                     if (found == null) { next += _items.value.filter { it.root == root.key }; continue }
-                    next += found.map { f -> old[f.url]?.copy(date = f.date) ?: f }
+                    next += found.map { f -> old[f.url]?.copy(date = f.date, dur = f.dur ?: old[f.url]?.dur) ?: f }
                 }
                 _items.value = next.toList()
                 // Affiches et genres des vidéos nouvelles, par paquets (l'accueil se remplit au fur et à mesure).
@@ -191,7 +193,7 @@ object Videotheque {
                     series = if (p.isEpisode) p.title.lowercase() else null, seriesRef = seriesDir?.second,
                     seriesTitle = seriesDir?.first ?: if (p.isEpisode) p.title else null,
                     title = p.title, year = p.year, poster = null, backdrop = null, logo = null, genres = emptyList(), rating = null,
-                    known = false)
+                    known = false, dur = e.duration)
             }
         }
         Log.i(TAG, "${root.title} : ${out.size} vidéos ($listed dossiers)")
@@ -300,6 +302,50 @@ object Videotheque {
             startSec = if (w != null && w.progress != null) w.pos - 5 else 0.0) to root.device()
     }
 
+    // ------------------------------------------------------------------ séries
+
+    /** Les épisodes d'une série dans l'ordre : saison, épisode, puis nom. */
+    fun episodes(t: Tile): List<Item> = t.episodes.orEmpty().sortedWith(
+        compareBy<Item>({ Catalog.parse(it.name).season ?: 0 }, { Catalog.parse(it.name).episode ?: 0 })
+            .then { a, b -> Lan.natural(a.name, b.name) })
+
+    /** Saisons, épisodes, durée moyenne d'un épisode (s, quand le serveur la donne). */
+    data class SeriesFacts(val seasons: Int, val episodes: Int, val avgSec: Double?)
+    fun facts(t: Tile): SeriesFacts {
+        val eps = t.episodes.orEmpty()
+        val durs = eps.mapNotNull { it.dur?.takeIf { d -> d > 60 } }
+        return SeriesFacts(eps.mapNotNull { Catalog.parse(it.name).season }.distinct().size.coerceAtLeast(1), eps.size,
+            durs.takeIf { it.isNotEmpty() }?.average())
+    }
+
+    /**
+     * L'épisode à lancer : celui en cours s'il y en a un, sinon celui qui suit le dernier vu, sinon le premier
+     * (et le premier aussi quand tout est vu, pour revoir).
+     */
+    fun nextEpisode(t: Tile, watched: Map<String, LanStore.Watch>): Item? {
+        val eps = episodes(t)
+        val last = eps.indexOfLast { watched[it.url]?.let { w -> w.finished || w.progress != null } == true }
+        if (last < 0) return eps.firstOrNull()
+        val w = watched[eps[last].url]
+        return if (w?.finished == true) eps.getOrNull(last + 1) ?: eps.first() else eps[last]
+    }
+
+    /** De quoi lire [from] et enchaîner les suivants (« Épisode suivant ») : toutes les vidéos de la série, et l'appareil. */
+    fun playEpisodes(t: Tile, from: Item): Triple<List<com.rollandostudio.universaltvcast.cast.Media>, Int, LanDevice>? {
+        val root = _roots.value.firstOrNull { it.key == from.root } ?: return null
+        val eps = episodes(t)
+        val watched = LanStore.watched.value
+        val medias = eps.mapIndexed { n, e ->
+            val p = Catalog.parse(e.name)
+            val w = watched[e.url]
+            com.rollandostudio.universaltvcast.cast.Media(url = e.url, title = "${t.title} S%02dE%02d".format(p.season ?: 1, p.episode ?: n + 1),
+                mime = e.mime ?: Lan.mimeOf(e.name), fileName = e.name, posterUrl = e.poster, backdropUrl = e.backdrop, logoUrl = e.logo,
+                season = p.season, episode = p.episode, nextUrl = eps.getOrNull(n + 1)?.url,
+                startSec = if (w != null && w.progress != null) w.pos - 5 else 0.0)
+        }
+        return Triple(medias, eps.indexOf(from).coerceAtLeast(0), root.device())
+    }
+
     /** Le dossier d'une série (ses saisons et épisodes), à ouvrir dans le navigateur du réseau. */
     fun seriesFolder(t: Tile): LanStore.Folder? {
         val first = t.episodes?.firstOrNull() ?: return null
@@ -318,7 +364,7 @@ object Videotheque {
             Item(o.getString("u"), o.getString("r"), o.getString("n"), o.getString("root"), s("m"), o.optLong("d").takeIf { it > 0 },
                 s("s"), s("sr"), s("st"), o.getString("t"), o.optInt("y").takeIf { it > 0 }, s("p"), s("b"), s("l"),
                 o.optJSONArray("g")?.let { g -> (0 until g.length()).map { g.getString(it) } } ?: emptyList(),
-                o.optDouble("ra").takeIf { !it.isNaN() }, o.optBoolean("k"), s("im"), s("lg"))
+                o.optDouble("ra").takeIf { !it.isNaN() }, o.optBoolean("k"), s("im"), s("lg"), o.optDouble("du").takeIf { !it.isNaN() })
         } }.also { list -> list.filter { it.known || it.poster != null }.forEach { asked += it.url } }
     }.getOrDefault(emptyList())
 
@@ -332,7 +378,7 @@ object Videotheque {
             i.seriesRef?.let { o.put("sr", it) }; i.seriesTitle?.let { o.put("st", it) }; i.year?.let { o.put("y", it) }
             i.poster?.let { o.put("p", it) }; i.backdrop?.let { o.put("b", it) }; i.logo?.let { o.put("l", it) }
             if (i.genres.isNotEmpty()) o.put("g", JSONArray(i.genres)); i.rating?.let { o.put("ra", it) }
-            i.imdb?.let { o.put("im", it) }; i.lang?.let { o.put("lg", it) }
+            i.imdb?.let { o.put("im", it) }; i.lang?.let { o.put("lg", it) }; i.dur?.let { o.put("du", it) }
             a.put(o)
         }
         runCatching { val tmp = File(file.path + ".tmp"); tmp.writeText(a.toString()); tmp.renameTo(file) }

@@ -66,9 +66,18 @@ internal data class Detail(
     val series: Boolean = false,
     val watchUrl: String? = null,
     val lookup: Pair<String, Int?>? = null,
-    /** Lire (film) ou ouvrir les épisodes (série). */
+    /** Lire le film. Série : sans [seriesPlay], ouvre les épisodes. */
     val onPlay: () -> Unit,
+    /** Série : saisons, épisodes, épisode à lancer ; donné tout de suite, ou chargé à l'ouverture ([loadSeries]). */
+    val seriesInfo: SeriesInfo? = null,
+    val loadSeries: (suspend () -> SeriesInfo?)? = null,
+    /** Série : la liste des épisodes (bouton « Épisodes »). */
+    val onEpisodes: (() -> Unit)? = null,
 )
+
+/** Une série vue de la fiche : [next] épisode à lancer (saison, épisode), [resume] s'il est commencé, [started] si on a déjà vu un épisode. */
+internal data class SeriesInfo(val seasons: Int, val episodes: Int, val avgSec: Double?, val next: Pair<Int, Int>?,
+                               val resume: Boolean, val started: Boolean, val play: () -> Unit)
 
 /**
  * Fiche rapide d'un film ou d'une série : une fenêtre qui monte du bas (la moitié de l'écran au plus), l'image et le
@@ -83,10 +92,18 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
         value = d.lookup?.let { (t, y) -> runCatching { Catalog.overview(t, y, d.series) }.getOrNull() }
     }
     val watched by LanStore.watched.collectAsState()
+    val si by produceState(d.seriesInfo, d) { d.loadSeries?.let { l -> runCatching { l() }.getOrNull()?.let { value = it } } }
     val w = d.watchUrl?.let { watched[it] }
     val year = d.year ?: extra?.year
     val genres = d.genres.ifEmpty { extra?.genres.orEmpty() }.take(3).map { genreLabel(it) }
-    val duration = d.durationSec?.takeIf { it > 60 }?.let { s ->
+    // Série : saisons, épisodes, durée moyenne d'un épisode (celle du serveur, sinon celle de l'annuaire).
+    val seriesMeta = si?.let { info ->
+        val avg = info.avgSec?.let { (it / 60).toInt() }
+        listOfNotNull(androidx.compose.ui.res.pluralStringResource(R.plurals.lan_seasons, info.seasons, info.seasons),
+            androidx.compose.ui.res.pluralStringResource(R.plurals.lan_episodes, info.episodes, info.episodes),
+            avg?.let { stringResource(R.string.detail_avg, it) } ?: extra?.runtime?.let { "≈ $it" })
+    }
+    val duration = if (d.series) null else d.durationSec?.takeIf { it > 60 }?.let { s ->
         val m = (s / 60).toInt(); if (m >= 60) stringResource(R.string.detail_hm, m / 60, m % 60) else stringResource(R.string.detail_m, m)
     } ?: extra?.runtime
     val plot = d.plot?.takeIf { it.isNotBlank() } ?: extra?.description
@@ -114,7 +131,8 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
             }
             Column(Modifier.padding(horizontal = 18.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val note = rating?.let { "★ " + String.format(java.util.Locale.getDefault(), "%.1f", it) + " IMDb" }
-                val meta = listOfNotNull(year?.toString(), duration, note, genres.joinToString(", ").ifEmpty { null }).joinToString("  ·  ")
+                val meta = (listOfNotNull(year?.toString()) + seriesMeta.orEmpty() + listOfNotNull(duration, note, genres.joinToString(", ").ifEmpty { null }))
+                    .joinToString("  ·  ")
                 if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
                 // Résumé : quatre lignes, le reste d'un toucher.
                 if (plot != null) Text(plot, style = MaterialTheme.typography.bodyMedium, maxLines = if (open) 30 else 4,
@@ -124,15 +142,29 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
             // Le bouton sous le pouce : grand, en bas de la fiche.
             Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Button(onClick = { onDismiss(); d.onPlay() }, modifier = Modifier.weight(1f).height(58.dp), shape = RoundedCornerShape(18.dp)) {
-                    Icon(if (d.series) Icons.Rounded.VideoLibrary else Icons.Rounded.PlayArrow, null, Modifier.size(26.dp))
+                // Série : on lance l'épisode qui va bien (le premier, celui en cours, ou le suivant) ; la liste est à côté.
+                val info = si
+                Button(onClick = { onDismiss(); info?.play?.invoke() ?: d.onPlay() }, modifier = Modifier.weight(1f).height(58.dp),
+                    shape = RoundedCornerShape(18.dp)) {
+                    Icon(if (d.series && info == null) Icons.Rounded.VideoLibrary else Icons.Rounded.PlayArrow, null, Modifier.size(26.dp))
                     Spacer(Modifier.width(8.dp))
                     val resume = w?.progress?.let { (w.pos / 60).toInt() }
+                    val n = info?.next
                     Text(when {
+                        d.series && n != null && info.resume -> stringResource(R.string.detail_resume_ep, n.first, n.second)
+                        d.series && n != null && info.started -> stringResource(R.string.detail_next_ep, n.first, n.second)
+                        d.series && n != null -> stringResource(R.string.detail_play_ep, n.first, n.second)
                         d.series -> stringResource(R.string.detail_episodes)
                         resume != null && resume >= 1 -> stringResource(R.string.detail_resume, resume)
                         else -> stringResource(R.string.detail_play)
-                    }, style = MaterialTheme.typography.titleMedium)
+                    }, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                }
+                if (d.series && d.onEpisodes != null && info != null) {
+                    OutlinedButton(onClick = { onDismiss(); d.onEpisodes.invoke() }, modifier = Modifier.height(58.dp), shape = RoundedCornerShape(18.dp)) {
+                        Icon(Icons.Rounded.VideoLibrary, null, tint = c.onSurfaceVariant)
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.detail_ep_list))
+                    }
                 }
                 if (d.watchUrl != null && !d.series) {
                     val seen = w?.finished == true

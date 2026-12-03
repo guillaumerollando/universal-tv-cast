@@ -101,8 +101,12 @@ object Ambiance {
         // Électronique franche (techno, drum and bass, IDM, psytrance), pas de funk ni d'ambient planant (Guillaume) ;
         // écoutées 18 min chacune sans pub ni voix.
         ELECTRO(listOf("electronic", "electro"), R.string.amb_mood_electro, picks = listOf(
-            Radio.Station("Jungletrain.net", "http://stream1.jungletrain.net:8000/"),
+            // D'abord ce qu'on attend d'« électro » : dance et house qui bougent, puis techno ; la drum and bass ensuite.
+            Radio.Station("Intense Radio (dance)", "https://secure.live-streams.nl/main"),
+            Radio.Station("Deep Radio (house)", "http://stream.deep.radio/hd"),
+            Radio.Station("Techno.FM", "http://stream.techno.fm/radio.mp3"),
             Radio.Station("DnBRadio", "https://azura.drmnbss.org/listen/dnbradio/radio.mp3"),
+            Radio.Station("Jungletrain.net", "http://stream1.jungletrain.net:8000/"),
             soma("cliqhop idm", "cliqhop"),
             Radio.Station("Radio Caprice Dark Techno", "http://79.111.14.76:9139/"),
             Radio.Station("PsyStream", "http://radio.psymusic.co.uk:8040/radio1_192k.mp3"), rf("FIP Electro", "fipelectro", 74))),

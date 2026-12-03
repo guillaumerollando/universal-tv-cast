@@ -164,20 +164,20 @@ internal object VizShaders {
                 return;
             }
             float ang = atan(p.y, p.x);
-            float j0 = floor((ang - t * sp) / 6.2831853 * cnt - off + 0.5);
+            float j0 = floor((ang - ft * sp * 3.0) / 6.2831853 * cnt - off + 0.5);
             for (int k = -1; k <= 1; k++) {
                 float j = j0 + float(k);
-                float a = (j + off) * 6.2831853 / cnt + t * sp;
+                float a = (j + off) * 6.2831853 / cnt + ft * sp * 3.0;
                 float dd = length(p - r * float2(cos(a), sin(a)));
                 if (dd < d1) { d2 = d1; d1 = dd; id = ri * 1000.0 + mod(j, cnt); } else if (dd < d2) { d2 = dd; }
             }
         }
         // Couleur d'un anneau de la rosace vu dans la direction ang (sans le plomb) : pour les faisceaux.
         float3 ringLight(float ang, float cnt, float sp, float off, float ri) {
-            float x = (ang - t * sp) / 6.2831853 * cnt - off + 0.5;
+            float x = (ang - ft * sp * 3.0) / 6.2831853 * cnt - off + 0.5;
             float j = mod(floor(x), cnt);
             float gap = smoothstep(0.5, 0.38, abs(fract(x) - 0.5));
-            float lum = 0.85 + 0.9 * band(ri / 5.0 * 0.9 + mod(j, 4.0) * 0.02);
+            float lum = 0.3 + 2.2 * band(ri / 5.0 * 0.9 + mod(j, 4.0) * 0.03);
             return ringCol(ri, mod(j, 2.0)) * lum * gap;
         }
         float3 glass(float2 p, float flash) {
@@ -197,10 +197,10 @@ internal object VizShaders {
                 return float3(20.0 + 30.0 * (1.0 - lead), 18.0 + 26.0 * (1.0 - lead), 24.0 + 30.0 * (1.0 - lead)) / 255.0;
             }
             float ri = floor(id / 1000.0); float jj = id - ri * 1000.0;
-            float lum = 0.85 + 0.9 * band(ri / 5.0 * 0.9 + mod(jj, 4.0) * 0.02);
+            float lum = 0.35 + 2.0 * band(ri / 5.0 * 0.9 + mod(jj, 4.0) * 0.03);
             // Lumière qui enfle avec la musique et ondule doucement du centre vers le bord (jamais de retour à zéro).
-            float wave = env * (0.5 + 0.5 * sin(r * 10.0 - t * 1.6));
-            lum += wave * 0.6;
+            float wave = env * (0.5 + 0.5 * sin(r * 10.0 - ft * 4.0));
+            lum += wave * 1.0;
             float k = lum * flash * (1.05 - 0.45 * min(1.0, d1 / 0.16));
             float2 q = p * 300.0;
             k *= 0.85 + 0.15 * sin(q.x * 0.21 + q.y * 0.17) * sin(q.y * 0.13 - q.x * 0.07);
@@ -210,7 +210,7 @@ internal object VizShaders {
         half4 main(float2 fc) {
             float2 p = (fc - res * 0.5) / (res.y * 0.5);
             float r = length(p);
-            float flash = 1.0 + env * 0.3 + bass * 0.08;
+            float flash = 0.85 + env * 0.6 + bass * 0.25;
             const float W = 0.62;   // rayon de la rosace (la lumière a la place de remplir la pièce)
             if (r < W * 0.965) { return half4(half3(glass(p / W, flash)), 1.0); }
             // Faisceaux : la lumière de chaque anneau, vue dans cette direction, qui s'éloigne et s'étale.
@@ -223,8 +223,8 @@ internal object VizShaders {
             L += ringLight(ang, 24.0, 0.02, 0.0, 5.0) * 1.3;
             L *= 1.0 / 5.0;
             // Quelques grands faisceaux plus nets qui tournent lentement.
-            float m = 0.3 + 0.7 * pow(0.5 + 0.5 * sin(ang * 5.0 + t * 0.25), 2.0) + 0.3 * pow(max(0.0, sin(ang * 9.0 - t * 0.4)), 4.0);
-            float gain = 0.6 + bass * 0.35 + 0.8 * env;
+            float m = 0.25 + 0.75 * pow(0.5 + 0.5 * sin(ang * 5.0 + ft * 0.6), 2.0) + 0.5 * pow(max(0.0, sin(ang * 9.0 - ft * 1.0)), 4.0) * (0.4 + hi * 2.0);
+            float gain = 0.3 + bass * 0.9 + 1.3 * env;
             float d = r - W;
             float fall = exp(-d * 1.1) * (W / r);
             // Brume : la lumière accroche une fumée qui dérive.

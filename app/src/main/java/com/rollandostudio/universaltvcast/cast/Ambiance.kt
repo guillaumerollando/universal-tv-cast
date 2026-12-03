@@ -466,6 +466,7 @@ object Ambiance {
                     tries = 0
                     next.onTitle = fd.onTitle
                     feed = next; fd = next
+                    st.spectrum?.reset()
                     if (handed != null) track = null
                     TvCast._state.update { s -> if (s.ambiance != null) s.copy(ambiance = s.ambiance.copy(station = next.station.name, track = track)) else s }
                 }

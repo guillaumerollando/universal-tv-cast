@@ -54,6 +54,11 @@ class Spectrum(private val streamType: Int) {
 
     fun stop() { running = false; input.offer(ByteArray(0) to -1L) }
 
+    @Volatile private var resetAsked = false
+    /** Une autre radio prend la suite : décodeur neuf (l'ancien peut rester muet sur le nouveau flux, sans erreur). */
+    fun reset() { resetAsked = true }
+    private var pending: Pair<ByteArray, Long>? = null
+
     /** La mesure la plus récente qui ne soit pas plus tardive que [pts] (l'instant de l'image à dessiner). */
     fun at(pts: Long): Frame? = synchronized(lock) {
         var best: Frame? = null
@@ -78,10 +83,18 @@ class Spectrum(private val streamType: Int) {
         while (running) {
             val c = runCatching { open() }.getOrElse { Log.i(TAG, "décodeur indisponible : ${it.message}"); Thread.sleep(1000); continue }
             codec = c
+            // Trames données au décodeur depuis sa dernière sortie : trop, il est muet (bloqué sans erreur) → refait.
+            var silent = 0
             try {
                 while (running) {
-                    val (data, pts) = input.take()
+                    val (data, pts) = pending?.also { pending = null } ?: input.take()
                     if (!running || pts < 0) break
+                    if (resetAsked) { resetAsked = false; pending = data to pts; break }
+                    if (++silent > 80) {
+                        AmbLog.add("analyse du son muette : décodeur refait")
+                        pending = data to pts
+                        break
+                    }
                     val inIdx = c.dequeueInputBuffer(20_000)
                     if (inIdx >= 0) {
                         val buf = c.getInputBuffer(inIdx)!!
@@ -112,7 +125,7 @@ class Spectrum(private val streamType: Int) {
                         }
                         c.releaseOutputBuffer(out, false)
                         analyse(info.presentationTimeUs * 9 / 100)
-                        failures = 0
+                        failures = 0; silent = 0
                     }
                 }
             } catch (e: Exception) {

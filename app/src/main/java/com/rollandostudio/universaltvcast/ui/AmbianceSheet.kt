@@ -376,6 +376,21 @@ private class Idea(val theme: Ambiance.Theme, val mood: Ambiance.Mood, val secon
     fun apply() { Ambiance.setTheme(theme); Ambiance.setMood(mood); viz?.let { Ambiance.setVizSet(it) }; Ambiance.setSeconds(seconds) }
 }
 
+/**
+ * La couleur de l'ambiance réglée : celle de l'idée d'où elle vient (Électro : magenta…), sinon celle du favori
+ * qui lui correspond, sinon la couleur de l'Ambiance.
+ */
+@Composable
+internal fun ambianceColor(theme: Ambiance.Theme, mood: Ambiance.Mood): Color {
+    val vz by Ambiance.vizSet.collectAsState()
+    val presets by Ambiance.presets.collectAsState()
+    val c = IDEAS.firstOrNull { it.matches(theme, mood, vz) }?.color
+        ?: IDEAS.firstOrNull { it.theme == theme && it.mood == mood }?.color
+        ?: presets.firstOrNull { it.theme == theme && it.mood == mood && it.color != null }?.color
+        ?: AMBIANCE_COLOR
+    return Color(c)
+}
+
 // Par ordre d'intérêt probable, en alternant visualiseur et photos (choix de Guillaume, 2026-12-03).
 private val IDEAS = listOf(
     Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.LOFI, 90, 0xFF8E5BD6, listOf(Visualizer.Style.JAPAN_SEA, Visualizer.Style.CUTOUTS, Visualizer.Style.LAVA, Visualizer.Style.JELLYFISH)),
@@ -490,8 +505,9 @@ fun AmbiancePlayer(state: CastState) {
     val now = state.ambiance ?: return
     val c = MaterialTheme.colorScheme
     val preview by Ambiance.preview.collectAsState()
+    val col = ambianceColor(now.theme, now.mood)
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(28.dp)).background(favBrush(Color(AMBIANCE_COLOR))),
+        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(28.dp)).background(favBrush(col)),
             contentAlignment = Alignment.Center) {
             val bmp = preview
             if (bmp != null) Image(bmp.asImageBitmap(), null, Modifier.fillMaxWidth().aspectRatio(16f / 9f), contentScale = ContentScale.Crop)
@@ -506,7 +522,7 @@ fun AmbiancePlayer(state: CastState) {
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = Color.White)
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    EqualizerBars(active = state.phase == Phase.PLAYING, color = c.primary)
+                    EqualizerBars(active = state.phase == Phase.PLAYING, color = col)
                     Spacer(Modifier.width(8.dp))
                     Text(
                         // En préparation : on le dit (et pas « pas de radio » alors qu'on la cherche encore).
@@ -529,7 +545,7 @@ fun AmbiancePlayer(state: CastState) {
                     androidx.compose.animation.slideOutVertically(androidx.compose.animation.core.tween(250)) { it / 3 })
         }) { t ->
             if (t != null) Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.MusicNote, null, tint = c.primary, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.MusicNote, null, tint = col, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(t, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }

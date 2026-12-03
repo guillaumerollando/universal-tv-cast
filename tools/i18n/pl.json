@@ -679,7 +679,12 @@
   "detail_resume_ep": "Wznów S%1$d E%2$d",
   "detail_next_ep": "Następny: S%1$d E%2$d",
   "detail_avg": "≈ %1$d min",
-  "detail_ep_list": "Odcinki"
+  "detail_ep_list": "Odcinki",
+  "search_filter": "Szukaj w",
+  "search_all": "Wszędzie",
+  "search_src_videos": "Moje filmy (NAS, komputer)",
+  "search_src_services": "Moje serwisy kanałów",
+  "search_src_tv": "Kanały TV (teraz)"
  },
  "plurals": {
   "browser_found": {

@@ -550,6 +550,11 @@
     <string name="detail_next_ep">Următorul: S%1$d E%2$d</string>
     <string name="detail_avg">≈ %1$d min</string>
     <string name="detail_ep_list">Episoade</string>
+    <string name="search_filter">Caută în</string>
+    <string name="search_all">Peste tot</string>
+    <string name="search_src_videos">Videoclipurile mele (NAS, computer)</string>
+    <string name="search_src_services">Serviciile mele de canale</string>
+    <string name="search_src_tv">Canale TV (acum)</string>
     <plurals name="browser_found">
         <item quantity="one">%d videoclip</item>
         <item quantity="few">%d videoclipuri</item>

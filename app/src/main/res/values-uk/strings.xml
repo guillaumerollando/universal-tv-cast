@@ -550,6 +550,11 @@
     <string name="detail_next_ep">Далі: S%1$d E%2$d</string>
     <string name="detail_avg">≈ %1$d хв</string>
     <string name="detail_ep_list">Серії</string>
+    <string name="search_filter">Шукати в</string>
+    <string name="search_all">Усюди</string>
+    <string name="search_src_videos">Мої відео (NAS, комп’ютер)</string>
+    <string name="search_src_services">Мої сервіси каналів</string>
+    <string name="search_src_tv">ТБ-канали (зараз)</string>
     <plurals name="browser_found">
         <item quantity="one">%d відео</item>
         <item quantity="few">%d відео</item>

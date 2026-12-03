@@ -550,6 +550,11 @@
     <string name="detail_next_ep">Następny: S%1$d E%2$d</string>
     <string name="detail_avg">≈ %1$d min</string>
     <string name="detail_ep_list">Odcinki</string>
+    <string name="search_filter">Szukaj w</string>
+    <string name="search_all">Wszędzie</string>
+    <string name="search_src_videos">Moje filmy (NAS, komputer)</string>
+    <string name="search_src_services">Moje serwisy kanałów</string>
+    <string name="search_src_tv">Kanały TV (teraz)</string>
     <plurals name="browser_found">
         <item quantity="one">%d wideo</item>
         <item quantity="few">%d wideo</item>

@@ -550,6 +550,11 @@
     <string name="detail_next_ep">다음: S%1$d E%2$d</string>
     <string name="detail_avg">약 %1$d분</string>
     <string name="detail_ep_list">에피소드</string>
+    <string name="search_filter">검색 위치</string>
+    <string name="search_all">전체</string>
+    <string name="search_src_videos">내 동영상(NAS, 컴퓨터)</string>
+    <string name="search_src_services">내 채널 서비스</string>
+    <string name="search_src_tv">TV 채널(지금 방송)</string>
     <plurals name="browser_found">
         <item quantity="other">동영상 %d개</item>
     </plurals>

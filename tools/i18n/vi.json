@@ -679,7 +679,12 @@
   "detail_resume_ep": "Tiếp tục M%1$d T%2$d",
   "detail_next_ep": "Tiếp theo: M%1$d T%2$d",
   "detail_avg": "≈ %1$d phút",
-  "detail_ep_list": "Các tập"
+  "detail_ep_list": "Các tập",
+  "search_filter": "Tìm trong",
+  "search_all": "Mọi nơi",
+  "search_src_videos": "Video của tôi (NAS, máy tính)",
+  "search_src_services": "Dịch vụ kênh của tôi",
+  "search_src_tv": "Kênh TV (đang phát)"
  },
  "plurals": {
   "browser_found": {

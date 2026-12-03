@@ -679,7 +679,12 @@
   "detail_resume_ep": "继续 S%1$d E%2$d",
   "detail_next_ep": "下一集:S%1$d E%2$d",
   "detail_avg": "约 %1$d 分钟",
-  "detail_ep_list": "剧集"
+  "detail_ep_list": "剧集",
+  "search_filter": "搜索范围",
+  "search_all": "全部",
+  "search_src_videos": "我的视频(NAS、电脑)",
+  "search_src_services": "我的频道服务",
+  "search_src_tv": "电视频道(正在播出)"
  },
  "plurals": {
   "browser_found": {

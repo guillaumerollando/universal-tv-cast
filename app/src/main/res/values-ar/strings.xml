@@ -550,6 +550,11 @@
     <string name="detail_next_ep">التالي: م%1$d ح%2$d</string>
     <string name="detail_avg">≈ %1$d د</string>
     <string name="detail_ep_list">الحلقات</string>
+    <string name="search_filter">البحث في</string>
+    <string name="search_all">في كل مكان</string>
+    <string name="search_src_videos">فيديوهاتي (NAS، حاسوب)</string>
+    <string name="search_src_services">خدمات القنوات الخاصة بي</string>
+    <string name="search_src_tv">قنوات التلفاز (الآن)</string>
     <plurals name="browser_found">
         <item quantity="zero">%d فيديو</item>
         <item quantity="one">%d فيديو</item>

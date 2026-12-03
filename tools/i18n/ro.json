@@ -679,7 +679,12 @@
   "detail_resume_ep": "Reia S%1$d E%2$d",
   "detail_next_ep": "Următorul: S%1$d E%2$d",
   "detail_avg": "≈ %1$d min",
-  "detail_ep_list": "Episoade"
+  "detail_ep_list": "Episoade",
+  "search_filter": "Caută în",
+  "search_all": "Peste tot",
+  "search_src_videos": "Videoclipurile mele (NAS, computer)",
+  "search_src_services": "Serviciile mele de canale",
+  "search_src_tv": "Canale TV (acum)"
  },
  "plurals": {
   "browser_found": {

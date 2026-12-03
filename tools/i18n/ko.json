@@ -679,7 +679,12 @@
   "detail_resume_ep": "S%1$d E%2$d 이어 보기",
   "detail_next_ep": "다음: S%1$d E%2$d",
   "detail_avg": "약 %1$d분",
-  "detail_ep_list": "에피소드"
+  "detail_ep_list": "에피소드",
+  "search_filter": "검색 위치",
+  "search_all": "전체",
+  "search_src_videos": "내 동영상(NAS, 컴퓨터)",
+  "search_src_services": "내 채널 서비스",
+  "search_src_tv": "TV 채널(지금 방송)"
  },
  "plurals": {
   "browser_found": {

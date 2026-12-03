@@ -302,26 +302,42 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
     var settled by remember { mutableStateOf("") }
     LaunchedEffect(query) { kotlinx.coroutines.delay(if (query.isBlank()) 0 else 450); settled = query.trim() }
     Column(Modifier.fillMaxSize()) {
-        // Pas de réglage des sources ici : on cherche, on ne retire rien (les sources sont dans les Réglages et sur l'accueil).
-        SearchPill(query, { query = it }, R.string.search_hint)
-        // Filtre : chercher dans une seule source (ses vidéos du NAS seulement, par exemple). Seulement celles qu'on a.
+        // Bouton de filtre à côté de la recherche (le classique) : « Chercher dans » une source, ou partout. Il ne
+        // retire rien de l'appli ; il reste allumé tant qu'un filtre est choisi.
         var src by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("all") }
         val libOn = com.rollandostudio.universaltvcast.lan.Videotheque.roots.collectAsState().value.any { it.on }
         val tvOn = com.rollandostudio.universaltvcast.data.IptvStore.lists.collectAsState().value.isNotEmpty()
         val lanOn = remember { OpenSources.hasLan() }
         val choices = buildList {
-            add("all" to stringResource(R.string.xtream_all))
-            if (libOn) add("lib" to stringResource(R.string.sources_videos))
-            if (accounts.isNotEmpty()) add("vod" to stringResource(R.string.search_yours))
-            if (tvOn) add("tv" to stringResource(R.string.search_tv))
-            if (lanOn) add("lan" to stringResource(R.string.search_lan))
+            add("all" to stringResource(R.string.search_all))
+            if (libOn || lanOn) add("videos" to stringResource(R.string.search_src_videos))
+            if (Xtream.FREE in accounts) add("free" to stringResource(R.string.free_title))
+            if (accounts.any { it != Xtream.FREE }) add("services" to stringResource(R.string.search_src_services))
+            if (tvOn) add("tv" to stringResource(R.string.search_src_tv))
             if (OpenSources.Source.PEERTUBE in open) add("pt" to "PeerTube")
             if (OpenSources.Source.ARCHIVE in open) add("ia" to "Internet Archive")
         }
         if (choices.none { it.first == src }) src = "all"
-        if (settled.length >= 2 && choices.size > 2) LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.padding(bottom = 8.dp)) {
-            items(choices) { (k, label) -> Pill(label, src == k) { src = k } }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { SearchPill(query, { query = it }, R.string.search_hint) }
+            if (choices.size > 2) Box(Modifier.padding(end = 8.dp)) {
+                var menu by remember { mutableStateOf(false) }
+                val active = src != "all"
+                androidx.compose.material3.IconButton(onClick = { menu = true },
+                    colors = if (active) androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors() else androidx.compose.material3.IconButtonDefaults.iconButtonColors()) {
+                    Icon(Icons.Rounded.Tune, stringResource(R.string.search_filter), tint = if (active) c.primary else c.onSurface)
+                }
+                androidx.compose.material3.DropdownMenu(menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(16.dp)) {
+                    Text(stringResource(R.string.search_filter), style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+                    choices.forEach { (k, label) ->
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text(label) },
+                            leadingIcon = { androidx.compose.material3.RadioButton(selected = src == k, onClick = null) },
+                            onClick = { src = k; menu = false })
+                    }
+                }
+            }
         }
         if (settled.length >= 2) {
             MixedResults(settled, accounts, open, src)
@@ -359,11 +375,14 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
  */
 @Composable
 private fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<OpenSources.Source>, src: String = "all") {
-    // [src] : une seule source (« lib », « vod », « tv », « lan », « pt », « ia ») ou toutes ; les autres ne sont pas interrogées.
+    // [src] : une seule source (« videos » : NAS et ordinateurs ; « free » : films libres ; « services » : services de
+    // chaînes ; « tv », « pt », « ia ») ou toutes ; les autres ne sont pas interrogées.
     fun on(k: String) = src == "all" || src == k
-    val vod by produceState<List<VodItem>?>(null, q, accounts, src) { value = if (accounts.isEmpty() || !on("vod")) emptyList() else vodSearch(accounts, q) }
+    val freeAcc = accounts.filter { it == Xtream.FREE }; val servAcc = accounts.filter { it != Xtream.FREE }
+    val free by produceState<List<VodItem>?>(null, q, accounts, src) { value = if (freeAcc.isEmpty() || !on("free")) emptyList() else vodSearch(freeAcc, q) }
+    val vod by produceState<List<VodItem>?>(null, q, accounts, src) { value = if (servAcc.isEmpty() || !on("services")) emptyList() else vodSearch(servAcc, q) }
     val tv by produceState<List<TvHit>?>(null, q, src) { value = if (!on("tv")) emptyList() else runCatching { tvSearch(q) }.getOrDefault(emptyList()) }
-    val lan by produceState<List<OpenSources.Hit>?>(null, q, src) { value = if (OpenSources.hasLan() && on("lan")) runCatching { OpenSources.lan(q) }.getOrDefault(emptyList()) else emptyList() }
+    val lan by produceState<List<OpenSources.Hit>?>(null, q, src) { value = if (OpenSources.hasLan() && on("videos")) runCatching { OpenSources.lan(q) }.getOrDefault(emptyList()) else emptyList() }
     val pt by produceState<List<OpenSources.Hit>?>(null, q, open, src) {
         value = if (OpenSources.Source.PEERTUBE in open && on("pt")) runCatching { OpenSources.peertube(q) }.getOrDefault(emptyList()) else emptyList()
     }
@@ -376,12 +395,12 @@ private fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<Op
     val libItems by com.rollandostudio.universaltvcast.lan.Videotheque.items.collectAsState()
     val libRoots by com.rollandostudio.universaltvcast.lan.Videotheque.roots.collectAsState()
     val libHits = remember(q, libItems, libRoots, src) {
-        if (!on("lib")) emptyList() else com.rollandostudio.universaltvcast.lan.Videotheque.search(q, libItems, libRoots).map { com.rollandostudio.universaltvcast.data.HomeFeed.Lib(it) }
+        if (!on("videos")) emptyList() else com.rollandostudio.universaltvcast.lan.Videotheque.search(q, libItems, libRoots).map { com.rollandostudio.universaltvcast.data.HomeFeed.Lib(it) }
     }
     val libRefs = remember(libItems) { libItems.map { it.ref }.toSet() }
     var detail by remember { mutableStateOf<Detail?>(null) }
     detail?.let { d -> DetailSheet(d) { detail = null } }
-    val sections = listOf(vod, tv, lan, pt, ia)
+    val sections = listOf(free, vod, tv, lan, pt, ia)
     val c = MaterialTheme.colorScheme
     val full: androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> androidx.compose.foundation.lazy.grid.GridItemSpan =
         { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }
@@ -395,8 +414,8 @@ private fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<Op
         header(title)
         items(list, key = { it.key }, span = { if (it.wide) wide() else androidx.compose.foundation.lazy.grid.GridItemSpan(1) }) { h -> HitCard(h) }
     }
-    val tLib = stringResource(R.string.sources_videos)
-    val tYours = stringResource(R.string.search_yours); val tTv = stringResource(R.string.search_tv); val tLan = stringResource(R.string.search_lan)
+    val tLib = stringResource(R.string.sources_videos); val tFree = stringResource(R.string.free_title)
+    val tYours = stringResource(R.string.search_src_services); val tTv = stringResource(R.string.search_tv); val tLan = stringResource(R.string.search_lan)
     val tNone = stringResource(R.string.search_none)
     // On fait défiler les résultats : le clavier s'en va (toute la place aux résultats).
     val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
@@ -409,9 +428,16 @@ private fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<Op
         contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 16.dp + LocalBottomInset.current),
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        if (libHits.isNotEmpty()) {
-            header(tLib)
-            items(libHits, key = { it.key }) { i -> FeedCard(i) { detail = detailOf(i) { } } }
+        // Mes vidéos : la vidéothèque (avec affiches et fiche), puis ce que les autres appareils du réseau ont trouvé.
+        val lanRest = lan?.filter { it.key.removePrefix("lan:") !in libRefs }.orEmpty()
+        if (libHits.isNotEmpty() || lanRest.isNotEmpty()) header(tLib)
+        items(libHits, key = { it.key }) { i -> FeedCard(i) { detail = detailOf(i) { } } }
+        items(lanRest, key = { it.key }, span = { if (it.wide) wide() else androidx.compose.foundation.lazy.grid.GridItemSpan(1) }) { h -> HitCard(h) }
+        if (!free.isNullOrEmpty()) {
+            header(tFree)
+            items(free!!, key = { it.key }) { v ->
+                VodTile(v) { if (v.movie != null) { TvCast.open(Xtream.movieMedia(v.account, v.movie)); Nav.tab.value = Tab.PLAYER } else series = v }
+            }
         }
         if (!vod.isNullOrEmpty()) {
             header(tYours)
@@ -423,7 +449,6 @@ private fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<Op
             header(tTv)
             items(tv!!, key = { "tv" + it.channel.url }) { t -> TvHitCard(t) }
         }
-        lan?.filter { it.key.removePrefix("lan:") !in libRefs }?.takeIf { it.isNotEmpty() }?.let { hits(tLan, it) }
         if (!pt.isNullOrEmpty()) hits("PeerTube", pt!!)
         if (!ia.isNullOrEmpty()) hits("Internet Archive", ia!!)
         when {

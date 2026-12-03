@@ -679,7 +679,12 @@
   "detail_resume_ep": "استئناف م%1$d ح%2$d",
   "detail_next_ep": "التالي: م%1$d ح%2$d",
   "detail_avg": "≈ %1$d د",
-  "detail_ep_list": "الحلقات"
+  "detail_ep_list": "الحلقات",
+  "search_filter": "البحث في",
+  "search_all": "في كل مكان",
+  "search_src_videos": "فيديوهاتي (NAS، حاسوب)",
+  "search_src_services": "خدمات القنوات الخاصة بي",
+  "search_src_tv": "قنوات التلفاز (الآن)"
  },
  "plurals": {
   "browser_found": {

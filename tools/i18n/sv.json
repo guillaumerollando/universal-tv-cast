@@ -679,7 +679,12 @@
   "detail_resume_ep": "Fortsätt S%1$d A%2$d",
   "detail_next_ep": "Nästa: S%1$d A%2$d",
   "detail_avg": "≈ %1$d min",
-  "detail_ep_list": "Avsnitt"
+  "detail_ep_list": "Avsnitt",
+  "search_filter": "Sök i",
+  "search_all": "Överallt",
+  "search_src_videos": "Mina videor (NAS, dator)",
+  "search_src_services": "Mina kanaltjänster",
+  "search_src_tv": "TV-kanaler (just nu)"
  },
  "plurals": {
   "browser_found": {

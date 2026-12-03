@@ -436,6 +436,11 @@
     <string name="action_ok">OK</string>
     <string name="live_back">Torna alla diretta</string>
     <string name="home_see_all">Vedi tutto</string>
+    <string name="search_filter">Cerca in</string>
+    <string name="search_all">Ovunque</string>
+    <string name="search_src_videos">I miei video (NAS, computer)</string>
+    <string name="search_src_services">I miei servizi di canali</string>
+    <string name="search_src_tv">Canali TV (in onda)</string>
     <string name="detail_play_ep">Guarda S%1$d E%2$d</string>
     <string name="detail_resume_ep">Riprendi S%1$d E%2$d</string>
     <string name="detail_next_ep">Prossimo: S%1$d E%2$d</string>

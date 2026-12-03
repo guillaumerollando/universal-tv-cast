@@ -2006,7 +2006,12 @@
   "detail_resume_ep": "Resume S%1$d E%2$d",
   "detail_next_ep": "Next: S%1$d E%2$d",
   "detail_avg": "≈ %1$d min",
-  "detail_ep_list": "Episodes"
+  "detail_ep_list": "Episodes",
+  "search_filter": "Search in",
+  "search_all": "Everywhere",
+  "search_src_videos": "My videos (NAS, computer)",
+  "search_src_services": "My channel services",
+  "search_src_tv": "TV channels (on now)"
  },
  "plurals": {
   "browser_found": {

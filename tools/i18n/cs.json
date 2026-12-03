@@ -679,7 +679,12 @@
   "detail_resume_ep": "Pokračovat S%1$d E%2$d",
   "detail_next_ep": "Další: S%1$d E%2$d",
   "detail_avg": "≈ %1$d min",
-  "detail_ep_list": "Díly"
+  "detail_ep_list": "Díly",
+  "search_filter": "Hledat v",
+  "search_all": "Všude",
+  "search_src_videos": "Moje videa (NAS, počítač)",
+  "search_src_services": "Moje služby kanálů",
+  "search_src_tv": "TV kanály (právě teď)"
  },
  "plurals": {
   "browser_found": {

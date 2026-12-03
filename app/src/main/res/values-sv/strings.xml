@@ -550,6 +550,11 @@
     <string name="detail_next_ep">Nästa: S%1$d A%2$d</string>
     <string name="detail_avg">≈ %1$d min</string>
     <string name="detail_ep_list">Avsnitt</string>
+    <string name="search_filter">Sök i</string>
+    <string name="search_all">Överallt</string>
+    <string name="search_src_videos">Mina videor (NAS, dator)</string>
+    <string name="search_src_services">Mina kanaltjänster</string>
+    <string name="search_src_tv">TV-kanaler (just nu)</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d videor</item>

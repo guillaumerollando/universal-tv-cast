@@ -550,6 +550,11 @@
     <string name="detail_next_ep">Sonraki: S%1$d B%2$d</string>
     <string name="detail_avg">≈ %1$d dk</string>
     <string name="detail_ep_list">Bölümler</string>
+    <string name="search_filter">Şurada ara</string>
+    <string name="search_all">Her yerde</string>
+    <string name="search_src_videos">Videolarım (NAS, bilgisayar)</string>
+    <string name="search_src_services">Kanal hizmetlerim</string>
+    <string name="search_src_tv">TV kanalları (şu an)</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d video</item>

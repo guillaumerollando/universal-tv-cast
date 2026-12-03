@@ -679,7 +679,12 @@
   "detail_resume_ep": "S%1$d E%2$dを再開",
   "detail_next_ep": "次へ: S%1$d E%2$d",
   "detail_avg": "約%1$d分",
-  "detail_ep_list": "エピソード"
+  "detail_ep_list": "エピソード",
+  "search_filter": "検索対象",
+  "search_all": "すべて",
+  "search_src_videos": "マイビデオ(NAS・パソコン)",
+  "search_src_services": "チャンネルサービス",
+  "search_src_tv": "テレビチャンネル(放送中)"
  },
  "plurals": {
   "browser_found": {

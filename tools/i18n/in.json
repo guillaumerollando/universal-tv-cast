@@ -679,7 +679,12 @@
   "detail_resume_ep": "Lanjutkan S%1$d E%2$d",
   "detail_next_ep": "Berikutnya: S%1$d E%2$d",
   "detail_avg": "≈ %1$d mnt",
-  "detail_ep_list": "Episode"
+  "detail_ep_list": "Episode",
+  "search_filter": "Cari di",
+  "search_all": "Di mana saja",
+  "search_src_videos": "Video saya (NAS, komputer)",
+  "search_src_services": "Layanan saluran saya",
+  "search_src_tv": "Saluran TV (sekarang)"
  },
  "plurals": {
   "browser_found": {

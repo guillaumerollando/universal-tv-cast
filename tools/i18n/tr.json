@@ -679,7 +679,12 @@
   "detail_resume_ep": "Devam et S%1$d B%2$d",
   "detail_next_ep": "Sonraki: S%1$d B%2$d",
   "detail_avg": "≈ %1$d dk",
-  "detail_ep_list": "Bölümler"
+  "detail_ep_list": "Bölümler",
+  "search_filter": "Şurada ara",
+  "search_all": "Her yerde",
+  "search_src_videos": "Videolarım (NAS, bilgisayar)",
+  "search_src_services": "Kanal hizmetlerim",
+  "search_src_tv": "TV kanalları (şu an)"
  },
  "plurals": {
   "browser_found": {

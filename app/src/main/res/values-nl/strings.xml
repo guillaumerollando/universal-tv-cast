@@ -436,6 +436,11 @@
     <string name="action_ok">OK</string>
     <string name="live_back">Terug naar live</string>
     <string name="home_see_all">Alles bekijken</string>
+    <string name="search_filter">Zoeken in</string>
+    <string name="search_all">Overal</string>
+    <string name="search_src_videos">Mijn video’s (NAS, computer)</string>
+    <string name="search_src_services">Mijn zenderdiensten</string>
+    <string name="search_src_tv">Tv-zenders (nu)</string>
     <string name="detail_play_ep">S%1$d A%2$d afspelen</string>
     <string name="detail_resume_ep">S%1$d A%2$d hervatten</string>
     <string name="detail_next_ep">Volgende: S%1$d A%2$d</string>

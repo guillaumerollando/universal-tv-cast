@@ -550,6 +550,11 @@
     <string name="detail_next_ep">Další: S%1$d E%2$d</string>
     <string name="detail_avg">≈ %1$d min</string>
     <string name="detail_ep_list">Díly</string>
+    <string name="search_filter">Hledat v</string>
+    <string name="search_all">Všude</string>
+    <string name="search_src_videos">Moje videa (NAS, počítač)</string>
+    <string name="search_src_services">Moje služby kanálů</string>
+    <string name="search_src_tv">TV kanály (právě teď)</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="few">%d videa</item>

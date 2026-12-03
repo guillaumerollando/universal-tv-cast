@@ -550,6 +550,11 @@
     <string name="detail_next_ep">Tiếp theo: M%1$d T%2$d</string>
     <string name="detail_avg">≈ %1$d phút</string>
     <string name="detail_ep_list">Các tập</string>
+    <string name="search_filter">Tìm trong</string>
+    <string name="search_all">Mọi nơi</string>
+    <string name="search_src_videos">Video của tôi (NAS, máy tính)</string>
+    <string name="search_src_services">Dịch vụ kênh của tôi</string>
+    <string name="search_src_tv">Kênh TV (đang phát)</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>

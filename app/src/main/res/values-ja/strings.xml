@@ -550,6 +550,11 @@
     <string name="detail_next_ep">次へ: S%1$d E%2$d</string>
     <string name="detail_avg">約%1$d分</string>
     <string name="detail_ep_list">エピソード</string>
+    <string name="search_filter">検索対象</string>
+    <string name="search_all">すべて</string>
+    <string name="search_src_videos">マイビデオ(NAS・パソコン)</string>
+    <string name="search_src_services">チャンネルサービス</string>
+    <string name="search_src_tv">テレビチャンネル(放送中)</string>
     <plurals name="browser_found">
         <item quantity="other">%d 本の動画</item>
     </plurals>

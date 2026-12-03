@@ -679,7 +679,12 @@
   "detail_resume_ep": "Продовжити S%1$d E%2$d",
   "detail_next_ep": "Далі: S%1$d E%2$d",
   "detail_avg": "≈ %1$d хв",
-  "detail_ep_list": "Серії"
+  "detail_ep_list": "Серії",
+  "search_filter": "Шукати в",
+  "search_all": "Усюди",
+  "search_src_videos": "Мої відео (NAS, комп’ютер)",
+  "search_src_services": "Мої сервіси каналів",
+  "search_src_tv": "ТБ-канали (зараз)"
  },
  "plurals": {
   "browser_found": {

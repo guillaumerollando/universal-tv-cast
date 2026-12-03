@@ -550,6 +550,11 @@
     <string name="detail_next_ep">Berikutnya: S%1$d E%2$d</string>
     <string name="detail_avg">≈ %1$d mnt</string>
     <string name="detail_ep_list">Episode</string>
+    <string name="search_filter">Cari di</string>
+    <string name="search_all">Di mana saja</string>
+    <string name="search_src_videos">Video saya (NAS, komputer)</string>
+    <string name="search_src_services">Layanan saluran saya</string>
+    <string name="search_src_tv">Saluran TV (sekarang)</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>

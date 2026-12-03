@@ -679,7 +679,12 @@
   "detail_resume_ep": "เล่นต่อ S%1$d E%2$d",
   "detail_next_ep": "ถัดไป: S%1$d E%2$d",
   "detail_avg": "≈ %1$d นาที",
-  "detail_ep_list": "ตอน"
+  "detail_ep_list": "ตอน",
+  "search_filter": "ค้นหาใน",
+  "search_all": "ทุกที่",
+  "search_src_videos": "วิดีโอของฉัน (NAS, คอมพิวเตอร์)",
+  "search_src_services": "บริการช่องของฉัน",
+  "search_src_tv": "ช่องทีวี (ตอนนี้)"
  },
  "plurals": {
   "browser_found": {

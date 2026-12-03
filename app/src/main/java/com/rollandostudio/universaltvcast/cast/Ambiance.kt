@@ -54,7 +54,7 @@ object Ambiance {
     /**
      * Style de musique (étiquettes de l'annuaire de radios), ou pas de musique.
      * [picks] : radios triées sur le volet (sans pub, avec le titre du morceau), essayées dans l'ordre : la première est
-     * celle du style ; « Autre radio » passe à la suivante. Sans [picks] : les plus écoutées de l'annuaire, comme avant.
+     * celle du style ; « Choisir une radio » les propose toutes. Sans [picks] : les plus écoutées de l'annuaire, comme avant.
      * [safe] : radios sûres (Radio France, SomaFM), en dernier recours si l'annuaire ne répond pas.
      */
     enum class Mood(val tags: List<String>, @param:StringRes val label: Int, val safe: List<Radio.Station> = emptyList(),
@@ -83,7 +83,7 @@ object Ambiance {
         /** Les morceaux du téléphone (« Ma musique »). */
         MY_MUSIC(emptyList(), R.string.amb_mood_mymusic);
 
-        /** Les radios de ce style, dans l'ordre où on les essaie (et où « Autre radio » les fait défiler). */
+        /** Les radios de ce style, dans l'ordre où on les essaie (et la liste de « Choisir une radio »). */
         fun stations(): List<Radio.Station> = (picks + Radio.stations(tags) + safe).distinctBy { it.url }
 
         /** Ouvre la radio du style : la première des [picks] qui répond ; sinon les plus écoutées de l'annuaire. */
@@ -400,17 +400,15 @@ object Ambiance {
                 while (st.alive && current === st) {
                     fd.run(st)
                     if (!st.alive || current !== st || md == Mood.MY_MUSIC) break
-                    Log.i(TAG, "radio coupée : on en cherche une autre")
-                    AmbLog.add("radio ${fd.station.name} coupée : on en cherche une autre")
-                    // « Autre radio » : la suivante est déjà ouverte, on la prend tout de suite.
+                    // Radio choisie dans la liste : elle est déjà ouverte, on la prend tout de suite.
                     val handed = handoff.also { handoff = null }
                     val next = handed ?: run {
                         Log.i(TAG, "radio coupée : on en cherche une autre")
                         AmbLog.add("radio ${fd.station.name} coupée : on en cherche une autre")
                         Thread.sleep(2000)
                         when (md) {
-                            Mood.MY_RADIO -> Radio.openFirst(listOfNotNull(myRadio.value)) { it.streamType == first.streamType }
-                            else -> Radio.openPreferred(listOf(fd.station), md.stations().filter { it.url != fd.station.url }.take(12)) { it.streamType == first.streamType }
+                            Mood.MY_RADIO -> Radio.openFirst(listOfNotNull(myRadio.value)) { it.sameFormat(first) }
+                            else -> Radio.openPreferred(listOf(fd.station), md.stations().filter { it.url != fd.station.url }.take(12)) { it.sameFormat(first) }
                         }
                     }
                     if (next == null) { if (++tries > 20) break; Thread.sleep(15_000); continue }
@@ -513,7 +511,7 @@ object Ambiance {
 
     @Volatile private var handoff: Radio.Feed? = null
     private val _radioBusy = kotlinx.coroutines.flow.MutableStateFlow(false)
-    /** « Autre radio » cherche la suivante (l'écran le montre). */
+    /** « Choisir une radio » ouvre la radio choisie (l’écran le montre). */
     val radioBusy: kotlinx.coroutines.flow.StateFlow<Boolean> = _radioBusy
 
     /** Il y a d'autres radios à proposer pour la musique en cours. */
@@ -549,7 +547,7 @@ object Ambiance {
                 if (next == null) { AmbLog.add("radio ${target.name} : ne répond pas"); _radioFailed.tryEmit(Unit); return@launch }
                 if (feed !== fd) { next.stop(); return@launch }
                 AmbLog.add("radio choisie : ${target.name}")
-                if (next.streamType == fd.streamType) { handoff = next; fd.stop() }
+                if (next.sameFormat(fd)) { handoff = next; fd.stop() }
                 else { next.stop(); forcedRadio = target; start() }
             } finally { _radioBusy.value = false }
         }

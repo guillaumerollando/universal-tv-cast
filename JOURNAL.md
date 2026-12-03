@@ -2095,3 +2095,10 @@ navigateur pas vérifiée en mouvement ; pas poussé.
   repartait avec un horodatage du son ~1 s en arrière de la précédente ; la télé cale l'image sur le son → saccades.
   Corrigé : le son ne recule jamais (`SlideStream.audioEnd`, la radio suivante reprend de là). Piste possible aussi
   pour la coupure d'~1 h (une radio coupée et reprise fait reculer le son).
+- Radios du même format mais pas de la même fréquence (FIP 44,1 kHz ; 90s90s, West Coast, 181.FM, La Grosse Radio,
+  SomaFM 48 kHz) : on ne passe de l'une à l'autre dans le même flux que si codage ET fréquence sont identiques
+  (`Feed.sameFormat`) ; sinon l'ambiance repart proprement sur la radio choisie.
+- « Choisir une radio » : la liste des radios du style (celle qui joue cochée), au lieu de « Autre radio » à l'aveugle.
+- **Vérifié sur émulateur + fausse télé** avec un lecteur de contrôle (`ptscheck.py`, horodatages du flux reçu) :
+  3 changements sans coupure (90s90s → West Coast → 181.FM → 215god → 90s90s) : 0 recul, 0 trou > 300 ms, son
+  comme image ; vers FIP Hip-Hop (autre fréquence) : ancien flux fini proprement, nouveau flux sain, titre FIP affiché.

@@ -142,7 +142,15 @@ object Radio {
      * Le son d'une radio, en continu vers [stream]. Démarré par [open] (qui dit si c'est du MP3 ou de l'AAC),
      * puis [run] jusqu'à l'arrêt du flux ou de la radio ; se reconnecte seul après une coupure.
      */
-    class Feed internal constructor(val station: Station, private var conn: HttpURLConnection?, private var input: InputStream, val streamType: Int) {
+    class Feed internal constructor(val station: Station, private var conn: HttpURLConnection?, private var input: InputStream, val streamType: Int,
+                                    /** Fréquence du son (44 100, 48 000…) ; 0 : inconnue. */
+                                    val sampleRate: Int = 0) {
+        /**
+         * Même format que [o] : même codage (MP3 / AAC) et même fréquence. Seulement alors une radio peut prendre la
+         * suite d'une autre dans le même flux : sinon le décodeur de la télé (et l'analyse du son des visualiseurs)
+         * se dérègle, et l'image finit par saccader.
+         */
+        fun sameFormat(o: Feed) = streamType == o.streamType && (sampleRate == 0 || o.sampleRate == 0 || sampleRate == o.sampleRate)
         @Volatile private var stopped = false
         /** Le morceau qui passe (« Artiste - Titre »), quand la radio le dit ; null sinon. */
         @Volatile var onTitle: ((String) -> Unit)? = null
@@ -166,7 +174,8 @@ object Radio {
                 while (n < head.size) { val k = ins.read(head, n, head.size - n); if (k < 0) break; n += k }
                 ins.reset()
                 val type = Frames.detect(head, n) ?: run { c.disconnect(); return@runCatching null }
-                Feed(st, c, ins, type).also { f -> titles.target = f.relay; st.meta?.let { RfTitles.follow(it, f) } }
+                val rate = Frames.next(head, 0, n, type)?.rate ?: 0
+                Feed(st, c, ins, type, rate).also { f -> titles.target = f.relay; st.meta?.let { RfTitles.follow(it, f) } }
             }.onFailure { Log.i(TAG, "${st.name} : ${it.message}") }.getOrNull()
         }
 

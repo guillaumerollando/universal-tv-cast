@@ -382,11 +382,11 @@ private val IDEAS = listOf(
     Idea(Ambiance.Theme.MOUNTAINS, Ambiance.Mood.CLASSICAL, 180),
     Idea(Ambiance.Theme.LAKES, Ambiance.Mood.PIANO, 180),
     Idea(Ambiance.Theme.SPACE, Ambiance.Mood.LOUNGE, 120),
-    Idea(Ambiance.Theme.LANDSCAPES, Ambiance.Mood.REGGAE, 60),
-    Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.HIPHOP, 30, listOf(Visualizer.Style.BARS, Visualizer.Style.CIRCLE, Visualizer.Style.GROOVY, Visualizer.Style.SYNTHWAVE, Visualizer.Style.MEMPHIS)),
-    Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.LOFI, 120, listOf(Visualizer.Style.JAPAN_SEA, Visualizer.Style.CUTOUTS, Visualizer.Style.LAVA, Visualizer.Style.JELLYFISH)),
+    Idea(Ambiance.Theme.LANDSCAPES, Ambiance.Mood.REGGAE, 90),
+    Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.HIPHOP, 60, listOf(Visualizer.Style.BARS, Visualizer.Style.CIRCLE, Visualizer.Style.GROOVY, Visualizer.Style.SYNTHWAVE, Visualizer.Style.MEMPHIS)),
+    Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.LOFI, 90, listOf(Visualizer.Style.JAPAN_SEA, Visualizer.Style.CUTOUTS, Visualizer.Style.LAVA, Visualizer.Style.JELLYFISH)),
     // Psyché et hypnotique (choix de Guillaume).
-    Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.ELECTRO, 45, listOf(Visualizer.Style.WAVE, Visualizer.Style.TUNNEL, Visualizer.Style.MANDALA, Visualizer.Style.LIGHT_HEART)),
+    Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.ELECTRO, 60, listOf(Visualizer.Style.WAVE, Visualizer.Style.TUNNEL, Visualizer.Style.MANDALA, Visualizer.Style.LIGHT_HEART)),
 )
 
 /** L'icône d'un thème d'images (cartes d'ambiance). */
@@ -596,7 +596,7 @@ private fun durationLabel(s: Int): String = when {
 }
 
 /** Les durées du curseur : de 10 secondes à 1 heure, pas de plus en plus larges. */
-private val DURATIONS = listOf(10, 15, 20, 30, 45) + (1..9).map { it * 60 } + listOf(600, 900, 1200, 1800, 2700, 3600)
+private val DURATIONS = listOf(10, 15, 20, 30, 45, 60, 90) + (2..9).map { it * 60 } + listOf(600, 900, 1200, 1800, 2700, 3600)
 
 /** Durée de chaque photo (ou de chaque visualiseur) : un curseur, la valeur à droite du titre. */
 @Composable

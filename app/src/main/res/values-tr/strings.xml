@@ -2,7 +2,6 @@
 <!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
 <resources>
     <string name="intent_cast_label">TV\'ye yansıt</string>
-    <string name="tab_home">Ana sayfa</string>
     <string name="tab_browser">Tarayıcı</string>
     <string name="tab_player">Oynatılıyor</string>
     <string name="tv_choose">TV seç</string>
@@ -53,7 +52,6 @@
     <string name="home_videos_short">Bu telefondan</string>
     <string name="home_photos_short">Fotoğraflar ve videolar</string>
     <string name="home_link_short">Video, canlı yayın veya kanal listesi</string>
-    <string name="home_resume">Kaldığın yerden devam et</string>
     <string name="photos_counter">%1$d / %2$d</string>
     <string name="cd_slideshow_start">Slayt gösterisini başlat</string>
     <string name="cd_slideshow_stop">Slayt gösterisini duraklat</string>
@@ -71,7 +69,6 @@
     <string name="link_dialog_title">Bağlantı yapıştır</string>
     <string name="action_cancel">İptal</string>
     <string name="browser_hint">Ara veya adres gir</string>
-    <string name="cd_back">Geri</string>
     <string name="cd_forward">İleri</string>
     <string name="cd_reload">Yenile</string>
     <string name="cd_clear">Temizle</string>
@@ -96,11 +93,9 @@
     <string name="action_cast_to">%1$s üzerinde oynat</string>
     <string name="action_cast_pick">TV seç</string>
     <string name="subs_title">Altyazılar</string>
-    <string name="subs_none">Yok</string>
     <string name="subs_add">Dosya ekle</string>
     <string name="subs_note">SRT, VTT ve ASS dosyaları desteklenir. Bazı TV\'ler bu şekilde gönderilen altyazıları göstermez.</string>
     <string name="cd_dismiss">Kapat</string>
-    <string name="settings_title">Ayarlar</string>
     <string name="settings_adblock">Tarayıcıda reklamları engelle</string>
     <string name="settings_adblock_sub">Açılır pencereleri de engeller.</string>
     <string name="settings_continuous">Varsayılan olarak sürekli mod</string>
@@ -141,12 +136,10 @@
     <string name="subs_in_video_note">TV kumandanızla seçin.</string>
     <string name="browser_live">Canlı</string>
     <string name="browser_next_episode">Bölüm %1$d</string>
-    <string name="bookmark_episode">Bl. %1$d</string>
     <string name="bookmark_resume">Devam et</string>
     <string name="browser_silent">Yalnızca görüntü, ses yok</string>
     <string name="bookmark_open">Aç</string>
     <string name="cd_browser_home">Tarayıcı ana sayfası</string>
-    <string name="resume_season_episode">S%1$d · Bl. %2$d</string>
     <string name="resume_remove">“Devam et” listesinden kaldır</string>
     <string name="home_link_tile">Bağlantı</string>
     <string name="web_err_offline">İnternet bağlantısı yok</string>
@@ -170,14 +163,10 @@
     <string name="cd_share_link">Bağlantıyı paylaş</string>
     <string name="link_copied">Bağlantı kopyalandı</string>
     <string name="channel_remove">Kanalı kaldır</string>
-    <string name="home_channels">Kanallar</string>
     <string name="channel_rename">Yeniden adlandır</string>
     <string name="channel_name">Kanal adı</string>
     <string name="action_ok">Tamam</string>
     <string name="live_back">Canlıya dön</string>
-    <string name="home_see_all">Tümünü gör</string>
-    <string name="home_lib_recent">Son eklenenler</string>
-    <string name="home_lib_other">Diğer videolar</string>
     <string name="home_lib_scanning">Video arşivin hazırlanıyor…</string>
     <string name="lib_show_on_home">Ana ekranda göster</string>
     <string name="lib_remove_home">Ana ekrandan kaldır</string>
@@ -329,7 +318,6 @@
     <string name="action_notif_allow">Kumandayı göster</string>
     <string name="action_no_thanks">Hayır, teşekkürler</string>
     <string name="net_help_linux">En kolayı: Ayarlar → Paylaşım → “Ortam Paylaşımı”nı aç ve klasörleri seç; bilgisayarın burada kendiliğinden görünür. (MP4 videolar yoksa: gstreamer1.0-plugins-good ve gstreamer1.0-libav yükle.)\nYa da Windows gibi: Dosyalar → klasöre sağ tık → “Yerel Ağ Paylaşımı”, ardından bir kez paylaşım parolası belirle (sudo smbpasswd -a adın).</string>
-    <string name="home_favorites">Favorilerim</string>
     <string name="settings_art">Film afişleri</string>
     <string name="settings_art_sub">NAS\'ınızdaki veya bilgisayarınızdaki videoların afişini ve gerçek adını gösterir. Yalnızca temizlenmiş ad aranır (Stremio kataloğu), dosya asla gönderilmez.</string>
     <string name="lan_sort">Sırala</string>
@@ -363,13 +351,9 @@
     <string name="genre_war">Savaş</string>
     <string name="genre_western">Western</string>
     <string name="lan_sort_rating">Puan</string>
-    <string name="lan_random">Rastgele</string>
     <string name="lan_all">Tümü</string>
     <string name="lan_sort_asc">Artan</string>
     <string name="lan_sort_desc">Azalan</string>
-    <string name="skip_intro">Girişi atla</string>
-    <string name="skip_recap">Özeti atla</string>
-    <string name="skip_credits">Jeneriği atla</string>
     <string name="settings_rate">Uygulamayı puanla</string>
     <string name="settings_rate_sub">Bir yorum, başkalarının onu bulmasına yardımcı olur</string>
     <string name="style_title">Kişiselleştirme</string>
@@ -427,8 +411,6 @@
     <string name="fav_name">Ad</string>
     <string name="fav_icon">Simge</string>
     <string name="fav_icon_folder">Klasör</string>
-    <string name="fav_icon_movie">Filmler</string>
-    <string name="fav_icon_series">Diziler</string>
     <string name="fav_icon_videos">Videolar</string>
     <string name="fav_icon_kids">Çocuklar</string>
     <string name="fav_icon_music">Müzik</string>
@@ -471,7 +453,6 @@
     <string name="xtream_search">Başlık ara</string>
     <string name="free_title">Özgür filmler</string>
     <string name="free_sub">Kamu malı klasikler ve açık filmler, ücretsiz ve yasal.</string>
-    <string name="tab_search">Ara</string>
     <string name="vod_title">Filmler ve diziler</string>
     <string name="search_hint">Film, dizi, video…</string>
     <string name="search_empty">Ağındaki videolarda ve eklediğin kaynaklarda ara.</string>

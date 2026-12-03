@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
+<resources>
+    <string name="tab_home">Domů</string>
+    <string name="home_resume">Pokračovat</string>
+    <string name="cd_back">Zpět</string>
+    <string name="subs_none">Žádné</string>
+    <string name="settings_title">Nastavení</string>
+    <string name="bookmark_episode">Díl %1$d</string>
+    <string name="resume_season_episode">Ř%1$d · Díl %2$d</string>
+    <string name="home_channels">Kanály</string>
+    <string name="home_see_all">Zobrazit vše</string>
+    <string name="home_lib_recent">Nedávno přidané</string>
+    <string name="home_lib_other">Další videa</string>
+    <string name="home_favorites">Moje oblíbené</string>
+    <string name="lan_random">Náhodně</string>
+    <string name="skip_intro">Přeskočit úvod</string>
+    <string name="skip_recap">Přeskočit shrnutí</string>
+    <string name="skip_credits">Přeskočit titulky</string>
+    <string name="fav_icon_movie">Filmy</string>
+    <string name="fav_icon_series">Seriály</string>
+    <string name="tab_search">Hledat</string>
+    <string name="tv_empty_title">Propoj svůj telefon</string>
+    <string name="tv_empty_body">Tvoje oblíbené, složky v síti a to, co sleduješ, sem přijdou z aplikace v telefonu.</string>
+    <string name="tv_stuck_title">Toto video tady nedokážu přehrát</string>
+    <string name="tv_stuck_body">Tentokrát z televize neodpovídá. Zkus to z telefonu.</string>
+    <string name="tv_retry">Zkusit znovu</string>
+    <string name="tv_soon_body">Tato obrazovka brzy dorazí do televize. Do té doby se vše nastavuje v aplikaci v telefonu.</string>
+</resources>

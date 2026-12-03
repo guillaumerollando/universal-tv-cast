@@ -684,7 +684,13 @@
   "search_all": "Mọi nơi",
   "search_src_videos": "Video của tôi (NAS, máy tính)",
   "search_src_services": "Dịch vụ kênh của tôi",
-  "search_src_tv": "Kênh TV (đang phát)"
+  "search_src_tv": "Kênh TV (đang phát)",
+  "tv_empty_title": "Kết nối điện thoại của bạn",
+  "tv_empty_body": "Mục yêu thích, thư mục mạng và những gì bạn xem sẽ đến đây từ ứng dụng trên điện thoại.",
+  "tv_stuck_title": "Không phát được video này ở đây",
+  "tv_stuck_body": "Lần này video không phản hồi từ TV. Hãy thử từ điện thoại.",
+  "tv_retry": "Thử lại",
+  "tv_soon_body": "Màn hình này sắp có trên TV. Trong lúc chờ, mọi thứ được cài đặt từ ứng dụng trên điện thoại."
  },
  "plurals": {
   "browser_found": {

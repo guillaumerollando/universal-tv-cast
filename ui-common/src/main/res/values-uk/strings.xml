@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
+<resources>
+    <string name="tab_home">Головна</string>
+    <string name="home_resume">Продовжити</string>
+    <string name="cd_back">Назад</string>
+    <string name="subs_none">Немає</string>
+    <string name="settings_title">Налаштування</string>
+    <string name="bookmark_episode">Сер. %1$d</string>
+    <string name="resume_season_episode">С%1$d · Сер. %2$d</string>
+    <string name="home_channels">Канали</string>
+    <string name="home_see_all">Усі</string>
+    <string name="home_lib_recent">Нещодавно додані</string>
+    <string name="home_lib_other">Інші відео</string>
+    <string name="home_favorites">Обране</string>
+    <string name="lan_random">Навмання</string>
+    <string name="skip_intro">Пропустити заставку</string>
+    <string name="skip_recap">Пропустити переказ</string>
+    <string name="skip_credits">Пропустити титри</string>
+    <string name="fav_icon_movie">Фільми</string>
+    <string name="fav_icon_series">Серіали</string>
+    <string name="tab_search">Пошук</string>
+    <string name="tv_empty_title">Під’єднай свій телефон</string>
+    <string name="tv_empty_body">Обране, папки в мережі та те, що ти дивишся, надходять сюди із застосунку на телефоні.</string>
+    <string name="tv_stuck_title">Не вдається відтворити це відео тут</string>
+    <string name="tv_stuck_body">Цього разу воно не відповідає з телевізора. Спробуй з телефона.</string>
+    <string name="tv_retry">Повторити</string>
+    <string name="tv_soon_body">Цей екран незабаром з’явиться на телевізорі. А поки все налаштовується в застосунку на телефоні.</string>
+</resources>

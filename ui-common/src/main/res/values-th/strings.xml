@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
+<resources>
+    <string name="tab_home">หน้าแรก</string>
+    <string name="home_resume">ดูต่อจากที่ค้างไว้</string>
+    <string name="cd_back">ย้อนกลับ</string>
+    <string name="subs_none">ไม่มี</string>
+    <string name="settings_title">การตั้งค่า</string>
+    <string name="bookmark_episode">ตอน %1$d</string>
+    <string name="resume_season_episode">ซีซัน %1$d · ตอน %2$d</string>
+    <string name="home_channels">ช่อง</string>
+    <string name="home_see_all">ดูทั้งหมด</string>
+    <string name="home_lib_recent">เพิ่มล่าสุด</string>
+    <string name="home_lib_other">วิดีโออื่นๆ</string>
+    <string name="home_favorites">รายการโปรดของฉัน</string>
+    <string name="lan_random">สุ่ม</string>
+    <string name="skip_intro">ข้ามอินโทร</string>
+    <string name="skip_recap">ข้ามสรุป</string>
+    <string name="skip_credits">ข้ามเครดิต</string>
+    <string name="fav_icon_movie">ภาพยนตร์</string>
+    <string name="fav_icon_series">ซีรีส์</string>
+    <string name="tab_search">ค้นหา</string>
+    <string name="tv_empty_title">เชื่อมต่อโทรศัพท์ของคุณ</string>
+    <string name="tv_empty_body">รายการโปรด โฟลเดอร์ในเครือข่าย และสิ่งที่คุณดูจะมาที่นี่จากแอปในโทรศัพท์</string>
+    <string name="tv_stuck_title">เล่นวิดีโอนี้ที่นี่ไม่ได้</string>
+    <string name="tv_stuck_body">ครั้งนี้ไม่ตอบสนองจากทีวี ลองจากโทรศัพท์ของคุณ</string>
+    <string name="tv_retry">ลองอีกครั้ง</string>
+    <string name="tv_soon_body">หน้าจอนี้จะมาบนทีวีเร็ว ๆ นี้ ระหว่างนี้ตั้งค่าทุกอย่างได้จากแอปในโทรศัพท์</string>
+</resources>

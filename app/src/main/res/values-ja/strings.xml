@@ -2,7 +2,6 @@
 <!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
 <resources>
     <string name="intent_cast_label">テレビにキャスト</string>
-    <string name="tab_home">ホーム</string>
     <string name="tab_browser">ブラウザ</string>
     <string name="tab_player">再生中</string>
     <string name="tv_choose">テレビを選択</string>
@@ -53,7 +52,6 @@
     <string name="home_videos_short">このスマホから</string>
     <string name="home_photos_short">写真と動画</string>
     <string name="home_link_short">動画、ライブ配信、チャンネルリスト</string>
-    <string name="home_resume">続きから見る</string>
     <string name="photos_counter">%1$d / %2$d</string>
     <string name="cd_slideshow_start">スライドショーを開始</string>
     <string name="cd_slideshow_stop">スライドショーを一時停止</string>
@@ -71,7 +69,6 @@
     <string name="link_dialog_title">リンクを貼り付け</string>
     <string name="action_cancel">キャンセル</string>
     <string name="browser_hint">検索またはアドレス</string>
-    <string name="cd_back">戻る</string>
     <string name="cd_forward">進む</string>
     <string name="cd_reload">再読み込み</string>
     <string name="cd_clear">クリア</string>
@@ -96,11 +93,9 @@
     <string name="action_cast_to">%1$s で再生</string>
     <string name="action_cast_pick">テレビを選択</string>
     <string name="subs_title">字幕</string>
-    <string name="subs_none">なし</string>
     <string name="subs_add">ファイルを追加</string>
     <string name="subs_note">SRT、VTT、ASSファイルに対応しています。この方法で送った字幕を表示しないテレビもあります。</string>
     <string name="cd_dismiss">閉じる</string>
-    <string name="settings_title">設定</string>
     <string name="settings_adblock">ブラウザで広告をブロック</string>
     <string name="settings_adblock_sub">ポップアップウィンドウもブロックします。</string>
     <string name="settings_continuous">デフォルトで連続モード</string>
@@ -141,12 +136,10 @@
     <string name="subs_in_video_note">テレビのリモコンで選んでください。</string>
     <string name="browser_live">ライブ</string>
     <string name="browser_next_episode">エピソード %1$d</string>
-    <string name="bookmark_episode">第%1$d話</string>
     <string name="bookmark_resume">再開</string>
     <string name="browser_silent">映像のみ、音声なし</string>
     <string name="bookmark_open">開く</string>
     <string name="cd_browser_home">ブラウザのホーム</string>
-    <string name="resume_season_episode">S%1$d · 第%2$d話</string>
     <string name="resume_remove">「続きから見る」から削除</string>
     <string name="home_link_tile">リンク</string>
     <string name="web_err_offline">インターネットに接続されていません</string>
@@ -170,14 +163,10 @@
     <string name="cd_share_link">リンクを共有</string>
     <string name="link_copied">リンクをコピーしました</string>
     <string name="channel_remove">チャンネルを削除</string>
-    <string name="home_channels">チャンネル</string>
     <string name="channel_rename">名前を変更</string>
     <string name="channel_name">チャンネル名</string>
     <string name="action_ok">OK</string>
     <string name="live_back">ライブに戻る</string>
-    <string name="home_see_all">すべて表示</string>
-    <string name="home_lib_recent">最近追加</string>
-    <string name="home_lib_other">その他の動画</string>
     <string name="home_lib_scanning">ビデオライブラリを作成中…</string>
     <string name="lib_show_on_home">ホーム画面に表示</string>
     <string name="lib_remove_home">ホーム画面から外す</string>
@@ -329,7 +318,6 @@
     <string name="action_notif_allow">リモコンを表示</string>
     <string name="action_no_thanks">いいえ</string>
     <string name="net_help_linux">いちばん簡単：設定 → 共有 → 「メディア共有」をオンにしてフォルダーを選ぶと、PCがここに自動で表示されます。（MP4動画が出ない場合：gstreamer1.0-plugins-good と gstreamer1.0-libav をインストール。）\nまたはWindowsと同じように：ファイル → フォルダーを右クリック → 「ローカルネットワーク共有」、共有用パスワードを一度設定します（sudo smbpasswd -a ユーザー名）。</string>
-    <string name="home_favorites">お気に入り</string>
     <string name="settings_art">映画のポスター</string>
     <string name="settings_art_sub">NASやパソコン内の動画のポスターと正式なタイトルを表示します。検索されるのは整えたタイトルだけ(Stremioのカタログ)で、ファイルは送られません。</string>
     <string name="lan_sort">並べ替え</string>
@@ -363,13 +351,9 @@
     <string name="genre_war">戦争</string>
     <string name="genre_western">西部劇</string>
     <string name="lan_sort_rating">評価</string>
-    <string name="lan_random">おまかせ</string>
     <string name="lan_all">すべて</string>
     <string name="lan_sort_asc">昇順</string>
     <string name="lan_sort_desc">降順</string>
-    <string name="skip_intro">イントロをスキップ</string>
-    <string name="skip_recap">あらすじをスキップ</string>
-    <string name="skip_credits">エンディングをスキップ</string>
     <string name="settings_rate">アプリを評価</string>
     <string name="settings_rate_sub">レビューがほかの人に見つけてもらう助けになります</string>
     <string name="style_title">カスタマイズ</string>
@@ -427,8 +411,6 @@
     <string name="fav_name">名前</string>
     <string name="fav_icon">アイコン</string>
     <string name="fav_icon_folder">フォルダ</string>
-    <string name="fav_icon_movie">映画</string>
-    <string name="fav_icon_series">シリーズ</string>
     <string name="fav_icon_videos">動画</string>
     <string name="fav_icon_kids">キッズ</string>
     <string name="fav_icon_music">音楽</string>
@@ -471,7 +453,6 @@
     <string name="xtream_search">タイトルを検索</string>
     <string name="free_title">フリー映画</string>
     <string name="free_sub">パブリックドメインの名作とオープン映画。無料・合法。</string>
-    <string name="tab_search">検索</string>
     <string name="vod_title">映画・シリーズ</string>
     <string name="search_hint">映画・シリーズ・動画…</string>
     <string name="search_empty">ネットワーク内の動画と追加したソースを検索します。</string>

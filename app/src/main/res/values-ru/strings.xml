@@ -2,7 +2,6 @@
 <!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
 <resources>
     <string name="intent_cast_label">Транслировать на ТВ</string>
-    <string name="tab_home">Главная</string>
     <string name="tab_browser">Браузер</string>
     <string name="tab_player">Плеер</string>
     <string name="tv_choose">Выбрать ТВ</string>
@@ -53,7 +52,6 @@
     <string name="home_videos_short">С этого телефона</string>
     <string name="home_photos_short">Фото и видео</string>
     <string name="home_link_short">Видео, прямой эфир или список каналов</string>
-    <string name="home_resume">Продолжить</string>
     <string name="photos_counter">%1$d / %2$d</string>
     <string name="cd_slideshow_start">Запустить слайд-шоу</string>
     <string name="cd_slideshow_stop">Приостановить слайд-шоу</string>
@@ -71,7 +69,6 @@
     <string name="link_dialog_title">Вставить ссылку</string>
     <string name="action_cancel">Отмена</string>
     <string name="browser_hint">Поиск или адрес</string>
-    <string name="cd_back">Назад</string>
     <string name="cd_forward">Вперёд</string>
     <string name="cd_reload">Обновить</string>
     <string name="cd_clear">Очистить</string>
@@ -96,11 +93,9 @@
     <string name="action_cast_to">Смотреть на %1$s</string>
     <string name="action_cast_pick">Выбрать ТВ</string>
     <string name="subs_title">Субтитры</string>
-    <string name="subs_none">Нет</string>
     <string name="subs_add">Добавить файл</string>
     <string name="subs_note">Поддерживаются файлы SRT, VTT и ASS. Некоторые телевизоры не показывают субтитры, отправленные таким способом.</string>
     <string name="cd_dismiss">Закрыть</string>
-    <string name="settings_title">Настройки</string>
     <string name="settings_adblock">Блокировать рекламу в браузере</string>
     <string name="settings_adblock_sub">Также блокирует всплывающие окна.</string>
     <string name="settings_continuous">Непрерывный режим по умолчанию</string>
@@ -141,12 +136,10 @@
     <string name="subs_in_video_note">Выбери их пультом телевизора.</string>
     <string name="browser_live">Эфир</string>
     <string name="browser_next_episode">Серия %1$d</string>
-    <string name="bookmark_episode">Сер. %1$d</string>
     <string name="bookmark_resume">Продолжить</string>
     <string name="browser_silent">Только картинка, без звука</string>
     <string name="bookmark_open">Открыть</string>
     <string name="cd_browser_home">Стартовая страница браузера</string>
-    <string name="resume_season_episode">С%1$d · Сер. %2$d</string>
     <string name="resume_remove">Убрать из «Продолжить»</string>
     <string name="home_link_tile">Ссылка</string>
     <string name="web_err_offline">Нет подключения к интернету</string>
@@ -170,14 +163,10 @@
     <string name="cd_share_link">Поделиться ссылкой</string>
     <string name="link_copied">Ссылка скопирована</string>
     <string name="channel_remove">Удалить канал</string>
-    <string name="home_channels">Каналы</string>
     <string name="channel_rename">Переименовать</string>
     <string name="channel_name">Название канала</string>
     <string name="action_ok">OK</string>
     <string name="live_back">Вернуться в эфир</string>
-    <string name="home_see_all">Все</string>
-    <string name="home_lib_recent">Недавно добавленные</string>
-    <string name="home_lib_other">Другие видео</string>
     <string name="home_lib_scanning">Собираю твою видеотеку…</string>
     <string name="lib_show_on_home">Показывать на главном экране</string>
     <string name="lib_remove_home">Убрать с главного экрана</string>
@@ -329,7 +318,6 @@
     <string name="action_notif_allow">Показать пульт</string>
     <string name="action_no_thanks">Нет, спасибо</string>
     <string name="net_help_linux">Проще всего: Параметры → Общий доступ → включите «Общий доступ к мультимедиа» и выберите папки; компьютер появится здесь сам. (Если нет видео MP4: установите gstreamer1.0-plugins-good и gstreamer1.0-libav.)\nИли как в Windows: Файлы → правый клик по папке → «Общий доступ в локальной сети», затем один раз задайте пароль (sudo smbpasswd -a ваше_имя).</string>
-    <string name="home_favorites">Избранное</string>
     <string name="settings_art">Постеры фильмов</string>
     <string name="settings_art_sub">Показывает постер и настоящее название видео на вашем NAS или компьютере. Ищется только очищенное название (каталог Stremio), но не файл.</string>
     <string name="lan_sort">Сортировка</string>
@@ -363,13 +351,9 @@
     <string name="genre_war">Военный</string>
     <string name="genre_western">Вестерн</string>
     <string name="lan_sort_rating">Рейтинг</string>
-    <string name="lan_random">Наугад</string>
     <string name="lan_all">Все</string>
     <string name="lan_sort_asc">По возрастанию</string>
     <string name="lan_sort_desc">По убыванию</string>
-    <string name="skip_intro">Пропустить заставку</string>
-    <string name="skip_recap">Пропустить пересказ</string>
-    <string name="skip_credits">Пропустить титры</string>
     <string name="settings_rate">Оценить приложение</string>
     <string name="settings_rate_sub">Отзыв поможет другим найти его</string>
     <string name="style_title">Персонализация</string>
@@ -427,8 +411,6 @@
     <string name="fav_name">Название</string>
     <string name="fav_icon">Значок</string>
     <string name="fav_icon_folder">Папка</string>
-    <string name="fav_icon_movie">Фильмы</string>
-    <string name="fav_icon_series">Сериалы</string>
     <string name="fav_icon_videos">Видео</string>
     <string name="fav_icon_kids">Детям</string>
     <string name="fav_icon_music">Музыка</string>
@@ -471,7 +453,6 @@
     <string name="xtream_search">Искать название</string>
     <string name="free_title">Свободные фильмы</string>
     <string name="free_sub">Классика в общественном достоянии и открытые фильмы, бесплатно и легально.</string>
-    <string name="tab_search">Поиск</string>
     <string name="vod_title">Фильмы и сериалы</string>
     <string name="search_hint">Фильм, сериал, видео…</string>
     <string name="search_empty">Поиск по видео в твоей сети и в добавленных источниках.</string>

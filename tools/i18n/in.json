@@ -684,7 +684,13 @@
   "search_all": "Di mana saja",
   "search_src_videos": "Video saya (NAS, komputer)",
   "search_src_services": "Layanan saluran saya",
-  "search_src_tv": "Saluran TV (sekarang)"
+  "search_src_tv": "Saluran TV (sekarang)",
+  "tv_empty_title": "Hubungkan ponsel Anda",
+  "tv_empty_body": "Favorit, folder jaringan, dan tontonan Anda datang ke sini dari aplikasi ponsel.",
+  "tv_stuck_title": "Video ini tidak bisa diputar di sini",
+  "tv_stuck_body": "Kali ini tidak merespons dari TV. Coba dari ponsel Anda.",
+  "tv_retry": "Coba lagi",
+  "tv_soon_body": "Layar ini segera hadir di TV. Sementara itu, semuanya bisa diatur dari aplikasi ponsel."
  },
  "plurals": {
   "browser_found": {

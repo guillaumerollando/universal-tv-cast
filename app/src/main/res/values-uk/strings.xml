@@ -2,7 +2,6 @@
 <!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
 <resources>
     <string name="intent_cast_label">Транслювати на ТБ</string>
-    <string name="tab_home">Головна</string>
     <string name="tab_browser">Браузер</string>
     <string name="tab_player">Плеєр</string>
     <string name="tv_choose">Вибрати ТБ</string>
@@ -53,7 +52,6 @@
     <string name="home_videos_short">З цього телефона</string>
     <string name="home_photos_short">Фото й відео</string>
     <string name="home_link_short">Відео, пряма трансляція або список каналів</string>
-    <string name="home_resume">Продовжити</string>
     <string name="photos_counter">%1$d / %2$d</string>
     <string name="cd_slideshow_start">Запустити слайд-шоу</string>
     <string name="cd_slideshow_stop">Призупинити слайд-шоу</string>
@@ -71,7 +69,6 @@
     <string name="link_dialog_title">Вставити посилання</string>
     <string name="action_cancel">Скасувати</string>
     <string name="browser_hint">Пошук або адреса</string>
-    <string name="cd_back">Назад</string>
     <string name="cd_forward">Вперед</string>
     <string name="cd_reload">Оновити</string>
     <string name="cd_clear">Очистити</string>
@@ -96,11 +93,9 @@
     <string name="action_cast_to">Дивитися на %1$s</string>
     <string name="action_cast_pick">Вибрати ТБ</string>
     <string name="subs_title">Субтитри</string>
-    <string name="subs_none">Немає</string>
     <string name="subs_add">Додати файл</string>
     <string name="subs_note">Підтримуються файли SRT, VTT і ASS. Деякі телевізори не показують субтитри, надіслані таким способом.</string>
     <string name="cd_dismiss">Закрити</string>
-    <string name="settings_title">Налаштування</string>
     <string name="settings_adblock">Блокувати рекламу в браузері</string>
     <string name="settings_adblock_sub">Також блокує спливаючі вікна.</string>
     <string name="settings_continuous">Безперервний режим за замовчуванням</string>
@@ -141,12 +136,10 @@
     <string name="subs_in_video_note">Вибери їх пультом телевізора.</string>
     <string name="browser_live">Наживо</string>
     <string name="browser_next_episode">Серія %1$d</string>
-    <string name="bookmark_episode">Сер. %1$d</string>
     <string name="bookmark_resume">Продовжити</string>
     <string name="browser_silent">Лише зображення, без звуку</string>
     <string name="bookmark_open">Відкрити</string>
     <string name="cd_browser_home">Стартова сторінка браузера</string>
-    <string name="resume_season_episode">С%1$d · Сер. %2$d</string>
     <string name="resume_remove">Прибрати з «Продовжити»</string>
     <string name="home_link_tile">Посилання</string>
     <string name="web_err_offline">Немає підключення до інтернету</string>
@@ -170,14 +163,10 @@
     <string name="cd_share_link">Поділитися посиланням</string>
     <string name="link_copied">Посилання скопійовано</string>
     <string name="channel_remove">Видалити канал</string>
-    <string name="home_channels">Канали</string>
     <string name="channel_rename">Перейменувати</string>
     <string name="channel_name">Назва каналу</string>
     <string name="action_ok">OK</string>
     <string name="live_back">Повернутися в ефір</string>
-    <string name="home_see_all">Усі</string>
-    <string name="home_lib_recent">Нещодавно додані</string>
-    <string name="home_lib_other">Інші відео</string>
     <string name="home_lib_scanning">Збираю твою відеотеку…</string>
     <string name="lib_show_on_home">Показувати на головному екрані</string>
     <string name="lib_remove_home">Прибрати з головного екрана</string>
@@ -329,7 +318,6 @@
     <string name="action_notif_allow">Показати пульт</string>
     <string name="action_no_thanks">Ні, дякую</string>
     <string name="net_help_linux">Найпростіше: Налаштування → Спільний доступ → увімкніть «Спільний доступ до медіа» й виберіть теки; комп’ютер з’явиться тут сам. (Якщо немає відео MP4: установіть gstreamer1.0-plugins-good і gstreamer1.0-libav.)\nАбо як у Windows: Файли → правий клік на теці → «Спільний доступ у локальній мережі», потім один раз задайте пароль (sudo smbpasswd -a ваше_ім’я).</string>
-    <string name="home_favorites">Обране</string>
     <string name="settings_art">Постери фільмів</string>
     <string name="settings_art_sub">Показує постер і справжню назву відео на вашому NAS або комп’ютері. Шукається лише очищена назва (каталог Stremio), але не файл.</string>
     <string name="lan_sort">Сортування</string>
@@ -363,13 +351,9 @@
     <string name="genre_war">Воєнний</string>
     <string name="genre_western">Вестерн</string>
     <string name="lan_sort_rating">Рейтинг</string>
-    <string name="lan_random">Навмання</string>
     <string name="lan_all">Усі</string>
     <string name="lan_sort_asc">За зростанням</string>
     <string name="lan_sort_desc">За спаданням</string>
-    <string name="skip_intro">Пропустити заставку</string>
-    <string name="skip_recap">Пропустити переказ</string>
-    <string name="skip_credits">Пропустити титри</string>
     <string name="settings_rate">Оцінити застосунок</string>
     <string name="settings_rate_sub">Відгук допоможе іншим його знайти</string>
     <string name="style_title">Персоналізація</string>
@@ -427,8 +411,6 @@
     <string name="fav_name">Назва</string>
     <string name="fav_icon">Значок</string>
     <string name="fav_icon_folder">Папка</string>
-    <string name="fav_icon_movie">Фільми</string>
-    <string name="fav_icon_series">Серіали</string>
     <string name="fav_icon_videos">Відео</string>
     <string name="fav_icon_kids">Дітям</string>
     <string name="fav_icon_music">Музика</string>
@@ -471,7 +453,6 @@
     <string name="xtream_search">Шукати назву</string>
     <string name="free_title">Вільні фільми</string>
     <string name="free_sub">Класика в суспільному надбанні та відкриті фільми, безкоштовно й легально.</string>
-    <string name="tab_search">Пошук</string>
     <string name="vod_title">Фільми та серіали</string>
     <string name="search_hint">Фільм, серіал, відео…</string>
     <string name="search_empty">Пошук у відео твоєї мережі та в доданих джерелах.</string>

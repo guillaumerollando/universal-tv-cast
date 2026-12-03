@@ -409,7 +409,7 @@ fun BrowserScreen(b: BrowserController) {
 private fun StartPage(onOpen: (String) -> Unit) {
     val bookmarks by Library.bookmarks.collectAsState()
     val recents by Library.recents.collectAsState()
-    val sites = com.rollandostudio.universaltvcast.ui.siteItems(bookmarks)
+    val sites = com.rollandostudio.universaltvcast.data.siteItems(bookmarks)
     val series = bookmarks.filter { it.isSeries }
     val c = MaterialTheme.colorScheme
     LazyColumn(

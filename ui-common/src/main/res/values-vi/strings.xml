@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
+<resources>
+    <string name="tab_home">Trang chủ</string>
+    <string name="home_resume">Xem tiếp</string>
+    <string name="cd_back">Quay lại</string>
+    <string name="subs_none">Không có</string>
+    <string name="settings_title">Cài đặt</string>
+    <string name="bookmark_episode">Tập %1$d</string>
+    <string name="resume_season_episode">P%1$d · Tập %2$d</string>
+    <string name="home_channels">Kênh</string>
+    <string name="home_see_all">Xem tất cả</string>
+    <string name="home_lib_recent">Mới thêm</string>
+    <string name="home_lib_other">Video khác</string>
+    <string name="home_favorites">Mục yêu thích</string>
+    <string name="lan_random">Ngẫu nhiên</string>
+    <string name="skip_intro">Bỏ qua đoạn mở đầu</string>
+    <string name="skip_recap">Bỏ qua phần tóm tắt</string>
+    <string name="skip_credits">Bỏ qua phần giới thiệu cuối</string>
+    <string name="fav_icon_movie">Phim</string>
+    <string name="fav_icon_series">Phim bộ</string>
+    <string name="tab_search">Tìm kiếm</string>
+    <string name="tv_empty_title">Kết nối điện thoại của bạn</string>
+    <string name="tv_empty_body">Mục yêu thích, thư mục mạng và những gì bạn xem sẽ đến đây từ ứng dụng trên điện thoại.</string>
+    <string name="tv_stuck_title">Không phát được video này ở đây</string>
+    <string name="tv_stuck_body">Lần này video không phản hồi từ TV. Hãy thử từ điện thoại.</string>
+    <string name="tv_retry">Thử lại</string>
+    <string name="tv_soon_body">Màn hình này sắp có trên TV. Trong lúc chờ, mọi thứ được cài đặt từ ứng dụng trên điện thoại.</string>
+</resources>

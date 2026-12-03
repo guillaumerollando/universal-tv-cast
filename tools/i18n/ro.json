@@ -684,7 +684,13 @@
   "search_all": "Peste tot",
   "search_src_videos": "Videoclipurile mele (NAS, computer)",
   "search_src_services": "Serviciile mele de canale",
-  "search_src_tv": "Canale TV (acum)"
+  "search_src_tv": "Canale TV (acum)",
+  "tv_empty_title": "Conectează-ți telefonul",
+  "tv_empty_body": "Favoritele, dosarele din rețea și ce urmărești ajung aici din aplicația de pe telefon.",
+  "tv_stuck_title": "Nu reușesc să redau acest video aici",
+  "tv_stuck_body": "De data aceasta nu răspunde de pe televizor. Încearcă de pe telefon.",
+  "tv_retry": "Reîncearcă",
+  "tv_soon_body": "Acest ecran ajunge curând pe televizor. Până atunci, totul se setează din aplicația de pe telefon."
  },
  "plurals": {
   "browser_found": {

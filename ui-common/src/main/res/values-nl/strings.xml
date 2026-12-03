@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Généré par tools/strings.py : ne pas modifier à la main. -->
+<resources>
+    <string name="tv_empty_title">Koppel je telefoon</string>
+    <string name="tv_empty_body">Je favorieten, je netwerkmappen en wat je kijkt komen hier vanuit de telefoon-app.</string>
+    <string name="tv_stuck_title">Ik kan deze video hier niet afspelen</string>
+    <string name="tv_stuck_body">Hij reageert deze keer niet vanaf de tv. Probeer het via je telefoon.</string>
+    <string name="tv_retry">Opnieuw</string>
+    <string name="tv_soon_body">Dit scherm komt binnenkort naar de tv. Tot die tijd stel je alles in via de telefoon-app.</string>
+    <string name="tab_home">Start</string>
+    <string name="tab_search">Zoeken</string>
+    <string name="fav_icon_movie">Films</string>
+    <string name="fav_icon_series">Series</string>
+    <string name="lan_random">Verras me</string>
+    <string name="skip_intro">Intro overslaan</string>
+    <string name="skip_recap">Samenvatting overslaan</string>
+    <string name="skip_credits">Aftiteling overslaan</string>
+    <string name="home_resume">Verder kijken</string>
+    <string name="cd_back">Terug</string>
+    <string name="subs_none">Geen</string>
+    <string name="settings_title">Instellingen</string>
+    <string name="bookmark_episode">Afl. %1$d</string>
+    <string name="resume_season_episode">S%1$d · Afl. %2$d</string>
+    <string name="home_channels">Zenders</string>
+    <string name="home_see_all">Alles bekijken</string>
+    <string name="home_lib_recent">Onlangs toegevoegd</string>
+    <string name="home_lib_other">Andere video’s</string>
+    <string name="home_favorites">Mijn favorieten</string>
+</resources>

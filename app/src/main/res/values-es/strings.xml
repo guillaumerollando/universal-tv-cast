@@ -98,7 +98,6 @@
     <string name="settings_share_sub">Envíala a un amigo</string>
     <string name="share_text">Mira vídeos de la web y canales de TV en tu pantalla grande, gratis: %1$s</string>
     <string name="intent_cast_label">Enviar a la TV</string>
-    <string name="tab_home">Inicio</string>
     <string name="tab_browser">Navegador</string>
     <string name="tab_player">Reproducción</string>
     <string name="tv_choose">Elegir una TV</string>
@@ -132,7 +131,6 @@
     <string name="xtream_search">Buscar un título</string>
     <string name="free_title">Películas libres</string>
     <string name="free_sub">Clásicos de dominio público y películas abiertas, gratis y legales.</string>
-    <string name="tab_search">Buscar</string>
     <string name="vod_title">Películas y series</string>
     <string name="search_hint">Película, serie, vídeo…</string>
     <string name="search_empty">Busca en los vídeos de tu red y en las fuentes que añadas.</string>
@@ -235,8 +233,6 @@
     <string name="fav_name">Nombre</string>
     <string name="fav_icon">Icono</string>
     <string name="fav_icon_folder">Carpeta</string>
-    <string name="fav_icon_movie">Películas</string>
-    <string name="fav_icon_series">Series</string>
     <string name="fav_icon_videos">Vídeos</string>
     <string name="fav_icon_kids">Niños</string>
     <string name="fav_icon_music">Música</string>
@@ -273,13 +269,9 @@
     <string name="genre_war">Bélica</string>
     <string name="genre_western">Western</string>
     <string name="lan_sort_rating">Valoración</string>
-    <string name="lan_random">Al azar</string>
     <string name="lan_all">Todos</string>
     <string name="lan_sort_asc">Ascendente</string>
     <string name="lan_sort_desc">Descendente</string>
-    <string name="skip_intro">Saltar intro</string>
-    <string name="skip_recap">Saltar resumen</string>
-    <string name="skip_credits">Saltar créditos</string>
     <string name="home_network">Red</string>
     <string name="home_network_short">Ordenador, NAS</string>
     <string name="net_searching">Buscando en tu red…</string>
@@ -311,7 +303,6 @@
     <string name="home_link_short">Vídeo, directo o lista de canales</string>
     <string name="home_files_tile">Archivos</string>
     <string name="home_lists_tile">Listas TV</string>
-    <string name="home_resume">Continuar</string>
     <string name="photos_counter">%1$d / %2$d</string>
     <string name="cd_slideshow_start">Iniciar presentación</string>
     <string name="cd_slideshow_stop">Pausar presentación</string>
@@ -329,7 +320,6 @@
     <string name="link_dialog_title">Pega un enlace</string>
     <string name="action_cancel">Cancelar</string>
     <string name="browser_hint">Web o búsqueda</string>
-    <string name="cd_back">Atrás</string>
     <string name="cd_forward">Adelante</string>
     <string name="cd_reload">Recargar</string>
     <string name="cd_clear">Borrar</string>
@@ -354,11 +344,9 @@
     <string name="action_cast_to">Reproducir en %1$s</string>
     <string name="action_cast_pick">Elegir una TV</string>
     <string name="subs_title">Subtítulos</string>
-    <string name="subs_none">Ninguno</string>
     <string name="subs_add">Añadir archivo</string>
     <string name="subs_note">Se admiten archivos SRT, VTT y ASS. Algunas TV no muestran los subtítulos enviados así.</string>
     <string name="cd_dismiss">Cerrar</string>
-    <string name="settings_title">Ajustes</string>
     <string name="settings_adblock">Bloquear anuncios en el navegador</string>
     <string name="settings_adblock_sub">También bloquea las ventanas emergentes.</string>
     <string name="settings_continuous">Modo continuo por defecto</string>
@@ -400,12 +388,10 @@
     <string name="subs_in_video_note">Elígelos con el mando de la TV.</string>
     <string name="browser_live">En directo</string>
     <string name="browser_next_episode">Episodio %1$d</string>
-    <string name="bookmark_episode">Ep. %1$d</string>
     <string name="bookmark_resume">Continuar</string>
     <string name="browser_silent">Solo imagen, sin sonido</string>
     <string name="bookmark_open">Abrir</string>
     <string name="cd_browser_home">Inicio del navegador</string>
-    <string name="resume_season_episode">T%1$d · Ep. %2$d</string>
     <string name="resume_remove">Quitar de «Continuar»</string>
     <string name="resume_series_done">Serie terminada</string>
     <string name="home_link_tile">Enlace</string>
@@ -430,12 +416,10 @@
     <string name="cd_share_link">Compartir el enlace</string>
     <string name="link_copied">Enlace copiado</string>
     <string name="channel_remove">Quitar el canal</string>
-    <string name="home_channels">Canales</string>
     <string name="channel_rename">Renombrar</string>
     <string name="channel_name">Nombre del canal</string>
     <string name="action_ok">Aceptar</string>
     <string name="live_back">Volver al directo</string>
-    <string name="home_see_all">Ver todo</string>
     <string name="search_filter">Buscar en</string>
     <string name="search_all">En todas partes</string>
     <string name="search_src_videos">Mis vídeos (NAS, ordenador)</string>
@@ -453,8 +437,6 @@
     <string name="detail_mark_seen">Marcar visto</string>
     <string name="detail_hm">%1$d h %2$02d</string>
     <string name="detail_m">%1$d min</string>
-    <string name="home_lib_recent">Añadidos recientemente</string>
-    <string name="home_lib_other">Otros vídeos</string>
     <string name="home_lib_scanning">Preparando tu videoteca…</string>
     <string name="lib_show_on_home">Mostrar en el inicio</string>
     <string name="lib_remove_home">Quitar del inicio</string>
@@ -467,7 +449,6 @@
     <string name="sources_videos_refresh">Actualizar</string>
     <string name="sources_videos_remove">Quitar</string>
     <string name="sources_videos_count">%1$d vídeos</string>
-    <string name="home_favorites">Mis favoritos</string>
     <string name="home_sites">Mis sitios</string>
     <string name="home_cast_more">Enviar otra cosa</string>
     <string name="start_dismiss">No volver a sugerir</string>

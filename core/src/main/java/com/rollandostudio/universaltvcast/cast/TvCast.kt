@@ -78,9 +78,16 @@ object TvCast {
     private fun sinksOf(r: Renderer): List<String> =
         sinks.getOrPut(r.udn) { runCatching { Dlna.sinkMimes(r) }.getOrDefault(emptyList()) }
 
+    /**
+     * Appli de la télé : tout se lit sur l'appareil lui-même (le lecteur « téléphone » du moteur), on ne cherche
+     * jamais d'autre télé. À régler avant [init].
+     */
+    @Volatile var thisDevice = false
+
     fun init(ctx: Context) {
         if (::app.isInitialized) return
         app = ctx.applicationContext
+        if (thisDevice) _state.update { it.copy(onPhone = true) }
         com.rollandostudio.universaltvcast.net.Images.init(app)
         com.rollandostudio.universaltvcast.lan.Smb.init(app)
         Library.init(app)
@@ -206,7 +213,7 @@ object TvCast {
     // ------------------------------------------------------------------ télés
 
     fun discover() {
-        if (_state.value.searching) return
+        if (thisDevice || _state.value.searching) return
         _state.update { it.copy(searching = true) }
         CastControl.scan(active = true)
         scope.launch {
@@ -285,6 +292,7 @@ object TvCast {
      * leur service Cast ; les autres répondent d'elles-mêmes à la recherche (relancée au retour dans l'appli).
      */
     fun watchTvs(on: Boolean) {
+        if (thisDevice) return
         watchJob?.cancel()
         if (!on) return
         watchJob = scope.launch(Dispatchers.IO) {
@@ -566,6 +574,7 @@ object TvCast {
 
     /** « Regarder sur la télé » depuis le téléphone : la télé reprend au même endroit. */
     fun toTv() {
+        if (thisDevice) return
         val s = _state.value
         if (!s.onPhone) return
         val pos = if (s.live) currentBehind() else PhoneEngine.position

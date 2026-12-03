@@ -2,7 +2,6 @@
 <!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
 <resources>
     <string name="intent_cast_label">البث إلى التلفزيون</string>
-    <string name="tab_home">الرئيسية</string>
     <string name="tab_browser">المتصفح</string>
     <string name="tab_player">قيد التشغيل</string>
     <string name="tv_choose">اختر تلفزيونًا</string>
@@ -53,7 +52,6 @@
     <string name="home_videos_short">من هذا الهاتف</string>
     <string name="home_photos_short">صور وفيديوهات</string>
     <string name="home_link_short">فيديو أو بث مباشر أو قائمة قنوات</string>
-    <string name="home_resume">تابع من حيث توقفت</string>
     <string name="photos_counter">%1$d / %2$d</string>
     <string name="cd_slideshow_start">بدء عرض الشرائح</string>
     <string name="cd_slideshow_stop">إيقاف عرض الشرائح مؤقتًا</string>
@@ -71,7 +69,6 @@
     <string name="link_dialog_title">لصق رابط</string>
     <string name="action_cancel">إلغاء</string>
     <string name="browser_hint">ابحث أو أدخل عنوانًا</string>
-    <string name="cd_back">رجوع</string>
     <string name="cd_forward">تقدّم</string>
     <string name="cd_reload">إعادة التحميل</string>
     <string name="cd_clear">مسح</string>
@@ -96,11 +93,9 @@
     <string name="action_cast_to">تشغيل على %1$s</string>
     <string name="action_cast_pick">اختر تلفزيونًا</string>
     <string name="subs_title">الترجمة</string>
-    <string name="subs_none">بلا</string>
     <string name="subs_add">إضافة ملف</string>
     <string name="subs_note">ملفات SRT وVTT وASS مدعومة. بعض أجهزة التلفزيون لا تعرض الترجمة المرسلة بهذه الطريقة.</string>
     <string name="cd_dismiss">تجاهل</string>
-    <string name="settings_title">الإعدادات</string>
     <string name="settings_adblock">حظر الإعلانات في المتصفح</string>
     <string name="settings_adblock_sub">يحظر النوافذ المنبثقة أيضًا.</string>
     <string name="settings_continuous">الوضع المتواصل افتراضيًا</string>
@@ -141,12 +136,10 @@
     <string name="subs_in_video_note">اخترها باستخدام جهاز التحكم بالتلفزيون.</string>
     <string name="browser_live">مباشر</string>
     <string name="browser_next_episode">الحلقة %1$d</string>
-    <string name="bookmark_episode">ح %1$d</string>
     <string name="bookmark_resume">متابعة</string>
     <string name="browser_silent">صورة فقط، بلا صوت</string>
     <string name="bookmark_open">فتح</string>
     <string name="cd_browser_home">الصفحة الرئيسية للمتصفح</string>
-    <string name="resume_season_episode">م%1$d · ح %2$d</string>
     <string name="resume_remove">إزالة من «المتابعة»</string>
     <string name="home_link_tile">رابط</string>
     <string name="web_err_offline">لا يوجد اتصال بالإنترنت</string>
@@ -170,14 +163,10 @@
     <string name="cd_share_link">مشاركة الرابط</string>
     <string name="link_copied">تم نسخ الرابط</string>
     <string name="channel_remove">إزالة القناة</string>
-    <string name="home_channels">القنوات</string>
     <string name="channel_rename">إعادة التسمية</string>
     <string name="channel_name">اسم القناة</string>
     <string name="action_ok">حسنًا</string>
     <string name="live_back">العودة إلى البث المباشر</string>
-    <string name="home_see_all">عرض الكل</string>
-    <string name="home_lib_recent">أُضيفت مؤخرًا</string>
-    <string name="home_lib_other">فيديوهات أخرى</string>
     <string name="home_lib_scanning">جارٍ إعداد مكتبة الفيديو…</string>
     <string name="lib_show_on_home">إظهار في الشاشة الرئيسية</string>
     <string name="lib_remove_home">إزالة من الشاشة الرئيسية</string>
@@ -329,7 +318,6 @@
     <string name="action_notif_allow">عرض جهاز التحكم</string>
     <string name="action_no_thanks">لا، شكرًا</string>
     <string name="net_help_linux">الأسهل: الإعدادات ← المشاركة ← فعّل «مشاركة الوسائط» واختر مجلداتك؛ سيظهر حاسوبك هنا تلقائيًا. (إذا غابت مقاطع MP4: ثبّت gstreamer1.0-plugins-good و gstreamer1.0-libav.)\nأو مثل ويندوز: الملفات ← انقر بزر الفأرة الأيمن على المجلد ← «مشاركة الشبكة المحلية»، ثم عيّن كلمة مرور للمشاركة مرة واحدة (sudo smbpasswd -a اسمك).</string>
-    <string name="home_favorites">مفضلاتي</string>
     <string name="settings_art">ملصقات الأفلام</string>
     <string name="settings_art_sub">يعرض ملصق الفيديوهات واسمها الحقيقي على جهاز NAS أو الكمبيوتر. يتم البحث عن العنوان المنظَّف فقط (فهرس Stremio) وليس الملف أبدًا.</string>
     <string name="lan_sort">ترتيب</string>
@@ -363,13 +351,9 @@
     <string name="genre_war">حرب</string>
     <string name="genre_western">غربي</string>
     <string name="lan_sort_rating">التقييم</string>
-    <string name="lan_random">عشوائي</string>
     <string name="lan_all">الكل</string>
     <string name="lan_sort_asc">تصاعدي</string>
     <string name="lan_sort_desc">تنازلي</string>
-    <string name="skip_intro">تخطي المقدمة</string>
-    <string name="skip_recap">تخطي الملخص</string>
-    <string name="skip_credits">تخطي الشارة</string>
     <string name="settings_rate">قيّم التطبيق</string>
     <string name="settings_rate_sub">يساعد تقييمك الآخرين على العثور عليه</string>
     <string name="style_title">التخصيص</string>
@@ -427,8 +411,6 @@
     <string name="fav_name">الاسم</string>
     <string name="fav_icon">الأيقونة</string>
     <string name="fav_icon_folder">مجلد</string>
-    <string name="fav_icon_movie">أفلام</string>
-    <string name="fav_icon_series">مسلسلات</string>
     <string name="fav_icon_videos">فيديوهات</string>
     <string name="fav_icon_kids">أطفال</string>
     <string name="fav_icon_music">موسيقى</string>
@@ -471,7 +453,6 @@
     <string name="xtream_search">ابحث عن عنوان</string>
     <string name="free_title">أفلام حرة</string>
     <string name="free_sub">كلاسيكيات من الملك العام وأفلام مفتوحة، مجانية وقانونية.</string>
-    <string name="tab_search">بحث</string>
     <string name="vod_title">أفلام ومسلسلات</string>
     <string name="search_hint">فيلم، مسلسل، فيديو…</string>
     <string name="search_empty">ابحث في فيديوهات شبكتك وفي المصادر التي تضيفها.</string>

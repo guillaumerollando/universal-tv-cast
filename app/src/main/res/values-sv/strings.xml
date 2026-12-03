@@ -2,7 +2,6 @@
 <!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
 <resources>
     <string name="intent_cast_label">Casta till tv:n</string>
-    <string name="tab_home">Hem</string>
     <string name="tab_browser">Webbläsare</string>
     <string name="tab_player">Spelas</string>
     <string name="tv_choose">Välj en tv</string>
@@ -53,7 +52,6 @@
     <string name="home_videos_short">Från den här telefonen</string>
     <string name="home_photos_short">Foton och videor</string>
     <string name="home_link_short">Video, livesändning eller kanallista</string>
-    <string name="home_resume">Fortsätt där du slutade</string>
     <string name="photos_counter">%1$d / %2$d</string>
     <string name="cd_slideshow_start">Starta bildspel</string>
     <string name="cd_slideshow_stop">Pausa bildspel</string>
@@ -71,7 +69,6 @@
     <string name="link_dialog_title">Klistra in en länk</string>
     <string name="action_cancel">Avbryt</string>
     <string name="browser_hint">Sök eller ange adress</string>
-    <string name="cd_back">Tillbaka</string>
     <string name="cd_forward">Framåt</string>
     <string name="cd_reload">Läs in igen</string>
     <string name="cd_clear">Rensa</string>
@@ -96,11 +93,9 @@
     <string name="action_cast_to">Spela på %1$s</string>
     <string name="action_cast_pick">Välj en tv</string>
     <string name="subs_title">Undertexter</string>
-    <string name="subs_none">Inga</string>
     <string name="subs_add">Lägg till en fil</string>
     <string name="subs_note">SRT-, VTT- och ASS-filer stöds. Vissa tv-apparater visar inte undertexter som skickas på det här sättet.</string>
     <string name="cd_dismiss">Stäng</string>
-    <string name="settings_title">Inställningar</string>
     <string name="settings_adblock">Blockera reklam i webbläsaren</string>
     <string name="settings_adblock_sub">Blockerar även popup-fönster.</string>
     <string name="settings_continuous">Kontinuerligt läge som standard</string>
@@ -141,12 +136,10 @@
     <string name="subs_in_video_note">Välj dem med tv:ns fjärrkontroll.</string>
     <string name="browser_live">Live</string>
     <string name="browser_next_episode">Avsnitt %1$d</string>
-    <string name="bookmark_episode">Avs. %1$d</string>
     <string name="bookmark_resume">Fortsätt</string>
     <string name="browser_silent">Bara bild, inget ljud</string>
     <string name="bookmark_open">Öppna</string>
     <string name="cd_browser_home">Webbläsarens startsida</string>
-    <string name="resume_season_episode">S%1$d · Avs. %2$d</string>
     <string name="resume_remove">Ta bort från ”Fortsätt”</string>
     <string name="home_link_tile">Länk</string>
     <string name="web_err_offline">Ingen internetanslutning</string>
@@ -170,14 +163,10 @@
     <string name="cd_share_link">Dela länken</string>
     <string name="link_copied">Länken har kopierats</string>
     <string name="channel_remove">Ta bort kanal</string>
-    <string name="home_channels">Kanaler</string>
     <string name="channel_rename">Byt namn</string>
     <string name="channel_name">Kanalnamn</string>
     <string name="action_ok">OK</string>
     <string name="live_back">Tillbaka till live</string>
-    <string name="home_see_all">Visa alla</string>
-    <string name="home_lib_recent">Nyligen tillagda</string>
-    <string name="home_lib_other">Andra videor</string>
     <string name="home_lib_scanning">Bygger ditt videobibliotek…</string>
     <string name="lib_show_on_home">Visa på startskärmen</string>
     <string name="lib_remove_home">Ta bort från startskärmen</string>
@@ -329,7 +318,6 @@
     <string name="action_notif_allow">Visa fjärrkontrollen</string>
     <string name="action_no_thanks">Nej tack</string>
     <string name="net_help_linux">Enklast: Inställningar → Delning → slå på ”Mediadelning” och välj mappar; datorn dyker upp här av sig själv. (Saknas MP4-videor: installera gstreamer1.0-plugins-good och gstreamer1.0-libav.)\nEller som i Windows: Filer → högerklicka på mappen → ”Delning i lokalt nätverk”, och ange ett delningslösenord en gång (sudo smbpasswd -a ditt_namn).</string>
-    <string name="home_favorites">Mina favoriter</string>
     <string name="settings_art">Filmaffischer</string>
     <string name="settings_art_sub">Visar affisch och riktig titel för videor på din NAS eller dator. Bara den rensade titeln slås upp (Stremios katalog), aldrig filen.</string>
     <string name="lan_sort">Sortera</string>
@@ -363,13 +351,9 @@
     <string name="genre_war">Krig</string>
     <string name="genre_western">Western</string>
     <string name="lan_sort_rating">Betyg</string>
-    <string name="lan_random">Slumpa</string>
     <string name="lan_all">Alla</string>
     <string name="lan_sort_asc">Stigande</string>
     <string name="lan_sort_desc">Fallande</string>
-    <string name="skip_intro">Hoppa över intro</string>
-    <string name="skip_recap">Hoppa över sammanfattning</string>
-    <string name="skip_credits">Hoppa över eftertexter</string>
     <string name="settings_rate">Betygsätt appen</string>
     <string name="settings_rate_sub">Ett omdöme hjälper andra att hitta den</string>
     <string name="style_title">Anpassning</string>
@@ -427,8 +411,6 @@
     <string name="fav_name">Namn</string>
     <string name="fav_icon">Ikon</string>
     <string name="fav_icon_folder">Mapp</string>
-    <string name="fav_icon_movie">Filmer</string>
-    <string name="fav_icon_series">Serier</string>
     <string name="fav_icon_videos">Videor</string>
     <string name="fav_icon_kids">Barn</string>
     <string name="fav_icon_music">Musik</string>
@@ -471,7 +453,6 @@
     <string name="xtream_search">Sök en titel</string>
     <string name="free_title">Fria filmer</string>
     <string name="free_sub">Klassiker i allmän egendom och öppna filmer, gratis och lagligt.</string>
-    <string name="tab_search">Sök</string>
     <string name="vod_title">Filmer &amp; serier</string>
     <string name="search_hint">Film, serie, video…</string>
     <string name="search_empty">Sök bland videor i ditt nätverk och i källorna du lägger till.</string>

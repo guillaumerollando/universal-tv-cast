@@ -2,7 +2,6 @@
 <!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
 <resources>
     <string name="intent_cast_label">แคสต์ไปยังทีวี</string>
-    <string name="tab_home">หน้าแรก</string>
     <string name="tab_browser">เบราว์เซอร์</string>
     <string name="tab_player">กำลังเล่น</string>
     <string name="tv_choose">เลือกทีวี</string>
@@ -53,7 +52,6 @@
     <string name="home_videos_short">จากโทรศัพท์เครื่องนี้</string>
     <string name="home_photos_short">รูปภาพและวิดีโอ</string>
     <string name="home_link_short">วิดีโอ ถ่ายทอดสด หรือรายการช่อง</string>
-    <string name="home_resume">ดูต่อจากที่ค้างไว้</string>
     <string name="photos_counter">%1$d / %2$d</string>
     <string name="cd_slideshow_start">เริ่มสไลด์โชว์</string>
     <string name="cd_slideshow_stop">หยุดสไลด์โชว์ชั่วคราว</string>
@@ -71,7 +69,6 @@
     <string name="link_dialog_title">วางลิงก์</string>
     <string name="action_cancel">ยกเลิก</string>
     <string name="browser_hint">ค้นหาหรือป้อนที่อยู่</string>
-    <string name="cd_back">ย้อนกลับ</string>
     <string name="cd_forward">ไปข้างหน้า</string>
     <string name="cd_reload">โหลดซ้ำ</string>
     <string name="cd_clear">ล้าง</string>
@@ -96,11 +93,9 @@
     <string name="action_cast_to">เล่นบน %1$s</string>
     <string name="action_cast_pick">เลือกทีวี</string>
     <string name="subs_title">คำบรรยาย</string>
-    <string name="subs_none">ไม่มี</string>
     <string name="subs_add">เพิ่มไฟล์</string>
     <string name="subs_note">รองรับไฟล์ SRT, VTT และ ASS ทีวีบางรุ่นไม่แสดงคำบรรยายที่ส่งด้วยวิธีนี้</string>
     <string name="cd_dismiss">ปิด</string>
-    <string name="settings_title">การตั้งค่า</string>
     <string name="settings_adblock">บล็อกโฆษณาในเบราว์เซอร์</string>
     <string name="settings_adblock_sub">บล็อกหน้าต่างป๊อปอัปด้วย</string>
     <string name="settings_continuous">ใช้โหมดต่อเนื่องเป็นค่าเริ่มต้น</string>
@@ -141,12 +136,10 @@
     <string name="subs_in_video_note">เลือกได้ด้วยรีโมตทีวี</string>
     <string name="browser_live">สด</string>
     <string name="browser_next_episode">ตอนที่ %1$d</string>
-    <string name="bookmark_episode">ตอน %1$d</string>
     <string name="bookmark_resume">ดูต่อ</string>
     <string name="browser_silent">มีแต่ภาพ ไม่มีเสียง</string>
     <string name="bookmark_open">เปิด</string>
     <string name="cd_browser_home">หน้าแรกของเบราว์เซอร์</string>
-    <string name="resume_season_episode">ซีซัน %1$d · ตอน %2$d</string>
     <string name="resume_remove">นำออกจาก “ดูต่อ”</string>
     <string name="home_link_tile">ลิงก์</string>
     <string name="web_err_offline">ไม่มีการเชื่อมต่ออินเทอร์เน็ต</string>
@@ -170,14 +163,10 @@
     <string name="cd_share_link">แชร์ลิงก์</string>
     <string name="link_copied">คัดลอกลิงก์แล้ว</string>
     <string name="channel_remove">นำช่องออก</string>
-    <string name="home_channels">ช่อง</string>
     <string name="channel_rename">เปลี่ยนชื่อ</string>
     <string name="channel_name">ชื่อช่อง</string>
     <string name="action_ok">ตกลง</string>
     <string name="live_back">กลับไปที่สด</string>
-    <string name="home_see_all">ดูทั้งหมด</string>
-    <string name="home_lib_recent">เพิ่มล่าสุด</string>
-    <string name="home_lib_other">วิดีโออื่นๆ</string>
     <string name="home_lib_scanning">กำลังเตรียมคลังวิดีโอของคุณ…</string>
     <string name="lib_show_on_home">แสดงบนหน้าหลัก</string>
     <string name="lib_remove_home">นำออกจากหน้าหลัก</string>
@@ -329,7 +318,6 @@
     <string name="action_notif_allow">แสดงรีโมต</string>
     <string name="action_no_thanks">ไม่ ขอบคุณ</string>
     <string name="net_help_linux">ง่ายที่สุด: การตั้งค่า → การแบ่งปัน → เปิด “การแบ่งปันสื่อ” แล้วเลือกโฟลเดอร์ พีซีจะปรากฏที่นี่เอง (ถ้าไม่เห็นวิดีโอ MP4: ติดตั้ง gstreamer1.0-plugins-good และ gstreamer1.0-libav)\nหรือแบบ Windows: Files → คลิกขวาที่โฟลเดอร์ → “Local Network Share” แล้วตั้งรหัสผ่านสำหรับแชร์หนึ่งครั้ง (sudo smbpasswd -a ชื่อของคุณ)</string>
-    <string name="home_favorites">รายการโปรดของฉัน</string>
     <string name="settings_art">โปสเตอร์ภาพยนตร์</string>
     <string name="settings_art_sub">แสดงโปสเตอร์และชื่อจริงของวิดีโอบน NAS หรือคอมพิวเตอร์ของคุณ ค้นหาเฉพาะชื่อที่จัดระเบียบแล้ว (แค็ตตาล็อกของ Stremio) ไม่เคยส่งไฟล์</string>
     <string name="lan_sort">เรียงลำดับ</string>
@@ -363,13 +351,9 @@
     <string name="genre_war">สงคราม</string>
     <string name="genre_western">คาวบอย</string>
     <string name="lan_sort_rating">คะแนน</string>
-    <string name="lan_random">สุ่ม</string>
     <string name="lan_all">ทั้งหมด</string>
     <string name="lan_sort_asc">น้อยไปมาก</string>
     <string name="lan_sort_desc">มากไปน้อย</string>
-    <string name="skip_intro">ข้ามอินโทร</string>
-    <string name="skip_recap">ข้ามสรุป</string>
-    <string name="skip_credits">ข้ามเครดิต</string>
     <string name="settings_rate">ให้คะแนนแอป</string>
     <string name="settings_rate_sub">รีวิวช่วยให้คนอื่นค้นพบแอปนี้</string>
     <string name="style_title">การปรับแต่ง</string>
@@ -427,8 +411,6 @@
     <string name="fav_name">ชื่อ</string>
     <string name="fav_icon">ไอคอน</string>
     <string name="fav_icon_folder">โฟลเดอร์</string>
-    <string name="fav_icon_movie">ภาพยนตร์</string>
-    <string name="fav_icon_series">ซีรีส์</string>
     <string name="fav_icon_videos">วิดีโอ</string>
     <string name="fav_icon_kids">เด็ก</string>
     <string name="fav_icon_music">เพลง</string>
@@ -471,7 +453,6 @@
     <string name="xtream_search">ค้นหาชื่อเรื่อง</string>
     <string name="free_title">ภาพยนตร์เสรี</string>
     <string name="free_sub">ภาพยนตร์คลาสสิกสาธารณสมบัติและภาพยนตร์เปิด ฟรีและถูกกฎหมาย</string>
-    <string name="tab_search">ค้นหา</string>
     <string name="vod_title">ภาพยนตร์และซีรีส์</string>
     <string name="search_hint">ภาพยนตร์ ซีรีส์ วิดีโอ…</string>
     <string name="search_empty">ค้นหาในวิดีโอบนเครือข่ายของคุณและแหล่งที่คุณเพิ่ม</string>

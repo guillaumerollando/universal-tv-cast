@@ -2,7 +2,6 @@
 <!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
 <resources>
     <string name="intent_cast_label">Przesyłaj na TV</string>
-    <string name="tab_home">Start</string>
     <string name="tab_browser">Przeglądarka</string>
     <string name="tab_player">Odtwarzanie</string>
     <string name="tv_choose">Wybierz TV</string>
@@ -53,7 +52,6 @@
     <string name="home_videos_short">Z tego telefonu</string>
     <string name="home_photos_short">Zdjęcia i filmy</string>
     <string name="home_link_short">Wideo, transmisja na żywo lub lista kanałów</string>
-    <string name="home_resume">Kontynuuj</string>
     <string name="photos_counter">%1$d / %2$d</string>
     <string name="cd_slideshow_start">Uruchom pokaz slajdów</string>
     <string name="cd_slideshow_stop">Wstrzymaj pokaz slajdów</string>
@@ -71,7 +69,6 @@
     <string name="link_dialog_title">Wklej link</string>
     <string name="action_cancel">Anuluj</string>
     <string name="browser_hint">Wyszukaj lub wpisz adres</string>
-    <string name="cd_back">Wstecz</string>
     <string name="cd_forward">Dalej</string>
     <string name="cd_reload">Odśwież</string>
     <string name="cd_clear">Wyczyść</string>
@@ -96,11 +93,9 @@
     <string name="action_cast_to">Odtwórz na: %1$s</string>
     <string name="action_cast_pick">Wybierz TV</string>
     <string name="subs_title">Napisy</string>
-    <string name="subs_none">Brak</string>
     <string name="subs_add">Dodaj plik</string>
     <string name="subs_note">Obsługiwane są pliki SRT, VTT i ASS. Niektóre telewizory nie pokazują napisów wysłanych w ten sposób.</string>
     <string name="cd_dismiss">Zamknij</string>
-    <string name="settings_title">Ustawienia</string>
     <string name="settings_adblock">Blokuj reklamy w przeglądarce</string>
     <string name="settings_adblock_sub">Blokuje też wyskakujące okna.</string>
     <string name="settings_continuous">Domyślnie tryb ciągły</string>
@@ -141,12 +136,10 @@
     <string name="subs_in_video_note">Wybierz je pilotem telewizora.</string>
     <string name="browser_live">Na żywo</string>
     <string name="browser_next_episode">Odcinek %1$d</string>
-    <string name="bookmark_episode">Odc. %1$d</string>
     <string name="bookmark_resume">Kontynuuj</string>
     <string name="browser_silent">Tylko obraz, bez dźwięku</string>
     <string name="bookmark_open">Otwórz</string>
     <string name="cd_browser_home">Strona startowa przeglądarki</string>
-    <string name="resume_season_episode">S%1$d · Odc. %2$d</string>
     <string name="resume_remove">Usuń z „Kontynuuj”</string>
     <string name="home_link_tile">Link</string>
     <string name="web_err_offline">Brak połączenia z internetem</string>
@@ -170,14 +163,10 @@
     <string name="cd_share_link">Udostępnij link</string>
     <string name="link_copied">Link skopiowany</string>
     <string name="channel_remove">Usuń kanał</string>
-    <string name="home_channels">Kanały</string>
     <string name="channel_rename">Zmień nazwę</string>
     <string name="channel_name">Nazwa kanału</string>
     <string name="action_ok">OK</string>
     <string name="live_back">Wróć na żywo</string>
-    <string name="home_see_all">Zobacz wszystko</string>
-    <string name="home_lib_recent">Ostatnio dodane</string>
-    <string name="home_lib_other">Inne filmy</string>
     <string name="home_lib_scanning">Przygotowuję twoją wideotekę…</string>
     <string name="lib_show_on_home">Pokaż na ekranie głównym</string>
     <string name="lib_remove_home">Usuń z ekranu głównego</string>
@@ -329,7 +318,6 @@
     <string name="action_notif_allow">Pokaż pilota</string>
     <string name="action_no_thanks">Nie, dziękuję</string>
     <string name="net_help_linux">Najprościej: Ustawienia → Udostępnianie → włącz „Udostępnianie multimediów” i wybierz foldery; komputer pojawi się tu sam. (Jeśli brakuje filmów MP4: zainstaluj gstreamer1.0-plugins-good i gstreamer1.0-libav.)\nAlbo jak w Windows: Pliki → prawy przycisk na folderze → „Udostępnianie w sieci lokalnej”, potem raz ustaw hasło udostępniania (sudo smbpasswd -a twoja_nazwa).</string>
-    <string name="home_favorites">Moje ulubione</string>
     <string name="settings_art">Plakaty filmów</string>
     <string name="settings_art_sub">Pokazuje plakat i prawdziwy tytuł filmów z Twojego NAS-a lub komputera. Wyszukiwany jest tylko oczyszczony tytuł (katalog Stremio), nigdy plik.</string>
     <string name="lan_sort">Sortuj</string>
@@ -363,13 +351,9 @@
     <string name="genre_war">Wojenny</string>
     <string name="genre_western">Western</string>
     <string name="lan_sort_rating">Ocena</string>
-    <string name="lan_random">Losowo</string>
     <string name="lan_all">Wszystkie</string>
     <string name="lan_sort_asc">Rosnąco</string>
     <string name="lan_sort_desc">Malejąco</string>
-    <string name="skip_intro">Pomiń czołówkę</string>
-    <string name="skip_recap">Pomiń streszczenie</string>
-    <string name="skip_credits">Pomiń napisy końcowe</string>
     <string name="settings_rate">Oceń aplikację</string>
     <string name="settings_rate_sub">Opinia pomaga innym ją znaleźć</string>
     <string name="style_title">Personalizacja</string>
@@ -427,8 +411,6 @@
     <string name="fav_name">Nazwa</string>
     <string name="fav_icon">Ikona</string>
     <string name="fav_icon_folder">Folder</string>
-    <string name="fav_icon_movie">Filmy</string>
-    <string name="fav_icon_series">Seriale</string>
     <string name="fav_icon_videos">Filmy wideo</string>
     <string name="fav_icon_kids">Dzieci</string>
     <string name="fav_icon_music">Muzyka</string>
@@ -471,7 +453,6 @@
     <string name="xtream_search">Szukaj tytułu</string>
     <string name="free_title">Wolne filmy</string>
     <string name="free_sub">Klasyka z domeny publicznej i otwarte filmy, za darmo i legalnie.</string>
-    <string name="tab_search">Szukaj</string>
     <string name="vod_title">Filmy i seriale</string>
     <string name="search_hint">Film, serial, wideo…</string>
     <string name="search_empty">Szukaj w filmach ze swojej sieci i w dodanych źródłach.</string>

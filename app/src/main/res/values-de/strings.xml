@@ -98,7 +98,6 @@
     <string name="settings_share_sub">Schick sie an Freunde</string>
     <string name="share_text">Web-Videos und TV-Sender kostenlos auf dem großen Bildschirm: %1$s</string>
     <string name="intent_cast_label">Auf den Fernseher streamen</string>
-    <string name="tab_home">Start</string>
     <string name="tab_browser">Browser</string>
     <string name="tab_player">Wiedergabe</string>
     <string name="tv_choose">Fernseher wählen</string>
@@ -132,7 +131,6 @@
     <string name="xtream_search">Titel suchen</string>
     <string name="free_title">Freie Filme</string>
     <string name="free_sub">Gemeinfreie Klassiker und offene Filme, kostenlos und legal.</string>
-    <string name="tab_search">Suchen</string>
     <string name="vod_title">Filme &amp; Serien</string>
     <string name="search_hint">Film, Serie, Video…</string>
     <string name="search_empty">Durchsuche die Videos in deinem Netzwerk und die Quellen, die du hinzufügst.</string>
@@ -235,8 +233,6 @@
     <string name="fav_name">Name</string>
     <string name="fav_icon">Symbol</string>
     <string name="fav_icon_folder">Ordner</string>
-    <string name="fav_icon_movie">Filme</string>
-    <string name="fav_icon_series">Serien</string>
     <string name="fav_icon_videos">Videos</string>
     <string name="fav_icon_kids">Kinder</string>
     <string name="fav_icon_music">Musik</string>
@@ -273,13 +269,9 @@
     <string name="genre_war">Krieg</string>
     <string name="genre_western">Western</string>
     <string name="lan_sort_rating">Bewertung</string>
-    <string name="lan_random">Zufällig</string>
     <string name="lan_all">Alle</string>
     <string name="lan_sort_asc">Aufsteigend</string>
     <string name="lan_sort_desc">Absteigend</string>
-    <string name="skip_intro">Intro überspringen</string>
-    <string name="skip_recap">Rückblick überspringen</string>
-    <string name="skip_credits">Abspann überspringen</string>
     <string name="home_network">Netzwerk</string>
     <string name="home_network_short">Computer, NAS</string>
     <string name="net_searching">Suche in deinem Netzwerk…</string>
@@ -311,7 +303,6 @@
     <string name="home_link_short">Video, Livestream oder Senderliste</string>
     <string name="home_files_tile">Dateien</string>
     <string name="home_lists_tile">TV-Listen</string>
-    <string name="home_resume">Weiterschauen</string>
     <string name="photos_counter">%1$d / %2$d</string>
     <string name="cd_slideshow_start">Diashow starten</string>
     <string name="cd_slideshow_stop">Diashow pausieren</string>
@@ -329,7 +320,6 @@
     <string name="link_dialog_title">Link einfügen</string>
     <string name="action_cancel">Abbrechen</string>
     <string name="browser_hint">Suche oder Adresse</string>
-    <string name="cd_back">Zurück</string>
     <string name="cd_forward">Vorwärts</string>
     <string name="cd_reload">Neu laden</string>
     <string name="cd_clear">Löschen</string>
@@ -354,11 +344,9 @@
     <string name="action_cast_to">Auf %1$s abspielen</string>
     <string name="action_cast_pick">Fernseher wählen</string>
     <string name="subs_title">Untertitel</string>
-    <string name="subs_none">Keine</string>
     <string name="subs_add">Datei hinzufügen</string>
     <string name="subs_note">SRT-, VTT- und ASS-Dateien werden unterstützt. Manche Fernseher zeigen so gesendete Untertitel nicht an.</string>
     <string name="cd_dismiss">Schließen</string>
-    <string name="settings_title">Einstellungen</string>
     <string name="settings_adblock">Werbung im Browser blockieren</string>
     <string name="settings_adblock_sub">Blockiert auch Pop-up-Fenster.</string>
     <string name="settings_continuous">Standardmäßig durchgehend</string>
@@ -400,12 +388,10 @@
     <string name="subs_in_video_note">Wähle sie mit der TV-Fernbedienung.</string>
     <string name="browser_live">Live</string>
     <string name="browser_next_episode">Folge %1$d</string>
-    <string name="bookmark_episode">Folge %1$d</string>
     <string name="bookmark_resume">Fortsetzen</string>
     <string name="browser_silent">Nur Bild, ohne Ton</string>
     <string name="bookmark_open">Öffnen</string>
     <string name="cd_browser_home">Browser-Startseite</string>
-    <string name="resume_season_episode">S%1$d · Folge %2$d</string>
     <string name="resume_remove">Aus „Weiterschauen“ entfernen</string>
     <string name="resume_series_done">Serie beendet</string>
     <string name="home_link_tile">Link</string>
@@ -430,12 +416,10 @@
     <string name="cd_share_link">Link teilen</string>
     <string name="link_copied">Link kopiert</string>
     <string name="channel_remove">Sender entfernen</string>
-    <string name="home_channels">Sender</string>
     <string name="channel_rename">Umbenennen</string>
     <string name="channel_name">Name des Senders</string>
     <string name="action_ok">OK</string>
     <string name="live_back">Zurück zum Live</string>
-    <string name="home_see_all">Alle ansehen</string>
     <string name="search_filter">Suchen in</string>
     <string name="search_all">Überall</string>
     <string name="search_src_videos">Meine Videos (NAS, Computer)</string>
@@ -453,8 +437,6 @@
     <string name="detail_mark_seen">Als gesehen</string>
     <string name="detail_hm">%1$d Std. %2$02d</string>
     <string name="detail_m">%1$d Min.</string>
-    <string name="home_lib_recent">Neu hinzugefügt</string>
-    <string name="home_lib_other">Weitere Videos</string>
     <string name="home_lib_scanning">Deine Videothek wird erstellt…</string>
     <string name="lib_show_on_home">Auf dem Startbildschirm zeigen</string>
     <string name="lib_remove_home">Vom Startbildschirm entfernen</string>
@@ -467,7 +449,6 @@
     <string name="sources_videos_refresh">Aktualisieren</string>
     <string name="sources_videos_remove">Entfernen</string>
     <string name="sources_videos_count">%1$d Videos</string>
-    <string name="home_favorites">Meine Favoriten</string>
     <string name="home_sites">Meine Seiten</string>
     <string name="home_cast_more">Etwas anderes senden</string>
     <string name="start_dismiss">Nicht mehr vorschlagen</string>

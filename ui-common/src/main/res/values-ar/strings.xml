@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
+<resources>
+    <string name="tab_home">الرئيسية</string>
+    <string name="home_resume">تابع من حيث توقفت</string>
+    <string name="cd_back">رجوع</string>
+    <string name="subs_none">بلا</string>
+    <string name="settings_title">الإعدادات</string>
+    <string name="bookmark_episode">ح %1$d</string>
+    <string name="resume_season_episode">م%1$d · ح %2$d</string>
+    <string name="home_channels">القنوات</string>
+    <string name="home_see_all">عرض الكل</string>
+    <string name="home_lib_recent">أُضيفت مؤخرًا</string>
+    <string name="home_lib_other">فيديوهات أخرى</string>
+    <string name="home_favorites">مفضلاتي</string>
+    <string name="lan_random">عشوائي</string>
+    <string name="skip_intro">تخطي المقدمة</string>
+    <string name="skip_recap">تخطي الملخص</string>
+    <string name="skip_credits">تخطي الشارة</string>
+    <string name="fav_icon_movie">أفلام</string>
+    <string name="fav_icon_series">مسلسلات</string>
+    <string name="tab_search">بحث</string>
+    <string name="tv_empty_title">اربط هاتفك</string>
+    <string name="tv_empty_body">تصل مفضلاتك ومجلدات الشبكة وما تشاهده إلى هنا من تطبيق الهاتف.</string>
+    <string name="tv_stuck_title">لا أستطيع تشغيل هذا الفيديو هنا</string>
+    <string name="tv_stuck_body">لا يستجيب من التلفاز هذه المرة. جرّب من هاتفك.</string>
+    <string name="tv_retry">إعادة المحاولة</string>
+    <string name="tv_soon_body">ستصل هذه الشاشة قريبًا إلى التلفاز. في الأثناء، يمكن ضبط كل شيء من تطبيق الهاتف.</string>
+</resources>

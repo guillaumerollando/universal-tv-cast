@@ -1,5 +1,10 @@
 package com.rollandostudio.universaltvcast.ui
 
+import com.rollandostudio.universaltvcast.data.ResumeItem
+import com.rollandostudio.universaltvcast.data.resumeItems
+import com.rollandostudio.universaltvcast.data.SiteItem
+import com.rollandostudio.universaltvcast.data.siteItems
+
 import com.rollandostudio.universaltvcast.core.R as CoreR
 import com.rollandostudio.universaltvcast.cast.AMBIANCE_COLOR
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -117,10 +122,7 @@ fun HomeScreen(
     val packOn by com.rollandostudio.universaltvcast.data.Supporter.unlocked.collectAsState()
     val presets = if (packOn) presetsAll else emptyList()
     val favs = remember(folders, favChannels, sites, order, presets) {
-        val raw = folders.map { "f:" + it.key to (it as Any) } + favChannels.map { "c:" + it.url to (it as Any) } +
-            sites.map { "s:" + it.id to (it as Any) } + presets.map { "a:" + it.id to (it as Any) }
-        if (order.isEmpty()) raw // premier affichage : l'ordre d'avant, enregistré juste après
-        else raw.filter { it.first !in order }.reversed() + raw.filter { it.first in order }.sortedBy { order.indexOf(it.first) }
+        com.rollandostudio.universaltvcast.data.orderedFavorites(folders, favChannels, sites, presets, order)
     }
     androidx.compose.runtime.LaunchedEffect(favs) {
         val keys = favs.map { it.first }
@@ -349,56 +351,6 @@ fun HomeScreen(
     }
 }
 
-/**
- * Une carte « Reprendre » : une série (ou un film) avec l'épisode où l'on en est. Réunit l'historique (une entrée
- * par série) et les séries en favori, qui y restent même sans avoir été regardées récemment.
- */
-internal data class ResumeItem(
-    val key: String, val title: String, val image: String?, val host: String,
-    val season: Int?, val episode: Int?, val time: Long,
-    val recent: Recent?, val bookmark: Bookmark?, val openUrl: String?,
-    val progress: Float? = null,
-)
-
-internal fun resumeItems(recents: List<Recent>, bookmarks: List<Bookmark>): List<ResumeItem> {
-    val series = bookmarks.filter { it.isSeries }
-    // Une seule carte par série : l'épisode regardé en dernier (l'historique est rangé du plus récent au plus ancien).
-    val latest = recents.filter { !it.live }.fold(emptyList<Recent>()) { acc, r ->
-        if (acc.any { it.key == r.key || it.sameSeriesAs(r) }) acc else acc + r
-    }
-    val fromRecents = latest.mapNotNull { r ->
-        val b = series.firstOrNull { it.sameSeries(r) }
-        // Une page de site sans numéro d'épisode (accueil, bande-annonce…) : son titre ne dirait rien.
-        // Page de site sans épisode : on la garde (film, vidéo à identifiant), sauf l'accueil d'un site et les
-        // vidéos courtes (bande-annonce, aperçu), dont le titre ne dirait rien.
-        if (r.isWeb && r.episodeNumber == null && b == null && (r.isHomePage || r.dur in 1.0..600.0)) return@mapNotNull null
-        var ep = r.episodeNumber
-        var open = r.pageUrl?.takeIf { r.isWeb }
-        if (r.finished) {
-            // Épisode fini : on propose le suivant ; un film (ou un épisode sans suite connue) fini disparaît.
-            val cur = if (r.isWeb) r.pageUrl?.let { Episodes.find(it) } else null
-            // Le lien repéré sur la page (fiable) avant celui déduit de l'adresse ; dernière partie (« 4/4 ») : pas de suite.
-            if (r.nextUrl != null) { ep = cur?.number?.plus(1); open = r.nextUrl }
-            else if (cur != null && cur.next.isNotEmpty()) { ep = cur.number + 1; open = cur.next }
-            // Suite introuvable : un épisode reste là (« Série terminée » à l'appui long le retire) ; un film disparaît.
-            else if (b == null && ep == null) return@mapNotNull null
-        }
-        // Le favori a pu avancer plus loin (épisode ouvert sans être casté) : on reprend au plus loin.
-        val bookmarkAhead = b != null && (b.episode ?: b.titleEpisode ?: 0) > (ep ?: 0)
-        ResumeItem(
-            key = r.key, title = b?.seriesTitle ?: r.seriesTitle, image = r.poster ?: b?.image,
-            host = Uri.parse(r.pageUrl ?: r.url).host?.removePrefix("www.")?.takeIf { it != "127.0.0.1" && it != "localhost" }.orEmpty(),
-            season = r.season, episode = if (bookmarkAhead) b!!.episode ?: b.titleEpisode else ep, time = maxOf(r.time, b?.time ?: 0),
-            recent = r, bookmark = b, openUrl = if (bookmarkAhead) b!!.url else open,
-            progress = if (bookmarkAhead) null else r.progress,
-        )
-    }
-    val onlyBookmarked = series.filter { b -> recents.none { b.sameSeries(it) } }.map { b ->
-        ResumeItem(b.key, b.seriesTitle, b.image, b.host, null, b.episode ?: b.titleEpisode, b.time, null, b, b.url)
-    }
-    return (fromRecents + onlyBookmarked).sortedByDescending { it.time }
-}
-
 /** « Tout voir » : toutes les séries et vidéos à reprendre, en grille. */
 @Composable
 private fun AllResume(items: List<ResumeItem>, onBrowse: (String?) -> Unit, onClose: () -> Unit) {
@@ -422,15 +374,16 @@ private fun AllResume(items: List<ResumeItem>, onBrowse: (String?) -> Unit, onCl
 @Composable
 private fun ResumeCard(r: ResumeItem, onBrowse: (String?) -> Unit, modifier: Modifier = Modifier.width(220.dp)) {
     val resuming by Nav.resuming.collectAsState()
+    val season = r.season; val episode = r.episode
     val badge = when {
-        r.season != null && r.episode != null -> stringResource(R.string.resume_season_episode, r.season, r.episode)
-        r.episode != null -> stringResource(R.string.bookmark_episode, r.episode)
+        season != null && episode != null -> stringResource(R.string.resume_season_episode, season, episode)
+        episode != null -> stringResource(R.string.bookmark_episode, episode)
         else -> null
     }
     // « Reprendre » n'est pas un lieu de favoris : seulement « Retirer » (série finie, film vu…).
     val menu = listOf(stringResource(if (r.episode != null) R.string.resume_series_done else R.string.resume_remove) to {
         if (r.recent != null) Library.removeRecent(r.key)
-        if (r.bookmark != null) Library.removeBookmark(r.bookmark)
+        r.bookmark?.let { Library.removeBookmark(it) }; Unit
     })
     PosterCard(
         title = r.title, image = r.image, host = r.host, badge = badge, starred = false,

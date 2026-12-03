@@ -684,7 +684,13 @@
   "search_all": "Överallt",
   "search_src_videos": "Mina videor (NAS, dator)",
   "search_src_services": "Mina kanaltjänster",
-  "search_src_tv": "TV-kanaler (just nu)"
+  "search_src_tv": "TV-kanaler (just nu)",
+  "tv_empty_title": "Koppla din telefon",
+  "tv_empty_body": "Dina favoriter, dina nätverksmappar och det du tittar på kommer hit från appen i telefonen.",
+  "tv_stuck_title": "Jag kan inte spela upp videon här",
+  "tv_stuck_body": "Den svarar inte från tv:n den här gången. Försök från telefonen.",
+  "tv_retry": "Försök igen",
+  "tv_soon_body": "Den här skärmen kommer snart till tv:n. Tills dess ställer du in allt i appen i telefonen."
  },
  "plurals": {
   "browser_found": {

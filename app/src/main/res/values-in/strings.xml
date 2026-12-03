@@ -2,7 +2,6 @@
 <!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
 <resources>
     <string name="intent_cast_label">Cast ke TV</string>
-    <string name="tab_home">Beranda</string>
     <string name="tab_browser">Browser</string>
     <string name="tab_player">Diputar</string>
     <string name="tv_choose">Pilih TV</string>
@@ -53,7 +52,6 @@
     <string name="home_videos_short">Dari ponsel ini</string>
     <string name="home_photos_short">Foto dan video</string>
     <string name="home_link_short">Video, siaran langsung, atau daftar saluran</string>
-    <string name="home_resume">Lanjutkan tontonan</string>
     <string name="photos_counter">%1$d / %2$d</string>
     <string name="cd_slideshow_start">Mulai slideshow</string>
     <string name="cd_slideshow_stop">Jeda slideshow</string>
@@ -71,7 +69,6 @@
     <string name="link_dialog_title">Tempel link</string>
     <string name="action_cancel">Batal</string>
     <string name="browser_hint">Cari atau ketik alamat</string>
-    <string name="cd_back">Kembali</string>
     <string name="cd_forward">Maju</string>
     <string name="cd_reload">Muat ulang</string>
     <string name="cd_clear">Hapus</string>
@@ -96,11 +93,9 @@
     <string name="action_cast_to">Putar di %1$s</string>
     <string name="action_cast_pick">Pilih TV</string>
     <string name="subs_title">Subtitle</string>
-    <string name="subs_none">Tidak ada</string>
     <string name="subs_add">Tambahkan file</string>
     <string name="subs_note">File SRT, VTT, dan ASS didukung. Beberapa TV tidak menampilkan subtitle yang dikirim dengan cara ini.</string>
     <string name="cd_dismiss">Tutup</string>
-    <string name="settings_title">Pengaturan</string>
     <string name="settings_adblock">Blokir iklan di browser</string>
     <string name="settings_adblock_sub">Juga memblokir jendela pop-up.</string>
     <string name="settings_continuous">Mode berkelanjutan secara default</string>
@@ -141,12 +136,10 @@
     <string name="subs_in_video_note">Pilih dengan remote TV Anda.</string>
     <string name="browser_live">Langsung</string>
     <string name="browser_next_episode">Episode %1$d</string>
-    <string name="bookmark_episode">Ep. %1$d</string>
     <string name="bookmark_resume">Lanjutkan</string>
     <string name="browser_silent">Hanya gambar, tanpa suara</string>
     <string name="bookmark_open">Buka</string>
     <string name="cd_browser_home">Beranda browser</string>
-    <string name="resume_season_episode">M%1$d · Ep. %2$d</string>
     <string name="resume_remove">Hapus dari “Lanjutkan”</string>
     <string name="home_link_tile">Link</string>
     <string name="web_err_offline">Tidak ada koneksi internet</string>
@@ -170,14 +163,10 @@
     <string name="cd_share_link">Bagikan link</string>
     <string name="link_copied">Link disalin</string>
     <string name="channel_remove">Hapus saluran</string>
-    <string name="home_channels">Saluran</string>
     <string name="channel_rename">Ganti nama</string>
     <string name="channel_name">Nama saluran</string>
     <string name="action_ok">OK</string>
     <string name="live_back">Kembali ke siaran langsung</string>
-    <string name="home_see_all">Lihat semua</string>
-    <string name="home_lib_recent">Baru ditambahkan</string>
-    <string name="home_lib_other">Video lainnya</string>
     <string name="home_lib_scanning">Menyiapkan videotekmu…</string>
     <string name="lib_show_on_home">Tampilkan di layar utama</string>
     <string name="lib_remove_home">Hapus dari layar utama</string>
@@ -329,7 +318,6 @@
     <string name="action_notif_allow">Tampilkan remote</string>
     <string name="action_no_thanks">Tidak, terima kasih</string>
     <string name="net_help_linux">Paling mudah: Pengaturan → Berbagi → aktifkan “Berbagi Media” dan pilih folder; PC kamu muncul di sini dengan sendirinya. (Jika video MP4 tidak muncul: pasang gstreamer1.0-plugins-good dan gstreamer1.0-libav.)\nAtau seperti Windows: Berkas → klik kanan folder → “Berbagi Jaringan Lokal”, lalu atur sandi berbagi sekali (sudo smbpasswd -a nama_kamu).</string>
-    <string name="home_favorites">Favoritku</string>
     <string name="settings_art">Poster film</string>
     <string name="settings_art_sub">Menampilkan poster dan judul asli video di NAS atau komputer Anda. Hanya judul yang sudah dibersihkan yang dicari (katalog Stremio), bukan filenya.</string>
     <string name="lan_sort">Urutkan</string>
@@ -363,13 +351,9 @@
     <string name="genre_war">Perang</string>
     <string name="genre_western">Western</string>
     <string name="lan_sort_rating">Rating</string>
-    <string name="lan_random">Acak</string>
     <string name="lan_all">Semua</string>
     <string name="lan_sort_asc">Naik</string>
     <string name="lan_sort_desc">Turun</string>
-    <string name="skip_intro">Lewati intro</string>
-    <string name="skip_recap">Lewati rangkuman</string>
-    <string name="skip_credits">Lewati kredit</string>
     <string name="settings_rate">Beri nilai aplikasi</string>
     <string name="settings_rate_sub">Ulasan membantu orang lain menemukannya</string>
     <string name="style_title">Personalisasi</string>
@@ -427,8 +411,6 @@
     <string name="fav_name">Nama</string>
     <string name="fav_icon">Ikon</string>
     <string name="fav_icon_folder">Folder</string>
-    <string name="fav_icon_movie">Film</string>
-    <string name="fav_icon_series">Serial</string>
     <string name="fav_icon_videos">Video</string>
     <string name="fav_icon_kids">Anak-anak</string>
     <string name="fav_icon_music">Musik</string>
@@ -471,7 +453,6 @@
     <string name="xtream_search">Cari judul</string>
     <string name="free_title">Film bebas</string>
     <string name="free_sub">Film klasik domain publik dan film terbuka, gratis dan legal.</string>
-    <string name="tab_search">Cari</string>
     <string name="vod_title">Film &amp; serial</string>
     <string name="search_hint">Film, serial, video…</string>
     <string name="search_empty">Cari di video jaringan Anda dan di sumber yang Anda tambahkan.</string>

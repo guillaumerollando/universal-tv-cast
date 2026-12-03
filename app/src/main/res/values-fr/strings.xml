@@ -98,7 +98,6 @@
     <string name="settings_share_sub">L’envoyer à un proche</string>
     <string name="share_text">Regarde les vidéos du web et les chaînes de télé sur ton grand écran, gratuitement : %1$s</string>
     <string name="intent_cast_label">Caster sur la télé</string>
-    <string name="tab_home">Accueil</string>
     <string name="tab_browser">Navigateur</string>
     <string name="tab_player">Lecture</string>
     <string name="tv_choose">Choisir une télé</string>
@@ -132,7 +131,6 @@
     <string name="xtream_search">Chercher un titre</string>
     <string name="free_title">Films libres</string>
     <string name="free_sub">Classiques du domaine public et films ouverts, gratuits et légaux.</string>
-    <string name="tab_search">Rechercher</string>
     <string name="vod_title">Films et séries</string>
     <string name="search_hint">Film, série, vidéo…</string>
     <string name="search_empty">Cherche dans les vidéos de ton réseau et dans les sources que tu ajoutes.</string>
@@ -235,8 +233,6 @@
     <string name="fav_name">Nom</string>
     <string name="fav_icon">Icône</string>
     <string name="fav_icon_folder">Dossier</string>
-    <string name="fav_icon_movie">Films</string>
-    <string name="fav_icon_series">Séries</string>
     <string name="fav_icon_videos">Vidéos</string>
     <string name="fav_icon_kids">Enfants</string>
     <string name="fav_icon_music">Musique</string>
@@ -273,13 +269,9 @@
     <string name="genre_war">Guerre</string>
     <string name="genre_western">Western</string>
     <string name="lan_sort_rating">Note</string>
-    <string name="lan_random">Au hasard</string>
     <string name="lan_all">Tous</string>
     <string name="lan_sort_asc">Croissant</string>
     <string name="lan_sort_desc">Décroissant</string>
-    <string name="skip_intro">Passer l’intro</string>
-    <string name="skip_recap">Passer le récap</string>
-    <string name="skip_credits">Passer le générique</string>
     <string name="home_network">Réseau</string>
     <string name="home_network_short">Ordinateur, NAS</string>
     <string name="net_searching">Recherche sur ton réseau…</string>
@@ -311,7 +303,6 @@
     <string name="home_link_short">Vidéo, direct ou liste de chaînes</string>
     <string name="home_files_tile">Fichiers</string>
     <string name="home_lists_tile">Listes TV</string>
-    <string name="home_resume">Reprendre</string>
     <string name="photos_counter">%1$d / %2$d</string>
     <string name="cd_slideshow_start">Lancer le diaporama</string>
     <string name="cd_slideshow_stop">Mettre le diaporama en pause</string>
@@ -329,7 +320,6 @@
     <string name="link_dialog_title">Colle un lien</string>
     <string name="action_cancel">Annuler</string>
     <string name="browser_hint">Site ou recherche</string>
-    <string name="cd_back">Précédent</string>
     <string name="cd_forward">Suivant</string>
     <string name="cd_reload">Recharger</string>
     <string name="cd_clear">Effacer</string>
@@ -354,11 +344,9 @@
     <string name="action_cast_to">Lire sur %1$s</string>
     <string name="action_cast_pick">Choisir une télé</string>
     <string name="subs_title">Sous-titres</string>
-    <string name="subs_none">Aucun</string>
     <string name="subs_add">Ajouter un fichier</string>
     <string name="subs_note">Fichiers SRT, VTT et ASS acceptés. Certaines télés n’affichent pas les sous-titres envoyés ainsi.</string>
     <string name="cd_dismiss">Fermer</string>
-    <string name="settings_title">Réglages</string>
     <string name="settings_adblock">Bloquer les pubs du navigateur</string>
     <string name="settings_adblock_sub">Bloque aussi les fenêtres surgissantes.</string>
     <string name="settings_continuous">Mode continu par défaut</string>
@@ -400,12 +388,10 @@
     <string name="subs_in_video_note">Choisis-les avec la télécommande de la télé.</string>
     <string name="browser_live">Direct</string>
     <string name="browser_next_episode">Épisode %1$d</string>
-    <string name="bookmark_episode">Ép. %1$d</string>
     <string name="bookmark_resume">Reprendre</string>
     <string name="browser_silent">Image seule, sans le son</string>
     <string name="bookmark_open">Ouvrir</string>
     <string name="cd_browser_home">Accueil du navigateur</string>
-    <string name="resume_season_episode">S%1$d · Ép. %2$d</string>
     <string name="resume_remove">Retirer de « Reprendre »</string>
     <string name="resume_series_done">Série terminée</string>
     <string name="home_link_tile">Lien</string>
@@ -430,12 +416,10 @@
     <string name="cd_share_link">Partager le lien</string>
     <string name="link_copied">Lien copié</string>
     <string name="channel_remove">Retirer la chaîne</string>
-    <string name="home_channels">Chaînes</string>
     <string name="channel_rename">Renommer</string>
     <string name="channel_name">Nom de la chaîne</string>
     <string name="action_ok">OK</string>
     <string name="live_back">Revenir au direct</string>
-    <string name="home_see_all">Tout voir</string>
     <string name="search_filter">Chercher dans</string>
     <string name="search_all">Partout</string>
     <string name="search_src_videos">Mes vidéos (NAS, ordinateur)</string>
@@ -453,8 +437,6 @@
     <string name="detail_mark_seen">Marquer vu</string>
     <string name="detail_hm">%1$d h %2$02d</string>
     <string name="detail_m">%1$d min</string>
-    <string name="home_lib_recent">Ajoutés récemment</string>
-    <string name="home_lib_other">Autres vidéos</string>
     <string name="home_lib_scanning">Inventaire de ta vidéothèque…</string>
     <string name="lib_show_on_home">Afficher sur l’accueil</string>
     <string name="lib_remove_home">Retirer de l’accueil</string>
@@ -467,7 +449,6 @@
     <string name="sources_videos_refresh">Actualiser</string>
     <string name="sources_videos_remove">Retirer</string>
     <string name="sources_videos_count">%1$d vidéos</string>
-    <string name="home_favorites">Mes favoris</string>
     <string name="home_sites">Mes sites</string>
     <string name="home_cast_more">Caster autre chose</string>
     <string name="start_dismiss">Ne plus proposer</string>

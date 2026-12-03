@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
+<resources>
+    <string name="tab_home">ホーム</string>
+    <string name="home_resume">続きから見る</string>
+    <string name="cd_back">戻る</string>
+    <string name="subs_none">なし</string>
+    <string name="settings_title">設定</string>
+    <string name="bookmark_episode">第%1$d話</string>
+    <string name="resume_season_episode">S%1$d · 第%2$d話</string>
+    <string name="home_channels">チャンネル</string>
+    <string name="home_see_all">すべて表示</string>
+    <string name="home_lib_recent">最近追加</string>
+    <string name="home_lib_other">その他の動画</string>
+    <string name="home_favorites">お気に入り</string>
+    <string name="lan_random">おまかせ</string>
+    <string name="skip_intro">イントロをスキップ</string>
+    <string name="skip_recap">あらすじをスキップ</string>
+    <string name="skip_credits">エンディングをスキップ</string>
+    <string name="fav_icon_movie">映画</string>
+    <string name="fav_icon_series">シリーズ</string>
+    <string name="tab_search">検索</string>
+    <string name="tv_empty_title">スマホとつなぐ</string>
+    <string name="tv_empty_body">お気に入り、ネットワークのフォルダ、視聴中の作品がスマホのアプリからここに届きます。</string>
+    <string name="tv_stuck_title">この動画はここで再生できません</string>
+    <string name="tv_stuck_body">今回はテレビから応答がありません。スマホからお試しください。</string>
+    <string name="tv_retry">再試行</string>
+    <string name="tv_soon_body">この画面はまもなくテレビに登場します。それまではスマホのアプリで設定できます。</string>
+</resources>

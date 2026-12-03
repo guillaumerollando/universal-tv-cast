@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
+<resources>
+    <string name="tab_home">होम</string>
+    <string name="home_resume">जहाँ छोड़ा था, वहीं से देखें</string>
+    <string name="cd_back">पीछे</string>
+    <string name="subs_none">कोई नहीं</string>
+    <string name="settings_title">सेटिंग</string>
+    <string name="bookmark_episode">एपि. %1$d</string>
+    <string name="resume_season_episode">S%1$d · एपि. %2$d</string>
+    <string name="home_channels">चैनल</string>
+    <string name="home_see_all">सभी देखें</string>
+    <string name="home_lib_recent">हाल ही में जोड़े गए</string>
+    <string name="home_lib_other">अन्य वीडियो</string>
+    <string name="home_favorites">मेरे पसंदीदा</string>
+    <string name="lan_random">कोई भी</string>
+    <string name="skip_intro">इंट्रो छोड़ें</string>
+    <string name="skip_recap">सारांश छोड़ें</string>
+    <string name="skip_credits">क्रेडिट छोड़ें</string>
+    <string name="fav_icon_movie">फ़िल्में</string>
+    <string name="fav_icon_series">सीरीज़</string>
+    <string name="tab_search">खोजें</string>
+    <string name="tv_empty_title">अपना फ़ोन जोड़ें</string>
+    <string name="tv_empty_body">आपके पसंदीदा, नेटवर्क फ़ोल्डर और जो आप देखते हैं, वह फ़ोन ऐप से यहाँ आता है।</string>
+    <string name="tv_stuck_title">मैं यह वीडियो यहाँ नहीं चला पा रहा</string>
+    <string name="tv_stuck_body">इस बार यह टीवी से जवाब नहीं दे रहा। अपने फ़ोन से आज़माएँ।</string>
+    <string name="tv_retry">फिर से कोशिश करें</string>
+    <string name="tv_soon_body">यह स्क्रीन जल्द ही टीवी पर आएगी। तब तक सब कुछ फ़ोन ऐप से सेट करें।</string>
+</resources>

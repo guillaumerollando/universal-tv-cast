@@ -684,7 +684,13 @@
   "search_all": "Her yerde",
   "search_src_videos": "Videolarım (NAS, bilgisayar)",
   "search_src_services": "Kanal hizmetlerim",
-  "search_src_tv": "TV kanalları (şu an)"
+  "search_src_tv": "TV kanalları (şu an)",
+  "tv_empty_title": "Telefonunuzu bağlayın",
+  "tv_empty_body": "Favorileriniz, ağ klasörleriniz ve izledikleriniz telefon uygulamasından buraya gelir.",
+  "tv_stuck_title": "Bu video burada oynatılamıyor",
+  "tv_stuck_body": "Bu sefer TV’den yanıt vermiyor. Telefonunuzdan deneyin.",
+  "tv_retry": "Tekrar dene",
+  "tv_soon_body": "Bu ekran yakında TV’ye geliyor. Bu arada her şeyi telefon uygulamasından ayarlayabilirsiniz."
  },
  "plurals": {
   "browser_found": {

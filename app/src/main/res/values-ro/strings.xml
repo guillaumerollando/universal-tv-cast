@@ -2,7 +2,6 @@
 <!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
 <resources>
     <string name="intent_cast_label">Proiectează pe TV</string>
-    <string name="tab_home">Acasă</string>
     <string name="tab_browser">Browser</string>
     <string name="tab_player">În redare</string>
     <string name="tv_choose">Alege un TV</string>
@@ -53,7 +52,6 @@
     <string name="home_videos_short">De pe acest telefon</string>
     <string name="home_photos_short">Fotografii și videoclipuri</string>
     <string name="home_link_short">Videoclip, transmisiune live sau listă de canale</string>
-    <string name="home_resume">Continuă de unde ai rămas</string>
     <string name="photos_counter">%1$d / %2$d</string>
     <string name="cd_slideshow_start">Pornește prezentarea</string>
     <string name="cd_slideshow_stop">Întrerupe prezentarea</string>
@@ -71,7 +69,6 @@
     <string name="link_dialog_title">Lipește un link</string>
     <string name="action_cancel">Anulează</string>
     <string name="browser_hint">Caută sau introdu o adresă</string>
-    <string name="cd_back">Înapoi</string>
     <string name="cd_forward">Înainte</string>
     <string name="cd_reload">Reîncarcă</string>
     <string name="cd_clear">Șterge</string>
@@ -96,11 +93,9 @@
     <string name="action_cast_to">Redă pe %1$s</string>
     <string name="action_cast_pick">Alege un TV</string>
     <string name="subs_title">Subtitrări</string>
-    <string name="subs_none">Niciuna</string>
     <string name="subs_add">Adaugă un fișier</string>
     <string name="subs_note">Sunt acceptate fișierele SRT, VTT și ASS. Unele televizoare nu afișează subtitrările trimise astfel.</string>
     <string name="cd_dismiss">Închide</string>
-    <string name="settings_title">Setări</string>
     <string name="settings_adblock">Blochează reclamele în browser</string>
     <string name="settings_adblock_sub">Blochează și ferestrele pop-up.</string>
     <string name="settings_continuous">Mod continuu implicit</string>
@@ -141,12 +136,10 @@
     <string name="subs_in_video_note">Alege-le cu telecomanda televizorului.</string>
     <string name="browser_live">Live</string>
     <string name="browser_next_episode">Episodul %1$d</string>
-    <string name="bookmark_episode">Ep. %1$d</string>
     <string name="bookmark_resume">Continuă</string>
     <string name="browser_silent">Doar imagine, fără sunet</string>
     <string name="bookmark_open">Deschide</string>
     <string name="cd_browser_home">Pagina de start a browserului</string>
-    <string name="resume_season_episode">S%1$d · Ep. %2$d</string>
     <string name="resume_remove">Elimină din „Continuă”</string>
     <string name="home_link_tile">Link</string>
     <string name="web_err_offline">Nicio conexiune la internet</string>
@@ -170,14 +163,10 @@
     <string name="cd_share_link">Distribuie linkul</string>
     <string name="link_copied">Link copiat</string>
     <string name="channel_remove">Elimină canalul</string>
-    <string name="home_channels">Canale</string>
     <string name="channel_rename">Redenumește</string>
     <string name="channel_name">Numele canalului</string>
     <string name="action_ok">OK</string>
     <string name="live_back">Înapoi la live</string>
-    <string name="home_see_all">Vezi tot</string>
-    <string name="home_lib_recent">Adăugate recent</string>
-    <string name="home_lib_other">Alte videoclipuri</string>
     <string name="home_lib_scanning">Îți pregătesc videoteca…</string>
     <string name="lib_show_on_home">Afișează pe ecranul principal</string>
     <string name="lib_remove_home">Scoate de pe ecranul principal</string>
@@ -329,7 +318,6 @@
     <string name="action_notif_allow">Afișează telecomanda</string>
     <string name="action_no_thanks">Nu, mulțumesc</string>
     <string name="net_help_linux">Cel mai simplu: Setări → Partajare → activează „Partajare media” și alege dosarele; PC-ul apare aici singur. (Dacă lipsesc videoclipurile MP4: instalează gstreamer1.0-plugins-good și gstreamer1.0-libav.)\nSau, ca pe Windows: Fișiere → clic dreapta pe dosar → „Partajare în rețeaua locală”, apoi setează o dată o parolă de partajare (sudo smbpasswd -a numele_tau).</string>
-    <string name="home_favorites">Favoritele mele</string>
     <string name="settings_art">Afișe de filme</string>
     <string name="settings_art_sub">Arată afișul și titlul real al videoclipurilor de pe NAS-ul sau computerul tău. Se caută doar titlul curățat (catalogul Stremio), niciodată fișierul.</string>
     <string name="lan_sort">Sortează</string>
@@ -363,13 +351,9 @@
     <string name="genre_war">Război</string>
     <string name="genre_western">Western</string>
     <string name="lan_sort_rating">Notă</string>
-    <string name="lan_random">La întâmplare</string>
     <string name="lan_all">Toate</string>
     <string name="lan_sort_asc">Crescător</string>
     <string name="lan_sort_desc">Descrescător</string>
-    <string name="skip_intro">Sari peste intro</string>
-    <string name="skip_recap">Sari peste rezumat</string>
-    <string name="skip_credits">Sari peste generic</string>
     <string name="settings_rate">Evaluează aplicația</string>
     <string name="settings_rate_sub">O recenzie îi ajută pe alții să o găsească</string>
     <string name="style_title">Personalizare</string>
@@ -427,8 +411,6 @@
     <string name="fav_name">Nume</string>
     <string name="fav_icon">Pictogramă</string>
     <string name="fav_icon_folder">Dosar</string>
-    <string name="fav_icon_movie">Filme</string>
-    <string name="fav_icon_series">Seriale</string>
     <string name="fav_icon_videos">Videoclipuri</string>
     <string name="fav_icon_kids">Copii</string>
     <string name="fav_icon_music">Muzică</string>
@@ -471,7 +453,6 @@
     <string name="xtream_search">Caută un titlu</string>
     <string name="free_title">Filme libere</string>
     <string name="free_sub">Clasice din domeniul public și filme deschise, gratuite și legale.</string>
-    <string name="tab_search">Caută</string>
     <string name="vod_title">Filme și seriale</string>
     <string name="search_hint">Film, serial, video…</string>
     <string name="search_empty">Caută în videoclipurile din rețeaua ta și în sursele pe care le adaugi.</string>

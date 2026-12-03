@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
+<resources>
+    <string name="tab_home">Hem</string>
+    <string name="home_resume">Fortsätt där du slutade</string>
+    <string name="cd_back">Tillbaka</string>
+    <string name="subs_none">Inga</string>
+    <string name="settings_title">Inställningar</string>
+    <string name="bookmark_episode">Avs. %1$d</string>
+    <string name="resume_season_episode">S%1$d · Avs. %2$d</string>
+    <string name="home_channels">Kanaler</string>
+    <string name="home_see_all">Visa alla</string>
+    <string name="home_lib_recent">Nyligen tillagda</string>
+    <string name="home_lib_other">Andra videor</string>
+    <string name="home_favorites">Mina favoriter</string>
+    <string name="lan_random">Slumpa</string>
+    <string name="skip_intro">Hoppa över intro</string>
+    <string name="skip_recap">Hoppa över sammanfattning</string>
+    <string name="skip_credits">Hoppa över eftertexter</string>
+    <string name="fav_icon_movie">Filmer</string>
+    <string name="fav_icon_series">Serier</string>
+    <string name="tab_search">Sök</string>
+    <string name="tv_empty_title">Koppla din telefon</string>
+    <string name="tv_empty_body">Dina favoriter, dina nätverksmappar och det du tittar på kommer hit från appen i telefonen.</string>
+    <string name="tv_stuck_title">Jag kan inte spela upp videon här</string>
+    <string name="tv_stuck_body">Den svarar inte från tv:n den här gången. Försök från telefonen.</string>
+    <string name="tv_retry">Försök igen</string>
+    <string name="tv_soon_body">Den här skärmen kommer snart till tv:n. Tills dess ställer du in allt i appen i telefonen.</string>
+</resources>

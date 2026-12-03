@@ -684,7 +684,13 @@
   "search_all": "Wszędzie",
   "search_src_videos": "Moje filmy (NAS, komputer)",
   "search_src_services": "Moje serwisy kanałów",
-  "search_src_tv": "Kanały TV (teraz)"
+  "search_src_tv": "Kanały TV (teraz)",
+  "tv_empty_title": "Połącz swój telefon",
+  "tv_empty_body": "Twoje ulubione, foldery w sieci i to, co oglądasz, trafią tu z aplikacji w telefonie.",
+  "tv_stuck_title": "Nie mogę tu odtworzyć tego filmu",
+  "tv_stuck_body": "Tym razem nie odpowiada z telewizora. Spróbuj z telefonu.",
+  "tv_retry": "Spróbuj ponownie",
+  "tv_soon_body": "Ten ekran wkrótce pojawi się w telewizorze. Do tego czasu wszystko ustawisz w aplikacji w telefonie."
  },
  "plurals": {
   "browser_found": {

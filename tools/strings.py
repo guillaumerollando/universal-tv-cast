@@ -124,6 +124,12 @@ S = {
 "settings_share_sub": ["Send it to a friend", "L’envoyer à un proche", "Envíala a un amigo", "Schick sie an Freunde", "Inviala a un amico", "Stuur hem naar een vriend", "Envie para um amigo"],
 "share_text": ["Watch web videos and TV channels on your big screen, for free: %1$s", "Regarde les vidéos du web et les chaînes de télé sur ton grand écran, gratuitement : %1$s", "Mira vídeos de la web y canales de TV en tu pantalla grande, gratis: %1$s", "Web-Videos und TV-Sender kostenlos auf dem großen Bildschirm: %1$s", "Guarda i video del web e i canali TV sul grande schermo, gratis: %1$s", "Bekijk webvideo’s en tv-zenders gratis op je grote scherm: %1$s", "Assista a vídeos da web e canais de TV na tela grande, de graça: %1$s"],
 "intent_cast_label": ["Cast to TV", "Caster sur la télé", "Enviar a la TV", "Auf den Fernseher streamen", "Trasmetti alla TV", "Casten naar tv", "Transmitir para a TV"],
+"tv_empty_title": ["Link your phone", "Relie ton téléphone", "Vincula tu móvil", "Verbinde dein Handy", "Collega il tuo telefono", "Koppel je telefoon", "Conecte seu celular"],
+"tv_empty_body": ["Your favorites, your network folders and what you watch come here from the phone app.", "Tes favoris, tes dossiers du réseau et ce que tu regardes arrivent ici depuis l’appli du téléphone.", "Tus favoritos, tus carpetas de red y lo que ves llegan aquí desde la app del móvil.", "Deine Favoriten, deine Netzwerkordner und was du schaust, kommen hierher aus der Handy-App.", "I tuoi preferiti, le tue cartelle di rete e ciò che guardi arrivano qui dall’app del telefono.", "Je favorieten, je netwerkmappen en wat je kijkt komen hier vanuit de telefoon-app.", "Seus favoritos, suas pastas da rede e o que você assiste chegam aqui pelo app do celular."],
+"tv_stuck_title": ["I can’t play this video here", "Je n’arrive pas à lire cette vidéo ici", "No consigo reproducir este vídeo aquí", "Ich kann dieses Video hier nicht abspielen", "Non riesco a riprodurre questo video qui", "Ik kan deze video hier niet afspelen", "Não consigo reproduzir este vídeo aqui"],
+"tv_stuck_body": ["It isn’t responding from the TV this time. Try from your phone.", "Elle ne répond pas depuis la télé cette fois-ci. Essaie depuis ton téléphone.", "Esta vez no responde desde la tele. Prueba desde tu móvil.", "Es antwortet diesmal nicht vom Fernseher aus. Versuch es über dein Handy.", "Questa volta non risponde dalla TV. Prova dal tuo telefono.", "Hij reageert deze keer niet vanaf de tv. Probeer het via je telefoon.", "Ele não responde pela TV desta vez. Tente pelo seu celular."],
+"tv_retry": ["Try again", "Réessayer", "Reintentar", "Erneut versuchen", "Riprova", "Opnieuw", "Tentar de novo"],
+"tv_soon_body": ["This screen is coming soon on the TV. Meanwhile, everything can be set from the phone app.", "Cet écran arrive bientôt sur la télé. En attendant, tout se règle depuis l’appli du téléphone.", "Esta pantalla llegará pronto a la tele. Mientras tanto, todo se ajusta desde la app del móvil.", "Dieser Bildschirm kommt bald auf den Fernseher. Bis dahin lässt sich alles in der Handy-App einstellen.", "Questa schermata arriverà presto sulla TV. Nel frattempo, si regola tutto dall’app del telefono.", "Dit scherm komt binnenkort naar de tv. Tot die tijd stel je alles in via de telefoon-app.", "Esta tela chega em breve à TV. Enquanto isso, tudo se ajusta pelo app do celular."],
 "tab_home": ["Home", "Accueil", "Inicio", "Start", "Home", "Start", "Início"],
 "tab_browser": ["Browser", "Navigateur", "Navegador", "Browser", "Browser", "Browser", "Navegador"],
 "tab_player": ["Playing", "Lecture", "Reproducción", "Wiedergabe", "Riproduzione", "Afspelen", "Reprodução"],
@@ -877,19 +883,26 @@ def esc(s):
 
 import json, glob, re
 
-# Deux modules, deux dossiers de textes : ceux que le moteur utilise (core/, notifications, erreurs, noms des sources…)
-# et ceux des écrans (app/). Le partage est automatique : une clé citée par le code du moteur (R.string.x ou
-# R.plurals.x sous core/src) va dans core/ ; les écrans y accèdent par « CoreR » (import …core.R as CoreR).
+# Trois dossiers de textes, répartis automatiquement selon le code qui cite la clé (R.string.x ou R.plurals.x) :
+#  - core/      : clés citées par le moteur (notifications, erreurs, noms des sources…) ;
+#  - ui-common/ : clés citées par l'appli de la télé (tv/), qu'elles servent aussi au téléphone ou non ;
+#  - app/       : tout le reste (écrans du téléphone).
+# Les ressources d'un module sont visibles des modules qui en dépendent (gradle.properties : nonTransitiveRClass=false).
 HERE = os.path.dirname(__file__)
-CORE_KEYS = set()
-for kt in glob.glob(os.path.join(HERE, "..", "core", "src", "**", "*.kt"), recursive=True):
-    CORE_KEYS |= set(re.findall(r"R\.(?:string|plurals)\.(\w+)", open(kt, encoding="utf-8").read()))
+def keys_in(module):
+    ks = set()
+    for kt in glob.glob(os.path.join(HERE, "..", module, "src", "**", "*.kt"), recursive=True):
+        ks |= set(re.findall(r"R\.(?:string|plurals)\.(\w+)", open(kt, encoding="utf-8").read()))
+    return ks
+CORE_KEYS = keys_in("core")
+TV_KEYS = keys_in("tv") | {"app_name"}
 ROOTS = {
     "app": os.path.join(HERE, "..", "app", "src", "main", "res"),
     "core": os.path.join(HERE, "..", "core", "src", "main", "res"),
+    "ui-common": os.path.join(HERE, "..", "ui-common", "src", "main", "res"),
 }
 def module_of(k):
-    return "core" if k in CORE_KEYS else "app"
+    return "core" if k in CORE_KEYS else "ui-common" if k in TV_KEYS else "app"
 
 def write(module, folder, lines, note):
     d = os.path.join(ROOTS[module], folder)
@@ -900,7 +913,7 @@ def write(module, folder, lines, note):
 
 for i, lang in enumerate(LANGS):
     folder = "values" if lang == "en" else f"values-{lang}"
-    lines = {"app": [], "core": []}
+    lines = {m: [] for m in ROOTS}
     for k, v in S.items():
         assert len(v) == 7, k
         if lang != "en" and k == "app_name":
@@ -922,7 +935,7 @@ for f in sorted(glob.glob(os.path.join(HERE, "i18n", "*.json"))):
     if q == "source":
         continue
     data = json.load(open(f, encoding="utf-8"))
-    lines = {"app": [], "core": []}
+    lines = {m: [] for m in ROOTS}
     for k, t in data.get("strings", {}).items():
         if k in S and k != "app_name" and t:
             lines[module_of(k)].append(f'    <string name="{k}">{esc(t)}</string>')

@@ -196,7 +196,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
         when (intent.action) {
             WidgetKit.ACTION_RESUME -> {
                 key ?: return true
-                val r = com.rollandostudio.universaltvcast.ui.resumeItems(Library.recents.value, Library.bookmarks.value).firstOrNull { it.key == key } ?: return true
+                val r = com.rollandostudio.universaltvcast.data.resumeItems(Library.recents.value, Library.bookmarks.value).firstOrNull { it.key == key } ?: return true
                 val page = r.openUrl
                 if (page != null) {
                     // Page d'un site : rouverte en arrière-plan, la vidéo part seule (l'accueil montre la reprise).

@@ -2,7 +2,6 @@
 <!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
 <resources>
     <string name="intent_cast_label">Odeslat na TV</string>
-    <string name="tab_home">Domů</string>
     <string name="tab_browser">Prohlížeč</string>
     <string name="tab_player">Přehrávání</string>
     <string name="tv_choose">Vybrat TV</string>
@@ -53,7 +52,6 @@
     <string name="home_videos_short">Z tohoto telefonu</string>
     <string name="home_photos_short">Fotky a videa</string>
     <string name="home_link_short">Video, živé vysílání nebo seznam kanálů</string>
-    <string name="home_resume">Pokračovat</string>
     <string name="photos_counter">%1$d / %2$d</string>
     <string name="cd_slideshow_start">Spustit prezentaci</string>
     <string name="cd_slideshow_stop">Pozastavit prezentaci</string>
@@ -71,7 +69,6 @@
     <string name="link_dialog_title">Vložit odkaz</string>
     <string name="action_cancel">Zrušit</string>
     <string name="browser_hint">Hledat nebo zadat adresu</string>
-    <string name="cd_back">Zpět</string>
     <string name="cd_forward">Vpřed</string>
     <string name="cd_reload">Načíst znovu</string>
     <string name="cd_clear">Vymazat</string>
@@ -96,11 +93,9 @@
     <string name="action_cast_to">Přehrát na: %1$s</string>
     <string name="action_cast_pick">Vybrat TV</string>
     <string name="subs_title">Titulky</string>
-    <string name="subs_none">Žádné</string>
     <string name="subs_add">Přidat soubor</string>
     <string name="subs_note">Podporované jsou soubory SRT, VTT a ASS. Některé televize takto poslané titulky nezobrazí.</string>
     <string name="cd_dismiss">Zavřít</string>
-    <string name="settings_title">Nastavení</string>
     <string name="settings_adblock">Blokovat reklamy v prohlížeči</string>
     <string name="settings_adblock_sub">Blokuje i vyskakovací okna.</string>
     <string name="settings_continuous">Plynulý režim jako výchozí</string>
@@ -141,12 +136,10 @@
     <string name="subs_in_video_note">Vyber je dálkovým ovladačem televize.</string>
     <string name="browser_live">Živě</string>
     <string name="browser_next_episode">Díl %1$d</string>
-    <string name="bookmark_episode">Díl %1$d</string>
     <string name="bookmark_resume">Pokračovat</string>
     <string name="browser_silent">Jen obraz, bez zvuku</string>
     <string name="bookmark_open">Otevřít</string>
     <string name="cd_browser_home">Úvodní stránka prohlížeče</string>
-    <string name="resume_season_episode">Ř%1$d · Díl %2$d</string>
     <string name="resume_remove">Odebrat z „Pokračovat“</string>
     <string name="home_link_tile">Odkaz</string>
     <string name="web_err_offline">Bez připojení k internetu</string>
@@ -170,14 +163,10 @@
     <string name="cd_share_link">Sdílet odkaz</string>
     <string name="link_copied">Odkaz zkopírován</string>
     <string name="channel_remove">Odebrat kanál</string>
-    <string name="home_channels">Kanály</string>
     <string name="channel_rename">Přejmenovat</string>
     <string name="channel_name">Název kanálu</string>
     <string name="action_ok">OK</string>
     <string name="live_back">Zpět na živé vysílání</string>
-    <string name="home_see_all">Zobrazit vše</string>
-    <string name="home_lib_recent">Nedávno přidané</string>
-    <string name="home_lib_other">Další videa</string>
     <string name="home_lib_scanning">Připravuji tvou videotéku…</string>
     <string name="lib_show_on_home">Zobrazit na úvodní obrazovce</string>
     <string name="lib_remove_home">Odebrat z úvodní obrazovky</string>
@@ -329,7 +318,6 @@
     <string name="action_notif_allow">Zobrazit ovladač</string>
     <string name="action_no_thanks">Ne, děkuji</string>
     <string name="net_help_linux">Nejjednodušší: Nastavení → Sdílení → zapni „Sdílení médií“ a vyber složky; počítač se tu objeví sám. (Chybí-li videa MP4: nainstaluj gstreamer1.0-plugins-good a gstreamer1.0-libav.)\nNebo jako ve Windows: Soubory → pravé tlačítko na složce → „Sdílení v místní síti“ a jednou nastav heslo pro sdílení (sudo smbpasswd -a tvoje_jmeno).</string>
-    <string name="home_favorites">Moje oblíbené</string>
     <string name="settings_art">Plakáty filmů</string>
     <string name="settings_art_sub">Zobrazí plakát a skutečný název videí na tvém NAS nebo počítači. Hledá se jen upravený název (katalog Stremio), nikdy soubor.</string>
     <string name="lan_sort">Řadit</string>
@@ -363,13 +351,9 @@
     <string name="genre_war">Válečný</string>
     <string name="genre_western">Western</string>
     <string name="lan_sort_rating">Hodnocení</string>
-    <string name="lan_random">Náhodně</string>
     <string name="lan_all">Vše</string>
     <string name="lan_sort_asc">Vzestupně</string>
     <string name="lan_sort_desc">Sestupně</string>
-    <string name="skip_intro">Přeskočit úvod</string>
-    <string name="skip_recap">Přeskočit shrnutí</string>
-    <string name="skip_credits">Přeskočit titulky</string>
     <string name="settings_rate">Ohodnotit aplikaci</string>
     <string name="settings_rate_sub">Hodnocení pomůže ostatním ji najít</string>
     <string name="style_title">Přizpůsobení</string>
@@ -427,8 +411,6 @@
     <string name="fav_name">Název</string>
     <string name="fav_icon">Ikona</string>
     <string name="fav_icon_folder">Složka</string>
-    <string name="fav_icon_movie">Filmy</string>
-    <string name="fav_icon_series">Seriály</string>
     <string name="fav_icon_videos">Videa</string>
     <string name="fav_icon_kids">Děti</string>
     <string name="fav_icon_music">Hudba</string>
@@ -471,7 +453,6 @@
     <string name="xtream_search">Hledat titul</string>
     <string name="free_title">Volné filmy</string>
     <string name="free_sub">Klasika z volného díla a otevřené filmy, zdarma a legálně.</string>
-    <string name="tab_search">Hledat</string>
     <string name="vod_title">Filmy a seriály</string>
     <string name="search_hint">Film, seriál, video…</string>
     <string name="search_empty">Hledejte ve videích ve své síti a ve zdrojích, které přidáte.</string>

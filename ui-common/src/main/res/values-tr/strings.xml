@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
+<resources>
+    <string name="tab_home">Ana sayfa</string>
+    <string name="home_resume">Kaldığın yerden devam et</string>
+    <string name="cd_back">Geri</string>
+    <string name="subs_none">Yok</string>
+    <string name="settings_title">Ayarlar</string>
+    <string name="bookmark_episode">Bl. %1$d</string>
+    <string name="resume_season_episode">S%1$d · Bl. %2$d</string>
+    <string name="home_channels">Kanallar</string>
+    <string name="home_see_all">Tümünü gör</string>
+    <string name="home_lib_recent">Son eklenenler</string>
+    <string name="home_lib_other">Diğer videolar</string>
+    <string name="home_favorites">Favorilerim</string>
+    <string name="lan_random">Rastgele</string>
+    <string name="skip_intro">Girişi atla</string>
+    <string name="skip_recap">Özeti atla</string>
+    <string name="skip_credits">Jeneriği atla</string>
+    <string name="fav_icon_movie">Filmler</string>
+    <string name="fav_icon_series">Diziler</string>
+    <string name="tab_search">Ara</string>
+    <string name="tv_empty_title">Telefonunuzu bağlayın</string>
+    <string name="tv_empty_body">Favorileriniz, ağ klasörleriniz ve izledikleriniz telefon uygulamasından buraya gelir.</string>
+    <string name="tv_stuck_title">Bu video burada oynatılamıyor</string>
+    <string name="tv_stuck_body">Bu sefer TV’den yanıt vermiyor. Telefonunuzdan deneyin.</string>
+    <string name="tv_retry">Tekrar dene</string>
+    <string name="tv_soon_body">Bu ekran yakında TV’ye geliyor. Bu arada her şeyi telefon uygulamasından ayarlayabilirsiniz.</string>
+</resources>

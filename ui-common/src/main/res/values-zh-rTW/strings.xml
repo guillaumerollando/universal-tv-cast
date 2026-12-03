@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
+<resources>
+    <string name="tab_home">首頁</string>
+    <string name="home_resume">繼續觀看</string>
+    <string name="cd_back">上一頁</string>
+    <string name="subs_none">無</string>
+    <string name="settings_title">設定</string>
+    <string name="bookmark_episode">第 %1$d 集</string>
+    <string name="resume_season_episode">S%1$d · 第 %2$d 集</string>
+    <string name="home_channels">頻道</string>
+    <string name="home_see_all">查看全部</string>
+    <string name="home_lib_recent">最近新增</string>
+    <string name="home_lib_other">其他影片</string>
+    <string name="home_favorites">我的最愛</string>
+    <string name="lan_random">隨機</string>
+    <string name="skip_intro">略過片頭</string>
+    <string name="skip_recap">略過前情提要</string>
+    <string name="skip_credits">略過片尾</string>
+    <string name="fav_icon_movie">電影</string>
+    <string name="fav_icon_series">影集</string>
+    <string name="tab_search">搜尋</string>
+    <string name="tv_empty_title">連接你的手機</string>
+    <string name="tv_empty_body">你的收藏、網路資料夾和正在看的內容會從手機 App 來到這裡。</string>
+    <string name="tv_stuck_title">無法在這裡播放這部影片</string>
+    <string name="tv_stuck_body">這次從電視上沒有回應。請在手機上試試。</string>
+    <string name="tv_retry">重試</string>
+    <string name="tv_soon_body">此畫面即將登上電視。在那之前，所有設定都可以在手機 App 中完成。</string>
+</resources>

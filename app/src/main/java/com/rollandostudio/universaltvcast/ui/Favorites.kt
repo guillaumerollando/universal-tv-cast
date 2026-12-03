@@ -1,5 +1,10 @@
 package com.rollandostudio.universaltvcast.ui
 
+import com.rollandostudio.universaltvcast.data.ResumeItem
+import com.rollandostudio.universaltvcast.data.resumeItems
+import com.rollandostudio.universaltvcast.data.SiteItem
+import com.rollandostudio.universaltvcast.data.siteItems
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -183,17 +188,6 @@ internal fun CardMenu(open: Boolean, onDismiss: () -> Unit, menu: List<Pair<Stri
     }
 }
 
-/** Un site de « Mes sites » : en favori (site ou page sans épisode), ou simplement déjà utilisé pour caster. */
-data class SiteItem(val id: String, val host: String, val title: String, val url: String, val bookmark: Bookmark?, val time: Long)
-
-fun siteItems(bookmarks: List<Bookmark>): List<SiteItem> {
-    // Seulement les sites mis en favori par l'utilisateur : un site d'où vient une vidéo n'y entre pas tout seul.
-    return bookmarks.filter { !it.isSeries }.map {
-        // Nom choisi, sinon le titre court de la page : « Otakubinge - Accueil » → « Otakubinge ».
-        SiteItem(it.key, it.host, it.name ?: it.title.split(Regex("\\s+[-|·•–—:]\\s+")).first().trim().ifBlank { it.host }, it.url, it, it.time)
-    }.sortedByDescending { it.time }
-}
-
 /**
  * Tuile de « Mes favoris » au format des chaînes (16:10, même largeur) : une chaîne y garde son logo tel quel ;
  * un dossier ou un site y prend un fond à sa couleur, son icône et son nom. Un appui ouvre ; un appui long montre [menu].
@@ -251,9 +245,9 @@ fun SiteTile(s: SiteItem, modifier: Modifier = Modifier.width(80.dp), extraMenu:
     val menu = buildList {
         if (s.bookmark != null) add(stringResource(R.string.fav_rename) to { rename = true })
         addAll(extraMenu)
-        if (s.bookmark != null) add(stringResource(R.string.cd_bookmark_remove) to { Library.removeBookmark(s.bookmark) })
+        if (s.bookmark != null) add(stringResource(R.string.cd_bookmark_remove) to { s.bookmark?.let { Library.removeBookmark(it) }; Unit })
     }
-    if (rename && s.bookmark != null) RenameDialog(s.title, onDismiss = { rename = false }) { Library.renameBookmark(s.bookmark, it) }
+    if (rename && s.bookmark != null) RenameDialog(s.title, onDismiss = { rename = false }) { name -> s.bookmark?.let { Library.renameBookmark(it, name) } }
     if (tile) {
         val col = androidx.compose.ui.graphics.Color(com.rollandostudio.universaltvcast.data.Channels.colorFor(s.host))
         FavTileFrame(s.title, menu, onClick = { onOpen(s.url) }, background = favBrush(col)) {

@@ -98,7 +98,6 @@
     <string name="settings_share_sub">Stuur hem naar een vriend</string>
     <string name="share_text">Bekijk webvideo’s en tv-zenders gratis op je grote scherm: %1$s</string>
     <string name="intent_cast_label">Casten naar tv</string>
-    <string name="tab_home">Start</string>
     <string name="tab_browser">Browser</string>
     <string name="tab_player">Afspelen</string>
     <string name="tv_choose">Kies een tv</string>
@@ -132,7 +131,6 @@
     <string name="xtream_search">Titel zoeken</string>
     <string name="free_title">Vrije films</string>
     <string name="free_sub">Klassiekers uit het publieke domein en open films, gratis en legaal.</string>
-    <string name="tab_search">Zoeken</string>
     <string name="vod_title">Films &amp; series</string>
     <string name="search_hint">Film, serie, video…</string>
     <string name="search_empty">Zoek in de video’s op je netwerk en in de bronnen die je toevoegt.</string>
@@ -235,8 +233,6 @@
     <string name="fav_name">Naam</string>
     <string name="fav_icon">Pictogram</string>
     <string name="fav_icon_folder">Map</string>
-    <string name="fav_icon_movie">Films</string>
-    <string name="fav_icon_series">Series</string>
     <string name="fav_icon_videos">Video\'s</string>
     <string name="fav_icon_kids">Kinderen</string>
     <string name="fav_icon_music">Muziek</string>
@@ -273,13 +269,9 @@
     <string name="genre_war">Oorlog</string>
     <string name="genre_western">Western</string>
     <string name="lan_sort_rating">Beoordeling</string>
-    <string name="lan_random">Verras me</string>
     <string name="lan_all">Alle</string>
     <string name="lan_sort_asc">Oplopend</string>
     <string name="lan_sort_desc">Aflopend</string>
-    <string name="skip_intro">Intro overslaan</string>
-    <string name="skip_recap">Samenvatting overslaan</string>
-    <string name="skip_credits">Aftiteling overslaan</string>
     <string name="home_network">Netwerk</string>
     <string name="home_network_short">Computer, NAS</string>
     <string name="net_searching">Je netwerk doorzoeken…</string>
@@ -311,7 +303,6 @@
     <string name="home_link_short">Video, livestream of zenderlijst</string>
     <string name="home_files_tile">Bestanden</string>
     <string name="home_lists_tile">Tv-lijsten</string>
-    <string name="home_resume">Verder kijken</string>
     <string name="photos_counter">%1$d / %2$d</string>
     <string name="cd_slideshow_start">Diashow starten</string>
     <string name="cd_slideshow_stop">Diashow pauzeren</string>
@@ -329,7 +320,6 @@
     <string name="link_dialog_title">Plak een link</string>
     <string name="action_cancel">Annuleren</string>
     <string name="browser_hint">Zoek of adres</string>
-    <string name="cd_back">Terug</string>
     <string name="cd_forward">Vooruit</string>
     <string name="cd_reload">Opnieuw laden</string>
     <string name="cd_clear">Wissen</string>
@@ -354,11 +344,9 @@
     <string name="action_cast_to">Afspelen op %1$s</string>
     <string name="action_cast_pick">Kies een tv</string>
     <string name="subs_title">Ondertiteling</string>
-    <string name="subs_none">Geen</string>
     <string name="subs_add">Bestand toevoegen</string>
     <string name="subs_note">SRT-, VTT- en ASS-bestanden worden ondersteund. Sommige tv\'s tonen ondertiteling die zo verstuurd wordt niet.</string>
     <string name="cd_dismiss">Sluiten</string>
-    <string name="settings_title">Instellingen</string>
     <string name="settings_adblock">Advertenties in de browser blokkeren</string>
     <string name="settings_adblock_sub">Blokkeert ook pop-upvensters.</string>
     <string name="settings_continuous">Standaard doorlopende modus</string>
@@ -400,12 +388,10 @@
     <string name="subs_in_video_note">Kies ze met de afstandsbediening van de tv.</string>
     <string name="browser_live">Live</string>
     <string name="browser_next_episode">Aflevering %1$d</string>
-    <string name="bookmark_episode">Afl. %1$d</string>
     <string name="bookmark_resume">Hervatten</string>
     <string name="browser_silent">Alleen beeld, zonder geluid</string>
     <string name="bookmark_open">Openen</string>
     <string name="cd_browser_home">Startpagina browser</string>
-    <string name="resume_season_episode">S%1$d · Afl. %2$d</string>
     <string name="resume_remove">Verwijderen uit ‘Verder kijken’</string>
     <string name="resume_series_done">Serie uitgekeken</string>
     <string name="home_link_tile">Link</string>
@@ -430,12 +416,10 @@
     <string name="cd_share_link">Link delen</string>
     <string name="link_copied">Link gekopieerd</string>
     <string name="channel_remove">Zender verwijderen</string>
-    <string name="home_channels">Zenders</string>
     <string name="channel_rename">Hernoemen</string>
     <string name="channel_name">Naam van de zender</string>
     <string name="action_ok">OK</string>
     <string name="live_back">Terug naar live</string>
-    <string name="home_see_all">Alles bekijken</string>
     <string name="search_filter">Zoeken in</string>
     <string name="search_all">Overal</string>
     <string name="search_src_videos">Mijn video’s (NAS, computer)</string>
@@ -453,8 +437,6 @@
     <string name="detail_mark_seen">Markeer gezien</string>
     <string name="detail_hm">%1$d u %2$02d</string>
     <string name="detail_m">%1$d min</string>
-    <string name="home_lib_recent">Onlangs toegevoegd</string>
-    <string name="home_lib_other">Andere video’s</string>
     <string name="home_lib_scanning">Je videotheek wordt opgebouwd…</string>
     <string name="lib_show_on_home">Op het startscherm tonen</string>
     <string name="lib_remove_home">Van het startscherm halen</string>
@@ -467,7 +449,6 @@
     <string name="sources_videos_refresh">Vernieuwen</string>
     <string name="sources_videos_remove">Verwijderen</string>
     <string name="sources_videos_count">%1$d video’s</string>
-    <string name="home_favorites">Mijn favorieten</string>
     <string name="home_sites">Mijn sites</string>
     <string name="home_cast_more">Iets anders casten</string>
     <string name="start_dismiss">Niet meer voorstellen</string>

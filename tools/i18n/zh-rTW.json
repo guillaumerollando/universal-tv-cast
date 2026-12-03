@@ -684,7 +684,13 @@
   "search_all": "全部",
   "search_src_videos": "我的影片(NAS、電腦)",
   "search_src_services": "我的頻道服務",
-  "search_src_tv": "電視頻道(正在播出)"
+  "search_src_tv": "電視頻道(正在播出)",
+  "tv_empty_title": "連接你的手機",
+  "tv_empty_body": "你的收藏、網路資料夾和正在看的內容會從手機 App 來到這裡。",
+  "tv_stuck_title": "無法在這裡播放這部影片",
+  "tv_stuck_body": "這次從電視上沒有回應。請在手機上試試。",
+  "tv_retry": "重試",
+  "tv_soon_body": "此畫面即將登上電視。在那之前，所有設定都可以在手機 App 中完成。"
  },
  "plurals": {
   "browser_found": {

@@ -2,7 +2,6 @@
 <!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
 <resources>
     <string name="intent_cast_label">投屏到电视</string>
-    <string name="tab_home">首页</string>
     <string name="tab_browser">浏览器</string>
     <string name="tab_player">正在播放</string>
     <string name="tv_choose">选择电视</string>
@@ -53,7 +52,6 @@
     <string name="home_videos_short">本机视频</string>
     <string name="home_photos_short">照片和视频</string>
     <string name="home_link_short">视频、直播或频道列表</string>
-    <string name="home_resume">继续观看</string>
     <string name="photos_counter">%1$d / %2$d</string>
     <string name="cd_slideshow_start">开始幻灯片</string>
     <string name="cd_slideshow_stop">暂停幻灯片</string>
@@ -71,7 +69,6 @@
     <string name="link_dialog_title">粘贴链接</string>
     <string name="action_cancel">取消</string>
     <string name="browser_hint">搜索或输入网址</string>
-    <string name="cd_back">后退</string>
     <string name="cd_forward">前进</string>
     <string name="cd_reload">刷新</string>
     <string name="cd_clear">清除</string>
@@ -96,11 +93,9 @@
     <string name="action_cast_to">在 %1$s 上播放</string>
     <string name="action_cast_pick">选择电视</string>
     <string name="subs_title">字幕</string>
-    <string name="subs_none">无</string>
     <string name="subs_add">添加文件</string>
     <string name="subs_note">支持 SRT、VTT 和 ASS 文件。部分电视不显示以这种方式发送的字幕。</string>
     <string name="cd_dismiss">关闭</string>
-    <string name="settings_title">设置</string>
     <string name="settings_adblock">屏蔽浏览器中的广告</string>
     <string name="settings_adblock_sub">同时拦截弹出窗口。</string>
     <string name="settings_continuous">默认使用连续模式</string>
@@ -141,12 +136,10 @@
     <string name="subs_in_video_note">请用电视遥控器选择。</string>
     <string name="browser_live">直播</string>
     <string name="browser_next_episode">第 %1$d 集</string>
-    <string name="bookmark_episode">第 %1$d 集</string>
     <string name="bookmark_resume">继续</string>
     <string name="browser_silent">仅画面，无声音</string>
     <string name="bookmark_open">打开</string>
     <string name="cd_browser_home">浏览器主页</string>
-    <string name="resume_season_episode">S%1$d · 第 %2$d 集</string>
     <string name="resume_remove">从“继续观看”中移除</string>
     <string name="home_link_tile">链接</string>
     <string name="web_err_offline">没有网络连接</string>
@@ -170,14 +163,10 @@
     <string name="cd_share_link">分享链接</string>
     <string name="link_copied">链接已复制</string>
     <string name="channel_remove">移除频道</string>
-    <string name="home_channels">频道</string>
     <string name="channel_rename">重命名</string>
     <string name="channel_name">频道名称</string>
     <string name="action_ok">确定</string>
     <string name="live_back">回到直播</string>
-    <string name="home_see_all">查看全部</string>
-    <string name="home_lib_recent">最近添加</string>
-    <string name="home_lib_other">其他视频</string>
     <string name="home_lib_scanning">正在整理你的视频库…</string>
     <string name="lib_show_on_home">显示在主屏幕</string>
     <string name="lib_remove_home">从主屏幕移除</string>
@@ -329,7 +318,6 @@
     <string name="action_notif_allow">显示遥控器</string>
     <string name="action_no_thanks">不用了</string>
     <string name="net_help_linux">最简单：设置 → 共享 → 打开“媒体共享”并选择文件夹，电脑会自动出现在这里。（如果看不到 MP4 视频：安装 gstreamer1.0-plugins-good 和 gstreamer1.0-libav。）\n或者像 Windows 一样：文件 → 右键点击文件夹 → “本地网络共享”，然后设置一次共享密码（sudo smbpasswd -a 你的用户名）。</string>
-    <string name="home_favorites">我的收藏</string>
     <string name="settings_art">电影海报</string>
     <string name="settings_art_sub">显示 NAS 或电脑上视频的海报和正式片名。只会查询整理后的片名(Stremio 目录),绝不会上传文件。</string>
     <string name="lan_sort">排序</string>
@@ -363,13 +351,9 @@
     <string name="genre_war">战争</string>
     <string name="genre_western">西部</string>
     <string name="lan_sort_rating">评分</string>
-    <string name="lan_random">随机</string>
     <string name="lan_all">全部</string>
     <string name="lan_sort_asc">升序</string>
     <string name="lan_sort_desc">降序</string>
-    <string name="skip_intro">跳过片头</string>
-    <string name="skip_recap">跳过前情回顾</string>
-    <string name="skip_credits">跳过片尾</string>
     <string name="settings_rate">为应用评分</string>
     <string name="settings_rate_sub">评价能帮助更多人发现它</string>
     <string name="style_title">个性化</string>
@@ -427,8 +411,6 @@
     <string name="fav_name">名称</string>
     <string name="fav_icon">图标</string>
     <string name="fav_icon_folder">文件夹</string>
-    <string name="fav_icon_movie">电影</string>
-    <string name="fav_icon_series">剧集</string>
     <string name="fav_icon_videos">视频</string>
     <string name="fav_icon_kids">儿童</string>
     <string name="fav_icon_music">音乐</string>
@@ -471,7 +453,6 @@
     <string name="xtream_search">搜索标题</string>
     <string name="free_title">免费电影</string>
     <string name="free_sub">公有领域经典与开放电影，免费且合法。</string>
-    <string name="tab_search">搜索</string>
     <string name="vod_title">电影和剧集</string>
     <string name="search_hint">电影、剧集、视频…</string>
     <string name="search_empty">在你网络中的视频和你添加的来源里搜索。</string>

@@ -6,4 +6,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "UniversalTVCast"
-include(":core", ":app")
+include(":core", ":ui-common", ":app", ":tv")

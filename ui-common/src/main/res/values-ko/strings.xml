@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
+<resources>
+    <string name="tab_home">홈</string>
+    <string name="home_resume">이어 보기</string>
+    <string name="cd_back">뒤로</string>
+    <string name="subs_none">없음</string>
+    <string name="settings_title">설정</string>
+    <string name="bookmark_episode">%1$d화</string>
+    <string name="resume_season_episode">S%1$d · %2$d화</string>
+    <string name="home_channels">채널</string>
+    <string name="home_see_all">모두 보기</string>
+    <string name="home_lib_recent">최근 추가됨</string>
+    <string name="home_lib_other">기타 동영상</string>
+    <string name="home_favorites">즐겨찾기</string>
+    <string name="lan_random">랜덤</string>
+    <string name="skip_intro">인트로 건너뛰기</string>
+    <string name="skip_recap">요약 건너뛰기</string>
+    <string name="skip_credits">엔딩 크레딧 건너뛰기</string>
+    <string name="fav_icon_movie">영화</string>
+    <string name="fav_icon_series">시리즈</string>
+    <string name="tab_search">검색</string>
+    <string name="tv_empty_title">휴대폰을 연결하세요</string>
+    <string name="tv_empty_body">즐겨찾기, 네트워크 폴더, 보고 있는 콘텐츠가 휴대폰 앱에서 여기로 옵니다.</string>
+    <string name="tv_stuck_title">이 동영상을 여기서 재생할 수 없어요</string>
+    <string name="tv_stuck_body">이번에는 TV에서 응답하지 않아요. 휴대폰에서 시도해 보세요.</string>
+    <string name="tv_retry">다시 시도</string>
+    <string name="tv_soon_body">이 화면은 곧 TV에 추가됩니다. 그동안 모든 설정은 휴대폰 앱에서 할 수 있어요.</string>
+</resources>

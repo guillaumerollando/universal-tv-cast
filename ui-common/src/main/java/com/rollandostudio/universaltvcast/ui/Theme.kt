@@ -13,7 +13,6 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.text.font.FontWeight
-import com.rollandostudio.universaltvcast.R
 
 // Ambre sur fond nuit, sarcelle en touche secondaire.
 private val Dark = darkColorScheme(

@@ -684,7 +684,13 @@
   "search_all": "Všude",
   "search_src_videos": "Moje videa (NAS, počítač)",
   "search_src_services": "Moje služby kanálů",
-  "search_src_tv": "TV kanály (právě teď)"
+  "search_src_tv": "TV kanály (právě teď)",
+  "tv_empty_title": "Propoj svůj telefon",
+  "tv_empty_body": "Tvoje oblíbené, složky v síti a to, co sleduješ, sem přijdou z aplikace v telefonu.",
+  "tv_stuck_title": "Toto video tady nedokážu přehrát",
+  "tv_stuck_body": "Tentokrát z televize neodpovídá. Zkus to z telefonu.",
+  "tv_retry": "Zkusit znovu",
+  "tv_soon_body": "Tato obrazovka brzy dorazí do televize. Do té doby se vše nastavuje v aplikaci v telefonu."
  },
  "plurals": {
   "browser_found": {

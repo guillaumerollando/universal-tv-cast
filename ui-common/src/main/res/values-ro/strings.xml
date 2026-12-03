@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
+<resources>
+    <string name="tab_home">Acasă</string>
+    <string name="home_resume">Continuă de unde ai rămas</string>
+    <string name="cd_back">Înapoi</string>
+    <string name="subs_none">Niciuna</string>
+    <string name="settings_title">Setări</string>
+    <string name="bookmark_episode">Ep. %1$d</string>
+    <string name="resume_season_episode">S%1$d · Ep. %2$d</string>
+    <string name="home_channels">Canale</string>
+    <string name="home_see_all">Vezi tot</string>
+    <string name="home_lib_recent">Adăugate recent</string>
+    <string name="home_lib_other">Alte videoclipuri</string>
+    <string name="home_favorites">Favoritele mele</string>
+    <string name="lan_random">La întâmplare</string>
+    <string name="skip_intro">Sari peste intro</string>
+    <string name="skip_recap">Sari peste rezumat</string>
+    <string name="skip_credits">Sari peste generic</string>
+    <string name="fav_icon_movie">Filme</string>
+    <string name="fav_icon_series">Seriale</string>
+    <string name="tab_search">Caută</string>
+    <string name="tv_empty_title">Conectează-ți telefonul</string>
+    <string name="tv_empty_body">Favoritele, dosarele din rețea și ce urmărești ajung aici din aplicația de pe telefon.</string>
+    <string name="tv_stuck_title">Nu reușesc să redau acest video aici</string>
+    <string name="tv_stuck_body">De data aceasta nu răspunde de pe televizor. Încearcă de pe telefon.</string>
+    <string name="tv_retry">Reîncearcă</string>
+    <string name="tv_soon_body">Acest ecran ajunge curând pe televizor. Până atunci, totul se setează din aplicația de pe telefon.</string>
+</resources>

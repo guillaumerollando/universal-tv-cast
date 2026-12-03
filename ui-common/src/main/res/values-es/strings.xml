@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Généré par tools/strings.py : ne pas modifier à la main. -->
+<resources>
+    <string name="tv_empty_title">Vincula tu móvil</string>
+    <string name="tv_empty_body">Tus favoritos, tus carpetas de red y lo que ves llegan aquí desde la app del móvil.</string>
+    <string name="tv_stuck_title">No consigo reproducir este vídeo aquí</string>
+    <string name="tv_stuck_body">Esta vez no responde desde la tele. Prueba desde tu móvil.</string>
+    <string name="tv_retry">Reintentar</string>
+    <string name="tv_soon_body">Esta pantalla llegará pronto a la tele. Mientras tanto, todo se ajusta desde la app del móvil.</string>
+    <string name="tab_home">Inicio</string>
+    <string name="tab_search">Buscar</string>
+    <string name="fav_icon_movie">Películas</string>
+    <string name="fav_icon_series">Series</string>
+    <string name="lan_random">Al azar</string>
+    <string name="skip_intro">Saltar intro</string>
+    <string name="skip_recap">Saltar resumen</string>
+    <string name="skip_credits">Saltar créditos</string>
+    <string name="home_resume">Continuar</string>
+    <string name="cd_back">Atrás</string>
+    <string name="subs_none">Ninguno</string>
+    <string name="settings_title">Ajustes</string>
+    <string name="bookmark_episode">Ep. %1$d</string>
+    <string name="resume_season_episode">T%1$d · Ep. %2$d</string>
+    <string name="home_channels">Canales</string>
+    <string name="home_see_all">Ver todo</string>
+    <string name="home_lib_recent">Añadidos recientemente</string>
+    <string name="home_lib_other">Otros vídeos</string>
+    <string name="home_favorites">Mis favoritos</string>
+</resources>

@@ -2,7 +2,6 @@
 <!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
 <resources>
     <string name="intent_cast_label">Truyền lên TV</string>
-    <string name="tab_home">Trang chủ</string>
     <string name="tab_browser">Trình duyệt</string>
     <string name="tab_player">Đang phát</string>
     <string name="tv_choose">Chọn TV</string>
@@ -53,7 +52,6 @@
     <string name="home_videos_short">Từ điện thoại này</string>
     <string name="home_photos_short">Ảnh và video</string>
     <string name="home_link_short">Video, phát trực tiếp hoặc danh sách kênh</string>
-    <string name="home_resume">Xem tiếp</string>
     <string name="photos_counter">%1$d / %2$d</string>
     <string name="cd_slideshow_start">Bắt đầu trình chiếu</string>
     <string name="cd_slideshow_stop">Tạm dừng trình chiếu</string>
@@ -71,7 +69,6 @@
     <string name="link_dialog_title">Dán liên kết</string>
     <string name="action_cancel">Hủy</string>
     <string name="browser_hint">Tìm kiếm hoặc nhập địa chỉ</string>
-    <string name="cd_back">Quay lại</string>
     <string name="cd_forward">Tiếp</string>
     <string name="cd_reload">Tải lại</string>
     <string name="cd_clear">Xóa</string>
@@ -96,11 +93,9 @@
     <string name="action_cast_to">Phát trên %1$s</string>
     <string name="action_cast_pick">Chọn TV</string>
     <string name="subs_title">Phụ đề</string>
-    <string name="subs_none">Không có</string>
     <string name="subs_add">Thêm tệp</string>
     <string name="subs_note">Hỗ trợ tệp SRT, VTT và ASS. Một số TV không hiển thị phụ đề được gửi theo cách này.</string>
     <string name="cd_dismiss">Đóng</string>
-    <string name="settings_title">Cài đặt</string>
     <string name="settings_adblock">Chặn quảng cáo trong trình duyệt</string>
     <string name="settings_adblock_sub">Chặn cả cửa sổ bật lên.</string>
     <string name="settings_continuous">Mặc định dùng chế độ liên tục</string>
@@ -141,12 +136,10 @@
     <string name="subs_in_video_note">Chọn phụ đề bằng điều khiển TV.</string>
     <string name="browser_live">Trực tiếp</string>
     <string name="browser_next_episode">Tập %1$d</string>
-    <string name="bookmark_episode">Tập %1$d</string>
     <string name="bookmark_resume">Xem tiếp</string>
     <string name="browser_silent">Chỉ có hình, không có tiếng</string>
     <string name="bookmark_open">Mở</string>
     <string name="cd_browser_home">Trang chủ trình duyệt</string>
-    <string name="resume_season_episode">P%1$d · Tập %2$d</string>
     <string name="resume_remove">Xóa khỏi “Xem tiếp”</string>
     <string name="home_link_tile">Liên kết</string>
     <string name="web_err_offline">Không có kết nối internet</string>
@@ -170,14 +163,10 @@
     <string name="cd_share_link">Chia sẻ liên kết</string>
     <string name="link_copied">Đã sao chép liên kết</string>
     <string name="channel_remove">Xóa kênh</string>
-    <string name="home_channels">Kênh</string>
     <string name="channel_rename">Đổi tên</string>
     <string name="channel_name">Tên kênh</string>
     <string name="action_ok">OK</string>
     <string name="live_back">Quay lại trực tiếp</string>
-    <string name="home_see_all">Xem tất cả</string>
-    <string name="home_lib_recent">Mới thêm</string>
-    <string name="home_lib_other">Video khác</string>
     <string name="home_lib_scanning">Đang dựng thư viện video của bạn…</string>
     <string name="lib_show_on_home">Hiện trên màn hình chính</string>
     <string name="lib_remove_home">Gỡ khỏi màn hình chính</string>
@@ -329,7 +318,6 @@
     <string name="action_notif_allow">Hiện điều khiển</string>
     <string name="action_no_thanks">Không, cảm ơn</string>
     <string name="net_help_linux">Dễ nhất: Cài đặt → Chia sẻ → bật “Chia sẻ đa phương tiện” và chọn thư mục; máy tính sẽ tự hiện ở đây. (Nếu thiếu video MP4: cài gstreamer1.0-plugins-good và gstreamer1.0-libav.)\nHoặc như Windows: Tệp → nhấp chuột phải vào thư mục → “Chia sẻ mạng cục bộ”, rồi đặt mật khẩu chia sẻ một lần (sudo smbpasswd -a ten_ban).</string>
-    <string name="home_favorites">Mục yêu thích</string>
     <string name="settings_art">Áp phích phim</string>
     <string name="settings_art_sub">Hiển thị áp phích và tên thật của video trên NAS hoặc máy tính của bạn. Chỉ tìm tên đã làm sạch (danh mục của Stremio), không bao giờ gửi tệp.</string>
     <string name="lan_sort">Sắp xếp</string>
@@ -363,13 +351,9 @@
     <string name="genre_war">Chiến tranh</string>
     <string name="genre_western">Miền Tây</string>
     <string name="lan_sort_rating">Điểm</string>
-    <string name="lan_random">Ngẫu nhiên</string>
     <string name="lan_all">Tất cả</string>
     <string name="lan_sort_asc">Tăng dần</string>
     <string name="lan_sort_desc">Giảm dần</string>
-    <string name="skip_intro">Bỏ qua đoạn mở đầu</string>
-    <string name="skip_recap">Bỏ qua phần tóm tắt</string>
-    <string name="skip_credits">Bỏ qua phần giới thiệu cuối</string>
     <string name="settings_rate">Đánh giá ứng dụng</string>
     <string name="settings_rate_sub">Một đánh giá giúp người khác tìm thấy ứng dụng</string>
     <string name="style_title">Cá nhân hóa</string>
@@ -427,8 +411,6 @@
     <string name="fav_name">Tên</string>
     <string name="fav_icon">Biểu tượng</string>
     <string name="fav_icon_folder">Thư mục</string>
-    <string name="fav_icon_movie">Phim</string>
-    <string name="fav_icon_series">Phim bộ</string>
     <string name="fav_icon_videos">Video</string>
     <string name="fav_icon_kids">Trẻ em</string>
     <string name="fav_icon_music">Âm nhạc</string>
@@ -471,7 +453,6 @@
     <string name="xtream_search">Tìm tên phim</string>
     <string name="free_title">Phim tự do</string>
     <string name="free_sub">Phim kinh điển phạm vi công cộng và phim mở, miễn phí và hợp pháp.</string>
-    <string name="tab_search">Tìm kiếm</string>
     <string name="vod_title">Phim &amp; loạt phim</string>
     <string name="search_hint">Phim, loạt phim, video…</string>
     <string name="search_empty">Tìm trong video trên mạng của bạn và trong các nguồn bạn thêm.</string>

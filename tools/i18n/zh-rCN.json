@@ -684,7 +684,13 @@
   "search_all": "全部",
   "search_src_videos": "我的视频(NAS、电脑)",
   "search_src_services": "我的频道服务",
-  "search_src_tv": "电视频道(正在播出)"
+  "search_src_tv": "电视频道(正在播出)",
+  "tv_empty_title": "连接你的手机",
+  "tv_empty_body": "你的收藏、网络文件夹和正在看的内容会从手机应用来到这里。",
+  "tv_stuck_title": "无法在这里播放这个视频",
+  "tv_stuck_body": "这次从电视上没有响应。请在手机上试试。",
+  "tv_retry": "重试",
+  "tv_soon_body": "此页面即将登陆电视。在此之前，所有设置都可以在手机应用中完成。"
  },
  "plurals": {
   "browser_found": {

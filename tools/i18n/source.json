@@ -2011,7 +2011,31 @@
   "search_all": "Everywhere",
   "search_src_videos": "My videos (NAS, computer)",
   "search_src_services": "My channel services",
-  "search_src_tv": "TV channels (on now)"
+  "search_src_tv": "TV channels (on now)",
+  "tv_empty_title": {
+   "en": "Link your phone",
+   "fr": "Relie ton téléphone"
+  },
+  "tv_empty_body": {
+   "en": "Your favorites, your network folders and what you watch come here from the phone app.",
+   "fr": "Tes favoris, tes dossiers du réseau et ce que tu regardes arrivent ici depuis l’appli du téléphone."
+  },
+  "tv_stuck_title": {
+   "en": "I can’t play this video here",
+   "fr": "Je n’arrive pas à lire cette vidéo ici"
+  },
+  "tv_stuck_body": {
+   "en": "It isn’t responding from the TV this time. Try from your phone.",
+   "fr": "Elle ne répond pas depuis la télé cette fois-ci. Essaie depuis ton téléphone."
+  },
+  "tv_retry": {
+   "en": "Try again",
+   "fr": "Réessayer"
+  },
+  "tv_soon_body": {
+   "en": "This screen is coming soon on the TV. Meanwhile, everything can be set from the phone app.",
+   "fr": "Cet écran arrive bientôt sur la télé. En attendant, tout se règle depuis l’appli du téléphone."
+  }
  },
  "plurals": {
   "browser_found": {

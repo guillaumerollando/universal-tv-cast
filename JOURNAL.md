@@ -2052,3 +2052,28 @@ quelques chaînes cs / ro / ru / uk de l'interface.
   courte et de la description longue, en 24 langues ; « Tout est gratuit » / « rien de payant » corrigés en « tout
   l'essentiel est gratuit » / « rien de payant pour caster » (l'Ambiance est payante). Pages légales en ligne :
   https://guillaumerollando.github.io/universal-tv-cast/confidentialite (+ /privacy, /conditions, /terms).
+
+## 2026-12-03 — Ambiance coupée au bout d'~1 h, retours de Guillaume
+**Constat** : sur la Philips 55OLED760, après ~1 h d'ambiance, la télé était à l'arrêt (STOPPED, l'adresse du flux encore
+chargée), plus aucune connexion vers le téléphone, alors que le téléphone dessinait toujours et se disait « en
+diffusion ». Relevé de l'appli : « rattrapages 6 » (sauts au direct). Journaux d'Android perdus : sur ce Xiaomi, le
+système écrit une ligne par image dessinée (D/Surface lockHardwareCanvas) et ne garde que ~6 min.
+**Mesure** (14 h 14 → 15 h 08, visualiseurs + FIP Electro, écran parfois éteint, autres applis utilisées) : aucun
+retard (file télé 0-1), aucun saut, aucune coupure. Les hypothèses « télé plus lente que le temps réel » et « écran
+éteint » sont fausses. Cause de la coupure : **inconnue** ; piste : les 6 sauts (le flux bloqué un moment).
+**Fait**
+- Journal de l'Ambiance gardé par l'appli (`cast/AmbLog.kt`) : `adb shell cat /sdcard/Android/data/com.rollandostudio.universaltvcast/files/ambiance-journal.txt`
+  (départ, télé branchée/débranchée, sauts, radio coupée, relances, relevé toutes les 10 min). **À lire en premier à la
+  prochaine coupure.**
+- Veilleur (DLNA) : télé qui ne lit plus le flux depuis 20 s (arrêtée ou coincée en TRANSITIONING) → Stop puis relance
+  (3 fois au plus en 2 min) ; télé injoignable 1 min → ambiance arrêtée proprement (plus de faux « en diffusion »).
+  Vu en vrai : la Philips peut rester en TRANSITIONING sans jamais lire ; Stop puis Play la débloque.
+- « Appliquer sur la télé » pendant une ambiance ; titre du morceau animé (télé et téléphone).
+- Visualiseurs : Encre de lumière retirée ; Nébuleuse → Aurore boréale (rideaux de lumière, nouveau nom en 23 langues,
+  « très stylé ») ; Lumières dansantes : tourbillons qui se promènent, force lissée (`env`, sans saut : la 1re version
+  sautait à chaque battement) ; Anneaux lissés ; idée Hip-hop = Barres, Cercle, Groovy, Synthwave, Memphis.
+- Rangées qui défilent jusqu'au bord (`Modifier.bleed`) : Ambiance, Personnalisation, vidéothèque, sites du navigateur.
+- Navigateur : la page passe sous la barre d'onglets (fond plein), plus de bande noire ni de page redimensionnée.
+- Version de test 1.0.0-test-03.12-15h13 installée sur le téléphone et sur le Drive.
+**Pas fait** : cause de la coupure (attendre la prochaine, avec le journal) ; fluidité du retour des barres du
+navigateur pas vérifiée en mouvement ; pas poussé.

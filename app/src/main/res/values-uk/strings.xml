@@ -632,7 +632,6 @@
     <string name="amb_mood_reggae">Реггі</string>
     <string name="amb_free_hint">Обери ідею й запусти її на телевізорі.</string>
     <string name="amb_pack_body">З пакетом підтримки ти створиш власну атмосферу: свої фото, радіо чи музику, візуалізації, тривалість і годинник — і збережеш улюблені атмосфери. Разова покупка.</string>
-    <string name="amb_next_radio">Інше радіо</string>
     <plurals name="browser_found">
         <item quantity="one">%d відео</item>
         <item quantity="few">%d відео</item>

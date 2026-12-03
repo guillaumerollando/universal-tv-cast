@@ -632,7 +632,6 @@
     <string name="amb_mood_reggae">रेगे</string>
     <string name="amb_free_hint">एक आइडिया चुनें, फिर उसे टीवी पर चलाएँ।</string>
     <string name="amb_pack_body">सपोर्टर पैक से अपना माहौल खुद बनाएँ: अपनी फ़ोटो, अपना रेडियो या संगीत, विज़ुअलाइज़र, अवधि और घड़ी — और अपने पसंदीदा माहौल सहेजें। एक बार की ख़रीद।</string>
-    <string name="amb_next_radio">दूसरा रेडियो</string>
     <plurals name="browser_found">
         <item quantity="one">%d वीडियो</item>
         <item quantity="other">%d वीडियो</item>

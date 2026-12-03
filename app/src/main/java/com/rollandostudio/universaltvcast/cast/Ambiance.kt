@@ -335,6 +335,8 @@ object Ambiance {
         val images = Images(th)
         // La radio d'abord : le flux annonce sa piste son dès le départ (la télé ne la découvrirait pas en route).
         val f = withContext(Dispatchers.IO) {
+            val forced = forcedRadio.also { forcedRadio = null }
+            if (forced != null && md != Mood.NONE && md != Mood.MY_MUSIC) Radio.Feed.open(forced)?.let { return@withContext it }
             when (md) {
                 Mood.NONE -> null
                 Mood.MY_RADIO -> myRadio.value?.let { Radio.Feed.open(it) }
@@ -520,34 +522,41 @@ object Ambiance {
         return feed != null && when (md) { Mood.MY_RADIO -> myRadios.value.size > 1; Mood.NONE, Mood.MY_MUSIC -> false; else -> true }
     }
 
+    /** La radio qui joue en ce moment (pour la cocher dans la liste). */
+    val currentRadioUrl: String? get() = feed?.station?.url
+
+    /** Les radios proposées pour la musique en cours (style ou « Mes radios ») ; à appeler hors du fil principal. */
+    fun radioChoices(): List<Radio.Station> = when (val md = TvCast._state.value.ambiance?.mood) {
+        Mood.MY_RADIO -> myRadios.value
+        null, Mood.NONE, Mood.MY_MUSIC -> emptyList()
+        else -> md.stations().take(12)
+    }
+
+    /** Radio à prendre au prochain lancement (choisie dans la liste mais d'un autre format que celle qui jouait). */
+    @Volatile private var forcedRadio: Radio.Station? = null
+
     /**
-     * « Autre radio » : la radio suivante du style (ou de « Mes radios »), sans couper l'image. Elle doit être au même
-     * format que la première (la vidéo n'a qu'une piste son : MP3 ou AAC).
+     * Passe sur la radio [target], sans couper l'image si elle est au même format que celle qui joue (la vidéo n'a
+     * qu'une piste son : MP3 ou AAC) ; sinon l'ambiance repart aussitôt sur elle.
      */
-    fun nextRadio() {
+    fun switchRadio(target: Radio.Station) {
         val fd = feed ?: return
-        val md = TvCast._state.value.ambiance?.mood ?: return
-        if (_radioBusy.value) return
+        if (target.url == fd.station.url || _radioBusy.value) return
         _radioBusy.value = true
         TvCast.scope.launch(Dispatchers.IO) {
             try {
-                val list = when (md) {
-                    Mood.MY_RADIO -> myRadios.value
-                    Mood.NONE, Mood.MY_MUSIC -> return@launch
-                    else -> md.stations().take(12)
-                }
-                val i = list.indexOfFirst { it.url == fd.station.url }
-                val order = (1..list.size).map { list[(i + it).mod(list.size)] }.filter { it.url != fd.station.url }
-                val next = order.asSequence().mapNotNull { st ->
-                    Radio.Feed.open(st)?.let { f -> if (f.streamType == fd.streamType) f else { f.stop(); null } }
-                }.firstOrNull() ?: return@launch
+                val next = Radio.Feed.open(target)
+                if (next == null) { AmbLog.add("radio ${target.name} : ne répond pas"); _radioFailed.tryEmit(Unit); return@launch }
                 if (feed !== fd) { next.stop(); return@launch }
-                AmbLog.add("autre radio : ${next.station.name}")
-                handoff = next
-                fd.stop()
+                AmbLog.add("radio choisie : ${target.name}")
+                if (next.streamType == fd.streamType) { handoff = next; fd.stop() }
+                else { next.stop(); forcedRadio = target; start() }
             } finally { _radioBusy.value = false }
         }
     }
+    private val _radioFailed = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    /** La radio choisie ne répond pas (l'écran le dit). */
+    val radioFailed: kotlinx.coroutines.flow.SharedFlow<Unit> = _radioFailed
 
     /** Photo suivante tout de suite. */
     fun skip() {

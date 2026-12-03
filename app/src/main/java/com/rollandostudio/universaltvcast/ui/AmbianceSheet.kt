@@ -529,15 +529,39 @@ fun AmbiancePlayer(state: CastState) {
             }
         }
         now.credit?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis) }
-        // « Autre radio » : la suivante du style (ou de « Mes radios »), sans couper l'image.
+        // « Choisir une radio » : la liste des radios du style (ou de « Mes radios »), celle qui joue cochée ; un toucher
+        // y passe (sans couper l'image si elle est au même format).
         if (state.phase == Phase.PLAYING && now.station != null && Ambiance.canSwitchRadio()) {
             val busyRadio by Ambiance.radioBusy.collectAsState()
-            androidx.compose.material3.AssistChip(onClick = { Ambiance.nextRadio() }, enabled = !busyRadio,
-                leadingIcon = {
-                    if (busyRadio) androidx.compose.material3.CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                    else Icon(Icons.Rounded.Radio, null, Modifier.size(16.dp))
-                },
-                label = { Text(stringResource(R.string.amb_next_radio)) })
+            var open by remember { mutableStateOf(false) }
+            val ctx = LocalContext.current
+            androidx.compose.runtime.LaunchedEffect(Unit) {
+                Ambiance.radioFailed.collect { Toast.makeText(ctx, R.string.amb_preview_failed, Toast.LENGTH_SHORT).show() }
+            }
+            Box {
+                androidx.compose.material3.AssistChip(onClick = { open = true }, enabled = !busyRadio,
+                    leadingIcon = {
+                        if (busyRadio) androidx.compose.material3.CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                        else Icon(Icons.Rounded.Radio, null, Modifier.size(16.dp))
+                    },
+                    label = { Text(stringResource(R.string.amb_pick_radio)) })
+                androidx.compose.material3.DropdownMenu(open, onDismissRequest = { open = false }, modifier = Modifier.heightIn(max = 420.dp)) {
+                    val choices by androidx.compose.runtime.produceState<List<com.rollandostudio.universaltvcast.cast.Radio.Station>?>(null, open) {
+                        value = if (open) withContext(Dispatchers.IO) { Ambiance.radioChoices() } else null
+                    }
+                    val list = choices
+                    if (list == null) Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                        androidx.compose.material3.CircularProgressIndicator(Modifier.size(24.dp))
+                    } else list.forEach { st ->
+                        val on = st.url == Ambiance.currentRadioUrl
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text(st.name, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = if (on) FontWeight.SemiBold else null,
+                                modifier = Modifier.widthIn(max = 260.dp)) },
+                            leadingIcon = { if (on) Icon(Icons.Rounded.Check, null, tint = c.primary) else Icon(Icons.Rounded.Radio, null) },
+                            onClick = { open = false; Ambiance.switchRadio(st) })
+                    }
+                }
+            }
         }
         TvVolume(state)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

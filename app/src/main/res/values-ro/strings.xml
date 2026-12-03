@@ -632,7 +632,6 @@
     <string name="amb_mood_reggae">Reggae</string>
     <string name="amb_free_hint">Alege o idee, apoi pornește-o pe televizor.</string>
     <string name="amb_pack_body">Cu pachetul de susținere îți compui propria atmosferă: pozele tale, radioul sau muzica ta, vizualizatoarele, durata și ora – și îți păstrezi atmosferele preferate. Achiziție unică.</string>
-    <string name="amb_next_radio">Alt radio</string>
     <plurals name="browser_found">
         <item quantity="one">%d videoclip</item>
         <item quantity="few">%d videoclipuri</item>

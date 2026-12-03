@@ -65,14 +65,15 @@ object Ambiance {
         LOUNGE(listOf("chillout", "lounge"), R.string.amb_mood_lounge, picks = listOf(
             soma("Groove Salad", "groovesalad"), soma("Secret Agent", "secretagent"), soma("Illinois Street Lounge", "illstreet"),
             soma("Groove Salad Classic", "gsclassic"), soma("Lush", "lush"))),
+        // Musique seulement, sans voix entre les morceaux d'abord (Radio Swiss annonce les morceaux : en dernier).
         JAZZ(listOf("smooth jazz", "jazz"), R.string.amb_mood_jazz, picks = listOf(
-            Radio.Station("Radio Swiss Jazz", "https://stream.srg-ssr.ch/m/rsj/mp3_128"), rf("FIP Jazz", "fipjazz", 65),
-            Radio.Station("Linn Jazz", "http://radio.linn.co.uk:8000/autodj"), Radio.Station("Jazz24", "https://knkx-live-a.edge.audiocdn.com/6285_128k"),
-            soma("Sonic Universe", "sonicuniverse"), rf("France Musique La Jazz", "francemusiquelajazz", 405))),
+            rf("FIP Jazz", "fipjazz", 65), Radio.Station("Linn Jazz", "http://radio.linn.co.uk:8000/autodj"),
+            rf("France Musique La Jazz", "francemusiquelajazz", 405), soma("Sonic Universe", "sonicuniverse"),
+            Radio.Station("Jazz24", "https://knkx-live-a.edge.audiocdn.com/6285_128k"), Radio.Station("Radio Swiss Jazz", "https://stream.srg-ssr.ch/m/rsj/mp3_128"))),
         CLASSICAL(listOf("classical"), R.string.amb_mood_classical, picks = listOf(
-            Radio.Station("Radio Swiss Classic", "https://stream.srg-ssr.ch/m/rsc_fr/mp3_128"), rf("France Musique Classique Plus", "francemusiqueclassiqueplus"),
-            Radio.Station("Linn Classical", "http://radio.linn.co.uk:8004/autodj"), rf("France Musique Easy Classique", "francemusiqueeasyclassique"),
-            Radio.Station("Venice Classic Radio", "https://uk2.streamingpulse.com/ssl/vcr1"), rf("France Musique Baroque", "francemusiquebaroque", 408))),
+            rf("France Musique Classique Plus", "francemusiqueclassiqueplus"), Radio.Station("Linn Classical", "http://radio.linn.co.uk:8004/autodj"),
+            rf("France Musique Baroque", "francemusiquebaroque", 408), rf("France Musique Easy Classique", "francemusiqueeasyclassique"),
+            Radio.Station("Venice Classic Radio", "https://uk2.streamingpulse.com/ssl/vcr1"))),
         LOFI(listOf("lofi", "lo-fi"), R.string.amb_mood_lofi, picks = listOf(
             soma("Fluid", "fluid"), Radio.Station("NIA Radio Lo-Fi", "https://radio.nia.nc/radio/8020/lofi-hq-stream.aac"),
             Radio.Station("Chillofi", "http://streams.dez.ovh:8000/radio.mp3"), Radio.Station("LoFi Radio", "http://live.lofiradio.ru:8000/lofi_mp3_320"),
@@ -510,7 +511,9 @@ object Ambiance {
                         // Arrêtée, ou coincée en « TRANSITIONING » (vu sur la Philips : l'adresse reçue, jamais lue), ou
                         // « PLAYING » sans être branchée : deux relevés de suite (20 s) sans lire le flux, on relance.
                         silentSince = 0L
-                        if (++stoppedChecks < 2) continue
+                        // « En lecture » sans être branchée : peut-être une télé qui relit le flux par morceaux ; on lui
+                        // laisse une minute. Arrêtée ou coincée : 20 s suffisent.
+                        if (++stoppedChecks < (if (state == "PLAYING") 6 else 2)) continue
                         stoppedChecks = 0
                         // Relancée il y a moins de 2 min et de nouveau à l'arrêt, trois fois : on n'insiste plus.
                         relaunches = if (now - lastRelaunch < 120_000) relaunches + 1 else 1

@@ -2118,3 +2118,9 @@ navigateur pas vérifiée en mouvement ; pas poussé.
   (émulateur + fausse télé). Vitrail et Lumières dansantes (AGSL) : pas vérifiables sur émulateur, à voir sur le téléphone.
 - « 100% Acid Jazz » au piano et une radio parlée au classique : c'était la version 16h24 encore installée (annuaire) ;
   la 16h39 a des listes choisies pour ces styles.
+- Notification pendant l'Ambiance (double logo : sans image, Android mettait l'icône de l'appli en grand et en petit) :
+  image = photo affichée sur la télé, ou vignette dégradé + ondes pour les visualiseurs (sans texte : Android écrit le
+  titre par-dessus) ; titre = morceau (sinon radio), « Ambiance · Sur <télé> » ; boutons « Suivant » et « Arrêter »
+  seulement, sans position. Vérifié sur émulateur (dumpsys + carte du lecteur Android).
+- Veilleur : télé « PLAYING » mais pas branchée → 1 min avant relance (fausse télé : arrêt à tort) ; arrêtée ou
+  coincée → 20 s. Durées d'idées alignées sur les crans du curseur (reggae 1 min, lo-fi 2 min).

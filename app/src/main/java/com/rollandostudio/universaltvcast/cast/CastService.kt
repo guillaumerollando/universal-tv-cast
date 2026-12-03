@@ -54,7 +54,7 @@ class CastService : Service() {
                 override fun onSeekTo(pos: Long) { TvCast.seekTo(pos / 1000.0) }
                 override fun onFastForward() { TvCast.skip(10.0) }
                 override fun onRewind() { TvCast.skip(-10.0) }
-                override fun onSkipToNext() { if (photoShown(TvCast.state.value)) TvCast.nextPhoto(1) else TvCast.skip(10.0) }
+                override fun onSkipToNext() { next() }
                 override fun onCustomAction(action: String, extras: android.os.Bundle?) {
                     when (action) {
                         CUSTOM_BACK -> TvCast.skip(-10.0)
@@ -75,7 +75,8 @@ class CastService : Service() {
         scope.launch {
             TvCast.state
                 .map { listOf(it.media?.title, it.renderer?.name, it.phase, it.media?.posterUrl, it.duration.toLong(),
-                    it.position.toLong() / 5, it.slides?.index, it.slides?.auto, it.idle) }
+                    it.position.toLong() / 5, it.slides?.index, it.slides?.auto, it.idle,
+                    it.ambiance?.track, it.ambiance?.station, it.ambiance?.credit, it.ambiance?.theme) }
                 .distinctUntilChanged()
                 .collect { s ->
                     updateSession(TvCast.state.value)
@@ -93,7 +94,7 @@ class CastService : Service() {
             ACTION_STOP -> TvCast.stop()
             ACTION_TOGGLE -> toggle()
             ACTION_BACK -> if (photoShown(TvCast.state.value)) TvCast.nextPhoto(-1) else TvCast.skip(-10.0)
-            ACTION_FWD -> if (photoShown(TvCast.state.value)) TvCast.nextPhoto(1) else TvCast.skip(10.0)
+            ACTION_FWD -> next()
             else -> startInForeground(build(TvCast.state.value))
         }
         return START_NOT_STICKY
@@ -110,6 +111,16 @@ class CastService : Service() {
     private fun isPausedNow(s: CastState) =
         if (photoShown(s)) s.slides?.auto != true else s.phase == Phase.PAUSED || s.phase == Phase.STOPPED
 
+    /** « Suivant » : la photo ou le visualiseur suivant de l'ambiance ; la photo suivante de l'album ; sinon +10 s. */
+    private fun next() {
+        val s = TvCast.state.value
+        when {
+            s.ambiance != null -> Ambiance.skip()
+            photoShown(s) -> TvCast.nextPhoto(1)
+            else -> TvCast.skip(10.0)
+        }
+    }
+
     private fun toggle() {
         if (photoShown(TvCast.state.value)) TvCast.toggleSlideshow() else TvCast.togglePlay()
     }
@@ -123,6 +134,7 @@ class CastService : Service() {
      * prend une couleur au hasard.
      */
     private fun artwork(s: CastState): android.graphics.Bitmap? {
+        s.ambiance?.let { return ambianceArt(it) }
         val m = s.media ?: return null
         val poster = Images.peek(m.posterUrl)
         // Direct avec logo : le logo centré sur le fond choisi pour lui dans l'appli (même rendu que l'écran de lecture).
@@ -175,13 +187,57 @@ class CastService : Service() {
         return bmp
     }
 
+    /**
+     * Image de l'ambiance : la photo affichée sur la télé (recadrée en carré) ; visualiseur (ou photo pas encore là) :
+     * une vignette aux couleurs de l'ambiance, avec des ondes. Jamais l'icône de l'appli (sinon Android la met
+     * en grand ET en petit dans le coin : double logo).
+     */
+    private fun ambianceArt(a: Ambiance.Now): android.graphics.Bitmap {
+        val photo = Ambiance.preview.value
+        val key = "amb|" + (photo?.let { System.identityHashCode(it) } ?: "viz")
+        if (key == tileKey) tile?.let { return it }
+        val size = 512
+        val bmp = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(bmp)
+        val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG or android.graphics.Paint.FILTER_BITMAP_FLAG)
+        if (photo != null) {
+            val k = maxOf(size.toFloat() / photo.width, size.toFloat() / photo.height)
+            val w = photo.width * k; val h = photo.height * k
+            c.drawBitmap(photo, null, android.graphics.RectF((size - w) / 2, (size - h) / 2, (size + w) / 2, (size + h) / 2), p)
+        } else {
+            val col = com.rollandostudio.universaltvcast.ui.AMBIANCE_COLOR.toInt()
+            p.shader = android.graphics.LinearGradient(0f, 0f, size.toFloat(), size.toFloat(), col,
+                android.graphics.Color.rgb(16, 30, 40), android.graphics.Shader.TileMode.CLAMP)
+            c.drawRect(0f, 0f, size.toFloat(), size.toFloat(), p)
+            p.shader = null
+            // Quelques ondes, comme un visualiseur au repos.
+            p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth = 10f; p.color = android.graphics.Color.argb(70, 255, 255, 255)
+            for (i in 1..4) c.drawCircle(size / 2f, size / 2f, 60f * i, p)
+            // Pas de texte : Android écrit le titre par-dessus l'image (il se mélangerait au nom de la radio).
+        }
+        tileKey = key
+        tile = bmp
+        return bmp
+    }
+
+    /** Ce que le lecteur du système affiche en titre et en dessous (ambiance : le morceau, puis « Ambiance · Sur … »). */
+    private fun titles(s: CastState): Pair<String, String> {
+        val onTv = s.renderer?.let { getString(R.string.notif_on_tv, it.name) } ?: ""
+        s.ambiance?.let { a ->
+            val sub = getString(R.string.amb_title) + (if (onTv.isNotEmpty()) " · $onTv" else "")
+            return (a.track ?: a.station ?: getString(R.string.amb_title)) to sub
+        }
+        return (s.media?.title ?: if (s.slides != null) getString(R.string.home_photos) else getString(R.string.app_name)) to onTv
+    }
+
     /** Titre, durée, position et état, pour le lecteur du système (notification, écran verrouillé). */
     private fun updateSession(s: CastState) {
         val ss = session ?: return
-        val title = s.media?.title ?: if (s.slides != null) getString(R.string.home_photos) else getString(R.string.app_name)
+        val (title, sub) = titles(s)
+        val amb = s.ambiance != null
         ss.setMetadata(MediaMetadata.Builder()
             .putString(MediaMetadata.METADATA_KEY_TITLE, title)
-            .putString(MediaMetadata.METADATA_KEY_ARTIST, s.renderer?.let { getString(R.string.notif_on_tv, it.name) } ?: "")
+            .putString(MediaMetadata.METADATA_KEY_ARTIST, sub)
             .putLong(MediaMetadata.METADATA_KEY_DURATION, if (s.media != null && s.duration > 0) (s.duration * 1000).toLong() else -1L)
             .apply { artwork(s)?.let { putBitmap(MediaMetadata.METADATA_KEY_ART, it) } }
             .build())
@@ -198,16 +254,18 @@ class CastService : Service() {
         val photo = photoShown(s)
         ss.setPlaybackState(PlaybackState.Builder()
             // Direct : pas de position (le lecteur du système n'affiche alors pas de « 00:00 … 00:00 »).
-            .setState(state, if (s.live) PlaybackState.PLAYBACK_POSITION_UNKNOWN else (s.position * 1000).toLong(),
-                if (state == PlaybackState.STATE_PLAYING && !photo) 1f else 0f)
-            .setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or
+            .setState(state, if (s.live || amb) PlaybackState.PLAYBACK_POSITION_UNKNOWN else (s.position * 1000).toLong(),
+                if (state == PlaybackState.STATE_PLAYING && !photo && !amb) 1f else 0f)
+            // Ambiance : un direct sans pause ni avance : « Suivant » et « Arrêter » seulement.
+            .setActions(if (amb) PlaybackState.ACTION_STOP or PlaybackState.ACTION_SKIP_TO_NEXT else
+                PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or
                 PlaybackState.ACTION_STOP or
                 // Album : photo précédente / suivante. Vidéo : −10 s / +10 s (boutons personnalisés ci-dessous).
                 (if (photo) PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS
                 else PlaybackState.ACTION_FAST_FORWARD or PlaybackState.ACTION_REWIND) or
                 (if (seekable) PlaybackState.ACTION_SEEK_TO else 0L))
             .apply {
-                if (!photo) {
+                if (!photo && !amb) {
                     addCustomAction(PlaybackState.CustomAction.Builder(CUSTOM_BACK, getString(R.string.cd_rewind), R.drawable.ic_n_rewind).build())
                     addCustomAction(PlaybackState.CustomAction.Builder(CUSTOM_FWD, getString(R.string.cd_forward10), R.drawable.ic_n_forward).build())
                 }
@@ -224,16 +282,25 @@ class CastService : Service() {
             Notification.Action.Builder(Icon.createWithResource(this, icon), getString(label), action(a, req)).build()
         val paused = isPausedNow(s)
         val album = photoShown(s)
-        return Notification.Builder(this, CHANNEL)
+        val (title, sub) = titles(s)
+        val amb = s.ambiance != null
+        val b = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notif)
-            .setContentTitle(s.media?.title ?: if (s.slides != null) getString(R.string.home_photos) else getString(R.string.app_name))
-            .setContentText(s.renderer?.let { getString(R.string.notif_on_tv, it.name) } ?: "")
+            .setContentTitle(title)
+            .setContentText(sub)
             .setContentIntent(open)
             .setOngoing(true)
             .apply { artwork(s)?.let { setLargeIcon(it) } }
             .setOnlyAlertOnce(true)
             .setCategory(Notification.CATEGORY_TRANSPORT)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
+        // Ambiance : « Suivant » (photo ou visualiseur) et « Arrêter », sans pause ni −10 / +10 s.
+        if (amb) return b
+            .addAction(button(R.drawable.ic_n_next, if (s.ambiance?.theme == Ambiance.Theme.VISUALIZER) R.string.viz_next else R.string.amb_next, ACTION_FWD, 4))
+            .addAction(button(R.drawable.ic_n_stop, R.string.action_stop, ACTION_STOP, 2))
+            .setStyle(Notification.MediaStyle().setMediaSession(session?.sessionToken).setShowActionsInCompactView(0, 1))
+            .build()
+        return b
             // Lecteur : −10 s (ou photo précédente), lecture/pause, +10 s (ou suivante), arrêt.
             .addAction(button(if (album) R.drawable.ic_n_prev else R.drawable.ic_n_rewind,
                 if (album) R.string.cd_prev_photo else R.string.cd_rewind, ACTION_BACK, 3))

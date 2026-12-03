@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -508,9 +511,9 @@ fun AmbiancePlayer(state: CastState) {
     val c = MaterialTheme.colorScheme
     val preview by Ambiance.preview.collectAsState()
     val col = ambianceColor(now.theme, now.mood)
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(28.dp)).background(favBrush(col)),
-            contentAlignment = Alignment.Center) {
+    // L'aperçu de ce qui passe sur la télé.
+    val previewBox: @Composable (Modifier) -> Unit = { m ->
+        Box(m.aspectRatio(16f / 9f).clip(RoundedCornerShape(28.dp)).background(favBrush(col)), contentAlignment = Alignment.Center) {
             val bmp = preview
             if (bmp != null) Image(bmp.asImageBitmap(), null, Modifier.fillMaxWidth().aspectRatio(16f / 9f), contentScale = ContentScale.Crop)
             else Box(Modifier.size(88.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
@@ -537,7 +540,10 @@ fun AmbiancePlayer(state: CastState) {
                 }
             }
             if (state.phase == Phase.SENDING) androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.BottomCenter))
-        }
+            }
+    }
+    // Le morceau, la radio et les commandes.
+    val controls: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
         // Le morceau qui passe (quand la radio le dit).
         // Changement de morceau : l'ancien glisse vers le bas en s'effaçant, le nouveau monte en apparaissant.
         androidx.compose.animation.AnimatedContent(now.track, label = "morceau", transitionSpec = {
@@ -602,6 +608,27 @@ fun AmbiancePlayer(state: CastState) {
         var settings by remember { mutableStateOf(false) }
         if (settings) AmbianceSheet(onDismiss = { settings = false })
         androidx.compose.material3.TextButton(onClick = { settings = true }) { Text(stringResource(R.string.amb_change)) }
+    }
+    val landscape = androidx.compose.ui.platform.LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+    if (landscape) {
+        // Téléphone couché : l'aperçu à gauche (à la hauteur de l'écran), les commandes à droite, qu'on peut faire défiler.
+        Row(Modifier.fillMaxSize().padding(bottom = LocalBottomInset.current).padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1.15f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                // Le plus grand 16/9 qui tienne dans la place (ni sous l'en-tête, ni sous la barre d'onglets).
+                val w = minOf(maxWidth, maxHeight * 16f / 9f)
+                previewBox(Modifier.width(w))
+            }
+            Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(androidx.compose.foundation.rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically), content = controls)
+        }
+    } else {
+        Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState())
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp + LocalBottomInset.current),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            previewBox(Modifier.fillMaxWidth())
+            controls()
+        }
     }
 }
 

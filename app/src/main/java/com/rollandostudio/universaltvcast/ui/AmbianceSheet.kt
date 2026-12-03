@@ -401,7 +401,7 @@ private val IDEAS = listOf(
     Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.HIPHOP, 60, 0xFFE0603A, listOf(Visualizer.Style.BARS, Visualizer.Style.CIRCLE, Visualizer.Style.GROOVY, Visualizer.Style.SYNTHWAVE, Visualizer.Style.MEMPHIS)),
     Idea(Ambiance.Theme.CITIES, Ambiance.Mood.JAZZ, 120, 0xFF2E5FB8),
     // Psyché et hypnotique (choix de Guillaume).
-    Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.ELECTRO, 60, 0xFFD6338F, listOf(Visualizer.Style.WAVE, Visualizer.Style.TUNNEL, Visualizer.Style.MANDALA, Visualizer.Style.LIGHT_HEART)),
+    Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.ELECTRO, 60, 0xFFD6338F, listOf(Visualizer.Style.KALEIDO, Visualizer.Style.TUNNEL, Visualizer.Style.MANDALA, Visualizer.Style.LIGHT_HEART)),
     Idea(Ambiance.Theme.LANDSCAPES, Ambiance.Mood.REGGAE, 90, 0xFF2E9E57),
     Idea(Ambiance.Theme.LAKES, Ambiance.Mood.PIANO, 180, 0xFF4F6E8F),
     Idea(Ambiance.Theme.FORESTS, Ambiance.Mood.AMBIENT, 180, 0xFF2F8C7A),

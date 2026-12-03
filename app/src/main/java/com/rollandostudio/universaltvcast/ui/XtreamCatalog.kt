@@ -304,7 +304,8 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
     Column(Modifier.fillMaxSize()) {
         // Bouton de filtre à côté de la recherche (le classique) : « Chercher dans » une source, ou partout. Il ne
         // retire rien de l'appli ; il reste allumé tant qu'un filtre est choisi.
-        var src by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("all") }
+        // Sources cochées (vide : partout). Plusieurs à la fois ; la page suit à chaque case, sans refaire la recherche.
+        var picked by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(listOf<String>()) }
         val libOn = com.rollandostudio.universaltvcast.lan.Videotheque.roots.collectAsState().value.any { it.on }
         val tvOn = com.rollandostudio.universaltvcast.data.IptvStore.lists.collectAsState().value.isNotEmpty()
         val lanOn = remember { OpenSources.hasLan() }
@@ -317,12 +318,13 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
             if (OpenSources.Source.PEERTUBE in open) add("pt" to "PeerTube")
             if (OpenSources.Source.ARCHIVE in open) add("ia" to "Internet Archive")
         }
-        if (choices.none { it.first == src }) src = "all"
+        val avail = choices.map { it.first }.toSet()
+        if (picked.any { it !in avail }) picked = picked.filter { it in avail }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { SearchPill(query, { query = it }, R.string.search_hint) }
             if (choices.size > 2) Box(Modifier.padding(end = 8.dp)) {
                 var menu by remember { mutableStateOf(false) }
-                val active = src != "all"
+                val active = picked.isNotEmpty()
                 androidx.compose.material3.IconButton(onClick = { menu = true },
                     colors = if (active) androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors() else androidx.compose.material3.IconButtonDefaults.iconButtonColors()) {
                     Icon(Icons.Rounded.Tune, stringResource(R.string.search_filter), tint = if (active) c.primary else c.onSurface)
@@ -330,17 +332,25 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
                 androidx.compose.material3.DropdownMenu(menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(16.dp)) {
                     Text(stringResource(R.string.search_filter), style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+                    // Le menu reste ouvert : on coche une ou plusieurs sources, la page derrière suit tout de suite.
                     choices.forEach { (k, label) ->
+                        val on = if (k == "all") picked.isEmpty() else k in picked
                         androidx.compose.material3.DropdownMenuItem(
                             text = { Text(label) },
-                            leadingIcon = { androidx.compose.material3.RadioButton(selected = src == k, onClick = null) },
-                            onClick = { src = k; menu = false })
+                            leadingIcon = { androidx.compose.material3.Checkbox(checked = on, onCheckedChange = null) },
+                            onClick = {
+                                picked = when {
+                                    k == "all" -> emptyList()
+                                    k in picked -> picked - k
+                                    else -> (picked + k).let { if (it.size == avail.size - 1) emptyList() else it }
+                                }
+                            })
                     }
                 }
             }
         }
         if (settled.length >= 2) {
-            MixedResults(settled, accounts, open, src)
+            MixedResults(settled, accounts, open, picked.toSet())
         } else if (accounts.isNotEmpty()) {
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 10.dp)) {
@@ -374,27 +384,32 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
  * à la télé, ton réseau, PeerTube, Internet Archive), chacune arrivant à son rythme ; une source vide ne s'affiche pas.
  */
 @Composable
-private fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<OpenSources.Source>, src: String = "all") {
+private fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<OpenSources.Source>, picked: Set<String> = emptySet()) {
     // [src] : une seule source (« videos » : NAS et ordinateurs ; « free » : films libres ; « services » : services de
     // chaînes ; « tv », « pt », « ia ») ou toutes ; les autres ne sont pas interrogées.
-    fun on(k: String) = src == "all" || src == k
+    // Toutes les sources sont cherchées une fois ; le filtre ne fait que montrer ou cacher (immédiat).
+    fun on(k: String) = picked.isEmpty() || k in picked
     val freeAcc = accounts.filter { it == Xtream.FREE }; val servAcc = accounts.filter { it != Xtream.FREE }
-    val free by produceState<List<VodItem>?>(null, q, accounts, src) { value = if (freeAcc.isEmpty() || !on("free")) emptyList() else vodSearch(freeAcc, q) }
-    val vod by produceState<List<VodItem>?>(null, q, accounts, src) { value = if (servAcc.isEmpty() || !on("services")) emptyList() else vodSearch(servAcc, q) }
-    val tv by produceState<List<TvHit>?>(null, q, src) { value = if (!on("tv")) emptyList() else runCatching { tvSearch(q) }.getOrDefault(emptyList()) }
-    val lan by produceState<List<OpenSources.Hit>?>(null, q, src) { value = if (OpenSources.hasLan() && on("videos")) runCatching { OpenSources.lan(q) }.getOrDefault(emptyList()) else emptyList() }
-    val pt by produceState<List<OpenSources.Hit>?>(null, q, open, src) {
-        value = if (OpenSources.Source.PEERTUBE in open && on("pt")) runCatching { OpenSources.peertube(q) }.getOrDefault(emptyList()) else emptyList()
+    val free0 by produceState<List<VodItem>?>(null, q, accounts) { value = if (freeAcc.isEmpty()) emptyList() else vodSearch(freeAcc, q) }
+    val vod0 by produceState<List<VodItem>?>(null, q, accounts) { value = if (servAcc.isEmpty()) emptyList() else vodSearch(servAcc, q) }
+    val tv0 by produceState<List<TvHit>?>(null, q) { value = runCatching { tvSearch(q) }.getOrDefault(emptyList()) }
+    val lan0 by produceState<List<OpenSources.Hit>?>(null, q) { value = if (OpenSources.hasLan()) runCatching { OpenSources.lan(q) }.getOrDefault(emptyList()) else emptyList() }
+    val pt0 by produceState<List<OpenSources.Hit>?>(null, q, open) {
+        value = if (OpenSources.Source.PEERTUBE in open) runCatching { OpenSources.peertube(q) }.getOrDefault(emptyList()) else emptyList()
     }
-    val ia by produceState<List<OpenSources.Hit>?>(null, q, open, src) {
-        value = if (OpenSources.Source.ARCHIVE in open && on("ia")) runCatching { OpenSources.archive(q) }.getOrDefault(emptyList()) else emptyList()
+    val ia0 by produceState<List<OpenSources.Hit>?>(null, q, open) {
+        value = if (OpenSources.Source.ARCHIVE in open) runCatching { OpenSources.archive(q) }.getOrDefault(emptyList()) else emptyList()
     }
+    // Une source décochée compte comme vide (ni affichée, ni attendue).
+    val free = if (on("free")) free0 else emptyList(); val vod = if (on("services")) vod0 else emptyList()
+    val tv = if (on("tv")) tv0 else emptyList(); val lan = if (on("videos")) lan0 else emptyList()
+    val pt = if (on("pt")) pt0 else emptyList(); val ia = if (on("ia")) ia0 else emptyList()
     var series by remember { mutableStateOf<VodItem?>(null) }
     series?.series?.let { sr -> SeriesSheet(series!!.account, sr, onDismiss = { series = null }, onPlayed = { series = null }) }
     // Vidéothèque du réseau (inventaire gardé sur le téléphone) : tout de suite, avec les affiches, et la fiche au toucher.
     val libItems by com.rollandostudio.universaltvcast.lan.Videotheque.items.collectAsState()
     val libRoots by com.rollandostudio.universaltvcast.lan.Videotheque.roots.collectAsState()
-    val libHits = remember(q, libItems, libRoots, src) {
+    val libHits = remember(q, libItems, libRoots, picked) {
         if (!on("videos")) emptyList() else com.rollandostudio.universaltvcast.lan.Videotheque.search(q, libItems, libRoots).map { com.rollandostudio.universaltvcast.data.HomeFeed.Lib(it) }
     }
     val libRefs = remember(libItems) { libItems.map { it.ref }.toSet() }

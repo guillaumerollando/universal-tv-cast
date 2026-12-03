@@ -163,10 +163,13 @@ class Visualizer(private val source: (Long) -> Spectrum.Frame?) {
     }
 
     /** Fond : noir bleuté, avec une lueur de la couleur de l'appli qui respire avec les basses. */
+    /** Basses très lissées (~1 s) pour la lueur du fond : suivie au battement, elle faisait flasher le centre. */
+    private var bgBass = 0f
     private fun background(c: Canvas, second: Int) {
         c.drawColor(0xFF07080C.toInt())
-        p.shader = RadialGradient(W / 2, H * 0.55f, W * (0.55f + bass * 0.25f),
-            intArrayOf(alpha(colA, (40 + 70 * bass).toInt()), alpha(second, 18), 0), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+        bgBass += (bass - bgBass) * 0.04f
+        p.shader = RadialGradient(W / 2, H * 0.55f, W * (0.55f + bgBass * 0.25f),
+            intArrayOf(alpha(colA, (40 + 70 * bgBass).toInt()), alpha(second, 18), 0), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
         c.drawRect(0f, 0f, W, H, p)
         p.shader = null
     }

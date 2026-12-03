@@ -2176,3 +2176,34 @@ navigateur pas vérifiée en mouvement ; pas poussé.
 **Pas fait**
 - Pas vérifié sur la vraie télé ni le téléphone : une diffusion complète (notification, NAS) après le découpage.
 - Étape suivante : modules `:ui-common` (thème, lueur) et `:tv` (premiers écrans : liaison, réception, lecteur).
+
+## 2026-12-03 (soir) → 2026-12-04 — Ambiance finie, vidéothèque du réseau, accueil façon Canal+, fiches, recherche
+**Fait** (commité, pas poussé ; installé sur le téléphone de Guillaume)
+- Ambiance : couleur par idée (accueil, lecture, notification) ; radios électro dance/house/techno d'abord ; lo-fi sans
+  SomaFM Fluid ; Tunnel sans clignotement (la lueur du fond prenait la transparence du dernier point dessiné) ;
+  analyse du son AAC réparée (NIA, Caprice) et relancée à chaque changement de radio ; renvoi du flux si la télé ne
+  vient pas le chercher en 8 s ; Arrêter pendant le départ annule ; écran couché (aperçu à gauche, commandes à droite) ;
+  thèmes Art (peinture, sculpture, vitraux, photo d'art, plein écran 16/9) et Textures (ambientCG, aplats écartés),
+  Aléatoire (un thème par tour), Espace enrichi (galaxies, aurores, Voie lactée, Lune) ; images triées d'après leur
+  taille, doublons écartés par empreinte ; crédit qui suit « Photo suivante ». Vitrail : version d'avant gardée.
+- Écran d'attente fixe : plus d'« écran vivant » ni d'horloge (la Philips refuse une nouvelle image par minute) ;
+  écran « Message » guidé (7 thèmes de deux couleurs, fond, écriture, place, motif, petite ligne, image ronde).
+- Textes : plus de « IPTV », « Xtream », « M3U », abonnement ni fournisseur dans l'interface (23 langues).
+- Vidéothèque du réseau (`core/lan/Videotheque.kt`) : dossiers « sur l'accueil » (maison dans le navigateur du réseau,
+  « Mes vidéos » dans Sources), inventaire en arrière-plan gardé sur le téléphone, films/séries/autres vidéos.
+- Accueil : Reprendre, Favoris, Chaînes, puis le contenu toutes sources mêlées (`core/data/HomeFeed.kt`) : récents,
+  films, séries, genres fusionnés, catégories, au hasard, autres ; « Tout voir » en grille ; « Changer mes sources ».
+- Fiche demi-écran (`app/ui/DetailSheet.kt`) : image, titre, année, durée, note IMDb, genres, résumé, grand bouton Lire
+  (reprise, vu) ; séries : lance le bon épisode, saisons/épisodes/durée moyenne, bouton Épisodes.
+- Titres et synopsis dans la langue du téléphone (`core/lan/Localized.kt` : Wikidata + section Synopsis de Wikipédia).
+- Recherche : vidéothèque incluse ; filtre à cases à côté de la barre (Mes vidéos, Films libres, services, télé,
+  PeerTube, Internet Archive), immédiat, y compris sur la page avant de taper ; plus de réglage des sources dedans.
+- Barre d'onglets escamotable partout. Outil `tools/test-tele/fakenas.py` (faux NAS DLNA).
+
+**Pas fait**
+- **Page de confidentialité** à mettre à jour avant publication : titres envoyés à Cinemeta, Wikidata, Wikipédia.
+- TMDB (affiches dans la langue, synopsis officiels) : compte dédié à créer par Guillaume, noté dans A-faire.md.
+- Séries d'un service de chaînes : la fiche lance toujours le 1er épisode (pas de reprise). Tuiles des films libres
+  non traduites. Certains films mal reconnus par l'annuaire (« Bienvenue chez les Ch'tis » → un autre film).
+- Pas vérifié sur la vraie télé : la vidéothèque après le découpage en modules (testée sur émulateur et faux NAS).
+- Rien poussé (≈ 35 commits) : attend l'accord de Guillaume.

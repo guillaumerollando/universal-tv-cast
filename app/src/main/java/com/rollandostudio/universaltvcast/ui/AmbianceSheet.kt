@@ -376,17 +376,18 @@ private class Idea(val theme: Ambiance.Theme, val mood: Ambiance.Mood, val secon
     fun apply() { Ambiance.setTheme(theme); Ambiance.setMood(mood); viz?.let { Ambiance.setVizSet(it) }; Ambiance.setSeconds(seconds) }
 }
 
+// Par ordre d'intérêt probable, en alternant visualiseur et photos (choix de Guillaume, 2026-12-03).
 private val IDEAS = listOf(
-    Idea(Ambiance.Theme.FORESTS, Ambiance.Mood.AMBIENT, 180),
-    Idea(Ambiance.Theme.CITIES, Ambiance.Mood.JAZZ, 120),
-    Idea(Ambiance.Theme.MOUNTAINS, Ambiance.Mood.CLASSICAL, 180),
-    Idea(Ambiance.Theme.LAKES, Ambiance.Mood.PIANO, 180),
-    Idea(Ambiance.Theme.SPACE, Ambiance.Mood.LOUNGE, 120),
-    Idea(Ambiance.Theme.LANDSCAPES, Ambiance.Mood.REGGAE, 90),
-    Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.HIPHOP, 60, listOf(Visualizer.Style.BARS, Visualizer.Style.CIRCLE, Visualizer.Style.GROOVY, Visualizer.Style.SYNTHWAVE, Visualizer.Style.MEMPHIS)),
     Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.LOFI, 90, listOf(Visualizer.Style.JAPAN_SEA, Visualizer.Style.CUTOUTS, Visualizer.Style.LAVA, Visualizer.Style.JELLYFISH)),
+    Idea(Ambiance.Theme.MOUNTAINS, Ambiance.Mood.CLASSICAL, 180),
+    Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.HIPHOP, 60, listOf(Visualizer.Style.BARS, Visualizer.Style.CIRCLE, Visualizer.Style.GROOVY, Visualizer.Style.SYNTHWAVE, Visualizer.Style.MEMPHIS)),
+    Idea(Ambiance.Theme.CITIES, Ambiance.Mood.JAZZ, 120),
     // Psyché et hypnotique (choix de Guillaume).
     Idea(Ambiance.Theme.VISUALIZER, Ambiance.Mood.ELECTRO, 60, listOf(Visualizer.Style.WAVE, Visualizer.Style.TUNNEL, Visualizer.Style.MANDALA, Visualizer.Style.LIGHT_HEART)),
+    Idea(Ambiance.Theme.LANDSCAPES, Ambiance.Mood.REGGAE, 90),
+    Idea(Ambiance.Theme.LAKES, Ambiance.Mood.PIANO, 180),
+    Idea(Ambiance.Theme.FORESTS, Ambiance.Mood.AMBIENT, 180),
+    Idea(Ambiance.Theme.SPACE, Ambiance.Mood.LOUNGE, 120),
 )
 
 /** L'icône d'un thème d'images (cartes d'ambiance). */

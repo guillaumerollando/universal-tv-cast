@@ -412,12 +412,10 @@
     <string name="style_idle">TV 대기 화면</string>
     <string name="style_idle_classic">클래식</string>
     <string name="style_idle_photo">사진</string>
-    <string name="style_idle_clock">시계</string>
+    <string name="style_idle_message">메시지</string>
     <string name="style_photos">사진 선택</string>
     <string name="style_message">메시지(선택)</string>
     <string name="style_message_hint">집에 오신 걸 환영해요!</string>
-    <string name="style_live">라이브 화면</string>
-    <string name="style_live_sub">사진이 바뀌고 시간은 1분마다 갱신돼요.</string>
     <string name="style_show_tv">TV에서 보기</string>
     <string name="style_icon">앱 아이콘</string>
     <string name="style_icon_note">새 아이콘은 앱을 나가면 나타나요. 홈 화면에서 잠시 사라질 수 있어요.</string>
@@ -534,10 +532,6 @@
     <string name="sources_where">이 화면은 검색(오른쪽 위)과 설정에 있습니다.</string>
     <string name="open_peertube">PeerTube</string>
     <string name="pack_locked">후원자 팩</string>
-    <string name="clock_big">대형</string>
-    <string name="clock_thin">가는 글꼴</string>
-    <string name="clock_analog">아날로그</string>
-    <string name="clock_flip">레트로</string>
     <string name="clock_bg_glow">글로우</string>
     <string name="clock_bg_gradient">그라데이션</string>
     <string name="clock_bg_black">검정</string>

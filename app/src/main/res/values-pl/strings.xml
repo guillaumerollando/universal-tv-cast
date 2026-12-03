@@ -412,12 +412,10 @@
     <string name="style_idle">Ekran oczekiwania telewizora</string>
     <string name="style_idle_classic">Klasyczny</string>
     <string name="style_idle_photo">Zdjęcie</string>
-    <string name="style_idle_clock">Zegar</string>
+    <string name="style_idle_message">Wiadomość</string>
     <string name="style_photos">Wybierz zdjęcia</string>
     <string name="style_message">Wiadomość (opcjonalnie)</string>
     <string name="style_message_hint">Witaj w domu!</string>
-    <string name="style_live">Żywy ekran</string>
-    <string name="style_live_sub">Zdjęcia się zmieniają, a godzina aktualizuje się co minutę.</string>
     <string name="style_show_tv">Pokaż na telewizorze</string>
     <string name="style_icon">Ikona aplikacji</string>
     <string name="style_icon_note">Nowa ikona pojawi się po wyjściu z aplikacji. Może na chwilę zniknąć z ekranu głównego.</string>
@@ -534,10 +532,6 @@
     <string name="sources_where">Ten ekran znajdziesz w Szukaj (u góry po prawej) i w Ustawieniach.</string>
     <string name="open_peertube">PeerTube</string>
     <string name="pack_locked">Pakiet wsparcia</string>
-    <string name="clock_big">Ogromny</string>
-    <string name="clock_thin">Cienki</string>
-    <string name="clock_analog">Wskazówki</string>
-    <string name="clock_flip">Retro</string>
     <string name="clock_bg_glow">Poświata</string>
     <string name="clock_bg_gradient">Gradient</string>
     <string name="clock_bg_black">Czarny</string>

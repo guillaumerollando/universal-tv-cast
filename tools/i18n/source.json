@@ -1628,10 +1628,7 @@
    "en": "Photo",
    "fr": "Photo"
   },
-  "style_idle_clock": {
-   "en": "Clock",
-   "fr": "Horloge"
-  },
+  "style_idle_message": "Message",
   "style_photos": {
    "en": "Choose photos",
    "fr": "Choisir des photos"
@@ -1643,14 +1640,6 @@
   "style_message_hint": {
    "en": "Welcome home!",
    "fr": "Bienvenue chez nous !"
-  },
-  "style_live": {
-   "en": "Live screen",
-   "fr": "Écran vivant"
-  },
-  "style_live_sub": {
-   "en": "Photos change and the time updates every minute.",
-   "fr": "Les photos défilent et l’heure se met à jour chaque minute."
   },
   "style_show_tv": {
    "en": "Show on the TV",

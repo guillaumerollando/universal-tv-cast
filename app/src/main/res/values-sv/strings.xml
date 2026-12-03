@@ -412,12 +412,10 @@
     <string name="style_idle">Tv:ns vänteskärm</string>
     <string name="style_idle_classic">Klassisk</string>
     <string name="style_idle_photo">Foto</string>
-    <string name="style_idle_clock">Klocka</string>
+    <string name="style_idle_message">Meddelande</string>
     <string name="style_photos">Välj foton</string>
     <string name="style_message">Meddelande (valfritt)</string>
     <string name="style_message_hint">Välkommen hem!</string>
-    <string name="style_live">Levande skärm</string>
-    <string name="style_live_sub">Fotona växlar och tiden uppdateras varje minut.</string>
     <string name="style_show_tv">Visa på tv:n</string>
     <string name="style_icon">Appikon</string>
     <string name="style_icon_note">Den nya ikonen visas när du lämnar appen. Den kan försvinna från hemskärmen en kort stund.</string>
@@ -534,10 +532,6 @@
     <string name="sources_where">Du hittar den här skärmen under Sök (uppe till höger) och i Inställningar.</string>
     <string name="open_peertube">PeerTube</string>
     <string name="pack_locked">Supporterpaket</string>
-    <string name="clock_big">Jättestor</string>
-    <string name="clock_thin">Tunn</string>
-    <string name="clock_analog">Visare</string>
-    <string name="clock_flip">Retro</string>
     <string name="clock_bg_glow">Sken</string>
     <string name="clock_bg_gradient">Toning</string>
     <string name="clock_bg_black">Svart</string>

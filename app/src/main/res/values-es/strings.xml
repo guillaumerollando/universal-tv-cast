@@ -33,12 +33,10 @@
     <string name="style_idle">Pantalla de espera de la TV</string>
     <string name="style_idle_classic">Clásica</string>
     <string name="style_idle_photo">Foto</string>
-    <string name="style_idle_clock">Reloj</string>
+    <string name="style_idle_message">Mensaje</string>
     <string name="style_photos">Elegir fotos</string>
     <string name="style_message">Mensaje (opcional)</string>
     <string name="style_message_hint">¡Bienvenidos a casa!</string>
-    <string name="style_live">Pantalla viva</string>
-    <string name="style_live_sub">Las fotos cambian y la hora se actualiza cada minuto.</string>
     <string name="style_show_tv">Ver en la TV</string>
     <string name="style_icon">Icono de la app</string>
     <string name="style_icon_note">El nuevo icono aparece al salir de la app. Puede desaparecer un momento de la pantalla de inicio.</string>
@@ -178,10 +176,6 @@
     <string name="sources_where">Encontrarás esta pantalla en Buscar (arriba a la derecha) y en Ajustes.</string>
     <string name="open_peertube">PeerTube</string>
     <string name="pack_locked">Paquete de apoyo</string>
-    <string name="clock_big">Gigante</string>
-    <string name="clock_thin">Fina</string>
-    <string name="clock_analog">Agujas</string>
-    <string name="clock_flip">Retro</string>
     <string name="clock_bg_glow">Halo</string>
     <string name="clock_bg_gradient">Degradado</string>
     <string name="clock_bg_black">Negro</string>

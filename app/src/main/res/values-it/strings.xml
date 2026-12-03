@@ -33,12 +33,10 @@
     <string name="style_idle">Schermata d’attesa della TV</string>
     <string name="style_idle_classic">Classica</string>
     <string name="style_idle_photo">Foto</string>
-    <string name="style_idle_clock">Orologio</string>
+    <string name="style_idle_message">Messaggio</string>
     <string name="style_photos">Scegli le foto</string>
     <string name="style_message">Messaggio (facoltativo)</string>
     <string name="style_message_hint">Benvenuti a casa!</string>
-    <string name="style_live">Schermata viva</string>
-    <string name="style_live_sub">Le foto cambiano e l’ora si aggiorna ogni minuto.</string>
     <string name="style_show_tv">Mostra sulla TV</string>
     <string name="style_icon">Icona dell’app</string>
     <string name="style_icon_note">La nuova icona appare quando esci dall’app. Può sparire un attimo dalla schermata Home.</string>
@@ -178,10 +176,6 @@
     <string name="sources_where">Trovi questa schermata in Cerca (in alto a destra) e nelle Impostazioni.</string>
     <string name="open_peertube">PeerTube</string>
     <string name="pack_locked">Pacchetto sostenitore</string>
-    <string name="clock_big">Gigante</string>
-    <string name="clock_thin">Sottile</string>
-    <string name="clock_analog">Lancette</string>
-    <string name="clock_flip">Retrò</string>
     <string name="clock_bg_glow">Bagliore</string>
     <string name="clock_bg_gradient">Sfumato</string>
     <string name="clock_bg_black">Nero</string>

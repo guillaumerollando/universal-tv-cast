@@ -98,7 +98,6 @@ fun StyleSheet(onDismiss: () -> Unit) {
     val oled by Look.oled.collectAsState()
     val idle by Look.idle.collectAsState()
     val message by Look.message.collectAsState()
-    val live by Look.live.collectAsState()
     val icon by Look.icon.collectAsState()
     val photos by Look.photos.collectAsState()
     var busyPhotos by remember { mutableStateOf(false) }
@@ -192,10 +191,9 @@ fun StyleSheet(onDismiss: () -> Unit) {
             // ---------------------------------------------------------------- écran d'attente
             item { Section(stringResource(R.string.style_idle), enabled) }
             item {
-                // Aperçu : la même image que celle envoyée à la télé (refaite à chaque réglage, et chaque minute).
-                val tick by produceState(0L) { while (true) { value = System.currentTimeMillis() / 60_000; kotlinx.coroutines.delay(5_000) } }
-                val face by Look.clockFace.collectAsState(); val clockBg by Look.clockBg.collectAsState()
-                val img by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, unlocked, accent, idle, message, live, photos, tick, face, clockBg) {
+                // Aperçu : la même image que celle envoyée à la télé (refaite à chaque réglage).
+                val clockBg by Look.clockBg.collectAsState()
+                val img by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, unlocked, accent, idle, message, photos, clockBg) {
                     value = withContext(Dispatchers.Default) {
                         runCatching { IdleScreen.jpeg(context).let { BitmapFactory.decodeByteArray(it, 0, it.size) }.asImageBitmap() }.getOrNull()
                     }
@@ -208,7 +206,7 @@ fun StyleSheet(onDismiss: () -> Unit) {
             item {
                 Row(dim, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(Look.Idle.CLASSIC to R.string.style_idle_classic, Look.Idle.PHOTO to R.string.style_idle_photo,
-                        Look.Idle.CLOCK to R.string.style_idle_clock).forEach { (i, label) ->
+                        Look.Idle.MESSAGE to R.string.style_idle_message).forEach { (i, label) ->
                         FilterChip(selected = idle == i, enabled = enabled, onClick = {
                             Look.setIdle(i)
                             if (i == Look.Idle.PHOTO && photos.isEmpty())
@@ -217,16 +215,10 @@ fun StyleSheet(onDismiss: () -> Unit) {
                     }
                 }
             }
-            // Horloge : son style et son fond (la couleur suit celle de l'appli).
-            if (idle == Look.Idle.CLOCK) item {
-                val face by Look.clockFace.collectAsState(); val clockBg by Look.clockBg.collectAsState()
+            // Message : son fond (la couleur suit celle de l'appli).
+            if (idle == Look.Idle.MESSAGE) item {
+                val clockBg by Look.clockBg.collectAsState()
                 Column(dim, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    androidx.compose.foundation.lazy.LazyRow(Modifier.bleed(20.dp), contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(listOf(Look.ClockFace.BIG to R.string.clock_big, Look.ClockFace.THIN to R.string.clock_thin,
-                            Look.ClockFace.ANALOG to R.string.clock_analog, Look.ClockFace.FLIP to R.string.clock_flip)) { (f, label) ->
-                            FilterChip(selected = face == f, enabled = enabled, onClick = { Look.setClockFace(f) }, label = { Text(stringResource(label)) })
-                        }
-                    }
                     androidx.compose.foundation.lazy.LazyRow(Modifier.bleed(20.dp), contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(listOf(Look.ClockBg.GLOW to R.string.clock_bg_glow, Look.ClockBg.GRADIENT to R.string.clock_bg_gradient,
                             Look.ClockBg.BLACK to R.string.clock_bg_black)) { (b, label) ->
@@ -255,16 +247,6 @@ fun StyleSheet(onDismiss: () -> Unit) {
                 OutlinedTextField(text, { text = it.take(60) }, dim.fillMaxWidth(), enabled = enabled, singleLine = true,
                     label = { Text(stringResource(R.string.style_message)) },
                     placeholder = { Text(stringResource(R.string.style_message_hint)) })
-            }
-            if (idle != Look.Idle.CLASSIC) item {
-                Row(dim.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.style_live), style = MaterialTheme.typography.bodyLarge)
-                        Text(stringResource(R.string.style_live_sub), style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Switch(live, { Look.setLive(it) }, enabled = enabled)
-                }
             }
             item {
                 val tv by TvCast.state.collectAsState()

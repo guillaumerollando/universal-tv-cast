@@ -412,12 +412,10 @@
     <string name="style_idle">Čekací obrazovka televize</string>
     <string name="style_idle_classic">Klasická</string>
     <string name="style_idle_photo">Fotka</string>
-    <string name="style_idle_clock">Hodiny</string>
+    <string name="style_idle_message">Zpráva</string>
     <string name="style_photos">Vybrat fotky</string>
     <string name="style_message">Zpráva (volitelné)</string>
     <string name="style_message_hint">Vítejte doma!</string>
-    <string name="style_live">Živá obrazovka</string>
-    <string name="style_live_sub">Fotky se střídají a čas se aktualizuje každou minutu.</string>
     <string name="style_show_tv">Zobrazit v televizi</string>
     <string name="style_icon">Ikona aplikace</string>
     <string name="style_icon_note">Nová ikona se objeví, jakmile aplikaci opustíte. Může na chvíli zmizet z domovské obrazovky.</string>
@@ -534,10 +532,6 @@
     <string name="sources_where">Tuto obrazovku najdete v Hledat (vpravo nahoře) a v Nastavení.</string>
     <string name="open_peertube">PeerTube</string>
     <string name="pack_locked">Balíček podpory</string>
-    <string name="clock_big">Obří</string>
-    <string name="clock_thin">Tenké</string>
-    <string name="clock_analog">Ručičky</string>
-    <string name="clock_flip">Retro</string>
     <string name="clock_bg_glow">Záře</string>
     <string name="clock_bg_gradient">Přechod</string>
     <string name="clock_bg_black">Černá</string>

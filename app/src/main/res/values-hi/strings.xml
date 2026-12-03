@@ -412,12 +412,10 @@
     <string name="style_idle">टीवी की प्रतीक्षा स्क्रीन</string>
     <string name="style_idle_classic">क्लासिक</string>
     <string name="style_idle_photo">फ़ोटो</string>
-    <string name="style_idle_clock">घड़ी</string>
+    <string name="style_idle_message">संदेश</string>
     <string name="style_photos">फ़ोटो चुनें</string>
     <string name="style_message">संदेश (वैकल्पिक)</string>
     <string name="style_message_hint">घर में स्वागत है!</string>
-    <string name="style_live">जीवंत स्क्रीन</string>
-    <string name="style_live_sub">फ़ोटो बदलती रहती हैं और समय हर मिनट अपडेट होता है।</string>
     <string name="style_show_tv">टीवी पर दिखाएँ</string>
     <string name="style_icon">ऐप आइकन</string>
     <string name="style_icon_note">नया आइकन ऐप से बाहर निकलने पर दिखेगा। यह होम स्क्रीन से एक पल के लिए गायब हो सकता है।</string>
@@ -534,10 +532,6 @@
     <string name="sources_where">यह स्क्रीन खोजें (ऊपर दाएँ) और सेटिंग्स में मिलेगी।</string>
     <string name="open_peertube">PeerTube</string>
     <string name="pack_locked">समर्थक पैक</string>
-    <string name="clock_big">बड़ी</string>
-    <string name="clock_thin">पतली</string>
-    <string name="clock_analog">सुइयाँ</string>
-    <string name="clock_flip">रेट्रो</string>
     <string name="clock_bg_glow">चमक</string>
     <string name="clock_bg_gradient">ग्रेडिएंट</string>
     <string name="clock_bg_black">काला</string>

@@ -412,12 +412,10 @@
     <string name="style_idle">电视待机画面</string>
     <string name="style_idle_classic">经典</string>
     <string name="style_idle_photo">照片</string>
-    <string name="style_idle_clock">时钟</string>
+    <string name="style_idle_message">留言</string>
     <string name="style_photos">选择照片</string>
     <string name="style_message">留言(可选)</string>
     <string name="style_message_hint">欢迎回家!</string>
-    <string name="style_live">动态画面</string>
-    <string name="style_live_sub">照片轮换,时间每分钟更新。</string>
     <string name="style_show_tv">在电视上查看</string>
     <string name="style_icon">应用图标</string>
     <string name="style_icon_note">退出应用后会显示新图标。它可能会从主屏幕上短暂消失。</string>
@@ -534,10 +532,6 @@
     <string name="sources_where">可在“搜索”（右上角）和“设置”中找到此屏幕。</string>
     <string name="open_peertube">PeerTube</string>
     <string name="pack_locked">支持者礼包</string>
-    <string name="clock_big">巨大</string>
-    <string name="clock_thin">纤细</string>
-    <string name="clock_analog">指针</string>
-    <string name="clock_flip">复古</string>
     <string name="clock_bg_glow">光晕</string>
     <string name="clock_bg_gradient">渐变</string>
     <string name="clock_bg_black">黑色</string>

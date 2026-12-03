@@ -412,12 +412,10 @@
     <string name="style_idle">テレビの待機画面</string>
     <string name="style_idle_classic">クラシック</string>
     <string name="style_idle_photo">写真</string>
-    <string name="style_idle_clock">時計</string>
+    <string name="style_idle_message">メッセージ</string>
     <string name="style_photos">写真を選ぶ</string>
     <string name="style_message">メッセージ(任意)</string>
     <string name="style_message_hint">おかえりなさい!</string>
-    <string name="style_live">ライブ画面</string>
-    <string name="style_live_sub">写真が切り替わり、時刻は1分ごとに更新されます。</string>
     <string name="style_show_tv">テレビで見る</string>
     <string name="style_icon">アプリのアイコン</string>
     <string name="style_icon_note">新しいアイコンはアプリを閉じると表示されます。ホーム画面から一瞬消えることがあります。</string>
@@ -534,10 +532,6 @@
     <string name="sources_where">この画面は検索（右上）と設定にあります。</string>
     <string name="open_peertube">PeerTube</string>
     <string name="pack_locked">サポーターパック</string>
-    <string name="clock_big">特大</string>
-    <string name="clock_thin">細字</string>
-    <string name="clock_analog">アナログ</string>
-    <string name="clock_flip">レトロ</string>
     <string name="clock_bg_glow">グロー</string>
     <string name="clock_bg_gradient">グラデーション</string>
     <string name="clock_bg_black">黒</string>

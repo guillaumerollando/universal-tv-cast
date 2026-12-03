@@ -33,12 +33,10 @@
     <string name="style_idle">Écran d’attente de la télé</string>
     <string name="style_idle_classic">Classique</string>
     <string name="style_idle_photo">Photo</string>
-    <string name="style_idle_clock">Horloge</string>
+    <string name="style_idle_message">Message</string>
     <string name="style_photos">Choisir des photos</string>
     <string name="style_message">Message (facultatif)</string>
     <string name="style_message_hint">Bienvenue chez nous !</string>
-    <string name="style_live">Écran vivant</string>
-    <string name="style_live_sub">Les photos défilent et l’heure se met à jour chaque minute.</string>
     <string name="style_show_tv">Voir sur la télé</string>
     <string name="style_icon">Icône de l’appli</string>
     <string name="style_icon_note">La nouvelle icône apparaît une fois l’appli quittée. Elle peut disparaître un instant de l’écran d’accueil.</string>
@@ -178,10 +176,6 @@
     <string name="sources_where">Tu retrouves cet écran dans Rechercher (en haut à droite) et dans les Réglages.</string>
     <string name="open_peertube">PeerTube</string>
     <string name="pack_locked">Pack soutien</string>
-    <string name="clock_big">Géante</string>
-    <string name="clock_thin">Fine</string>
-    <string name="clock_analog">Aiguilles</string>
-    <string name="clock_flip">Rétro</string>
     <string name="clock_bg_glow">Lueur</string>
     <string name="clock_bg_gradient">Dégradé</string>
     <string name="clock_bg_black">Noir</string>

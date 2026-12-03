@@ -412,12 +412,10 @@
     <string name="style_idle">شاشة انتظار التلفزيون</string>
     <string name="style_idle_classic">كلاسيكية</string>
     <string name="style_idle_photo">صورة</string>
-    <string name="style_idle_clock">ساعة</string>
+    <string name="style_idle_message">رسالة</string>
     <string name="style_photos">اختيار الصور</string>
     <string name="style_message">رسالة (اختياري)</string>
     <string name="style_message_hint">أهلًا بك في المنزل!</string>
-    <string name="style_live">شاشة حيّة</string>
-    <string name="style_live_sub">تتغير الصور ويتحدث الوقت كل دقيقة.</string>
     <string name="style_show_tv">عرض على التلفزيون</string>
     <string name="style_icon">أيقونة التطبيق</string>
     <string name="style_icon_note">تظهر الأيقونة الجديدة بعد مغادرة التطبيق. قد تختفي لحظة من الشاشة الرئيسية.</string>
@@ -534,10 +532,6 @@
     <string name="sources_where">تجد هذه الشاشة في البحث (أعلى اليمين) وفي الإعدادات.</string>
     <string name="open_peertube">PeerTube</string>
     <string name="pack_locked">حزمة الدعم</string>
-    <string name="clock_big">عملاقة</string>
-    <string name="clock_thin">رفيعة</string>
-    <string name="clock_analog">عقارب</string>
-    <string name="clock_flip">كلاسيكية</string>
     <string name="clock_bg_glow">توهج</string>
     <string name="clock_bg_gradient">تدرج</string>
     <string name="clock_bg_black">أسود</string>

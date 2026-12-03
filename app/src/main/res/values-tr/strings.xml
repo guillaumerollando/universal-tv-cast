@@ -412,12 +412,10 @@
     <string name="style_idle">TV bekleme ekranı</string>
     <string name="style_idle_classic">Klasik</string>
     <string name="style_idle_photo">Fotoğraf</string>
-    <string name="style_idle_clock">Saat</string>
+    <string name="style_idle_message">Mesaj</string>
     <string name="style_photos">Fotoğraf seç</string>
     <string name="style_message">Mesaj (isteğe bağlı)</string>
     <string name="style_message_hint">Evimize hoş geldin!</string>
-    <string name="style_live">Canlı ekran</string>
-    <string name="style_live_sub">Fotoğraflar değişir, saat her dakika güncellenir.</string>
     <string name="style_show_tv">TV\'de göster</string>
     <string name="style_icon">Uygulama simgesi</string>
     <string name="style_icon_note">Yeni simge uygulamadan çıkınca görünür. Ana ekrandan kısa bir süre kaybolabilir.</string>
@@ -534,10 +532,6 @@
     <string name="sources_where">Bu ekranı Ara (sağ üst) ve Ayarlar\'da bulabilirsiniz.</string>
     <string name="open_peertube">PeerTube</string>
     <string name="pack_locked">Destek paketi</string>
-    <string name="clock_big">Dev</string>
-    <string name="clock_thin">İnce</string>
-    <string name="clock_analog">Akrep</string>
-    <string name="clock_flip">Retro</string>
     <string name="clock_bg_glow">Işıltı</string>
     <string name="clock_bg_gradient">Geçiş</string>
     <string name="clock_bg_black">Siyah</string>

@@ -412,12 +412,10 @@
     <string name="style_idle">Экран ожидания телевизора</string>
     <string name="style_idle_classic">Классический</string>
     <string name="style_idle_photo">Фото</string>
-    <string name="style_idle_clock">Часы</string>
+    <string name="style_idle_message">Сообщение</string>
     <string name="style_photos">Выбрать фото</string>
     <string name="style_message">Сообщение (необязательно)</string>
     <string name="style_message_hint">Добро пожаловать домой!</string>
-    <string name="style_live">Живой экран</string>
-    <string name="style_live_sub">Фото сменяются, а время обновляется каждую минуту.</string>
     <string name="style_show_tv">Показать на телевизоре</string>
     <string name="style_icon">Значок приложения</string>
     <string name="style_icon_note">Новый значок появится, когда вы выйдете из приложения. Он может ненадолго исчезнуть с главного экрана.</string>
@@ -534,10 +532,6 @@
     <string name="sources_where">Этот экран есть в Поиске (справа вверху) и в Настройках.</string>
     <string name="open_peertube">PeerTube</string>
     <string name="pack_locked">Пакет поддержки</string>
-    <string name="clock_big">Крупные</string>
-    <string name="clock_thin">Тонкие</string>
-    <string name="clock_analog">Стрелки</string>
-    <string name="clock_flip">Ретро</string>
     <string name="clock_bg_glow">Свечение</string>
     <string name="clock_bg_gradient">Градиент</string>
     <string name="clock_bg_black">Чёрный</string>

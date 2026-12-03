@@ -436,6 +436,13 @@
     <string name="action_ok">OK</string>
     <string name="live_back">Terug naar live</string>
     <string name="home_see_all">Alles bekijken</string>
+    <string name="detail_play">Afspelen</string>
+    <string name="detail_resume">Hervatten op %1$d min</string>
+    <string name="detail_episodes">Afleveringen bekijken</string>
+    <string name="detail_seen">Gezien</string>
+    <string name="detail_mark_seen">Markeer gezien</string>
+    <string name="detail_hm">%1$d u %2$02d</string>
+    <string name="detail_m">%1$d min</string>
     <string name="home_lib_recent">Onlangs toegevoegd</string>
     <string name="home_lib_other">Andere video’s</string>
     <string name="home_lib_scanning">Je videotheek wordt opgebouwd…</string>

@@ -538,6 +538,13 @@
     <string name="amb_apply">应用到电视</string>
     <string name="amb_free_hint">选一个创意，然后在电视上开始。</string>
     <string name="amb_pack_body">有了支持包，就能打造你自己的氛围：你的照片、电台或音乐、可视化效果、时长和时钟，并保存喜欢的氛围。一次性购买。</string>
+    <string name="detail_play">播放</string>
+    <string name="detail_resume">从第 %1$d 分钟继续</string>
+    <string name="detail_episodes">查看剧集</string>
+    <string name="detail_seen">已看</string>
+    <string name="detail_mark_seen">标记为已看</string>
+    <string name="detail_hm">%1$d 小时 %2$02d 分</string>
+    <string name="detail_m">%1$d 分钟</string>
     <plurals name="browser_found">
         <item quantity="other">%d 个视频</item>
     </plurals>

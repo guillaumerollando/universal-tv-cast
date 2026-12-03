@@ -538,6 +538,13 @@
     <string name="amb_apply">Применить на телевизоре</string>
     <string name="amb_free_hint">Выбери идею и запусти её на телевизоре.</string>
     <string name="amb_pack_body">С пакетом поддержки ты соберёшь свою атмосферу: свои фото, радио или музыку, визуализации, длительность и часы — и сохранишь любимые атмосферы. Разовая покупка.</string>
+    <string name="detail_play">Смотреть</string>
+    <string name="detail_resume">Продолжить с %1$d мин</string>
+    <string name="detail_episodes">Смотреть серии</string>
+    <string name="detail_seen">Просмотрено</string>
+    <string name="detail_mark_seen">Отметить просмотренным</string>
+    <string name="detail_hm">%1$d ч %2$02d</string>
+    <string name="detail_m">%1$d мин</string>
     <plurals name="browser_found">
         <item quantity="one">%d видео</item>
         <item quantity="few">%d видео</item>

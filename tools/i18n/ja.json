@@ -667,7 +667,14 @@
   "amb_apply": "テレビに反映",
   "amb_mood_reggae": "レゲエ",
   "amb_free_hint": "アイデアを選んで、テレビで開始しましょう。",
-  "amb_pack_body": "サポーターパックで自分だけのアンビエンスを：写真、ラジオや音楽、ビジュアライザー、表示時間と時計を選び、お気に入りを保存できます。買い切りです。"
+  "amb_pack_body": "サポーターパックで自分だけのアンビエンスを：写真、ラジオや音楽、ビジュアライザー、表示時間と時計を選び、お気に入りを保存できます。買い切りです。",
+  "detail_play": "再生",
+  "detail_resume": "%1$d分から再開",
+  "detail_episodes": "エピソードを見る",
+  "detail_seen": "視聴済み",
+  "detail_mark_seen": "視聴済みにする",
+  "detail_hm": "%1$d時間%2$02d分",
+  "detail_m": "%1$d分"
  },
  "plurals": {
   "browser_found": {

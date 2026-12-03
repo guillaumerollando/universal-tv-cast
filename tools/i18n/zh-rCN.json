@@ -667,7 +667,14 @@
   "amb_apply": "应用到电视",
   "amb_mood_reggae": "雷鬼",
   "amb_free_hint": "选一个创意，然后在电视上开始。",
-  "amb_pack_body": "有了支持包，就能打造你自己的氛围：你的照片、电台或音乐、可视化效果、时长和时钟，并保存喜欢的氛围。一次性购买。"
+  "amb_pack_body": "有了支持包，就能打造你自己的氛围：你的照片、电台或音乐、可视化效果、时长和时钟，并保存喜欢的氛围。一次性购买。",
+  "detail_play": "播放",
+  "detail_resume": "从第 %1$d 分钟继续",
+  "detail_episodes": "查看剧集",
+  "detail_seen": "已看",
+  "detail_mark_seen": "标记为已看",
+  "detail_hm": "%1$d 小时 %2$02d 分",
+  "detail_m": "%1$d 分钟"
  },
  "plurals": {
   "browser_found": {

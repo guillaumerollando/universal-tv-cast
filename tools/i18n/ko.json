@@ -667,7 +667,14 @@
   "amb_apply": "TV에 적용",
   "amb_mood_reggae": "레게",
   "amb_free_hint": "아이디어를 하나 고른 뒤 TV에서 시작하세요.",
-  "amb_pack_body": "서포터 팩으로 나만의 분위기를 만드세요: 사진, 라디오나 음악, 비주얼라이저, 시간과 시계를 고르고 좋아하는 분위기를 저장할 수 있어요. 한 번만 구매."
+  "amb_pack_body": "서포터 팩으로 나만의 분위기를 만드세요: 사진, 라디오나 음악, 비주얼라이저, 시간과 시계를 고르고 좋아하는 분위기를 저장할 수 있어요. 한 번만 구매.",
+  "detail_play": "재생",
+  "detail_resume": "%1$d분부터 이어 보기",
+  "detail_episodes": "에피소드 보기",
+  "detail_seen": "시청함",
+  "detail_mark_seen": "시청함으로 표시",
+  "detail_hm": "%1$d시간 %2$02d분",
+  "detail_m": "%1$d분"
  },
  "plurals": {
   "browser_found": {

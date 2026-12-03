@@ -66,7 +66,10 @@ internal fun FeedRows(vod: HomeFeed.VodData, onVodSeries: (HomeFeed.Vod) -> Unit
         HomeFeed.rows(Videotheque.homeRows(all, roots, watched), vod, name)
     }
     var full by remember { mutableStateOf<HomeFeed.Row?>(null) }
-    val open = { i: HomeFeed.Item -> when (i) { is HomeFeed.Lib -> openTile(i.tile); is HomeFeed.Vod -> openVod(i, onVodSeries) } }
+    // Un toucher ouvre la fiche (titre, résumé, grand bouton « Lire »), comme toutes les applis de films.
+    var detail by remember { mutableStateOf<Detail?>(null) }
+    val open = { i: HomeFeed.Item -> detail = detailOf(i, onVodSeries) }
+    detail?.let { d -> DetailSheet(d) { detail = null } }
     Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
         if (rows.isEmpty() && scanning && roots.any { it.on }) Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
@@ -135,6 +138,25 @@ private fun FeedGrid(row: HomeFeed.Row, open: (HomeFeed.Item) -> Unit, onClose: 
                 }
             }
         }
+    }
+}
+
+/** La fiche d'une tuile de l'accueil (vidéothèque ou service). */
+private fun detailOf(i: HomeFeed.Item, onVodSeries: (HomeFeed.Vod) -> Unit): Detail = when (i) {
+    is HomeFeed.Lib -> {
+        val t = i.tile
+        val m = t.movie
+        val f = m ?: t.episodes!!.first()
+        Detail(title = t.title, year = m?.year, image = f.backdrop ?: f.poster, logo = f.logo, genres = m?.genres.orEmpty(),
+            series = m == null, watchUrl = m?.url, lookup = if (f.known) t.title to m?.year else null, onPlay = { openTile(t) })
+    }
+    is HomeFeed.Vod -> {
+        val mv = i.movie
+        // « Big Buck Bunny (2008) » : l'année va sur la ligne d'infos, pas dans le titre.
+        val parsed = com.rollandostudio.universaltvcast.lan.Catalog.parse(i.title)
+        Detail(title = parsed.title.ifBlank { i.title }, year = mv?.year ?: parsed.year ?: i.series?.year?.take(4)?.toIntOrNull(), image = i.poster, plot = i.series?.plot,
+            series = mv == null, lookup = com.rollandostudio.universaltvcast.lan.Catalog.parse(i.title).let { p -> p.title to (mv?.year ?: p.year) },
+            onPlay = { openVod(i, onVodSeries) })
     }
 }
 

@@ -208,6 +208,9 @@ object Catalog {
                     synchronized(m) {
                         m.put("g", org.json.JSONArray().apply { for (i in 0 until (g?.length() ?: 0)) put(g!!.getString(i)) })
                         j.optString("imdbRating").toDoubleOrNull()?.let { m.put("r", it) }
+                        // Pour la fiche : résumé et durée (« 148 min »).
+                        j.optString("description").takeIf { it.isNotBlank() }?.let { m.put("desc", it.take(1200)) }
+                        j.optString("runtime").takeIf { it.isNotBlank() }?.let { m.put("rt", it) }
                     }
                     save()
                 }
@@ -215,6 +218,19 @@ object Catalog {
         }
         val g = m.optJSONArray("g")
         return (0 until (g?.length() ?: 0)).map { g!!.getString(it) } to m.optDouble("r").takeIf { !it.isNaN() }
+    }
+
+    /** Ce que montre la fiche d'un film ou d'une série : résumé, durée, genres, année (null si l'annuaire ne le connaît pas). */
+    data class Overview(val description: String?, val runtime: String?, val genres: List<String>, val year: Int?)
+
+    suspend fun overview(title: String, year: Int?, series: Boolean): Overview? {
+        if (!online || title.length < 2) return null
+        val m = lookup(title, year, series) ?: return null
+        // Fiche demandée avant que le résumé ne soit gardé : on la redemande une fois.
+        if (m.has("g") && !m.has("desc") && !m.has("d2")) synchronized(m) { m.remove("g"); m.put("d2", true) }
+        val (genres, _) = details(m, if (series) "series" else "movie")
+        return Overview(m.optString("desc").ifEmpty { null }, m.optString("rt").ifEmpty { null }, genres,
+            year ?: m.optString("year").take(4).toIntOrNull())
     }
 
     /** Une série d'après le nom de son dossier (« Breaking Bad »), pour l'affiche du dossier. */

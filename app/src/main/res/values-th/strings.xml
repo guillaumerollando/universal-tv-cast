@@ -538,6 +538,13 @@
     <string name="amb_apply">ใช้กับทีวี</string>
     <string name="amb_free_hint">เลือกไอเดีย แล้วเริ่มบนทีวี</string>
     <string name="amb_pack_body">ด้วยแพ็กสนับสนุน คุณสร้างบรรยากาศของคุณเองได้: รูปภาพ วิทยุหรือเพลง ภาพเคลื่อนไหวตามเพลง ระยะเวลาและนาฬิกา และบันทึกบรรยากาศที่ชอบได้ ซื้อครั้งเดียว</string>
+    <string name="detail_play">เล่น</string>
+    <string name="detail_resume">เล่นต่อที่นาทีที่ %1$d</string>
+    <string name="detail_episodes">ดูตอน</string>
+    <string name="detail_seen">ดูแล้ว</string>
+    <string name="detail_mark_seen">ทำเครื่องหมายว่าดูแล้ว</string>
+    <string name="detail_hm">%1$d ชม. %2$02d</string>
+    <string name="detail_m">%1$d นาที</string>
     <plurals name="browser_found">
         <item quantity="other">%d วิดีโอ</item>
     </plurals>

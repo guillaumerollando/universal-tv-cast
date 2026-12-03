@@ -538,6 +538,13 @@
     <string name="amb_apply">テレビに反映</string>
     <string name="amb_free_hint">アイデアを選んで、テレビで開始しましょう。</string>
     <string name="amb_pack_body">サポーターパックで自分だけのアンビエンスを：写真、ラジオや音楽、ビジュアライザー、表示時間と時計を選び、お気に入りを保存できます。買い切りです。</string>
+    <string name="detail_play">再生</string>
+    <string name="detail_resume">%1$d分から再開</string>
+    <string name="detail_episodes">エピソードを見る</string>
+    <string name="detail_seen">視聴済み</string>
+    <string name="detail_mark_seen">視聴済みにする</string>
+    <string name="detail_hm">%1$d時間%2$02d分</string>
+    <string name="detail_m">%1$d分</string>
     <plurals name="browser_found">
         <item quantity="other">%d 本の動画</item>
     </plurals>

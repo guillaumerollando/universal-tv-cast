@@ -667,7 +667,14 @@
   "amb_apply": "TV'de uygula",
   "amb_mood_reggae": "Reggae",
   "amb_free_hint": "Bir fikir seçin, ardından TV'de başlatın.",
-  "amb_pack_body": "Destek paketiyle kendi ortamınızı oluşturun: fotoğraflarınız, radyonuz veya müziğiniz, görselleştiricileriniz, süre ve saat — ve favori ortamlarınızı kaydedin. Tek seferlik satın alma."
+  "amb_pack_body": "Destek paketiyle kendi ortamınızı oluşturun: fotoğraflarınız, radyonuz veya müziğiniz, görselleştiricileriniz, süre ve saat — ve favori ortamlarınızı kaydedin. Tek seferlik satın alma.",
+  "detail_play": "Oynat",
+  "detail_resume": "%1$d. dakikadan devam et",
+  "detail_episodes": "Bölümleri gör",
+  "detail_seen": "İzlendi",
+  "detail_mark_seen": "İzlendi olarak işaretle",
+  "detail_hm": "%1$d sa %2$02d",
+  "detail_m": "%1$d dk"
  },
  "plurals": {
   "browser_found": {

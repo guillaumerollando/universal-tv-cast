@@ -667,7 +667,14 @@
   "amb_apply": "Zastosuj na telewizorze",
   "amb_mood_reggae": "Reggae",
   "amb_free_hint": "Wybierz pomysł i uruchom go na telewizorze.",
-  "amb_pack_body": "Z pakietem wsparcia skomponujesz własny nastrój: swoje zdjęcia, radio lub muzykę, wizualizacje, czas i zegar – i zapiszesz ulubione nastroje. Jednorazowy zakup."
+  "amb_pack_body": "Z pakietem wsparcia skomponujesz własny nastrój: swoje zdjęcia, radio lub muzykę, wizualizacje, czas i zegar – i zapiszesz ulubione nastroje. Jednorazowy zakup.",
+  "detail_play": "Odtwórz",
+  "detail_resume": "Wznów od %1$d min",
+  "detail_episodes": "Zobacz odcinki",
+  "detail_seen": "Obejrzane",
+  "detail_mark_seen": "Oznacz jako obejrzane",
+  "detail_hm": "%1$d godz. %2$02d",
+  "detail_m": "%1$d min"
  },
  "plurals": {
   "browser_found": {

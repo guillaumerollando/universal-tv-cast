@@ -538,6 +538,13 @@
     <string name="amb_apply">تطبيق على التلفاز</string>
     <string name="amb_free_hint">اختر فكرة، ثم شغّلها على التلفاز.</string>
     <string name="amb_pack_body">مع حزمة الدعم، أنشئ أجواءك الخاصة: صورك، إذاعتك أو موسيقاك، المؤثرات المرئية، المدة والساعة، واحفظ أجواءك المفضلة. شراء لمرة واحدة.</string>
+    <string name="detail_play">تشغيل</string>
+    <string name="detail_resume">استئناف عند الدقيقة %1$d</string>
+    <string name="detail_episodes">عرض الحلقات</string>
+    <string name="detail_seen">تمت المشاهدة</string>
+    <string name="detail_mark_seen">تعليم كمُشاهَد</string>
+    <string name="detail_hm">%1$d س %2$02d</string>
+    <string name="detail_m">%1$d د</string>
     <plurals name="browser_found">
         <item quantity="zero">%d فيديو</item>
         <item quantity="one">%d فيديو</item>

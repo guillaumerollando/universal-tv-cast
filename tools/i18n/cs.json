@@ -667,7 +667,14 @@
   "amb_apply": "Použít na televizi",
   "amb_mood_reggae": "Reggae",
   "amb_free_hint": "Vyber si nápad a spusť ho na televizi.",
-  "amb_pack_body": "S balíčkem podpory si složíš vlastní atmosféru: své fotky, rádio nebo hudbu, vizualizace, délku a hodiny – a uložíš si oblíbené atmosféry. Jednorázový nákup."
+  "amb_pack_body": "S balíčkem podpory si složíš vlastní atmosféru: své fotky, rádio nebo hudbu, vizualizace, délku a hodiny – a uložíš si oblíbené atmosféry. Jednorázový nákup.",
+  "detail_play": "Přehrát",
+  "detail_resume": "Pokračovat od %1$d min",
+  "detail_episodes": "Zobrazit díly",
+  "detail_seen": "Zhlédnuto",
+  "detail_mark_seen": "Označit jako zhlédnuté",
+  "detail_hm": "%1$d h %2$02d",
+  "detail_m": "%1$d min"
  },
  "plurals": {
   "browser_found": {

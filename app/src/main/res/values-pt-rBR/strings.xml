@@ -436,6 +436,13 @@
     <string name="action_ok">OK</string>
     <string name="live_back">Voltar ao vivo</string>
     <string name="home_see_all">Ver tudo</string>
+    <string name="detail_play">Reproduzir</string>
+    <string name="detail_resume">Continuar em %1$d min</string>
+    <string name="detail_episodes">Ver episódios</string>
+    <string name="detail_seen">Visto</string>
+    <string name="detail_mark_seen">Marcar visto</string>
+    <string name="detail_hm">%1$d h %2$02d</string>
+    <string name="detail_m">%1$d min</string>
     <string name="home_lib_recent">Adicionados recentemente</string>
     <string name="home_lib_other">Outros vídeos</string>
     <string name="home_lib_scanning">Montando sua videoteca…</string>

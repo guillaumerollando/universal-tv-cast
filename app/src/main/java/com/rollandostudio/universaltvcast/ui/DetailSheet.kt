@@ -1,0 +1,144 @@
+package com.rollandostudio.universaltvcast.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.VideoLibrary
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.rollandostudio.universaltvcast.R
+import com.rollandostudio.universaltvcast.lan.Catalog
+import com.rollandostudio.universaltvcast.lan.LanStore
+
+/**
+ * Ce que montre la fiche d'un film ou d'une série. [watchUrl] : vidéo du réseau (reprise, « vu ») ; [lookup] : titre
+ * et année à chercher dans l'annuaire pour le résumé, la durée et les genres qui manquent.
+ */
+internal data class Detail(
+    val title: String,
+    val year: Int? = null,
+    val image: String? = null,
+    val logo: String? = null,
+    val genres: List<String> = emptyList(),
+    val durationSec: Double? = null,
+    val plot: String? = null,
+    val series: Boolean = false,
+    val watchUrl: String? = null,
+    val lookup: Pair<String, Int?>? = null,
+    /** Lire (film) ou ouvrir les épisodes (série). */
+    val onPlay: () -> Unit,
+)
+
+/**
+ * Fiche rapide d'un film ou d'une série : une fenêtre qui monte du bas (la moitié de l'écran au plus), l'image et le
+ * titre, l'année, la durée, les genres, le résumé, et un grand bouton « Lire » (ou « Reprendre à … ») sous le pouce.
+ * Pas de note. Pour une vidéo du réseau : « vu / pas vu ».
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val extra by produceState<Catalog.Overview?>(null, d) {
+        value = d.lookup?.let { (t, y) -> runCatching { Catalog.overview(t, y, d.series) }.getOrNull() }
+    }
+    val watched by LanStore.watched.collectAsState()
+    val w = d.watchUrl?.let { watched[it] }
+    val year = d.year ?: extra?.year
+    val genres = d.genres.ifEmpty { extra?.genres.orEmpty() }.take(3).map { genreLabel(it) }
+    val duration = d.durationSec?.takeIf { it > 60 }?.let { s ->
+        val m = (s / 60).toInt(); if (m >= 60) stringResource(R.string.detail_hm, m / 60, m % 60) else stringResource(R.string.detail_m, m)
+    } ?: extra?.runtime
+    val plot = d.plot?.takeIf { it.isNotBlank() } ?: extra?.description
+    var open by remember { mutableStateOf(false) }
+    val maxH = (LocalConfiguration.current.screenHeightDp * 0.62f).dp
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        dragHandle = null) {
+        Column(Modifier.heightIn(max = maxH).navigationBarsPadding()) {
+            // L'image, assombrie en bas, avec le logo du titre (ou le titre écrit) par-dessus.
+            Box(Modifier.fillMaxWidth().height(170.dp).background(c.surfaceContainerHigh)) {
+                RemoteImage(d.image, Modifier.fillMaxWidth().height(170.dp))
+                Box(Modifier.fillMaxWidth().height(170.dp).background(Brush.verticalGradient(0.35f to Color.Transparent, 1f to c.surfaceContainerLow)))
+                Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 18.dp, vertical = 10.dp)) {
+                    var logoOk by remember(d.logo) { mutableStateOf(false) }
+                    if (d.logo != null) RemoteImage(d.logo, Modifier.height(if (logoOk) 54.dp else 0.dp).width(220.dp),
+                        contentScale = androidx.compose.ui.layout.ContentScale.Fit, alignment = Alignment.BottomStart, onState = { logoOk = it })
+                    if (!logoOk) Text(d.title, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold,
+                        shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.6f), blurRadius = 12f)), maxLines = 2,
+                        overflow = TextOverflow.Ellipsis)
+                }
+            }
+            Column(Modifier.padding(horizontal = 18.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val meta = listOfNotNull(year?.toString(), duration, genres.joinToString(", ").ifEmpty { null }).joinToString("  ·  ")
+                if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
+                // Résumé : quatre lignes, le reste d'un toucher.
+                if (plot != null) Text(plot, style = MaterialTheme.typography.bodyMedium, maxLines = if (open) 30 else 4,
+                    overflow = TextOverflow.Ellipsis, modifier = Modifier.clickable { open = !open })
+            }
+            Spacer(Modifier.weight(1f, fill = false))
+            // Le bouton sous le pouce : grand, en bas de la fiche.
+            Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Button(onClick = { onDismiss(); d.onPlay() }, modifier = Modifier.weight(1f).height(58.dp), shape = RoundedCornerShape(18.dp)) {
+                    Icon(if (d.series) Icons.Rounded.VideoLibrary else Icons.Rounded.PlayArrow, null, Modifier.size(26.dp))
+                    Spacer(Modifier.width(8.dp))
+                    val resume = w?.progress?.let { (w.pos / 60).toInt() }
+                    Text(when {
+                        d.series -> stringResource(R.string.detail_episodes)
+                        resume != null && resume >= 1 -> stringResource(R.string.detail_resume, resume)
+                        else -> stringResource(R.string.detail_play)
+                    }, style = MaterialTheme.typography.titleMedium)
+                }
+                if (d.watchUrl != null && !d.series) {
+                    val seen = w?.finished == true
+                    OutlinedButton(onClick = {
+                        if (seen) LanStore.progress(d.watchUrl, 0.0, w?.dur ?: 0.0, done = false) else LanStore.finished(d.watchUrl)
+                    }, modifier = Modifier.height(58.dp), shape = RoundedCornerShape(18.dp)) {
+                        Icon(if (seen) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, null,
+                            tint = if (seen) c.primary else c.onSurfaceVariant)
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(if (seen) R.string.detail_seen else R.string.detail_mark_seen))
+                    }
+                }
+            }
+        }
+    }
+}

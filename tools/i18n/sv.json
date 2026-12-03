@@ -667,7 +667,14 @@
   "amb_apply": "Använd på tv:n",
   "amb_mood_reggae": "Reggae",
   "amb_free_hint": "Välj en idé och starta den på tv:n.",
-  "amb_pack_body": "Med supporterpaketet skapar du din egen stämning: dina foton, din radio eller musik, dina visualiseringar, tiden och klockan – och sparar dina favoriter. Engångsköp."
+  "amb_pack_body": "Med supporterpaketet skapar du din egen stämning: dina foton, din radio eller musik, dina visualiseringar, tiden och klockan – och sparar dina favoriter. Engångsköp.",
+  "detail_play": "Spela",
+  "detail_resume": "Fortsätt vid %1$d min",
+  "detail_episodes": "Visa avsnitt",
+  "detail_seen": "Sedd",
+  "detail_mark_seen": "Markera som sedd",
+  "detail_hm": "%1$d h %2$02d",
+  "detail_m": "%1$d min"
  },
  "plurals": {
   "browser_found": {

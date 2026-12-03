@@ -538,6 +538,13 @@
     <string name="amb_apply">टीवी पर लागू करें</string>
     <string name="amb_free_hint">एक आइडिया चुनें, फिर उसे टीवी पर चलाएँ।</string>
     <string name="amb_pack_body">सपोर्टर पैक से अपना माहौल खुद बनाएँ: अपनी फ़ोटो, अपना रेडियो या संगीत, विज़ुअलाइज़र, अवधि और घड़ी — और अपने पसंदीदा माहौल सहेजें। एक बार की ख़रीद।</string>
+    <string name="detail_play">चलाएँ</string>
+    <string name="detail_resume">%1$d मिनट से जारी रखें</string>
+    <string name="detail_episodes">एपिसोड देखें</string>
+    <string name="detail_seen">देखा गया</string>
+    <string name="detail_mark_seen">देखा हुआ मार्क करें</string>
+    <string name="detail_hm">%1$d घं %2$02d</string>
+    <string name="detail_m">%1$d मिनट</string>
     <plurals name="browser_found">
         <item quantity="one">%d वीडियो</item>
         <item quantity="other">%d वीडियो</item>

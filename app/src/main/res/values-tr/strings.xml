@@ -538,6 +538,13 @@
     <string name="amb_apply">TV\'de uygula</string>
     <string name="amb_free_hint">Bir fikir seçin, ardından TV\'de başlatın.</string>
     <string name="amb_pack_body">Destek paketiyle kendi ortamınızı oluşturun: fotoğraflarınız, radyonuz veya müziğiniz, görselleştiricileriniz, süre ve saat — ve favori ortamlarınızı kaydedin. Tek seferlik satın alma.</string>
+    <string name="detail_play">Oynat</string>
+    <string name="detail_resume">%1$d. dakikadan devam et</string>
+    <string name="detail_episodes">Bölümleri gör</string>
+    <string name="detail_seen">İzlendi</string>
+    <string name="detail_mark_seen">İzlendi olarak işaretle</string>
+    <string name="detail_hm">%1$d sa %2$02d</string>
+    <string name="detail_m">%1$d dk</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d video</item>

@@ -35,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.produceState
@@ -188,6 +189,14 @@ internal fun LanFolderView(
         v.name to (sidecar(v)?.let(::uriOf)?.takeIf { it.startsWith("http") }?.let { i.copy(poster = it) } ?: i)
     }
     val play = { v: LanEntry -> onPlay(v, order, withArt()) }
+    // Un toucher sur un film ouvre sa fiche (résumé, « Lire », « vu ») ; le bouton « Lire » le lance.
+    var detailFor by remember { mutableStateOf<LanEntry?>(null) }
+    detailFor?.let { v ->
+        val i = info(v)
+        DetailSheet(Detail(title = i.title, year = i.year, image = i.backdrop ?: i.poster ?: sidecar(v)?.let(::uriOf), logo = i.logo,
+            genres = i.genres, durationSec = v.duration, watchUrl = lanUrl(v), lookup = if (i.poster != null) i.title to i.year else null,
+            onPlay = { play(v) })) { detailFor = null }
+    }
 
     LazyVerticalGrid(
         columns = GridCells.Adaptive(108.dp),
@@ -262,7 +271,7 @@ internal fun LanFolderView(
                 else -> { _ -> null }
             }
             items(videos, key = { "v" + it.ref }) { v ->
-                PosterTile(v, info(v), sidecar(v)?.let(::uriOf) ?: info(v).cover, watched[v.url], showDetails, badge(info(v))) { play(v) }
+                PosterTile(v, info(v), sidecar(v)?.let(::uriOf) ?: info(v).cover, watched[v.url], showDetails, badge(info(v))) { detailFor = v }
             }
         }
         if (others.isNotEmpty()) {

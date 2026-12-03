@@ -158,8 +158,8 @@
     <string name="browser_popup_open">Toch openen</string>
     <string name="xtream_all">Alle</string>
     <string name="xtream_loading">Catalogus laden…</string>
-    <string name="xtream_error">Je aanbieder reageert niet. Probeer het later opnieuw.</string>
-    <string name="xtream_empty">Je aanbieder heeft hier niets.</string>
+    <string name="xtream_error">De dienst reageert niet. Probeer het later opnieuw.</string>
+    <string name="xtream_empty">Hier is nog niets.</string>
     <string name="xtream_search">Titel zoeken</string>
     <string name="free_title">Vrije films</string>
     <string name="free_sub">Klassiekers uit het publieke domein en open films, gratis en legaal.</string>
@@ -186,8 +186,8 @@
     <string name="sources_peertube">Vrije video’s van het PeerTube-netwerk: documentaires, lezingen, cursussen, makers.</string>
     <string name="sources_archive">Films, korte films en tekenfilms uit het publieke domein en onder Creative Commons.</string>
     <string name="sources_yours">Van jou</string>
-    <string name="sources_iptv">IPTV-abonnement</string>
-    <string name="sources_iptv_sub">De link van je aanbieder: zenders, films en series.</string>
+    <string name="sources_iptv">Zenderdienst</string>
+    <string name="sources_iptv_sub">Log in met het adres en de inloggegevens van je dienst.</string>
     <string name="sources_lan_sub">Je NAS en computers: worden ook doorzocht.</string>
     <string name="sources_add">Bron toevoegen</string>
     <string name="sources_settings_sub">Vrije films, PeerTube, Internet Archive</string>
@@ -597,7 +597,7 @@
     <string name="epg_yesterday">Gisteren</string>
     <string name="iptv_guide">Programmagids</string>
     <string name="iptv_guide_hint">Adres van de gids (XMLTV), optioneel</string>
-    <string name="iptv_guide_help">Geeft je aanbieder een adres voor een programmagids (EPG), plak het hier: het huidige programma verschijnt onder zijn zenders.</string>
+    <string name="iptv_guide_help">Heb je het adres van een programmagids (XMLTV), plak het hier: het huidige programma verschijnt onder de zenders.</string>
     <string name="action_save">Opslaan</string>
     <string name="notice_tv_not_starting">De tv start het afspelen niet. Staat hij aan? In stand-by neemt hij de video aan maar toont hem niet.</string>
     <string name="start_title">Te ontdekken</string>
@@ -626,7 +626,7 @@
     <string name="start_commons">De vrije video’s van Wikipedia</string>
     <string name="skip_seconds">%1$d seconden</string>
     <string name="next_episode_loading">Volgende aflevering zoeken…</string>
-    <string name="start_tv_steps">Kopieer deze link, tik op ‘Link plakken’ en plak hem: alle zenders komen binnen. Dit werkt met elke zenderlijst (M3U).</string>
+    <string name="start_tv_steps">Kopieer deze link, tik op ‘Link plakken’ en plak hem: alle zenders komen binnen. Dit werkt met elke zenderlijst.</string>
     <string name="start_copy">Link kopiëren</string>
     <string name="start_copied">Link gekopieerd</string>
     <string name="next_episode">Volgende aflevering</string>
@@ -635,12 +635,12 @@
     <string name="tv_asleep">Reageert niet: uitgeschakeld?</string>
     <string name="audio_language">Taal</string>
     <string name="iptv_title">Zenderlijsten</string>
-    <string name="iptv_intro">Een zenderlijst (M3U- of IPTV-lijst) bundelt tv-zenders in één link. Plak het adres of open het bestand: hier vind je alle zenders, met hun logo.</string>
-    <string name="iptv_url_hint">Adres van de lijst (.m3u)</string>
+    <string name="iptv_intro">Een zenderlijst bundelt tv-zenders in één link. Plak het adres of open het bestand: hier vind je alle zenders, met hun logo.</string>
+    <string name="iptv_url_hint">Adres van de lijst</string>
     <string name="iptv_import">Importeren</string>
     <string name="iptv_file">Bestand openen</string>
     <string name="iptv_try_free">Probeer een gratis lijst</string>
-    <string name="iptv_try_free_sub">De gratis zenders in jouw land (iptv-org)</string>
+    <string name="iptv_try_free_sub">De gratis zenders in jouw land</string>
     <string name="iptv_search">Zender zoeken</string>
     <string name="iptv_all">Alle</string>
     <string name="iptv_update">Bijwerken</string>
@@ -651,7 +651,7 @@
     <string name="iptv_err_load">De lijst kon niet worden geladen. Controleer het adres en je verbinding.</string>
     <string name="iptv_none_found">Geen zender gevonden</string>
     <string name="iptv_note">De zenders komen uit de lijst die je importeert: Universal TV Cast levert er zelf geen.</string>
-    <string name="link_dialog_note">Een video, een livestream of een zenderlijst (.m3u).</string>
+    <string name="link_dialog_note">Een video, een livestream of een zenderlijst.</string>
     <string name="bookmark_followed_series">‘%1$s’ gevolgd: de bladwijzer schuift mee met elke aflevering.</string>
     <string name="bookmark_added">‘%1$s’ toegevoegd aan favorieten.</string>
     <string name="bookmark_advanced">%1$s: bladwijzer naar aflevering %2$d.</string>

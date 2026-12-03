@@ -158,8 +158,8 @@
     <string name="browser_popup_open">Abrir mesmo assim</string>
     <string name="xtream_all">Todos</string>
     <string name="xtream_loading">Carregando o catálogo…</string>
-    <string name="xtream_error">Seu provedor não está respondendo. Tente mais tarde.</string>
-    <string name="xtream_empty">Seu provedor não tem nada aqui.</string>
+    <string name="xtream_error">O serviço não está respondendo. Tente mais tarde.</string>
+    <string name="xtream_empty">Nada aqui por enquanto.</string>
     <string name="xtream_search">Buscar um título</string>
     <string name="free_title">Filmes livres</string>
     <string name="free_sub">Clássicos em domínio público e filmes abertos, grátis e legais.</string>
@@ -186,8 +186,8 @@
     <string name="sources_peertube">Vídeos livres da rede PeerTube: documentários, palestras, cursos, criadores.</string>
     <string name="sources_archive">Filmes, curtas e desenhos em domínio público e Creative Commons.</string>
     <string name="sources_yours">Suas</string>
-    <string name="sources_iptv">Assinatura IPTV</string>
-    <string name="sources_iptv_sub">O link do seu provedor: canais, filmes e séries.</string>
+    <string name="sources_iptv">Serviço de canais</string>
+    <string name="sources_iptv_sub">Entre com o endereço e os dados de acesso do seu serviço.</string>
     <string name="sources_lan_sub">Seu NAS e seus computadores: também pesquisados.</string>
     <string name="sources_add">Adicionar uma fonte</string>
     <string name="sources_settings_sub">Filmes livres, PeerTube, Internet Archive</string>
@@ -597,7 +597,7 @@
     <string name="epg_yesterday">Ontem</string>
     <string name="iptv_guide">Guia de programação</string>
     <string name="iptv_guide_hint">Endereço do guia (XMLTV), opcional</string>
-    <string name="iptv_guide_help">Se o seu provedor fornece um endereço de guia de programação (EPG), cole aqui: o programa atual aparecerá nos canais dele.</string>
+    <string name="iptv_guide_help">Se você tem o endereço de um guia de programação (XMLTV), cole aqui: o programa atual aparecerá abaixo dos canais.</string>
     <string name="action_save">Salvar</string>
     <string name="notice_tv_not_starting">A TV não inicia a reprodução. Ela está ligada? Em modo de espera, aceita o vídeo mas não o mostra.</string>
     <string name="start_title">Para descobrir</string>
@@ -626,7 +626,7 @@
     <string name="start_commons">Os vídeos livres da Wikipédia</string>
     <string name="skip_seconds">%1$d segundos</string>
     <string name="next_episode_loading">Procurando o próximo episódio…</string>
-    <string name="start_tv_steps">Copie este link, toque em “Colar um link” e cole: todos os canais chegam. Funciona com qualquer lista de canais (M3U).</string>
+    <string name="start_tv_steps">Copie este link, toque em “Colar um link” e cole: todos os canais chegam. Funciona com qualquer lista de canais.</string>
     <string name="start_copy">Copiar o link</string>
     <string name="start_copied">Link copiado</string>
     <string name="next_episode">Próximo episódio</string>
@@ -635,12 +635,12 @@
     <string name="tv_asleep">Não responde: desligada?</string>
     <string name="audio_language">Idioma</string>
     <string name="iptv_title">Listas de canais</string>
-    <string name="iptv_intro">Uma lista de canais (lista M3U ou IPTV) reúne canais de TV em um só link. Cole o endereço ou abra o arquivo: aqui você encontra todos os canais, com o logotipo.</string>
-    <string name="iptv_url_hint">Endereço da lista (.m3u)</string>
+    <string name="iptv_intro">Uma lista de canais reúne canais de TV em um só link. Cole o endereço ou abra o arquivo: aqui você encontra todos os canais, com o logotipo.</string>
+    <string name="iptv_url_hint">Endereço da lista</string>
     <string name="iptv_import">Importar</string>
     <string name="iptv_file">Abrir um arquivo</string>
     <string name="iptv_try_free">Experimentar uma lista gratuita</string>
-    <string name="iptv_try_free_sub">Os canais grátis do seu país (iptv-org)</string>
+    <string name="iptv_try_free_sub">Os canais grátis do seu país</string>
     <string name="iptv_search">Procurar um canal</string>
     <string name="iptv_all">Todos</string>
     <string name="iptv_update">Atualizar</string>
@@ -651,7 +651,7 @@
     <string name="iptv_err_load">Não foi possível carregar a lista. Verifique o endereço e sua conexão.</string>
     <string name="iptv_none_found">Nenhum canal encontrado</string>
     <string name="iptv_note">Os canais vêm da lista que você importa: o Universal TV Cast não fornece nenhum.</string>
-    <string name="link_dialog_note">Um vídeo, uma transmissão ao vivo ou uma lista de canais (.m3u).</string>
+    <string name="link_dialog_note">Um vídeo, uma transmissão ao vivo ou uma lista de canais.</string>
     <string name="bookmark_followed_series">“%1$s” seguida: o marcador avança sozinho a cada episódio assistido.</string>
     <string name="bookmark_added">“%1$s” adicionado aos favoritos.</string>
     <string name="bookmark_advanced">%1$s: marcador avançou para o episódio %2$d.</string>

@@ -158,8 +158,8 @@
     <string name="browser_popup_open">Trotzdem öffnen</string>
     <string name="xtream_all">Alle</string>
     <string name="xtream_loading">Katalog wird geladen…</string>
-    <string name="xtream_error">Dein Anbieter antwortet nicht. Versuch es später noch einmal.</string>
-    <string name="xtream_empty">Dein Anbieter hat hier nichts.</string>
+    <string name="xtream_error">Der Dienst antwortet nicht. Versuch es später noch einmal.</string>
+    <string name="xtream_empty">Hier ist noch nichts.</string>
     <string name="xtream_search">Titel suchen</string>
     <string name="free_title">Freie Filme</string>
     <string name="free_sub">Gemeinfreie Klassiker und offene Filme, kostenlos und legal.</string>
@@ -186,8 +186,8 @@
     <string name="sources_peertube">Freie Videos aus dem PeerTube-Netzwerk: Dokus, Vorträge, Kurse, Creator.</string>
     <string name="sources_archive">Gemeinfreie und Creative-Commons-Filme, Kurzfilme und Zeichentrickfilme.</string>
     <string name="sources_yours">Deine</string>
-    <string name="sources_iptv">IPTV-Abo</string>
-    <string name="sources_iptv_sub">Der Link deines Anbieters: Sender, Filme und Serien.</string>
+    <string name="sources_iptv">Senderdienst</string>
+    <string name="sources_iptv_sub">Melde dich mit der Adresse und den Zugangsdaten deines Dienstes an.</string>
     <string name="sources_lan_sub">Dein NAS und deine Computer: werden mit durchsucht.</string>
     <string name="sources_add">Quelle hinzufügen</string>
     <string name="sources_settings_sub">Freie Filme, PeerTube, Internet Archive</string>
@@ -597,7 +597,7 @@
     <string name="epg_yesterday">Gestern</string>
     <string name="iptv_guide">Programmführer</string>
     <string name="iptv_guide_hint">Adresse des Programmführers (XMLTV), optional</string>
-    <string name="iptv_guide_help">Wenn dein Anbieter eine Programmführer-Adresse (EPG) angibt, füge sie hier ein: Die laufende Sendung erscheint unter seinen Sendern.</string>
+    <string name="iptv_guide_help">Wenn du die Adresse eines Programmführers (XMLTV) hast, füge sie hier ein: Die laufende Sendung erscheint unter den Sendern.</string>
     <string name="action_save">Speichern</string>
     <string name="notice_tv_not_starting">Der Fernseher startet die Wiedergabe nicht. Ist er eingeschaltet? Im Standby nimmt er das Video an, zeigt es aber nicht.</string>
     <string name="start_title">Zum Entdecken</string>
@@ -626,7 +626,7 @@
     <string name="start_commons">Die freien Videos der Wikipedia</string>
     <string name="skip_seconds">%1$d Sekunden</string>
     <string name="next_episode_loading">Nächste Folge wird gesucht…</string>
-    <string name="start_tv_steps">Kopiere diesen Link, tippe auf „Link einfügen“ und füge ihn ein: Alle Sender sind da. Das klappt mit jeder Senderliste (M3U).</string>
+    <string name="start_tv_steps">Kopiere diesen Link, tippe auf „Link einfügen“ und füge ihn ein: Alle Sender sind da. Das klappt mit jeder Senderliste.</string>
     <string name="start_copy">Link kopieren</string>
     <string name="start_copied">Link kopiert</string>
     <string name="next_episode">Nächste Folge</string>
@@ -635,12 +635,12 @@
     <string name="tv_asleep">Antwortet nicht: ausgeschaltet?</string>
     <string name="audio_language">Sprache</string>
     <string name="iptv_title">Senderlisten</string>
-    <string name="iptv_intro">Eine Senderliste (M3U- oder IPTV-Liste) fasst TV-Sender in einem einzigen Link zusammen. Füge ihre Adresse ein oder öffne die Datei: Hier findest du alle Sender mit ihrem Logo.</string>
-    <string name="iptv_url_hint">Adresse der Liste (.m3u)</string>
+    <string name="iptv_intro">Eine Senderliste fasst TV-Sender in einem einzigen Link zusammen. Füge ihre Adresse ein oder öffne die Datei: Hier findest du alle Sender mit ihrem Logo.</string>
+    <string name="iptv_url_hint">Adresse der Liste</string>
     <string name="iptv_import">Importieren</string>
     <string name="iptv_file">Datei öffnen</string>
     <string name="iptv_try_free">Kostenlose Liste ausprobieren</string>
-    <string name="iptv_try_free_sub">Die kostenlosen Sender deines Landes (iptv-org)</string>
+    <string name="iptv_try_free_sub">Die kostenlosen Sender deines Landes</string>
     <string name="iptv_search">Sender suchen</string>
     <string name="iptv_all">Alle</string>
     <string name="iptv_update">Aktualisieren</string>
@@ -651,7 +651,7 @@
     <string name="iptv_err_load">Die Liste konnte nicht geladen werden. Prüfe die Adresse und deine Verbindung.</string>
     <string name="iptv_none_found">Kein Sender gefunden</string>
     <string name="iptv_note">Die Sender stammen aus der importierten Liste: Universal TV Cast stellt selbst keine bereit.</string>
-    <string name="link_dialog_note">Ein Video, ein Livestream oder eine Senderliste (.m3u).</string>
+    <string name="link_dialog_note">Ein Video, ein Livestream oder eine Senderliste.</string>
     <string name="bookmark_followed_series">„%1$s“ wird verfolgt: Das Lesezeichen rückt mit jeder Folge mit.</string>
     <string name="bookmark_added">„%1$s“ zu Favoriten hinzugefügt.</string>
     <string name="bookmark_advanced">%1$s: Lesezeichen auf Folge %2$d gesetzt.</string>

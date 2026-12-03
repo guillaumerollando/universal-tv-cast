@@ -39,7 +39,7 @@ commencer » ont été retirés (« Ne plus proposer ») pour ne montrer aucune 
 - **Sécurité des données** : aucune donnée collectée ni partagée par l'appli (pas de SDK tiers, pas de compte, pas de
   mesure d'audience). Les achats passent par Google Play (déclaré par Google). Requêtes sortantes sans donnée
   personnelle : titres ou identifiants de films vers des annuaires publics (Cinemeta et Kitsu pour les affiches,
-  sous-titres OpenSubtitles via Stremio, TheIntroDB / AniSkip pour sauter les génériques), listes de chaînes iptv-org
+  sous-titres OpenSubtitles via Stremio, TheIntroDB / AniSkip pour sauter les génériques), listes de chaînes gratuites (iptv-org)
   et guide des programmes, photos de Wikimedia Commons et radios de Radio Browser (mode Ambiance). Suppression : les données locales partent avec la
   désinstallation.
 - **Pages légales** : la politique de confidentialité doit citer Google Play (achat du pack) et les services

@@ -944,10 +944,7 @@
    "en": "Guide address (XMLTV), optional",
    "fr": "Adresse du guide (XMLTV), facultatif"
   },
-  "iptv_guide_help": {
-   "en": "If your provider gives a programme guide (EPG) address, paste it here: the current programme will show under its channels.",
-   "fr": "Si ton fournisseur donne une adresse de guide des programmes (EPG), colle-la ici : le programme en cours s’affichera sous ses chaînes."
-  },
+  "iptv_guide_help": "If you have a programme guide address (XMLTV), paste it here: the current programme will show under the channels.",
   "action_save": {
    "en": "Save",
    "fr": "Enregistrer"

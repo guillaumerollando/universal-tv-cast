@@ -489,7 +489,8 @@
     <string name="amb_theme_cities">เมือง</string>
     <string name="amb_theme_space">อวกาศ</string>
     <string name="amb_theme_textures">พื้นผิว</string>
-    <string name="amb_theme_museum">พิพิธภัณฑ์</string>
+    <string name="amb_theme_museum">ศิลปะ</string>
+    <string name="amb_theme_mix">สุ่ม</string>
     <string name="amb_mood_none">ไม่มีเพลง</string>
     <string name="amb_mood_lounge">ชิล</string>
     <string name="amb_mood_jazz">แจ๊ส</string>

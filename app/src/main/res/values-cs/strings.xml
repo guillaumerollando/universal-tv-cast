@@ -489,7 +489,8 @@
     <string name="amb_theme_cities">Města</string>
     <string name="amb_theme_space">Vesmír</string>
     <string name="amb_theme_textures">Textury</string>
-    <string name="amb_theme_museum">Muzeum</string>
+    <string name="amb_theme_museum">Umění</string>
+    <string name="amb_theme_mix">Náhodně</string>
     <string name="amb_mood_none">Bez hudby</string>
     <string name="amb_mood_lounge">Pohoda</string>
     <string name="amb_mood_jazz">Jazz</string>

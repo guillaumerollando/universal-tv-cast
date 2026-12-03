@@ -489,7 +489,8 @@
     <string name="amb_theme_cities">مدن</string>
     <string name="amb_theme_space">الفضاء</string>
     <string name="amb_theme_textures">ملمس</string>
-    <string name="amb_theme_museum">متحف</string>
+    <string name="amb_theme_museum">فن</string>
+    <string name="amb_theme_mix">عشوائي</string>
     <string name="amb_mood_none">بدون موسيقى</string>
     <string name="amb_mood_lounge">هادئة</string>
     <string name="amb_mood_jazz">جاز</string>

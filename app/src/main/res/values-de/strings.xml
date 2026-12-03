@@ -88,7 +88,8 @@
     <string name="amb_theme_cities">Städte</string>
     <string name="amb_theme_space">Weltraum</string>
     <string name="amb_theme_textures">Texturen</string>
-    <string name="amb_theme_museum">Museum</string>
+    <string name="amb_theme_museum">Kunst</string>
+    <string name="amb_theme_mix">Zufällig</string>
     <string name="amb_mood_none">Ohne Musik</string>
     <string name="amb_mood_lounge">Chill</string>
     <string name="amb_mood_jazz">Jazz</string>

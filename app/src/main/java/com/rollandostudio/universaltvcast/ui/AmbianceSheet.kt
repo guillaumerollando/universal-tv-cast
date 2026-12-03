@@ -95,6 +95,7 @@ import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Landscape
 import androidx.compose.material.icons.rounded.Texture
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.LocationCity
 import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.Schedule
@@ -424,6 +425,7 @@ private fun themeIcon(t: Ambiance.Theme) = when (t) {
     Ambiance.Theme.SPACE -> Icons.Rounded.NightsStay
     Ambiance.Theme.TEXTURES -> Icons.Rounded.Texture
     Ambiance.Theme.MUSEUM -> Icons.Rounded.Palette
+    Ambiance.Theme.MIX -> Icons.Rounded.Shuffle
     Ambiance.Theme.VISUALIZER -> Icons.Rounded.GraphicEq
 }
 

@@ -489,7 +489,8 @@
     <string name="amb_theme_cities">Thành phố</string>
     <string name="amb_theme_space">Vũ trụ</string>
     <string name="amb_theme_textures">Chất liệu</string>
-    <string name="amb_theme_museum">Bảo tàng</string>
+    <string name="amb_theme_museum">Nghệ thuật</string>
+    <string name="amb_theme_mix">Ngẫu nhiên</string>
     <string name="amb_mood_none">Không nhạc</string>
     <string name="amb_mood_lounge">Thư giãn</string>
     <string name="amb_mood_jazz">Jazz</string>

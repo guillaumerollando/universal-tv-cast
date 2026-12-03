@@ -489,7 +489,8 @@
     <string name="amb_theme_cities">Міста</string>
     <string name="amb_theme_space">Космос</string>
     <string name="amb_theme_textures">Текстури</string>
-    <string name="amb_theme_museum">Музей</string>
+    <string name="amb_theme_museum">Мистецтво</string>
+    <string name="amb_theme_mix">Упереміш</string>
     <string name="amb_mood_none">Без музики</string>
     <string name="amb_mood_lounge">Чилаут</string>
     <string name="amb_mood_jazz">Джаз</string>

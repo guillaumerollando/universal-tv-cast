@@ -489,7 +489,8 @@
     <string name="amb_theme_cities">Orașe</string>
     <string name="amb_theme_space">Spațiu</string>
     <string name="amb_theme_textures">Texturi</string>
-    <string name="amb_theme_museum">Muzeu</string>
+    <string name="amb_theme_museum">Artă</string>
+    <string name="amb_theme_mix">Aleatoriu</string>
     <string name="amb_mood_none">Fără muzică</string>
     <string name="amb_mood_lounge">Relaxare</string>
     <string name="amb_mood_jazz">Jazz</string>

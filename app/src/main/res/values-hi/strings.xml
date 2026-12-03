@@ -489,7 +489,8 @@
     <string name="amb_theme_cities">शहर</string>
     <string name="amb_theme_space">अंतरिक्ष</string>
     <string name="amb_theme_textures">बनावट</string>
-    <string name="amb_theme_museum">संग्रहालय</string>
+    <string name="amb_theme_museum">कला</string>
+    <string name="amb_theme_mix">मिला-जुला</string>
     <string name="amb_mood_none">संगीत नहीं</string>
     <string name="amb_mood_lounge">चिल</string>
     <string name="amb_mood_jazz">जैज़</string>

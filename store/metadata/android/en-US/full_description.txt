@@ -14,7 +14,7 @@ Most smart TVs understand DLNA / UPnP, and Google Cast devices are supported too
 Open a site in the built-in browser: the app spots the video on the page and sends it to the TV. Pop-ups and ads in the browser are blocked. Streams that many TVs can't read (HLS, DASH) are reassembled on the fly into one clean stream.
 
 ★ Live TV channels
-Import your M3U or Xtream playlists, or start with free channels from your country. Programme guide ("On now" and a grid per channel), quick zapping and live pause.
+Start with free channels from your country, or add your own channel list. Programme guide ("On now" and a grid per channel), quick zapping and live pause.
 
 ★ Your home network
 Films and series on a NAS, a box or a computer: shared folders (Windows, Mac, Linux, NAS) and DLNA media servers are found automatically. Your videos show up as a poster wall, series sorted by season, with watched marks and progress bars. Nothing is copied to the phone.

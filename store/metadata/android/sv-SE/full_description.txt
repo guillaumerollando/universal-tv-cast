@@ -14,7 +14,7 @@ De flesta smart-tv-apparater förstår DLNA / UPnP, och enheter med Google Cast 
 Öppna en sajt i den inbyggda webbläsaren: appen hittar videon på sidan och skickar den till tv:n. Popup-fönster och reklam i webbläsaren blockeras. Strömmar som många tv-apparater inte kan läsa (HLS, DASH) sätts ihop i farten till en enda ren ström.
 
 ★ Tv-kanaler live
-Importera dina M3U- eller Xtream-listor, eller börja med gratiskanalerna i ditt land. Programguide (”Just nu” och tablå per kanal), snabb zappning och paus i direktsändning.
+Börja med gratiskanalerna i ditt land eller lägg till din egen kanallista. Programguide (”Just nu” och tablå per kanal), snabb zappning och paus i direktsändning.
 
 ★ Ditt hemnätverk
 Filmer och serier på en NAS, en router eller en dator: delade mappar (Windows, Mac, Linux, NAS) och DLNA-mediaservrar hittas automatiskt. Dina videor visas som en affischvägg, serierna sorterade per säsong, med sedd-markering och förloppsindikatorer. Inget kopieras till mobilen.

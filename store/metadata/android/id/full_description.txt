@@ -14,7 +14,7 @@ Sebagian besar smart TV mendukung DLNA / UPnP, dan perangkat Google Cast juga di
 Buka situs di browser bawaan: aplikasi mendeteksi video di halaman dan mengirimkannya ke TV. Pop-up dan iklan di browser diblokir. Stream yang tidak bisa dibaca banyak TV (HLS, DASH) disusun ulang secara langsung menjadi satu stream yang bersih.
 
 ★ Saluran TV langsung
-Impor daftar putar M3U atau Xtream Anda, atau mulai dengan saluran gratis dari negara Anda. Panduan acara ("Sedang tayang" dan jadwal per saluran), pindah saluran dengan cepat, dan jeda siaran langsung.
+Mulai dengan saluran gratis dari negara Anda, atau tambahkan daftar saluran Anda sendiri. Panduan acara ("Sedang tayang" dan jadwal per saluran), pindah saluran dengan cepat, dan jeda siaran langsung.
 
 ★ Jaringan rumah Anda
 Film dan serial di NAS, router, atau komputer: folder bersama (Windows, Mac, Linux, NAS) dan server media DLNA ditemukan otomatis. Video Anda tampil sebagai dinding poster, serial diurutkan per musim, dengan tanda sudah ditonton dan bilah progres. Tidak ada yang disalin ke ponsel.

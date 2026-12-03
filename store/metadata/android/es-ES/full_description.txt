@@ -14,7 +14,7 @@ La mayoría de las smart TV entienden DLNA / UPnP, y también funcionan los disp
 Abre una web en el navegador integrado: la app detecta el vídeo de la página y lo envía a la tele. Las ventanas emergentes y los anuncios del navegador se bloquean. Las emisiones que muchas teles no leen (HLS, DASH) se recomponen al vuelo en un único flujo limpio.
 
 ★ Canales de TV en directo
-Importa tus listas M3U o Xtream, o empieza con los canales gratuitos de tu país. Guía de programación («Ahora» y parrilla por canal), zapping rápido y pausa del directo.
+Empieza con los canales gratuitos de tu país o añade tu propia lista de canales. Guía de programación («Ahora» y parrilla por canal), zapping rápido y pausa del directo.
 
 ★ Tu red de casa
 Películas y series en un NAS, un router o un ordenador: las carpetas compartidas (Windows, Mac, Linux, NAS) y los servidores multimedia DLNA se encuentran solos. Tus vídeos aparecen en un muro de carteles, las series ordenadas por temporada, con marcas de visto y barras de progreso. No se copia nada en el móvil.

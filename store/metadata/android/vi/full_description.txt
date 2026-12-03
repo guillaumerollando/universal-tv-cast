@@ -14,7 +14,7 @@ Phần lớn smart TV hiểu DLNA / UPnP, và các thiết bị Google Cast cũn
 Mở một trang web trong trình duyệt tích hợp: ứng dụng nhận ra video trên trang và gửi lên TV. Cửa sổ bật lên và quảng cáo trong trình duyệt đều bị chặn. Các luồng mà nhiều TV không đọc được (HLS, DASH) được ghép lại ngay lập tức thành một luồng duy nhất, gọn gàng.
 
 ★ Kênh TV trực tiếp
-Nhập danh sách M3U hoặc Xtream của bạn, hoặc bắt đầu với các kênh miễn phí ở quốc gia của bạn. Lịch phát sóng ("Đang phát" và bảng theo từng kênh), chuyển kênh nhanh và tạm dừng truyền hình trực tiếp.
+Bắt đầu với các kênh miễn phí ở quốc gia của bạn, hoặc thêm danh sách kênh của riêng bạn. Lịch phát sóng ("Đang phát" và bảng theo từng kênh), chuyển kênh nhanh và tạm dừng truyền hình trực tiếp.
 
 ★ Mạng gia đình của bạn
 Phim lẻ và phim bộ trên NAS, bộ định tuyến hoặc máy tính: thư mục chia sẻ (Windows, Mac, Linux, NAS) và máy chủ đa phương tiện DLNA được tự động tìm thấy. Video của bạn hiển thị thành bức tường áp phích, phim bộ xếp theo mùa, có đánh dấu đã xem và thanh tiến trình. Không có gì bị sao chép vào điện thoại.

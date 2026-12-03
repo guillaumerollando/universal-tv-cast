@@ -14,7 +14,7 @@ Většina chytrých televizí rozumí DLNA / UPnP a podporována jsou i zaříze
 Otevři web ve vestavěném prohlížeči: aplikace na stránce najde video a pošle ho na televizi. Vyskakovací okna a reklamy v prohlížeči jsou blokované. Streamy, které mnoho televizí neumí přečíst (HLS, DASH), se za běhu složí do jednoho čistého streamu.
 
 ★ Živé TV kanály
-Importuj své seznamy M3U nebo Xtream, nebo začni s bezplatnými kanály ze své země. TV program („Právě běží“ a přehled pro každý kanál), rychlé přepínání a pozastavení živého vysílání.
+Začni s bezplatnými kanály ze své země, nebo přidej vlastní seznam kanálů. TV program („Právě běží“ a přehled pro každý kanál), rychlé přepínání a pozastavení živého vysílání.
 
 ★ Tvoje domácí síť
 Filmy a seriály na NAS, routeru nebo počítači: sdílené složky (Windows, Mac, Linux, NAS) a mediální servery DLNA se najdou automaticky. Videa se zobrazí jako stěna plakátů, seriály seřazené podle řad, se značkou zhlédnutí a ukazatelem průběhu. Nic se do telefonu nekopíruje.

@@ -14,7 +14,7 @@ La plupart des télés connectées comprennent le DLNA / UPnP, et les appareils 
 Ouvre un site dans le navigateur intégré : l'appli repère la vidéo de la page et l'envoie sur la télé. Les fenêtres surgissantes et les pubs du navigateur sont bloquées. Les flux que beaucoup de télés lisent mal (HLS, DASH) sont recollés à la volée en un seul flux propre.
 
 ★ Les chaînes en direct
-Importe tes listes M3U ou Xtream, ou commence avec les chaînes gratuites de ton pays. Guide des programmes (« En ce moment » et grille par chaîne), zapping rapide, pause du direct.
+Commence avec les chaînes gratuites de ton pays, ou ajoute ta propre liste de chaînes. Guide des programmes (« En ce moment » et grille par chaîne), zapping rapide, pause du direct.
 
 ★ Ton réseau à la maison
 Films et séries sur un NAS, une box ou un ordinateur : dossiers partagés (Windows, Mac, Linux, NAS) et serveurs multimédias DLNA trouvés tout seuls. Tes vidéos s'affichent en mur d'affiches, les séries rangées par saison, avec vu et barre d'avancement. Rien n'est copié sur le téléphone.

@@ -14,7 +14,7 @@ Większość telewizorów smart obsługuje DLNA / UPnP, a urządzenia Google Cas
 Otwórz stronę we wbudowanej przeglądarce: aplikacja wykryje wideo na stronie i wyśle je na telewizor. Wyskakujące okna i reklamy w przeglądarce są blokowane. Strumienie, których wiele telewizorów nie potrafi odczytać (HLS, DASH), są na bieżąco składane w jeden czysty strumień.
 
 ★ Kanały TV na żywo
-Zaimportuj swoje listy M3U lub Xtream albo zacznij od darmowych kanałów ze swojego kraju. Program TV („Teraz” i siatka dla każdego kanału), szybkie przełączanie i pauza na żywo.
+Zacznij od darmowych kanałów ze swojego kraju albo dodaj własną listę kanałów. Program TV („Teraz” i siatka dla każdego kanału), szybkie przełączanie i pauza na żywo.
 
 ★ Twoja sieć domowa
 Filmy i seriale na NAS, routerze lub komputerze: udostępnione foldery (Windows, Mac, Linux, NAS) i serwery multimediów DLNA są wykrywane automatycznie. Nagrania wyświetlają się jako ściana plakatów, seriale są uporządkowane według sezonów, z oznaczeniem obejrzanych i paskami postępu. Nic nie jest kopiowane na telefon.

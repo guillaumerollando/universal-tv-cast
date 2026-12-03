@@ -14,7 +14,7 @@ Akıllı TV'lerin çoğu DLNA / UPnP'yi anlar; Google Cast cihazları da destekl
 Yerleşik tarayıcıda bir site açın: uygulama sayfadaki videoyu bulur ve TV'ye gönderir. Tarayıcıdaki açılır pencereler ve reklamlar engellenir. Birçok TV'nin okuyamadığı yayınlar (HLS, DASH) anında tek ve temiz bir akışa dönüştürülür.
 
 ★ Canlı TV kanalları
-M3U veya Xtream listelerinizi içe aktarın ya da ülkenizdeki ücretsiz kanallarla başlayın. Yayın akışı ("Şimdi yayında" ve kanal başına program tablosu), hızlı kanal değiştirme ve canlı yayını duraklatma.
+Ülkenizdeki ücretsiz kanallarla başlayın veya kendi kanal listenizi ekleyin. Yayın akışı ("Şimdi yayında" ve kanal başına program tablosu), hızlı kanal değiştirme ve canlı yayını duraklatma.
 
 ★ Ev ağınız
 NAS, modem veya bilgisayardaki filmler ve diziler: paylaşılan klasörler (Windows, Mac, Linux, NAS) ve DLNA medya sunucuları otomatik olarak bulunur. Videolarınız bir afiş duvarı olarak görünür; diziler sezona göre sıralanır, izlendi işaretleri ve ilerleme çubuklarıyla. Telefona hiçbir şey kopyalanmaz.

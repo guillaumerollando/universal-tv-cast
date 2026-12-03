@@ -14,7 +14,7 @@ A maioria das smart TVs entende DLNA / UPnP, e os aparelhos Google Cast também 
 Abra um site no navegador integrado: o app encontra o vídeo da página e envia para a TV. Pop-ups e anúncios no navegador são bloqueados. Transmissões que muitas TVs não conseguem ler (HLS, DASH) são remontadas na hora em um único fluxo limpo.
 
 ★ Canais de TV ao vivo
-Importe suas listas M3U ou Xtream, ou comece com os canais grátis do seu país. Guia de programação ("Agora" e grade por canal), zapping rápido e pausa ao vivo.
+Comece com os canais grátis do seu país ou adicione sua própria lista de canais. Guia de programação ("Agora" e grade por canal), zapping rápido e pausa ao vivo.
 
 ★ Sua rede de casa
 Filmes e séries em um NAS, um roteador ou um computador: pastas compartilhadas (Windows, Mac, Linux, NAS) e servidores de mídia DLNA são encontrados automaticamente. Seus vídeos aparecem num mural de pôsteres, as séries organizadas por temporada, com marcação de assistido e barra de progresso. Nada é copiado para o celular.

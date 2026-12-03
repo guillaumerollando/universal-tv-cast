@@ -14,7 +14,7 @@ Die meisten Smart-TVs verstehen DLNA / UPnP, und Geräte mit Google Cast werden 
 Öffne eine Seite im eingebauten Browser: Die App erkennt das Video auf der Seite und schickt es an den Fernseher. Pop-ups und Werbung im Browser werden blockiert. Streams, die viele Fernseher nicht lesen können (HLS, DASH), werden live zu einem sauberen Stream zusammengesetzt.
 
 ★ Live-TV-Sender
-Importiere deine M3U- oder Xtream-Listen oder starte mit den kostenlosen Sendern deines Landes. Programmführer („Jetzt läuft“ und Raster pro Sender), schnelles Zappen und Live-Pause.
+Starte mit den kostenlosen Sendern deines Landes oder füge deine eigene Senderliste hinzu. Programmführer („Jetzt läuft“ und Raster pro Sender), schnelles Zappen und Live-Pause.
 
 ★ Dein Heimnetz
 Filme und Serien auf einem NAS, einem Router oder einem Computer: Freigegebene Ordner (Windows, Mac, Linux, NAS) und DLNA-Medienserver werden automatisch gefunden. Deine Videos erscheinen als Posterwand, Serien nach Staffeln sortiert, mit Gesehen-Markierung und Fortschrittsbalken. Nichts wird aufs Handy kopiert.

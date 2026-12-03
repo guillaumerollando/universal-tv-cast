@@ -14,7 +14,7 @@ Majoritatea televizoarelor smart înțeleg DLNA / UPnP, iar dispozitivele Google
 Deschide un site în browserul integrat: aplicația detectează videoclipul din pagină și îl trimite pe televizor. Ferestrele pop-up și reclamele din browser sunt blocate. Fluxurile pe care multe televizoare nu le pot citi (HLS, DASH) sunt reasamblate din mers într-un singur flux curat.
 
 ★ Canale TV în direct
-Importă listele tale M3U sau Xtream ori începe cu canalele gratuite din țara ta. Ghid TV („Acum” și grilă pentru fiecare canal), zapping rapid și pauză în direct.
+Începe cu canalele gratuite din țara ta sau adaugă propria listă de canale. Ghid TV („Acum” și grilă pentru fiecare canal), zapping rapid și pauză în direct.
 
 ★ Rețeaua de acasă
 Filme și seriale pe un NAS, un router sau un calculator: folderele partajate (Windows, Mac, Linux, NAS) și serverele media DLNA sunt găsite automat. Videoclipurile apar ca un perete de afișe, serialele sunt ordonate pe sezoane, cu marcaj de vizionat și bare de progres. Nimic nu este copiat pe telefon.

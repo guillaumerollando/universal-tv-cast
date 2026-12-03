@@ -14,7 +14,7 @@ De meeste smart-tv's begrijpen DLNA / UPnP, en apparaten met Google Cast worden 
 Open een site in de ingebouwde browser: de app vindt de video op de pagina en stuurt hem naar de tv. Pop-ups en advertenties in de browser worden geblokkeerd. Streams die veel tv's niet kunnen lezen (HLS, DASH) worden direct samengevoegd tot één schone stream.
 
 ★ Live tv-zenders
-Importeer je M3U- of Xtream-lijsten, of begin met de gratis zenders van je land. Programmagids ('Nu op tv' en een schema per zender), snel zappen en live pauzeren.
+Begin met de gratis zenders van je land of voeg je eigen zenderlijst toe. Programmagids ('Nu op tv' en een schema per zender), snel zappen en live pauzeren.
 
 ★ Je thuisnetwerk
 Films en series op een NAS, een router of een computer: gedeelde mappen (Windows, Mac, Linux, NAS) en DLNA-mediaservers worden automatisch gevonden. Je video's verschijnen als een posterwand, series per seizoen gesorteerd, met bekeken-vinkjes en voortgangsbalken. Er wordt niets naar je telefoon gekopieerd.

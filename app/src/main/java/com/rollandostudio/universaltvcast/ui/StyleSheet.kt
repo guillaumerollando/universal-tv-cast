@@ -110,6 +110,9 @@ fun StyleSheet(onDismiss: () -> Unit) {
             busyPhotos = false
         }
     }
+    val pickEmblem = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) scope.launch { withContext(Dispatchers.IO) { runCatching { Look.setEmblem(uri) } } }
+    }
     val enabled = unlocked
     val dim = Modifier.alpha(if (enabled) 1f else 0.45f)
 
@@ -192,8 +195,10 @@ fun StyleSheet(onDismiss: () -> Unit) {
             item { Section(stringResource(R.string.style_idle), enabled) }
             item {
                 // Aperçu : la même image que celle envoyée à la télé (refaite à chaque réglage).
-                val clockBg by Look.clockBg.collectAsState()
-                val img by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, unlocked, accent, idle, message, photos, clockBg) {
+                val clockBg by Look.clockBg.collectAsState(); val theme by Look.theme.collectAsState()
+                val script by Look.script.collectAsState(); val place by Look.place.collectAsState()
+                val motif by Look.motif.collectAsState(); val sub by Look.subline.collectAsState(); val emblem by Look.emblem.collectAsState()
+                val img by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, unlocked, accent, idle, message, photos, clockBg, theme, script, place, motif, sub, emblem) {
                     value = withContext(Dispatchers.Default) {
                         runCatching { IdleScreen.jpeg(context).let { BitmapFactory.decodeByteArray(it, 0, it.size) }.asImageBitmap() }.getOrNull()
                     }
@@ -215,15 +220,53 @@ fun StyleSheet(onDismiss: () -> Unit) {
                     }
                 }
             }
-            // Message : son fond (la couleur suit celle de l'appli).
+            // Message : tout se compose à partir de choix guidés (thème, fond, écriture, place, motif).
             if (idle == Look.Idle.MESSAGE) item {
-                val clockBg by Look.clockBg.collectAsState()
-                Column(dim, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    androidx.compose.foundation.lazy.LazyRow(Modifier.bleed(20.dp), contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(listOf(Look.ClockBg.GLOW to R.string.clock_bg_glow, Look.ClockBg.GRADIENT to R.string.clock_bg_gradient,
-                            Look.ClockBg.BLACK to R.string.clock_bg_black)) { (b, label) ->
-                            FilterChip(selected = clockBg == b, enabled = enabled, onClick = { Look.setClockBg(b) }, label = { Text(stringResource(label)) })
+                val theme by Look.theme.collectAsState()
+                Column(dim, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.idle_theme), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    androidx.compose.foundation.lazy.LazyRow(Modifier.bleed(20.dp), contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        items(Look.Theme.entries) { t ->
+                            val (ca, cb) = if (t == Look.Theme.APP) accent.argb.toInt() to t.b.toInt() else t.a.toInt() to t.b.toInt()
+                            val on = t == theme
+                            Column(Modifier.width(84.dp).clickable(enabled = enabled, role = Role.RadioButton) { Look.setTheme(t) },
+                                horizontalAlignment = Alignment.CenterHorizontally) {
+                                Box(Modifier.size(56.dp).clip(CircleShape)
+                                    .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(ca), Color(cb))))
+                                    .border(BorderStroke(if (on) 3.dp else 0.dp, MaterialTheme.colorScheme.onSurface), CircleShape),
+                                    contentAlignment = Alignment.Center) { if (on) Icon(Icons.Rounded.Check, null, tint = Color.White) }
+                                Spacer(Modifier.height(4.dp))
+                                Text(stringResource(themeLabel(t)), style = MaterialTheme.typography.labelMedium, maxLines = 2, minLines = 2,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                    color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
+                    }
+                    val clockBg by Look.clockBg.collectAsState()
+                    ChoiceRow(R.string.idle_background, listOf(Look.ClockBg.GLOW to R.string.clock_bg_glow, Look.ClockBg.DUO to R.string.clock_bg_duo,
+                        Look.ClockBg.GRADIENT to R.string.clock_bg_gradient, Look.ClockBg.BLACK to R.string.clock_bg_black), clockBg, enabled) { Look.setClockBg(it) }
+                    val place by Look.place.collectAsState()
+                    ChoiceRow(R.string.idle_place, listOf(Look.Place.CENTER to R.string.place_center, Look.Place.CORNER to R.string.place_corner), place, enabled) { Look.setPlace(it) }
+                    val motif by Look.motif.collectAsState()
+                    ChoiceRow(R.string.idle_motif, listOf(Look.Motif.WAVES to R.string.motif_waves, Look.Motif.DOTS to R.string.motif_dots,
+                        Look.Motif.NONE to R.string.motif_none), motif, enabled) { Look.setMotif(it) }
+                }
+            }
+            // Message et photo : l'écriture du texte et l'image ronde.
+            if (idle != Look.Idle.CLASSIC) item {
+                val script by Look.script.collectAsState()
+                val emblem by Look.emblem.collectAsState()
+                Column(dim, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ChoiceRow(R.string.idle_script, listOf(Look.Script.POSTER to R.string.script_poster, Look.Script.ELEGANT to R.string.script_elegant,
+                        Look.Script.HANDWRITTEN to R.string.script_hand), script, enabled) { Look.setScript(it) }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        OutlinedButton(enabled = enabled, onClick = { pickEmblem.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
+                            Icon(Icons.Rounded.PhotoLibrary, null, Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(if (emblem == null) R.string.emblem_add else R.string.emblem_change))
+                        }
+                        if (emblem != null) androidx.compose.material3.TextButton(enabled = enabled,
+                            onClick = { scope.launch { withContext(Dispatchers.IO) { Look.setEmblem(null) } } }) { Text(stringResource(R.string.emblem_remove)) }
                     }
                 }
             }
@@ -247,6 +290,14 @@ fun StyleSheet(onDismiss: () -> Unit) {
                 OutlinedTextField(text, { text = it.take(60) }, dim.fillMaxWidth(), enabled = enabled, singleLine = true,
                     label = { Text(stringResource(R.string.style_message)) },
                     placeholder = { Text(stringResource(R.string.style_message_hint)) })
+            }
+            if (idle != Look.Idle.CLASSIC) item {
+                val sub by Look.subline.collectAsState()
+                var text by remember { mutableStateOf(sub) }
+                LaunchedEffect(text) { kotlinx.coroutines.delay(400); if (text != Look.subline.value) Look.setSubline(text) }
+                OutlinedTextField(text, { text = it.take(40) }, dim.fillMaxWidth(), enabled = enabled, singleLine = true,
+                    label = { Text(stringResource(R.string.style_subline)) },
+                    placeholder = { Text(stringResource(R.string.style_subline_hint)) })
             }
             item {
                 val tv by TvCast.state.collectAsState()
@@ -295,4 +346,27 @@ private fun Section(title: String, enabled: Boolean) {
             Icon(Icons.Rounded.Lock, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+}
+
+/** Une rangée de choix : un petit titre, puis des puces (une seule cochée). */
+@Composable
+private fun <T> ChoiceRow(title: Int, options: List<Pair<T, Int>>, selected: T, enabled: Boolean, onPick: (T) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(stringResource(title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            options.forEach { (v, label) ->
+                FilterChip(selected = selected == v, enabled = enabled, onClick = { onPick(v) }, label = { Text(stringResource(label)) })
+            }
+        }
+    }
+}
+
+private fun themeLabel(t: Look.Theme) = when (t) {
+    Look.Theme.APP -> R.string.theme_app
+    Look.Theme.SUNSET -> R.string.theme_sunset
+    Look.Theme.OCEAN -> R.string.theme_ocean
+    Look.Theme.FOREST -> R.string.theme_forest
+    Look.Theme.NIGHT -> R.string.theme_night
+    Look.Theme.EMBER -> R.string.theme_ember
+    Look.Theme.SILVER -> R.string.theme_silver
 }

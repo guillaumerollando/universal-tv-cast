@@ -22,8 +22,24 @@ object Look {
     }
 
     enum class Idle { CLASSIC, PHOTO, MESSAGE }
-    /** Fond de l'écran « Message » : lueur de la couleur d'accent, dégradé franc, noir intégral. */
-    enum class ClockBg { GLOW, GRADIENT, BLACK }
+    /**
+     * Écran « Message » : tout se compose à partir de choix guidés, pour qu'aucune combinaison ne rende mal.
+     * Fond : une lueur, deux lueurs (comme l'écran classique), un dégradé, ou le noir.
+     */
+    enum class ClockBg { GLOW, DUO, GRADIENT, BLACK }
+    /** Duos de couleurs qui vont ensemble (première : la couleur de l'appli, avec le turquoise de l'écran classique). */
+    enum class Theme(val a: Long, val b: Long) {
+        APP(0, 0xFF39A89A), SUNSET(0xFFFFA24C, 0xFFFF5E8A), OCEAN(0xFF3A8DFF, 0xFF2FD3C6), FOREST(0xFF46B873, 0xFFE3B341),
+        NIGHT(0xFF8A5CFF, 0xFF3A6BFF), EMBER(0xFFFF7A2F, 0xFFE02D3C), SILVER(0xFFE8E8EE, 0xFF8C93A3);
+        /** Les deux couleurs, la première suivant la couleur de l'appli pour [APP]. */
+        fun colors(): Pair<Int, Int> = (if (this == APP) accentNow().argb.toInt() else a.toInt()) to b.toInt()
+    }
+    /** Écriture du message : affiche (gras), élégant (à empattements), manuscrit. */
+    enum class Script { POSTER, ELEGANT, HANDWRITTEN }
+    /** Place du texte : centré, ou en bas à gauche façon affiche. */
+    enum class Place { CENTER, CORNER }
+    /** Motif discret : les ondes de l'écran classique, des points, ou rien. */
+    enum class Motif { WAVES, DOTS, NONE }
 
     /** Icônes de l'appli (alias du lanceur) : la première est celle d'origine. */
     enum class Icon(val alias: String) {
@@ -46,8 +62,21 @@ object Look {
     val message: StateFlow<String> = _message
     private val _icon = MutableStateFlow(Icon.NIGHT)
     val icon: StateFlow<Icon> = _icon
-    private val _clockBg = MutableStateFlow(ClockBg.GLOW)
+    private val _clockBg = MutableStateFlow(ClockBg.DUO)
     val clockBg: StateFlow<ClockBg> = _clockBg
+    private val _theme = MutableStateFlow(Theme.APP)
+    val theme: StateFlow<Theme> = _theme
+    private val _script = MutableStateFlow(Script.POSTER)
+    val script: StateFlow<Script> = _script
+    private val _place = MutableStateFlow(Place.CENTER)
+    val place: StateFlow<Place> = _place
+    private val _motif = MutableStateFlow(Motif.WAVES)
+    val motif: StateFlow<Motif> = _motif
+    private val _subline = MutableStateFlow("")
+    val subline: StateFlow<String> = _subline
+    /** Image ronde (logo, photo de famille) posée près du message ; null : aucune. */
+    private val _emblem = MutableStateFlow<File?>(null)
+    val emblem: StateFlow<File?> = _emblem
     private val _photos = MutableStateFlow<List<File>>(emptyList())
     val photos: StateFlow<List<File>> = _photos
 
@@ -59,7 +88,13 @@ object Look {
         // « Horloge » (CLOCK) est devenue « Message » : l'écran d'attente est une image fixe, l'heure s'y figeait.
         _idle.value = runCatching { Idle.valueOf(p.getString("idle", "CLASSIC")!!.replace("CLOCK", "MESSAGE")) }.getOrDefault(Idle.CLASSIC)
         _message.value = p.getString("message", "").orEmpty()
-        _clockBg.value = runCatching { ClockBg.valueOf(p.getString("clock_bg", "GLOW")!!) }.getOrDefault(ClockBg.GLOW)
+        _clockBg.value = runCatching { ClockBg.valueOf(p.getString("clock_bg", "DUO")!!) }.getOrDefault(ClockBg.DUO)
+        _theme.value = runCatching { Theme.valueOf(p.getString("theme", "APP")!!) }.getOrDefault(Theme.APP)
+        _script.value = runCatching { Script.valueOf(p.getString("script", "POSTER")!!) }.getOrDefault(Script.POSTER)
+        _place.value = runCatching { Place.valueOf(p.getString("place", "CENTER")!!) }.getOrDefault(Place.CENTER)
+        _motif.value = runCatching { Motif.valueOf(p.getString("motif", "WAVES")!!) }.getOrDefault(Motif.WAVES)
+        _subline.value = p.getString("subline", "").orEmpty()
+        _emblem.value = emblemFile().takeIf { it.exists() }
         _icon.value = runCatching { Icon.valueOf(p.getString("icon", "NIGHT")!!) }.getOrDefault(Icon.NIGHT)
         _photos.value = photoDir().listFiles()?.filter { it.extension == "jpg" }?.sortedBy { it.name }.orEmpty()
     }
@@ -77,6 +112,34 @@ object Look {
     fun setIdle(i: Idle) { _idle.value = i; prefs.edit().putString("idle", i.name).apply() }
     fun setMessage(m: String) { _message.value = m.take(60); prefs.edit().putString("message", m.take(60)).apply() }
     fun setClockBg(b: ClockBg) { _clockBg.value = b; prefs.edit().putString("clock_bg", b.name).apply() }
+    fun setTheme(t: Theme) { _theme.value = t; prefs.edit().putString("theme", t.name).apply() }
+    fun setScript(s: Script) { _script.value = s; prefs.edit().putString("script", s.name).apply() }
+    fun setPlace(pl: Place) { _place.value = pl; prefs.edit().putString("place", pl.name).apply() }
+    fun setMotif(m: Motif) { _motif.value = m; prefs.edit().putString("motif", m.name).apply() }
+    fun setSubline(t: String) { _subline.value = t.take(40); prefs.edit().putString("subline", t.take(40)).apply() }
+    fun sublineNow() = if (pack()) subline.value.trim() else ""
+
+    private fun emblemFile() = File(app.filesDir, "emblem.png")
+    /** L'image ronde : recadrée au carré au centre, 512 px (à appeler hors du fil principal). */
+    fun setEmblem(uri: Uri?) {
+        val f = emblemFile()
+        if (uri == null) { f.delete(); _emblem.value = null; return }
+        // ImageDecoder tient compte de l'orientation de la photo (sinon une photo prise en portrait arrive couchée).
+        val src = runCatching {
+            if (android.os.Build.VERSION.SDK_INT >= 28) android.graphics.ImageDecoder.decodeBitmap(android.graphics.ImageDecoder.createSource(app.contentResolver, uri)) { d, info, _ ->
+                d.allocator = android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE
+                val m = minOf(info.size.width, info.size.height)
+                if (m > 1536) d.setTargetSampleSize(m / 1024)
+            } else app.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
+        }.getOrNull() ?: return
+        val side = minOf(src.width, src.height)
+        val sq = Bitmap.createBitmap(src, (src.width - side) / 2, (src.height - side) / 2, side, side)
+        val out = Bitmap.createScaledBitmap(sq, 512, 512, true)
+        f.outputStream().use { out.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        if (sq !== src) sq.recycle(); src.recycle(); out.recycle()
+        // Nouvel objet : l'aperçu et l'image de la télé se refont.
+        _emblem.value = null; _emblem.value = File(f.path)
+    }
 
     /**
      * Choisit l'icône de l'écran d'accueil (un alias du lanceur). Elle n'est posée qu'en quittant l'appli ([applyIcon]) :

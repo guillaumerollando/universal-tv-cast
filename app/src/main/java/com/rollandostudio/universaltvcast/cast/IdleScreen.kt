@@ -33,19 +33,45 @@ object IdleScreen {
         val accent = look.accentNow().argb.toInt()
         val custom = look.messageNow()
         val photos = look.photos.value
-        val photo = if (style == com.rollandostudio.universaltvcast.data.Look.Idle.PHOTO) photos.firstOrNull() else null
+        val photo = if (style == Look.Idle.PHOTO) photos.firstOrNull() else null
         val line = custom.ifEmpty { ctx.getString(R.string.tv_idle_line) }
-        val bg = look.clockBg.value
-        val key = "$style|$bg|$accent|$line|${photo?.name}"
+        val d = Design(look.theme.value, look.clockBg.value, look.script.value, look.place.value, look.motif.value,
+            look.sublineNow(), look.emblem.value?.takeIf { it.exists() })
+        val key = "$style|$accent|$line|${photo?.name}|$d|${d.emblem?.lastModified()}"
         cached?.let { (k, b) -> if (k == key) return b }
         val bytes = when {
-            // Sans texte choisi : l'exemple proposé dans le champ (« Bienvenue à la maison ! »), plutôt qu'une consigne.
-            style == com.rollandostudio.universaltvcast.data.Look.Idle.MESSAGE -> message(ctx, accent, custom.ifEmpty { ctx.getString(R.string.style_message_hint) }, bg)
-            photo != null -> photo(ctx, photo, accent, custom)
+            // Sans texte choisi : l'exemple proposé dans le champ (« Bienvenue chez nous ! »), plutôt qu'une consigne.
+            style == Look.Idle.MESSAGE -> message(ctx, custom.ifEmpty { ctx.getString(R.string.style_message_hint) }, d)
+            photo != null -> photo(ctx, photo, accent, custom, d)
             else -> classic(ctx, line, accent)
         }
         cached = key to bytes
         return bytes
+    }
+
+    /** Les choix de l'écran « Message » (pack soutien). */
+    private data class Design(val theme: Look.Theme, val bg: Look.ClockBg, val script: Look.Script, val place: Look.Place,
+                              val motif: Look.Motif, val subline: String, val emblem: java.io.File?)
+
+    /** Police du message : affiche (Inter très grasse), élégant (à empattements), manuscrit (du système). */
+    private fun scriptFace(ctx: Context, s: Look.Script): Typeface = when (s) {
+        Look.Script.POSTER -> Typeface.create(fonts(ctx).first, Typeface.BOLD)
+        Look.Script.ELEGANT -> Typeface.create("serif", Typeface.NORMAL)
+        Look.Script.HANDWRITTEN -> Typeface.create("cursive", Typeface.BOLD)
+    }
+
+    /** L'image ronde (logo, photo de famille), avec un fin liseré de la couleur [ring]. */
+    private fun drawEmblem(c: Canvas, f: java.io.File, cx: Float, cy: Float, r: Float, ring: Int) {
+        val src = android.graphics.BitmapFactory.decodeFile(f.path) ?: return
+        val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        p.color = 0x55000000; c.drawCircle(cx, cy + 10f, r + 8f, p) // ombre légère
+        p.shader = android.graphics.BitmapShader(src, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
+            setLocalMatrix(android.graphics.Matrix().apply { setScale(2 * r / src.width, 2 * r / src.height); postTranslate(cx - r, cy - r) })
+        }
+        c.drawCircle(cx, cy, r, p)
+        p.shader = null; p.style = Paint.Style.STROKE; p.strokeWidth = 6f; p.color = ring
+        c.drawCircle(cx, cy, r + 3f, p)
+        src.recycle()
     }
 
     private fun fonts(ctx: Context): Pair<Typeface, Typeface> =
@@ -62,50 +88,111 @@ object IdleScreen {
     private fun alpha(c: Int, a: Int) = (c and 0x00FFFFFF) or (a shl 24)
 
     /**
-     * Message (pack soutien) : le texte choisi en grand, centré, sur le fond [bg] à la couleur d'accent. Une image
-     * fixe : elle dit ce qu'elle montre (l'ancienne horloge se figeait, la télé refusant une nouvelle image par minute).
-     * Pas de signature du studio : c'est l'écran de ceux qui ont soutenu l'appli.
+     * Message (pack soutien) : le texte choisi en grand, composé à partir de choix guidés (thème de deux couleurs, fond,
+     * écriture, place, motif, petite ligne, image ronde) : toutes les combinaisons restent lisibles et soignées.
+     * Une image fixe : elle dit ce qu'elle montre. Pas de signature du studio : c'est l'écran de ceux qui ont soutenu l'appli.
      */
-    private fun message(ctx: Context, accent: Int, text: String, bg: Look.ClockBg): ByteArray {
+    private fun message(ctx: Context, text: String, d: Design): ByteArray {
         val w = 1920; val h = 1080
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        when (bg) {
+        val (ca, cb) = d.theme.colors()
+        val wf = w.toFloat(); val hf = h.toFloat()
+        when (d.bg) {
             Look.ClockBg.BLACK -> c.drawColor(0xFF000000.toInt())
             Look.ClockBg.GRADIENT -> {
-                p.shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), intArrayOf(mix(accent, 0xFF0B0C0F.toInt(), 0.55f), 0xFF0B0C0F.toInt(), mix(accent, 0xFF000000.toInt(), 0.8f)),
-                    floatArrayOf(0f, 0.6f, 1f), Shader.TileMode.CLAMP)
-                c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)
+                p.shader = LinearGradient(0f, 0f, wf, hf, intArrayOf(mix(ca, 0xFF0B0C0F.toInt(), 0.5f), 0xFF0B0C0F.toInt(), mix(cb, 0xFF0B0C0F.toInt(), 0.55f)),
+                    floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+                c.drawRect(0f, 0f, wf, hf, p)
             }
             Look.ClockBg.GLOW -> {
                 c.drawColor(0xFF0B0C0F.toInt())
-                p.shader = RadialGradient(w / 2f, h * 0.45f, 1100f, intArrayOf(alpha(accent, 0x55), alpha(accent, 0)), null, Shader.TileMode.CLAMP)
-                c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)
+                val cx = if (d.place == Look.Place.CORNER) w * 0.3f else w / 2f
+                p.shader = RadialGradient(cx, h * 0.5f, 1100f, intArrayOf(alpha(ca, 0x60), alpha(ca, 0)), null, Shader.TileMode.CLAMP)
+                c.drawRect(0f, 0f, wf, hf, p)
+            }
+            Look.ClockBg.DUO -> {
+                // Comme l'écran classique : une lueur en haut à gauche, l'autre couleur en bas à droite.
+                c.drawColor(0xFF0F1115.toInt())
+                p.shader = RadialGradient(260f, 120f, 1150f, intArrayOf(alpha(ca, 0x6A), alpha(ca, 0)), null, Shader.TileMode.CLAMP)
+                c.drawRect(0f, 0f, wf, hf, p)
+                p.shader = RadialGradient(1700f, 1000f, 1050f, intArrayOf(alpha(cb, 0x5A), alpha(cb, 0)), null, Shader.TileMode.CLAMP)
+                c.drawRect(0f, 0f, wf, hf, p)
             }
         }
         p.shader = null
-        val (display, _) = fonts(ctx)
-        // Le plus grand corps qui tienne en trois lignes au plus, dans 80 % de la largeur.
-        val tp = android.text.TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Typeface.create(display, Typeface.BOLD); color = 0xFFFFFFFF.toInt(); letterSpacing = -0.01f
+        // Motif discret.
+        when (d.motif) {
+            Look.Motif.WAVES -> {
+                p.style = Paint.Style.STROKE; p.strokeWidth = 14f; p.color = 0x14FFFFFF
+                for (i in 1..4) { val r = 260f * i; c.drawArc(RectF(w + 60f - r, h + 60f - r, w + 60f + r, h + 60f + r), 180f, 90f, false, p) }
+                p.style = Paint.Style.FILL
+            }
+            Look.Motif.DOTS -> {
+                // Une trame de points qui s'efface vers le centre (le texte reste net).
+                p.style = Paint.Style.FILL
+                var y = 40f
+                while (y < h) {
+                    var x = 40f
+                    while (x < w) {
+                        val dx = (x - w / 2f) / (w / 2f); val dy = (y - h / 2f) / (h / 2f)
+                        val e = ((kotlin.math.sqrt(dx * dx + dy * dy) - 0.55f) / 0.6f).coerceIn(0f, 1f)
+                        if (e > 0.02f) { p.color = alpha(0xFFFFFFFF.toInt(), (e * 0x22).toInt()); c.drawCircle(x, y, 3.2f, p) }
+                        x += 56f
+                    }
+                    y += 56f
+                }
+            }
+            Look.Motif.NONE -> {}
         }
-        val maxW = (w * 0.8f).toInt()
-        var size = 190f
+        // Le texte : le plus grand corps qui tienne en trois lignes au plus.
+        val corner = d.place == Look.Place.CORNER
+        val tp = android.text.TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = scriptFace(ctx, d.script); color = 0xFFFFFFFF.toInt()
+            letterSpacing = if (d.script == Look.Script.POSTER) -0.01f else 0f
+        }
+        val maxW = (w * if (corner) 0.62f else 0.8f).toInt()
+        val big = if (d.script == Look.Script.HANDWRITTEN) 210f else 190f
+        var size = if (corner) big * 0.8f else big
         var layout: android.text.StaticLayout
         while (true) {
             tp.textSize = size
             layout = android.text.StaticLayout.Builder.obtain(text, 0, text.length, tp, maxW)
-                .setAlignment(android.text.Layout.Alignment.ALIGN_CENTER).setLineSpacing(0f, 1.05f).build()
-            if ((layout.lineCount <= 3 && layout.height < h * 0.6f) || size <= 70f) break
+                .setAlignment(if (corner) android.text.Layout.Alignment.ALIGN_NORMAL else android.text.Layout.Alignment.ALIGN_CENTER)
+                .setLineSpacing(0f, 1.05f).build()
+            if ((layout.lineCount <= 3 && layout.height < h * (if (d.emblem != null) 0.45f else 0.55f)) || size <= 70f) break
             size -= 10f
         }
-        // Un trait de la couleur d'accent sous le texte.
-        val top = (h - layout.height) / 2f - 30f
-        c.save(); c.translate((w - maxW) / 2f, top); layout.draw(c); c.restore()
-        p.color = accent; p.strokeWidth = 8f; p.strokeCap = Paint.Cap.ROUND
-        val ly = top + layout.height + 70f
-        c.drawLine(w / 2f - 70f, ly, w / 2f + 70f, ly, p)
+        val (_, regular) = fonts(ctx)
+        val sp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = regular; textSize = 54f; letterSpacing = 0.04f; color = mix(0xFFFFFFFF.toInt(), ca, 0.3f)
+            textAlign = if (corner) Paint.Align.LEFT else Paint.Align.CENTER
+        }
+        val er = 120f // rayon de l'image ronde
+        val emblemH = if (d.emblem != null) er * 2 + 60f else 0f
+        val subH = if (d.subline.isNotEmpty()) 110f else 0f
+        val barH = 70f
+        if (!corner) {
+            val total = emblemH + layout.height + barH + subH
+            var y = (h - total) / 2f
+            d.emblem?.let { drawEmblem(c, it, w / 2f, y + er, er, ca); y += emblemH }
+            c.save(); c.translate((w - maxW) / 2f, y); layout.draw(c); c.restore()
+            y += layout.height + 50f
+            p.color = ca; p.strokeWidth = 8f; p.strokeCap = Paint.Cap.ROUND
+            c.drawLine(w / 2f - 70f, y, w / 2f + 70f, y, p)
+            if (d.subline.isNotEmpty()) c.drawText(d.subline, w / 2f, y + 100f, sp)
+        } else {
+            // En bas à gauche, façon affiche : trait de couleur, message, petite ligne ; l'image au-dessus.
+            val left = 150f
+            var y = h - 140f - subH - layout.height
+            d.emblem?.let { drawEmblem(c, it, left + er, y - 60f - er - 70f, er, ca) }
+            p.color = ca; p.strokeWidth = 10f; p.strokeCap = Paint.Cap.ROUND
+            c.drawLine(left, y - 40f, left + 120f, y - 40f, p)
+            c.save(); c.translate(left, y); layout.draw(c); c.restore()
+            y += layout.height
+            if (d.subline.isNotEmpty()) c.drawText(d.subline, left, y + 90f, sp)
+        }
         return encode(bmp)
     }
 
@@ -117,7 +204,7 @@ object IdleScreen {
     }
 
     /** Une photo du téléphone en plein écran, assombrie en bas pour le message. */
-    private fun photo(ctx: Context, f: java.io.File, accent: Int, message: String): ByteArray {
+    private fun photo(ctx: Context, f: java.io.File, accent: Int, message: String, d: Design): ByteArray {
         val w = 1920; val h = 1080
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
@@ -134,12 +221,18 @@ object IdleScreen {
         p.shader = LinearGradient(0f, h * 0.55f, 0f, h.toFloat(), 0x00000000, 0xCC000000.toInt(), Shader.TileMode.CLAMP)
         c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)
         p.shader = null
+        // Le message dans l'écriture choisie, la petite ligne dessous, l'image ronde à gauche.
         val (_, regular) = fonts(ctx)
+        var x = 90f
+        d.emblem?.let { drawEmblem(c, it, x + 70f, h - 160f, 70f, accent); x += 180f }
         var y = h - 90f
+        if (d.subline.isNotEmpty()) {
+            p.typeface = regular; p.textSize = 44f; p.letterSpacing = 0.04f; p.color = 0xDDFFFFFF.toInt()
+            c.drawText(d.subline, x, y, p); y -= 70f; p.letterSpacing = 0f
+        } else if (d.emblem != null) y -= 30f
         if (message.isNotEmpty()) {
-            p.typeface = regular; p.textSize = 52f; p.color = 0xFFFFFFFF.toInt()
-            c.drawText(message, 90f, y, p)
-            y -= 80f
+            p.typeface = scriptFace(ctx, d.script); p.textSize = if (d.script == Look.Script.HANDWRITTEN) 92f else 80f; p.color = 0xFFFFFFFF.toInt()
+            c.drawText(message, x, y, p)
         }
         // Petite marque de l'appli, en bas à droite, à la couleur d'accent.
         val logo = ResourcesCompat.getDrawable(ctx.resources, R.drawable.ic_logo, null)?.mutate()

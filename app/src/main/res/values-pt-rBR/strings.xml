@@ -157,13 +157,13 @@
     <string name="iptv_my_sources">Minhas fontes</string>
     <string name="sources_free_manage">Fontes livres</string>
     <string name="sources_change">Mudar minhas fontes</string>
-    <string name="sources_where">Você encontra esta tela em Buscar (no canto superior direito) e nos Ajustes.</string>
+    <string name="sources_where">Você encontra esta tela abaixo do conteúdo do início (“Mudar minhas fontes”) e nas Configurações.</string>
     <string name="pack_locked">Pacote de apoio</string>
     <string name="clock_bg_glow">Brilho</string>
     <string name="clock_bg_gradient">Degradê</string>
     <string name="clock_bg_black">Preto</string>
     <string name="sources_added_title">Fonte adicionada</string>
-    <string name="sources_added_body">Os filmes e vídeos estão no Início e em Buscar. Para adicionar ou remover uma fonte depois: Buscar (ícone no canto superior direito) ou Ajustes › Fontes.</string>
+    <string name="sources_added_body">Os filmes e vídeos dela estão no início e em Buscar. Para adicionar ou remover uma fonte depois: “Mudar minhas fontes” abaixo do conteúdo do início, ou Configurações › Fontes.</string>
     <string name="sources_added_ok">Entendi</string>
     <string name="amb_preparing">Preparando o ambiente…</string>
     <string name="amb_pick_radio">Escolher uma rádio</string>

@@ -496,13 +496,13 @@
     <string name="iptv_my_sources">แหล่งของฉัน</string>
     <string name="sources_free_manage">แหล่งเสรี</string>
     <string name="sources_change">เปลี่ยนแหล่งของฉัน</string>
-    <string name="sources_where">หน้านี้อยู่ในค้นหา (มุมขวาบน) และในการตั้งค่า</string>
+    <string name="sources_where">หน้าจอนี้อยู่ใต้เนื้อหาของหน้าหลัก («เปลี่ยนแหล่งของฉัน») และในการตั้งค่า</string>
     <string name="pack_locked">แพ็กผู้สนับสนุน</string>
     <string name="clock_bg_glow">เรืองแสง</string>
     <string name="clock_bg_gradient">ไล่สี</string>
     <string name="clock_bg_black">ดำ</string>
     <string name="sources_added_title">เพิ่มแหล่งแล้ว</string>
-    <string name="sources_added_body">ภาพยนตร์และวิดีโออยู่ที่หน้าแรกและในค้นหา หากต้องการเพิ่มหรือลบแหล่งภายหลัง: ค้นหา (ไอคอนมุมขวาบน) หรือ การตั้งค่า › แหล่งที่มา</string>
+    <string name="sources_added_body">ภาพยนตร์และวิดีโอของแหล่งนี้อยู่ในหน้าหลักและในค้นหา หากต้องการเพิ่มหรือนำแหล่งออกภายหลัง: «เปลี่ยนแหล่งของฉัน» ใต้เนื้อหาของหน้าหลัก หรือ การตั้งค่า › แหล่ง</string>
     <string name="sources_added_ok">เข้าใจแล้ว</string>
     <string name="amb_preparing">กำลังเตรียมบรรยากาศ…</string>
     <string name="amb_pick_radio">เลือกวิทยุ</string>

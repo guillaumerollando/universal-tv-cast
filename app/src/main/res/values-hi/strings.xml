@@ -496,13 +496,13 @@
     <string name="iptv_my_sources">मेरे स्रोत</string>
     <string name="sources_free_manage">मुक्त स्रोत</string>
     <string name="sources_change">मेरे स्रोत बदलें</string>
-    <string name="sources_where">यह स्क्रीन खोजें (ऊपर दाएँ) और सेटिंग्स में मिलेगी।</string>
+    <string name="sources_where">यह स्क्रीन होम स्क्रीन की सामग्री के नीचे («मेरे स्रोत बदलें») और सेटिंग में मिलती है।</string>
     <string name="pack_locked">समर्थक पैक</string>
     <string name="clock_bg_glow">चमक</string>
     <string name="clock_bg_gradient">ग्रेडिएंट</string>
     <string name="clock_bg_black">काला</string>
     <string name="sources_added_title">स्रोत जोड़ा गया</string>
-    <string name="sources_added_body">इसकी फ़िल्में और वीडियो होम और खोजें में हैं। बाद में स्रोत जोड़ने या हटाने के लिए: खोजें (ऊपर दाएँ आइकन) या सेटिंग्स › स्रोत।</string>
+    <string name="sources_added_body">इसकी फ़िल्में और वीडियो होम स्क्रीन और खोज में हैं। बाद में स्रोत जोड़ने या हटाने के लिए: होम स्क्रीन की सामग्री के नीचे «मेरे स्रोत बदलें», या सेटिंग › स्रोत।</string>
     <string name="sources_added_ok">समझ गया</string>
     <string name="amb_preparing">माहौल तैयार हो रहा है…</string>
     <string name="amb_pick_radio">रेडियो चुनें</string>

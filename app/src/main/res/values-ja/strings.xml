@@ -496,13 +496,13 @@
     <string name="iptv_my_sources">マイソース</string>
     <string name="sources_free_manage">フリーソース</string>
     <string name="sources_change">ソースを変更</string>
-    <string name="sources_where">この画面は検索（右上）と設定にあります。</string>
+    <string name="sources_where">この画面はホーム画面のコンテンツの下(「ソースを変更」)と設定にあります。</string>
     <string name="pack_locked">サポーターパック</string>
     <string name="clock_bg_glow">グロー</string>
     <string name="clock_bg_gradient">グラデーション</string>
     <string name="clock_bg_black">黒</string>
     <string name="sources_added_title">ソースを追加しました</string>
-    <string name="sources_added_body">映画や動画はホームと検索に表示されます。あとでソースを追加・削除するには：検索（右上のアイコン）または設定 › ソース。</string>
+    <string name="sources_added_body">映画と動画はホーム画面と検索に表示されます。あとでソースを追加・削除するには、ホーム画面のコンテンツの下の「ソースを変更」、または設定 › ソース。</string>
     <string name="sources_added_ok">OK</string>
     <string name="amb_preparing">アンビエンスを準備中…</string>
     <string name="amb_pick_radio">ラジオを選ぶ</string>

@@ -496,13 +496,13 @@
     <string name="iptv_my_sources">我的来源</string>
     <string name="sources_free_manage">免费来源</string>
     <string name="sources_change">更改我的来源</string>
-    <string name="sources_where">可在“搜索”（右上角）和“设置”中找到此屏幕。</string>
+    <string name="sources_where">此页面位于主屏幕内容下方(“更改我的来源”)以及设置中。</string>
     <string name="pack_locked">支持者礼包</string>
     <string name="clock_bg_glow">光晕</string>
     <string name="clock_bg_gradient">渐变</string>
     <string name="clock_bg_black">黑色</string>
     <string name="sources_added_title">已添加来源</string>
-    <string name="sources_added_body">它的电影和视频在首页和“搜索”中。之后要添加或移除来源：搜索（右上角图标）或 设置 › 来源。</string>
+    <string name="sources_added_body">它的电影和视频会出现在主屏幕和搜索中。以后要添加或移除来源:主屏幕内容下方的“更改我的来源”,或 设置 › 来源。</string>
     <string name="sources_added_ok">知道了</string>
     <string name="amb_preparing">正在准备氛围…</string>
     <string name="amb_pick_radio">选择电台</string>

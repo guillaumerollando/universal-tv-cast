@@ -496,13 +496,13 @@
     <string name="iptv_my_sources">Mina källor</string>
     <string name="sources_free_manage">Fria källor</string>
     <string name="sources_change">Ändra mina källor</string>
-    <string name="sources_where">Du hittar den här skärmen under Sök (uppe till höger) och i Inställningar.</string>
+    <string name="sources_where">Du hittar den här skärmen under innehållet på startskärmen (”Ändra mina källor”) och i Inställningar.</string>
     <string name="pack_locked">Supporterpaket</string>
     <string name="clock_bg_glow">Sken</string>
     <string name="clock_bg_gradient">Toning</string>
     <string name="clock_bg_black">Svart</string>
     <string name="sources_added_title">Källa tillagd</string>
-    <string name="sources_added_body">Dess filmer och videor finns på Hem och under Sök. Lägg till eller ta bort en källa senare: Sök (ikonen uppe till höger) eller Inställningar › Källor.</string>
+    <string name="sources_added_body">Dess filmer och videor finns på startskärmen och i Sök. Lägg till eller ta bort en källa senare: ”Ändra mina källor” under innehållet på startskärmen, eller Inställningar › Källor.</string>
     <string name="sources_added_ok">Uppfattat</string>
     <string name="amb_preparing">Förbereder stämningen…</string>
     <string name="amb_pick_radio">Välj en radio</string>

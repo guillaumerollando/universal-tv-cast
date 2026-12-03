@@ -496,13 +496,13 @@
     <string name="iptv_my_sources">Sursele mele</string>
     <string name="sources_free_manage">Surse libere</string>
     <string name="sources_change">Schimbă sursele mele</string>
-    <string name="sources_where">Găsești acest ecran în Caută (dreapta sus) și în Setări.</string>
+    <string name="sources_where">Găsești acest ecran sub conținutul ecranului principal („Schimbă sursele mele”) și în Setări.</string>
     <string name="pack_locked">Pachet de susținere</string>
     <string name="clock_bg_glow">Strălucire</string>
     <string name="clock_bg_gradient">Degradeu</string>
     <string name="clock_bg_black">Negru</string>
     <string name="sources_added_title">Sursă adăugată</string>
-    <string name="sources_added_body">Filmele și videoclipurile ei sunt pe Acasă și în Caută. Ca să adaugi sau să elimini o sursă mai târziu: Caută (pictograma din dreapta sus) sau Setări › Surse.</string>
+    <string name="sources_added_body">Filmele și videoclipurile ei sunt pe ecranul principal și în Căutare. Ca să adaugi sau să elimini o sursă mai târziu: „Schimbă sursele mele” sub conținutul ecranului principal, sau Setări › Surse.</string>
     <string name="sources_added_ok">Am înțeles</string>
     <string name="amb_preparing">Se pregătește atmosfera…</string>
     <string name="amb_pick_radio">Alege un radio</string>

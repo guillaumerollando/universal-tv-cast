@@ -302,12 +302,8 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
     var settled by remember { mutableStateOf("") }
     LaunchedEffect(query) { kotlinx.coroutines.delay(if (query.isBlank()) 0 else 450); settled = query.trim() }
     Column(Modifier.fillMaxSize()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { SearchPill(query, { query = it }, R.string.search_hint) }
-            androidx.compose.material3.IconButton(onClick = { Nav.sources.value = true }, modifier = Modifier.padding(end = 8.dp)) {
-                Icon(Icons.Rounded.Tune, stringResource(R.string.sources_title))
-            }
-        }
+        // Pas de réglage des sources ici : on cherche, on ne retire rien (les sources sont dans les Réglages et sur l'accueil).
+        SearchPill(query, { query = it }, R.string.search_hint)
         if (settled.length >= 2) {
             MixedResults(settled, accounts, open)
         } else if (accounts.isNotEmpty()) {
@@ -333,8 +329,6 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
                 Icon(Icons.Rounded.Search, null, tint = c.primary, modifier = Modifier.size(40.dp))
                 Spacer(Modifier.height(12.dp))
                 Text(stringResource(R.string.search_empty), textAlign = TextAlign.Center, color = c.onSurfaceVariant)
-                Spacer(Modifier.height(12.dp))
-                androidx.compose.material3.FilledTonalButton(onClick = { Nav.sources.value = true }) { Text(stringResource(R.string.sources_add)) }
             }
         }
     }
@@ -357,6 +351,13 @@ private fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<Op
     }
     var series by remember { mutableStateOf<VodItem?>(null) }
     series?.series?.let { sr -> SeriesSheet(series!!.account, sr, onDismiss = { series = null }, onPlayed = { series = null }) }
+    // Vidéothèque du réseau (inventaire gardé sur le téléphone) : tout de suite, avec les affiches, et la fiche au toucher.
+    val libItems by com.rollandostudio.universaltvcast.lan.Videotheque.items.collectAsState()
+    val libRoots by com.rollandostudio.universaltvcast.lan.Videotheque.roots.collectAsState()
+    val libHits = remember(q, libItems, libRoots) { com.rollandostudio.universaltvcast.lan.Videotheque.search(q, libItems, libRoots).map { com.rollandostudio.universaltvcast.data.HomeFeed.Lib(it) } }
+    val libRefs = remember(libItems) { libItems.map { it.ref }.toSet() }
+    var detail by remember { mutableStateOf<Detail?>(null) }
+    detail?.let { d -> DetailSheet(d) { detail = null } }
     val sections = listOf(vod, tv, lan, pt, ia)
     val c = MaterialTheme.colorScheme
     val full: androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> androidx.compose.foundation.lazy.grid.GridItemSpan =
@@ -384,8 +385,12 @@ private fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<Op
         contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 16.dp + LocalBottomInset.current),
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        if (!vod.isNullOrEmpty()) {
+        if (libHits.isNotEmpty()) {
             header(tYours)
+            items(libHits, key = { it.key }) { i -> FeedCard(i) { detail = detailOf(i) { } } }
+        }
+        if (!vod.isNullOrEmpty()) {
+            if (libHits.isEmpty()) header(tYours)
             items(vod!!, key = { it.key }) { v ->
                 VodTile(v) { if (v.movie != null) { TvCast.open(Xtream.movieMedia(v.account, v.movie)); Nav.tab.value = Tab.PLAYER } else series = v }
             }
@@ -394,14 +399,14 @@ private fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<Op
             header(tTv)
             items(tv!!, key = { "tv" + it.channel.url }) { t -> TvHitCard(t) }
         }
-        if (!lan.isNullOrEmpty()) hits(tLan, lan!!)
+        lan?.filter { it.key.removePrefix("lan:") !in libRefs }?.takeIf { it.isNotEmpty() }?.let { hits(tLan, it) }
         if (!pt.isNullOrEmpty()) hits("PeerTube", pt!!)
         if (!ia.isNullOrEmpty()) hits("Internet Archive", ia!!)
         when {
             sections.any { it == null } -> item(span = full) {
                 Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(28.dp)) }
             }
-            sections.all { it.isNullOrEmpty() } -> item(span = full) {
+            sections.all { it.isNullOrEmpty() } && libHits.isEmpty() -> item(span = full) {
                 Text(tNone, color = c.onSurfaceVariant, textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(24.dp))
             }

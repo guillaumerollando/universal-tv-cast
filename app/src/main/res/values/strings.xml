@@ -157,13 +157,13 @@
     <string name="iptv_my_sources">My sources</string>
     <string name="sources_free_manage">Free sources</string>
     <string name="sources_change">Change my sources</string>
-    <string name="sources_where">You’ll find this screen in Search (top right) and in Settings.</string>
+    <string name="sources_where">You’ll find this screen under the content of the home screen (“Change my sources”) and in Settings.</string>
     <string name="pack_locked">Supporter pack</string>
     <string name="clock_bg_glow">Glow</string>
     <string name="clock_bg_gradient">Gradient</string>
     <string name="clock_bg_black">Black</string>
     <string name="sources_added_title">Source added</string>
-    <string name="sources_added_body">Its films and videos are on Home and in Search. To add or remove a source later: Search (icon at the top right) or Settings › Sources.</string>
+    <string name="sources_added_body">Its films and videos are on Home and in Search. To add or remove a source later: “Change my sources” under the home screen content, or Settings › Sources.</string>
     <string name="sources_added_ok">Got it</string>
     <string name="amb_preparing">Getting the ambiance ready…</string>
     <string name="amb_pick_radio">Choose a radio</string>

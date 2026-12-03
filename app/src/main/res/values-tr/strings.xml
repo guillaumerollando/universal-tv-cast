@@ -496,13 +496,13 @@
     <string name="iptv_my_sources">Kaynaklarım</string>
     <string name="sources_free_manage">Özgür kaynaklar</string>
     <string name="sources_change">Kaynaklarımı değiştir</string>
-    <string name="sources_where">Bu ekranı Ara (sağ üst) ve Ayarlar\'da bulabilirsiniz.</string>
+    <string name="sources_where">Bu ekranı ana ekrandaki içeriğin altında («Kaynaklarımı değiştir») ve Ayarlar’da bulursun.</string>
     <string name="pack_locked">Destek paketi</string>
     <string name="clock_bg_glow">Işıltı</string>
     <string name="clock_bg_gradient">Geçiş</string>
     <string name="clock_bg_black">Siyah</string>
     <string name="sources_added_title">Kaynak eklendi</string>
-    <string name="sources_added_body">Filmleri ve videoları Ana sayfa\'da ve Ara\'da. Daha sonra kaynak eklemek veya kaldırmak için: Ara (sağ üstteki simge) ya da Ayarlar › Kaynaklar.</string>
+    <string name="sources_added_body">Filmleri ve videoları ana ekranda ve Ara’da. Daha sonra kaynak eklemek ya da kaldırmak için: ana ekrandaki içeriğin altındaki «Kaynaklarımı değiştir» ya da Ayarlar › Kaynaklar.</string>
     <string name="sources_added_ok">Anladım</string>
     <string name="amb_preparing">Ortam hazırlanıyor…</string>
     <string name="amb_pick_radio">Radyo seç</string>

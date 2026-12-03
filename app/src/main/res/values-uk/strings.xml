@@ -496,13 +496,13 @@
     <string name="iptv_my_sources">Мої джерела</string>
     <string name="sources_free_manage">Вільні джерела</string>
     <string name="sources_change">Змінити джерела</string>
-    <string name="sources_where">Цей екран є в Пошуку (праворуч угорі) та в Налаштуваннях.</string>
+    <string name="sources_where">Цей екран є під вмістом головного екрана («Змінити джерела») і в Налаштуваннях.</string>
     <string name="pack_locked">Пакет підтримки</string>
     <string name="clock_bg_glow">Сяйво</string>
     <string name="clock_bg_gradient">Градієнт</string>
     <string name="clock_bg_black">Чорний</string>
     <string name="sources_added_title">Джерело додано</string>
-    <string name="sources_added_body">Його фільми й відео — на головній і в Пошуку. Щоб потім додати чи прибрати джерело: Пошук (значок праворуч угорі) або Налаштування › Джерела.</string>
+    <string name="sources_added_body">Її фільми й відео — на головному екрані та в Пошуку. Щоб потім додати чи прибрати джерело: «Змінити джерела» під вмістом головного екрана або Налаштування › Джерела.</string>
     <string name="sources_added_ok">Зрозуміло</string>
     <string name="amb_preparing">Готуємо атмосферу…</string>
     <string name="amb_pick_radio">Вибрати радіо</string>

@@ -496,13 +496,13 @@
     <string name="iptv_my_sources">Nguồn của tôi</string>
     <string name="sources_free_manage">Nguồn tự do</string>
     <string name="sources_change">Đổi nguồn của tôi</string>
-    <string name="sources_where">Màn hình này có trong Tìm kiếm (góc trên phải) và trong Cài đặt.</string>
+    <string name="sources_where">Màn hình này nằm dưới nội dung của màn hình chính («Đổi nguồn của tôi») và trong Cài đặt.</string>
     <string name="pack_locked">Gói ủng hộ</string>
     <string name="clock_bg_glow">Phát sáng</string>
     <string name="clock_bg_gradient">Chuyển màu</string>
     <string name="clock_bg_black">Đen</string>
     <string name="sources_added_title">Đã thêm nguồn</string>
-    <string name="sources_added_body">Phim và video của nguồn có ở Trang chủ và Tìm kiếm. Để thêm hoặc xóa nguồn sau này: Tìm kiếm (biểu tượng góc trên phải) hoặc Cài đặt › Nguồn.</string>
+    <string name="sources_added_body">Phim và video của nguồn này có ở màn hình chính và trong Tìm kiếm. Để thêm hoặc gỡ nguồn sau này: «Đổi nguồn của tôi» dưới nội dung màn hình chính, hoặc Cài đặt › Nguồn.</string>
     <string name="sources_added_ok">Đã hiểu</string>
     <string name="amb_preparing">Đang chuẩn bị không gian…</string>
     <string name="amb_pick_radio">Chọn radio</string>

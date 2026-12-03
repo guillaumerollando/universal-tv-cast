@@ -286,11 +286,16 @@ fun TvCastApp() {
     // il rend sa hauteur au contenu. Le défilement est d'abord « pris » par l'en-tête tant qu'il bouge.
     val headerPx = with(androidx.compose.ui.platform.LocalDensity.current) { 64.dp.toPx() }
     var headerHidden by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
-    LaunchedEffect(tab) { headerHidden = 0f }
-    val headerScroll = remember(headerPx) {
+    // Barre d'onglets : comme sur le navigateur, elle s'escamote quand on descend et revient dès qu'on remonte
+    // (plus de place pour le contenu), partout. Elle suit le doigt sans prendre le défilement.
+    val tabBarPx = with(androidx.compose.ui.platform.LocalDensity.current) { 96.dp.toPx() }
+    var tabBarHidden by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    LaunchedEffect(tab) { headerHidden = 0f; tabBarHidden = 0f }
+    val headerScroll = remember(headerPx, tabBarPx) {
         object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
             override fun onPreScroll(available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
                 val before = headerHidden
+                tabBarHidden = (tabBarHidden - available.y).coerceIn(0f, tabBarPx)
                 headerHidden = (headerHidden - available.y).coerceIn(0f, headerPx)
                 return androidx.compose.ui.geometry.Offset(0f, before - headerHidden)
             }
@@ -359,7 +364,7 @@ fun TvCastApp() {
         bottomBar = {
             // Sur le navigateur, la barre d'onglets part et revient avec la barre d'adresse (toute la place au site).
             Box(Modifier.graphicsLayer {
-                val f = if (tab == Tab.BROWSER) browserBars else 1f
+                val f = if (tab == Tab.BROWSER) browserBars else 1f - tabBarHidden / tabBarPx
                 translationY = size.height * (1f - f); alpha = f
             }) { PillTabBar(tab, state.active, haze, search = showSearch, solid = tab == Tab.BROWSER) { Nav.iptv.value = null; Nav.tab.value = it } }
         },

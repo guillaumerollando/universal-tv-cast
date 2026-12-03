@@ -236,15 +236,32 @@ object Videotheque {
      * Les rangées, comme Netflix : ajoutés récemment (sans ce qui est déjà vu), films, séries, les trois genres les
      * plus fournis (6 titres au moins), au hasard (change chaque jour), puis les vidéos non reconnues.
      */
-    fun homeRows(all: List<Item>, roots: List<Root>, watched: Map<String, LanStore.Watch>): List<Row> {
-        val items = visible(all, roots)
-        if (items.isEmpty()) return emptyList()
-        val coll = java.text.Collator.getInstance()
+    /** Les films (une tuile chacun) et les séries (une tuile pour tous leurs épisodes). */
+    private fun tiles(items: List<Item>): Pair<List<Tile>, List<Tile>> {
         val movies = items.filter { it.series == null }.map { Tile(it.url, it.title, it.poster, it.rating, it.date ?: 0L, it, null) }
         val shows = items.filter { it.series != null }.groupBy { it.root + "|" + it.series }.map { (k, eps) ->
             val f = eps.first()
             Tile(k, f.seriesTitle ?: f.title, f.poster, null, eps.maxOf { it.date ?: 0L }, null, eps)
         }
+        return movies to shows
+    }
+
+    private fun fold(s: String) = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD)
+        .replace(Regex("\\p{M}+"), "").lowercase()
+
+    /** Recherche dans la vidéothèque (instantanée, sans réseau) : titre du film ou de la série, ou nom du fichier. */
+    fun search(query: String, all: List<Item>, roots: List<Root>): List<Tile> {
+        val q = fold(query.trim()); if (q.length < 2) return emptyList()
+        val (movies, shows) = tiles(visible(all, roots))
+        fun hit(t: Tile) = fold(t.title).contains(q) || (t.movie?.name?.let { fold(it).contains(q) } ?: false)
+        return (movies.filter(::hit) + shows.filter(::hit)).sortedWith(compareBy<Tile> { !fold(it.title).startsWith(q) }.thenBy { it.title })
+    }
+
+    fun homeRows(all: List<Item>, roots: List<Root>, watched: Map<String, LanStore.Watch>): List<Row> {
+        val items = visible(all, roots)
+        if (items.isEmpty()) return emptyList()
+        val coll = java.text.Collator.getInstance()
+        val (movies, shows) = tiles(items)
         fun known(t: Tile) = (t.movie ?: t.episodes!!.first()).known
         fun seen(t: Tile) = t.movie?.let { watched[it.url]?.finished == true } ?: t.episodes!!.all { watched[it.url]?.finished == true }
         val byTitle = Comparator<Tile> { a, b -> coll.compare(a.title, b.title) }

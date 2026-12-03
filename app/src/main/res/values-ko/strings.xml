@@ -496,13 +496,13 @@
     <string name="iptv_my_sources">내 소스</string>
     <string name="sources_free_manage">무료 소스</string>
     <string name="sources_change">소스 변경</string>
-    <string name="sources_where">이 화면은 검색(오른쪽 위)과 설정에 있습니다.</string>
+    <string name="sources_where">이 화면은 홈 화면 콘텐츠 아래(‘소스 변경’)와 설정에 있습니다.</string>
     <string name="pack_locked">후원자 팩</string>
     <string name="clock_bg_glow">글로우</string>
     <string name="clock_bg_gradient">그라데이션</string>
     <string name="clock_bg_black">검정</string>
     <string name="sources_added_title">소스가 추가되었습니다</string>
-    <string name="sources_added_body">영화와 동영상은 홈과 검색에 있습니다. 나중에 소스를 추가하거나 삭제하려면: 검색(오른쪽 위 아이콘) 또는 설정 › 소스.</string>
+    <string name="sources_added_body">영화와 동영상은 홈 화면과 검색에 표시됩니다. 나중에 소스를 추가하거나 제거하려면 홈 화면 콘텐츠 아래 ‘소스 변경’ 또는 설정 › 소스.</string>
     <string name="sources_added_ok">확인</string>
     <string name="amb_preparing">분위기를 준비하는 중…</string>
     <string name="amb_pick_radio">라디오 선택</string>

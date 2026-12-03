@@ -113,7 +113,7 @@ private fun LibHeader(title: String, more: Boolean, onMore: () -> Unit) {
 }
 
 @Composable
-private fun FeedCard(i: HomeFeed.Item, onClick: () -> Unit) {
+internal fun FeedCard(i: HomeFeed.Item, onClick: () -> Unit) {
     val series = (i as? HomeFeed.Lib)?.tile?.episodes != null || (i as? HomeFeed.Vod)?.series != null
     // Film libre dont l'« affiche » est une image tirée du film (Internet Archive) : le titre est écrit dessus,
     // sinon on ne sait pas ce que c'est. Pas de note : sans source affichée, elle n'apprend rien.
@@ -142,7 +142,7 @@ private fun FeedGrid(row: HomeFeed.Row, open: (HomeFeed.Item) -> Unit, onClose: 
 }
 
 /** La fiche d'une tuile de l'accueil (vidéothèque ou service). */
-private fun detailOf(i: HomeFeed.Item, onVodSeries: (HomeFeed.Vod) -> Unit): Detail = when (i) {
+internal fun detailOf(i: HomeFeed.Item, onVodSeries: (HomeFeed.Vod) -> Unit): Detail = when (i) {
     is HomeFeed.Lib -> {
         val t = i.tile
         val m = t.movie

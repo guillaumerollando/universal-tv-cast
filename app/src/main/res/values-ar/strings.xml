@@ -496,13 +496,13 @@
     <string name="iptv_my_sources">مصادري</string>
     <string name="sources_free_manage">مصادر حرة</string>
     <string name="sources_change">غيّر مصادري</string>
-    <string name="sources_where">تجد هذه الشاشة في البحث (أعلى اليمين) وفي الإعدادات.</string>
+    <string name="sources_where">تجد هذه الشاشة أسفل محتوى الشاشة الرئيسية («غيّر مصادري») وفي الإعدادات.</string>
     <string name="pack_locked">حزمة الدعم</string>
     <string name="clock_bg_glow">توهج</string>
     <string name="clock_bg_gradient">تدرج</string>
     <string name="clock_bg_black">أسود</string>
     <string name="sources_added_title">تمت إضافة المصدر</string>
-    <string name="sources_added_body">أفلامه وفيديوهاته في الصفحة الرئيسية وفي البحث. لإضافة مصدر أو إزالته لاحقًا: البحث (الأيقونة أعلى اليمين) أو الإعدادات › المصادر.</string>
+    <string name="sources_added_body">أفلامها وفيديوهاتها في الشاشة الرئيسية وفي البحث. لإضافة مصدر أو إزالته لاحقًا: «غيّر مصادري» أسفل محتوى الشاشة الرئيسية، أو الإعدادات › المصادر.</string>
     <string name="sources_added_ok">فهمت</string>
     <string name="amb_preparing">جارٍ تجهيز الأجواء…</string>
     <string name="amb_pick_radio">اختر راديو</string>

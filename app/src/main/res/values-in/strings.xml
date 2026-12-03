@@ -496,13 +496,13 @@
     <string name="iptv_my_sources">Sumber saya</string>
     <string name="sources_free_manage">Sumber bebas</string>
     <string name="sources_change">Ubah sumber saya</string>
-    <string name="sources_where">Layar ini ada di Cari (kanan atas) dan di Setelan.</string>
+    <string name="sources_where">Layar ini ada di bawah konten layar utama («Ubah sumber saya») dan di Pengaturan.</string>
     <string name="pack_locked">Paket pendukung</string>
     <string name="clock_bg_glow">Pendar</string>
     <string name="clock_bg_gradient">Gradasi</string>
     <string name="clock_bg_black">Hitam</string>
     <string name="sources_added_title">Sumber ditambahkan</string>
-    <string name="sources_added_body">Film dan videonya ada di Beranda dan Cari. Untuk menambah atau menghapus sumber nanti: Cari (ikon kanan atas) atau Setelan › Sumber.</string>
+    <string name="sources_added_body">Film dan videonya ada di layar utama dan di Cari. Untuk menambah atau menghapus sumber nanti: «Ubah sumber saya» di bawah konten layar utama, atau Pengaturan › Sumber.</string>
     <string name="sources_added_ok">Mengerti</string>
     <string name="amb_preparing">Menyiapkan suasana…</string>
     <string name="amb_pick_radio">Pilih radio</string>

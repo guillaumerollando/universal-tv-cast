@@ -95,10 +95,15 @@ object Ambiance {
             Radio.Station("La Grosse Radio Reggae", "https://hd.lagrosseradio.info/lagrosseradio-reggae-192.mp3"), rf("FIP Reggae", "fipreggae", 71),
             soma("Heavyweight Reggae", "reggae"), Radio.Station("Alpha Boys School Radio", "https://alphaboys-live.streamguys1.com/alphaboys.mp3"),
             Radio.Station("Rastapuls", "http://radio.rastapuls.com:8000/rastapuls"))),
+        // Électronique franche (techno, drum and bass, IDM, psytrance), pas de funk ni d'ambient planant (Guillaume) ;
+        // écoutées 18 min chacune sans pub ni voix.
         ELECTRO(listOf("electronic", "electro"), R.string.amb_mood_electro, picks = listOf(
-            rf("FIP Electro", "fipelectro", 74), soma("Beat Blender", "beatblender"), soma("Space Station Soma", "spacestation"),
-            soma("cliqhop idm", "cliqhop"), Radio.Station("Nightride FM Datawave", "https://stream.nightride.fm/datawave.mp3"),
-            Radio.Station("Brokenbeats", "https://stream.brokenbeats.net/tune"))),
+            rf("FIP Electro", "fipelectro", 74),
+            Radio.Station("Jungletrain.net", "http://stream1.jungletrain.net:8000/"),
+            Radio.Station("DnBRadio", "https://azura.drmnbss.org/listen/dnbradio/radio.mp3"),
+            soma("cliqhop idm", "cliqhop"),
+            Radio.Station("Radio Caprice Dark Techno", "http://79.111.14.76:9139/"),
+            Radio.Station("PsyStream", "http://radio.psymusic.co.uk:8040/radio1_192k.mp3"))),
         /** La radio choisie par l'utilisateur (« Mes radios »). */
         MY_RADIO(emptyList(), R.string.amb_mood_myradio),
         /** Les morceaux du téléphone (« Ma musique »). */

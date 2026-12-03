@@ -2124,3 +2124,8 @@ navigateur pas vérifiée en mouvement ; pas poussé.
   seulement, sans position. Vérifié sur émulateur (dumpsys + carte du lecteur Android).
 - Veilleur : télé « PLAYING » mais pas branchée → 1 min avant relance (fausse télé : arrêt à tort) ; arrêtée ou
   coincée → 20 s. Durées d'idées alignées sur les crans du curseur (reggae 1 min, lo-fi 2 min).
+- Électro (retour de Guillaume : Beat Blender trop funk, Space Station trop ambient) : FIP Electro, Jungletrain.net
+  (jungle/dnb), DnBRadio, SomaFM cliqhop, Radio Caprice Dark Techno, PsyStream (psytrance), écoutées 18 min chacune
+  sans pub ni voix. Jungletrain et Caprice répondent « ICY 200 OK » (Shoutcast v1) : accepté par la pile HTTP d'Android
+  (OkHttp), pas vérifié sur appareil. Idées : rangées par intérêt (Lo-fi, Classique, Hip-hop, Jazz, Électro, Reggae,
+  Piano, Ambient, Lounge), 1 min au moins.

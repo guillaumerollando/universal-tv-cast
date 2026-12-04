@@ -112,6 +112,11 @@
     <string name="tv_free_films">Lihat film bebas</string>
     <string name="tv_free_films_on">Film bebas: aktif</string>
     <string name="search_sort_source">Menurut sumber</string>
+    <string name="profile_title">Profil</string>
+    <string name="profile_main">Utama</string>
+    <string name="profile_explain">Setiap profil punya “Lanjutkan” dan daftar tontonan sendiri. Profil anak hanya menampilkan film dan serial sesuai usianya.</string>
+    <string name="profile_kid_until">Anak · hingga %1$d tahun</string>
+    <string name="profile_kid_sub">Hanya film dan serial sesuai usianya, tanpa saluran atau layanan</string>
     <plurals name="lan_episodes">
         <item quantity="other">%d episode</item>
     </plurals>

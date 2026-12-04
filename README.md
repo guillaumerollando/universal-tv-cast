@@ -127,7 +127,7 @@ pour les essais.
 - **Fichiers** : MP4, MKV, WebM, MOV, AVI, TS (envoyés tels quels : la télé décide de ce qu'elle lit).
 - **Sous-titres** : SRT, WebVTT (aussi découpé en morceaux), ASS/SSA, TTML / EBU-TT-D / IMSC, WebVTT et TTML
   dans du MP4 (DASH) ; intégrés aux MKV / MP4 (choix sur le téléphone, gérés par la télé sinon).
-- **Chaînes IPTV** : HTTP(S), UDP / RTP multicast (relayés en HTTP par le téléphone), RTSP / RTMP (téléphone seulement).
+- **Chaînes IPTV** : HTTP(S), UDP / RTP multicast (relayés en HTTP par le téléphone), RTSP (téléphone seulement).
 - **Impossible** : DRM (Widevine, FairPlay, PlayReady), et sources uniquement HEVC / AV1 / VP9 que la télé ne lit pas
   (pas de réencodage sur le téléphone).
 

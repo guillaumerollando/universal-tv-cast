@@ -39,7 +39,7 @@
     <string name="err_channel_denied">यह चैनल जवाब नहीं दे रहा (एरर %1$s): हो सकता है उसका लिंक अब काम न करता हो, या वह सिर्फ़ अपने देश में उपलब्ध हो।</string>
     <string name="err_source_unreachable">वीडियो जवाब नहीं दे रहा: हो सकता है साइट या चैनल ऑफ़लाइन हो। बाद में फिर कोशिश करें।</string>
     <string name="notice_tv_not_starting">टीवी प्लेबैक शुरू नहीं कर रहा। क्या वह चालू है? स्टैंडबाय पर टीवी वीडियो ले लेता है, लेकिन दिखाता नहीं।</string>
-    <string name="stream_phone_only">यह स्ट्रीम (RTSP / RTMP) फ़ोन पर चलती है, टीवी पर नहीं।</string>
+    <string name="stream_phone_only">यह स्ट्रीम (RTSP) फ़ोन पर चलती है, टीवी पर नहीं।</string>
     <string name="style_message_hint">घर में स्वागत है!</string>
     <string name="notice_tv_standby">%1$s स्टैंडबाय पर है। रिमोट से चालू करें, फिर दोबारा कोशिश करें।</string>
     <string name="amb_title">माहौल</string>

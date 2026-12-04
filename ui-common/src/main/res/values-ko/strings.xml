@@ -112,6 +112,11 @@
     <string name="tv_free_films">무료 영화 보기</string>
     <string name="tv_free_films_on">무료 영화: 켜짐</string>
     <string name="search_sort_source">소스별</string>
+    <string name="profile_title">프로필</string>
+    <string name="profile_main">기본</string>
+    <string name="profile_explain">프로필마다 ‘이어 보기’와 시청 기록이 따로 있어요. 어린이 프로필은 나이에 맞는 영화와 시리즈만 보여 줘요.</string>
+    <string name="profile_kid_until">어린이 · %1$d세까지</string>
+    <string name="profile_kid_sub">나이에 맞는 영화와 시리즈만, 채널과 서비스는 제외</string>
     <plurals name="lan_episodes">
         <item quantity="other">%d화</item>
     </plurals>

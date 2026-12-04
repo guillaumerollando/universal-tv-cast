@@ -104,7 +104,7 @@
     <string name="viz_dance_desc">Via di mezzo: veli di luce colorata che fluiscono su tutto lo schermo.</string>
     <string name="err_cast_format">Il lettore Cast non ha potuto leggere questo video (formato non supportato). Prova la voce DLNA della stessa TV o un’altra fonte.</string>
     <string name="home_photos">Album</string>
-    <string name="stream_phone_only">Questo flusso (RTSP / RTMP) si guarda sul telefono, non sulla TV.</string>
+    <string name="stream_phone_only">Questo flusso (RTSP) si guarda sul telefono, non sulla TV.</string>
     <string name="cd_prev_photo">Foto precedente</string>
     <string name="cd_next_photo">Foto successiva</string>
     <string name="cd_rewind">Indietro di 10 secondi</string>

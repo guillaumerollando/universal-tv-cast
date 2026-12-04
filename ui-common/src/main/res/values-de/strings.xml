@@ -103,6 +103,11 @@
     <string name="detail_ep_list">Folgen</string>
     <string name="detail_play">Abspielen</string>
     <string name="detail_resume">Ab Min. %1$d fortsetzen</string>
+    <string name="profile_title">Profil</string>
+    <string name="profile_main">Hauptprofil</string>
+    <string name="profile_explain">Jedes Profil hat sein eigenes „Weiterschauen“ und seine gesehenen Titel. Ein Kinderprofil zeigt nur Filme und Serien für sein Alter.</string>
+    <string name="profile_kid_until">Kind · bis %1$d Jahre</string>
+    <string name="profile_kid_sub">Nur Filme und Serien für sein Alter, ohne Sender und Dienste</string>
     <string name="detail_seen">Gesehen</string>
     <string name="detail_mark_seen">Als gesehen</string>
     <string name="detail_hm">%1$d Std. %2$02d</string>

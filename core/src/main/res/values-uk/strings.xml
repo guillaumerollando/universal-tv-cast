@@ -39,7 +39,7 @@
     <string name="err_channel_denied">Канал не відповідає (помилка %1$s): можливо, посилання більше не працює або канал доступний лише у своїй країні.</string>
     <string name="err_source_unreachable">Відео не відповідає: сайт або канал може бути недоступний. Спробуй пізніше.</string>
     <string name="notice_tv_not_starting">Телевізор не починає відтворення. Він увімкнений? Телевізор у режимі очікування приймає відео, але не показує його.</string>
-    <string name="stream_phone_only">Цей потік (RTSP / RTMP) відтворюється на телефоні, а не на телевізорі.</string>
+    <string name="stream_phone_only">Цей потік (RTSP) відтворюється на телефоні, а не на телевізорі.</string>
     <string name="style_message_hint">Ласкаво просимо додому!</string>
     <string name="notice_tv_standby">%1$s у режимі очікування. Увімкніть його пультом і спробуйте ще раз.</string>
     <string name="amb_title">Атмосфера</string>

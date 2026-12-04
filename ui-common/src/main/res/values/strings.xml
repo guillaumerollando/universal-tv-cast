@@ -103,6 +103,11 @@
     <string name="detail_ep_list">Episodes</string>
     <string name="detail_play">Play</string>
     <string name="detail_resume">Resume at %1$d min</string>
+    <string name="profile_title">Profile</string>
+    <string name="profile_main">Main</string>
+    <string name="profile_explain">Each profile has its own “Continue” and watched list. A kids profile only shows films and series for its age.</string>
+    <string name="profile_kid_until">Kids · up to %1$d</string>
+    <string name="profile_kid_sub">Only films and series for their age, no channels or services</string>
     <string name="detail_seen">Watched</string>
     <string name="detail_mark_seen">Mark watched</string>
     <string name="detail_hm">%1$d h %2$02d</string>

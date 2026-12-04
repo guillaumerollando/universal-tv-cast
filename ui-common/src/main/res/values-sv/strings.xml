@@ -112,6 +112,11 @@
     <string name="tv_free_films">Visa fria filmer</string>
     <string name="tv_free_films_on">Fria filmer: på</string>
     <string name="search_sort_source">Efter källa</string>
+    <string name="profile_title">Profil</string>
+    <string name="profile_main">Huvudprofil</string>
+    <string name="profile_explain">Varje profil har sin egen ”Fortsätt” och sina sedda titlar. En barnprofil visar bara filmer och serier för sin ålder.</string>
+    <string name="profile_kid_until">Barn · upp till %1$d år</string>
+    <string name="profile_kid_sub">Bara filmer och serier för sin ålder, utan kanaler och tjänster</string>
     <plurals name="lan_episodes">
         <item quantity="one">%d avsnitt</item>
         <item quantity="other">%d avsnitt</item>

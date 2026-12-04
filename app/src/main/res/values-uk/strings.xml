@@ -510,11 +510,7 @@
     <string name="dl_season">Сезон %1$d</string>
     <string name="home_downloads">Завантажене</string>
     <string name="cd_download">Завантажити</string>
-    <string name="profile_title">Профіль</string>
-    <string name="profile_main">Основний</string>
     <string name="profile_sub_none">Один на людину: у кожного своє «Продовжити»</string>
-    <string name="profile_explain">Кожен профіль має своє «Продовжити» й переглянуте. Дитячий профіль показує лише фільми й серіали за віком.</string>
-    <string name="profile_kid_until">Дитячий · до %1$d років</string>
     <string name="profile_edit">Змінити профіль</string>
     <string name="profile_add">Додати профіль</string>
     <string name="profile_delete_q">Видалити «%1$s»?</string>
@@ -522,7 +518,6 @@
     <string name="profile_delete">Видалити профіль</string>
     <string name="profile_name">Ім’я</string>
     <string name="profile_kid">Дитячий профіль</string>
-    <string name="profile_kid_sub">Лише фільми й серіали за віком, без каналів і сервісів</string>
     <string name="profile_age_n">%1$d років</string>
     <string name="profile_save">Зберегти</string>
     <plurals name="browser_found">

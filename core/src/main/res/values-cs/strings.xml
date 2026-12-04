@@ -39,7 +39,7 @@
     <string name="err_channel_denied">Tento kanál neodpovídá (chyba %1$s): jeho odkaz možná už nefunguje nebo je dostupný jen ve své zemi.</string>
     <string name="err_source_unreachable">Video neodpovídá: web nebo kanál může být offline. Zkus to později.</string>
     <string name="notice_tv_not_starting">Televize nespouští přehrávání. Je zapnutá? Televize v pohotovostním režimu video přijme, ale nezobrazí.</string>
-    <string name="stream_phone_only">Tento stream (RTSP / RTMP) se přehrává v telefonu, ne na televizi.</string>
+    <string name="stream_phone_only">Tento stream (RTSP) se přehrává v telefonu, ne na televizi.</string>
     <string name="style_message_hint">Vítejte doma!</string>
     <string name="notice_tv_standby">%1$s je v pohotovostním režimu. Zapněte ji dálkovým ovladačem a zkuste to znovu.</string>
     <string name="amb_title">Atmosféra</string>

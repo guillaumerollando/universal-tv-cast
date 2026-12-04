@@ -112,6 +112,11 @@
     <string name="tv_free_films">Zobacz wolne filmy</string>
     <string name="tv_free_films_on">Wolne filmy: włączone</string>
     <string name="search_sort_source">Według źródła</string>
+    <string name="profile_title">Profil</string>
+    <string name="profile_main">Główny</string>
+    <string name="profile_explain">Każdy profil ma własne „Wznów” i obejrzane. Profil dziecka pokazuje tylko filmy i seriale dla jego wieku.</string>
+    <string name="profile_kid_until">Dziecko · do %1$d lat</string>
+    <string name="profile_kid_sub">Tylko filmy i seriale dla jego wieku, bez kanałów i serwisów</string>
     <plurals name="lan_episodes">
         <item quantity="one">%d odcinek</item>
         <item quantity="few">%d odcinki</item>

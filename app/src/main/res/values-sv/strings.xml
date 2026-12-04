@@ -510,11 +510,7 @@
     <string name="dl_season">Säsong %1$d</string>
     <string name="home_downloads">Nedladdat</string>
     <string name="cd_download">Ladda ned</string>
-    <string name="profile_title">Profil</string>
-    <string name="profile_main">Huvudprofil</string>
     <string name="profile_sub_none">En per person: alla får sin egen ”Fortsätt”</string>
-    <string name="profile_explain">Varje profil har sin egen ”Fortsätt” och sina sedda titlar. En barnprofil visar bara filmer och serier för sin ålder.</string>
-    <string name="profile_kid_until">Barn · upp till %1$d år</string>
     <string name="profile_edit">Redigera profil</string>
     <string name="profile_add">Lägg till profil</string>
     <string name="profile_delete_q">Radera ”%1$s”?</string>
@@ -522,7 +518,6 @@
     <string name="profile_delete">Radera profil</string>
     <string name="profile_name">Namn</string>
     <string name="profile_kid">Barnprofil</string>
-    <string name="profile_kid_sub">Bara filmer och serier för sin ålder, utan kanaler och tjänster</string>
     <string name="profile_age_n">%1$d år</string>
     <string name="profile_save">Spara</string>
     <plurals name="browser_found">

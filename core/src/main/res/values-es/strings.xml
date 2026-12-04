@@ -104,7 +104,7 @@
     <string name="viz_dance_desc">Intermedio: velos de luz de colores que fluyen por toda la pantalla.</string>
     <string name="err_cast_format">El reproductor Cast no pudo leer este vídeo (formato no compatible). Prueba la opción DLNA de la misma TV u otra fuente.</string>
     <string name="home_photos">Álbum</string>
-    <string name="stream_phone_only">Esta emisión (RTSP / RTMP) se ve en el móvil, no en la TV.</string>
+    <string name="stream_phone_only">Esta emisión (RTSP) se ve en el móvil, no en la TV.</string>
     <string name="cd_prev_photo">Foto anterior</string>
     <string name="cd_next_photo">Foto siguiente</string>
     <string name="cd_rewind">Retroceder 10 segundos</string>

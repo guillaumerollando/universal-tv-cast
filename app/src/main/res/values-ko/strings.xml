@@ -510,11 +510,7 @@
     <string name="dl_season">시즌 %1$d</string>
     <string name="home_downloads">다운로드됨</string>
     <string name="cd_download">다운로드</string>
-    <string name="profile_title">프로필</string>
-    <string name="profile_main">기본</string>
     <string name="profile_sub_none">한 사람당 하나: 각자의 ‘이어 보기’</string>
-    <string name="profile_explain">프로필마다 ‘이어 보기’와 시청 기록이 따로 있어요. 어린이 프로필은 나이에 맞는 영화와 시리즈만 보여 줘요.</string>
-    <string name="profile_kid_until">어린이 · %1$d세까지</string>
     <string name="profile_edit">프로필 편집</string>
     <string name="profile_add">프로필 추가</string>
     <string name="profile_delete_q">‘%1$s’ 프로필을 삭제할까요?</string>
@@ -522,7 +518,6 @@
     <string name="profile_delete">프로필 삭제</string>
     <string name="profile_name">이름</string>
     <string name="profile_kid">어린이 프로필</string>
-    <string name="profile_kid_sub">나이에 맞는 영화와 시리즈만, 채널과 서비스는 제외</string>
     <string name="profile_age_n">%1$d세</string>
     <string name="profile_save">저장</string>
     <plurals name="browser_found">

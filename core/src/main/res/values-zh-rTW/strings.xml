@@ -39,7 +39,7 @@
     <string name="err_channel_denied">此頻道沒有回應（錯誤 %1$s）：它的連結可能已失效，或只能在其所屬國家觀看。</string>
     <string name="err_source_unreachable">影片沒有回應：網站或頻道可能已離線。請稍後再試。</string>
     <string name="notice_tv_not_starting">電視沒有開始播放。電視有開機嗎？待機中的電視會接收影片，但不會顯示。</string>
-    <string name="stream_phone_only">此串流（RTSP / RTMP）在手機上播放，不在電視上播放。</string>
+    <string name="stream_phone_only">此串流（RTSP）在手機上播放，不在電視上播放。</string>
     <string name="style_message_hint">歡迎回家!</string>
     <string name="notice_tv_standby">%1$s 處於待機狀態。請用遙控器開啟電視，然後再試一次。</string>
     <string name="amb_title">氛圍</string>

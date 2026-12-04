@@ -103,6 +103,11 @@
     <string name="detail_ep_list">Episodi</string>
     <string name="detail_play">Riproduci</string>
     <string name="detail_resume">Riprendi dal min %1$d</string>
+    <string name="profile_title">Profilo</string>
+    <string name="profile_main">Principale</string>
+    <string name="profile_explain">Ogni profilo ha il suo «Riprendi» e i suoi visti. Un profilo bambino mostra solo film e serie adatti alla sua età.</string>
+    <string name="profile_kid_until">Bambino · fino a %1$d anni</string>
+    <string name="profile_kid_sub">Solo film e serie per la sua età, senza canali né servizi</string>
     <string name="detail_seen">Visto</string>
     <string name="detail_mark_seen">Segna visto</string>
     <string name="detail_hm">%1$d h %2$02d</string>

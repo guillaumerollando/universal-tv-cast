@@ -39,7 +39,7 @@
     <string name="err_channel_denied">Kênh này không phản hồi (lỗi %1$s): có thể liên kết không còn hoạt động, hoặc kênh chỉ xem được ở quốc gia của kênh.</string>
     <string name="err_source_unreachable">Video không phản hồi: trang web hoặc kênh có thể đang ngoại tuyến. Hãy thử lại sau.</string>
     <string name="notice_tv_not_starting">TV không bắt đầu phát. TV đã bật chưa? TV ở chế độ chờ vẫn nhận video nhưng không hiển thị.</string>
-    <string name="stream_phone_only">Luồng này (RTSP / RTMP) phát trên điện thoại, không phát trên TV.</string>
+    <string name="stream_phone_only">Luồng này (RTSP) phát trên điện thoại, không phát trên TV.</string>
     <string name="style_message_hint">Chào mừng về nhà!</string>
     <string name="notice_tv_standby">%1$s đang ở chế độ chờ. Hãy bật bằng điều khiển từ xa rồi thử lại.</string>
     <string name="amb_title">Không khí</string>

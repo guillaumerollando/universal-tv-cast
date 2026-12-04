@@ -112,6 +112,11 @@
     <string name="tv_free_films">Zobrazit volné filmy</string>
     <string name="tv_free_films_on">Volné filmy: zapnuto</string>
     <string name="search_sort_source">Podle zdroje</string>
+    <string name="profile_title">Profil</string>
+    <string name="profile_main">Hlavní</string>
+    <string name="profile_explain">Každý profil má své „Pokračovat“ a zhlédnuté. Dětský profil ukazuje jen filmy a seriály pro jeho věk.</string>
+    <string name="profile_kid_until">Dítě · do %1$d let</string>
+    <string name="profile_kid_sub">Jen filmy a seriály pro jeho věk, bez kanálů a služeb</string>
     <plurals name="lan_episodes">
         <item quantity="one">%d díl</item>
         <item quantity="few">%d díly</item>

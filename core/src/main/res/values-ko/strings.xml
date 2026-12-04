@@ -39,7 +39,7 @@
     <string name="err_channel_denied">이 채널이 응답하지 않아요(오류 %1$s). 링크가 더 이상 작동하지 않거나 해당 국가에서만 볼 수 있을 수 있어요.</string>
     <string name="err_source_unreachable">동영상이 응답하지 않아요. 사이트나 채널이 오프라인일 수 있어요. 나중에 다시 시도하세요.</string>
     <string name="notice_tv_not_starting">TV에서 재생이 시작되지 않아요. TV가 켜져 있나요? 대기 모드의 TV는 동영상을 받지만 표시하지 않아요.</string>
-    <string name="stream_phone_only">이 스트림(RTSP / RTMP)은 TV가 아닌 휴대폰에서 재생됩니다.</string>
+    <string name="stream_phone_only">이 스트림(RTSP)은 TV가 아닌 휴대폰에서 재생됩니다.</string>
     <string name="style_message_hint">집에 오신 걸 환영해요!</string>
     <string name="notice_tv_standby">%1$s이(가) 대기 모드예요. 리모컨으로 켠 다음 다시 시도해 주세요.</string>
     <string name="amb_title">분위기</string>

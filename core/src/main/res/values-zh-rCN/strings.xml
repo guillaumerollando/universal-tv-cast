@@ -39,7 +39,7 @@
     <string name="err_channel_denied">此频道没有响应（错误 %1$s）：它的链接可能已失效，或仅限本国观看。</string>
     <string name="err_source_unreachable">视频没有响应：网站或频道可能已离线。请稍后再试。</string>
     <string name="notice_tv_not_starting">电视没有开始播放。电视开着吗？待机状态的电视会接收视频，但不会显示。</string>
-    <string name="stream_phone_only">此直播流（RTSP / RTMP）在手机上播放，不在电视上播放。</string>
+    <string name="stream_phone_only">此直播流（RTSP）在手机上播放，不在电视上播放。</string>
     <string name="style_message_hint">欢迎回家!</string>
     <string name="notice_tv_standby">%1$s 处于待机状态。请用遥控器打开电视，然后重试。</string>
     <string name="amb_title">氛围</string>

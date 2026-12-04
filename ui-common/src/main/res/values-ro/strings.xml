@@ -112,6 +112,11 @@
     <string name="tv_free_films">Vezi filmele libere</string>
     <string name="tv_free_films_on">Filme libere: activate</string>
     <string name="search_sort_source">După sursă</string>
+    <string name="profile_title">Profil</string>
+    <string name="profile_main">Principal</string>
+    <string name="profile_explain">Fiecare profil are „Continuă” și vizionările lui. Un profil de copil arată doar filme și seriale potrivite vârstei.</string>
+    <string name="profile_kid_until">Copil · până la %1$d ani</string>
+    <string name="profile_kid_sub">Doar filme și seriale potrivite vârstei, fără canale sau servicii</string>
     <plurals name="lan_episodes">
         <item quantity="one">%d episod</item>
         <item quantity="few">%d episoade</item>

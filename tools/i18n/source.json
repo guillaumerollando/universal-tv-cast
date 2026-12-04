@@ -1556,8 +1556,8 @@
    "fr": "Décroissant"
   },
   "stream_phone_only": {
-   "en": "This stream (RTSP / RTMP) plays on the phone, not on the TV.",
-   "fr": "Ce flux (RTSP / RTMP) se lit sur le téléphone, pas sur la télé."
+   "en": "This stream (RTSP) plays on the phone, not on the TV.",
+   "fr": "Ce flux (RTSP) se lit sur le téléphone, pas sur la télé."
   },
   "skip_intro": {
    "en": "Skip intro",

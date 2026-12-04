@@ -104,7 +104,7 @@
     <string name="viz_dance_desc">Entre les deux : des voiles de lumière colorée qui ondulent sur tout l’écran.</string>
     <string name="err_cast_format">Le lecteur Cast n’a pas pu lire cette vidéo (format non pris en charge). Essaie l’entrée DLNA de la même télé, ou une autre source.</string>
     <string name="home_photos">Album</string>
-    <string name="stream_phone_only">Ce flux (RTSP / RTMP) se lit sur le téléphone, pas sur la télé.</string>
+    <string name="stream_phone_only">Ce flux (RTSP) se lit sur le téléphone, pas sur la télé.</string>
     <string name="cd_prev_photo">Photo précédente</string>
     <string name="cd_next_photo">Photo suivante</string>
     <string name="cd_rewind">Reculer de 10 secondes</string>

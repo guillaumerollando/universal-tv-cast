@@ -487,7 +487,7 @@ S = {
 "lan_all": ["All", "Tous", "Todos", "Alle", "Tutti", "Alle", "Todos"],
 "lan_sort_asc": ["Ascending", "Croissant", "Ascendente", "Aufsteigend", "Crescente", "Oplopend", "Crescente"],
 "lan_sort_desc": ["Descending", "Décroissant", "Descendente", "Absteigend", "Decrescente", "Aflopend", "Decrescente"],
-"stream_phone_only": ["This stream (RTSP / RTMP) plays on the phone, not on the TV.", "Ce flux (RTSP / RTMP) se lit sur le téléphone, pas sur la télé.", "Esta emisión (RTSP / RTMP) se ve en el móvil, no en la TV.", "Dieser Stream (RTSP / RTMP) läuft auf dem Handy, nicht auf dem Fernseher.", "Questo flusso (RTSP / RTMP) si guarda sul telefono, non sulla TV.", "Deze stream (RTSP / RTMP) speelt op de telefoon, niet op de tv.", "Esta transmissão (RTSP / RTMP) toca no celular, não na TV."],
+"stream_phone_only": ["This stream (RTSP) plays on the phone, not on the TV.", "Ce flux (RTSP) se lit sur le téléphone, pas sur la télé.", "Esta emisión (RTSP) se ve en el móvil, no en la TV.", "Dieser Stream (RTSP) läuft auf dem Handy, nicht auf dem Fernseher.", "Questo flusso (RTSP) si guarda sul telefono, non sulla TV.", "Deze stream (RTSP) speelt op de telefoon, niet op de tv.", "Esta transmissão (RTSP) toca no celular, não na TV."],
 "skip_intro": ["Skip intro", "Passer l’intro", "Saltar intro", "Intro überspringen", "Salta intro", "Intro overslaan", "Pular abertura"],
 "skip_recap": ["Skip recap", "Passer le récap", "Saltar resumen", "Rückblick überspringen", "Salta riassunto", "Samenvatting overslaan", "Pular resumo"],
 "skip_credits": ["Skip credits", "Passer le générique", "Saltar créditos", "Abspann überspringen", "Salta titoli di coda", "Aftiteling overslaan", "Pular créditos"],

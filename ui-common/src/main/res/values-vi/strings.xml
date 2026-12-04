@@ -112,6 +112,11 @@
     <string name="tv_free_films">Xem phim tự do</string>
     <string name="tv_free_films_on">Phim tự do: bật</string>
     <string name="search_sort_source">Theo nguồn</string>
+    <string name="profile_title">Hồ sơ</string>
+    <string name="profile_main">Chính</string>
+    <string name="profile_explain">Mỗi hồ sơ có “Xem tiếp” và danh sách đã xem riêng. Hồ sơ trẻ em chỉ hiện phim và loạt phim hợp lứa tuổi.</string>
+    <string name="profile_kid_until">Trẻ em · đến %1$d tuổi</string>
+    <string name="profile_kid_sub">Chỉ phim và loạt phim hợp lứa tuổi, không có kênh hay dịch vụ</string>
     <plurals name="lan_episodes">
         <item quantity="other">%d tập</item>
     </plurals>

@@ -104,7 +104,7 @@
     <string name="viz_dance_desc">Dazwischen: Schleier aus farbigem Licht, die über den ganzen Bildschirm fließen.</string>
     <string name="err_cast_format">Der Cast-Player konnte dieses Video nicht abspielen (Format nicht unterstützt). Probier den DLNA-Eintrag desselben Fernsehers oder eine andere Quelle.</string>
     <string name="home_photos">Album</string>
-    <string name="stream_phone_only">Dieser Stream (RTSP / RTMP) läuft auf dem Handy, nicht auf dem Fernseher.</string>
+    <string name="stream_phone_only">Dieser Stream (RTSP) läuft auf dem Handy, nicht auf dem Fernseher.</string>
     <string name="cd_prev_photo">Vorheriges Foto</string>
     <string name="cd_next_photo">Nächstes Foto</string>
     <string name="cd_rewind">10 Sekunden zurück</string>

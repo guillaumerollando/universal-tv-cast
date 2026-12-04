@@ -467,7 +467,7 @@ object TvCast {
         dash = false
         if (!media.isLocal) {
             remoteId = proxy.register(media.url, media.headers, audio = media.audioUrl)
-            // Multicast ou RTSP / RTMP : un direct, sans durée ni retour en arrière.
+            // Multicast ou RTSP : un direct, sans durée ni retour en arrière.
             if (!media.url.startsWith("http", true)) _state.update {
                 it.copy(live = true, media = it.media?.copy(mime = if (com.rollandostudio.universaltvcast.net.Streams.multicast(media.url)) "video/mp2t" else it.media.mime))
             }
@@ -879,7 +879,7 @@ object TvCast {
         pausePageMedia?.invoke()
         // Lecture sur le téléphone : même demande (reprise, déplacement dans le direct, chaîne suivante…), autre écran.
         if (_state.value.onPhone) { phonePlay(start); return }
-        // RTSP / RTMP : seul le lecteur du téléphone sait les lire ; on le dit et la chaîne passe sur le téléphone.
+        // RTSP : seul le lecteur du téléphone sait les lire ; on le dit et la chaîne passe sur le téléphone.
         _state.value.media?.url?.takeIf { com.rollandostudio.universaltvcast.net.Streams.phoneOnly(it) }?.let {
             autoPhone()
             _state.update { st -> st.copy(notice = Notice(R.string.stream_phone_only)) }

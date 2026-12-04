@@ -112,6 +112,11 @@
     <string name="tv_free_films">フリー映画を見る</string>
     <string name="tv_free_films_on">フリー映画：オン</string>
     <string name="search_sort_source">ソース別</string>
+    <string name="profile_title">プロフィール</string>
+    <string name="profile_main">メイン</string>
+    <string name="profile_explain">プロフィールごとに「続きを見る」と視聴済みが分かれます。キッズプロフィールでは年齢に合った映画とシリーズだけが表示されます。</string>
+    <string name="profile_kid_until">キッズ・%1$d歳まで</string>
+    <string name="profile_kid_sub">年齢に合った映画とシリーズのみ。チャンネルやサービスは表示しません</string>
     <plurals name="lan_episodes">
         <item quantity="other">%d話</item>
     </plurals>

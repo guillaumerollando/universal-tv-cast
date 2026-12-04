@@ -39,7 +39,7 @@
     <string name="err_channel_denied">هذه القناة لا تستجيب (خطأ %1$s): ربما لم يعد رابطها يعمل، أو أنها متاحة في بلدها فقط.</string>
     <string name="err_source_unreachable">الفيديو لا يستجيب: ربما الموقع أو القناة غير متصل. حاول مجددًا لاحقًا.</string>
     <string name="notice_tv_not_starting">التلفزيون لا يبدأ التشغيل. هل هو قيد التشغيل؟ التلفزيون في وضع الاستعداد يقبل الفيديو لكنه لا يعرضه.</string>
-    <string name="stream_phone_only">هذا البث (RTSP / RTMP) يُشغَّل على الهاتف، لا على التلفاز.</string>
+    <string name="stream_phone_only">هذا البث (RTSP) يُشغَّل على الهاتف، لا على التلفاز.</string>
     <string name="style_message_hint">أهلًا بك في المنزل!</string>
     <string name="notice_tv_standby">%1$s في وضع الاستعداد. شغّله بجهاز التحكم ثم حاول مرة أخرى.</string>
     <string name="amb_title">أجواء</string>

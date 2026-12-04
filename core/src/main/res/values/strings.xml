@@ -105,7 +105,7 @@
     <string name="viz_dance_desc">In between: veils of coloured light flowing across the whole screen.</string>
     <string name="err_cast_format">The Cast player couldn’t read this video (format not supported). Try the DLNA entry for the same TV, or another source.</string>
     <string name="home_photos">Album</string>
-    <string name="stream_phone_only">This stream (RTSP / RTMP) plays on the phone, not on the TV.</string>
+    <string name="stream_phone_only">This stream (RTSP) plays on the phone, not on the TV.</string>
     <string name="cd_prev_photo">Previous photo</string>
     <string name="cd_next_photo">Next photo</string>
     <string name="cd_rewind">Back 10 seconds</string>

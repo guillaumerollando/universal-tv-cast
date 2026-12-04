@@ -413,11 +413,7 @@
     <string name="dl_season">Seizoen %1$d</string>
     <string name="home_downloads">Gedownload</string>
     <string name="cd_download">Downloaden</string>
-    <string name="profile_title">Profiel</string>
-    <string name="profile_main">Hoofdprofiel</string>
     <string name="profile_sub_none">Eén per persoon: ieder zijn eigen ‘Verder kijken’</string>
-    <string name="profile_explain">Elk profiel heeft zijn eigen ‘Verder kijken’ en bekeken titels. Een kinderprofiel toont alleen films en series voor zijn leeftijd.</string>
-    <string name="profile_kid_until">Kind · tot %1$d jaar</string>
     <string name="profile_edit">Profiel bewerken</string>
     <string name="profile_add">Profiel toevoegen</string>
     <string name="profile_delete_q">‘%1$s’ verwijderen?</string>
@@ -425,7 +421,6 @@
     <string name="profile_delete">Profiel verwijderen</string>
     <string name="profile_name">Naam</string>
     <string name="profile_kid">Kinderprofiel</string>
-    <string name="profile_kid_sub">Alleen films en series voor zijn leeftijd, zonder zenders of diensten</string>
     <string name="profile_age_n">%1$d jr</string>
     <string name="profile_save">Opslaan</string>
     <string name="home_lib_scanning">Je videotheek wordt opgebouwd…</string>

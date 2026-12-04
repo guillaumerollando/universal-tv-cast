@@ -39,7 +39,7 @@
     <string name="err_channel_denied">Acest canal nu răspunde (eroarea %1$s): poate linkul nu mai funcționează sau canalul e disponibil doar în țara lui.</string>
     <string name="err_source_unreachable">Videoclipul nu răspunde: site-ul sau canalul poate fi offline. Încearcă din nou mai târziu.</string>
     <string name="notice_tv_not_starting">Televizorul nu pornește redarea. Este pornit? Un TV în standby acceptă videoclipul, dar nu-l afișează.</string>
-    <string name="stream_phone_only">Acest flux (RTSP / RTMP) rulează pe telefon, nu pe televizor.</string>
+    <string name="stream_phone_only">Acest flux (RTSP) rulează pe telefon, nu pe televizor.</string>
     <string name="style_message_hint">Bun venit acasă!</string>
     <string name="notice_tv_standby">%1$s este în standby. Porniți-l din telecomandă, apoi încercați din nou.</string>
     <string name="amb_title">Atmosferă</string>

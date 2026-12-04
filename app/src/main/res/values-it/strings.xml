@@ -413,11 +413,7 @@
     <string name="dl_season">Stagione %1$d</string>
     <string name="home_downloads">Scaricati</string>
     <string name="cd_download">Scarica</string>
-    <string name="profile_title">Profilo</string>
-    <string name="profile_main">Principale</string>
     <string name="profile_sub_none">Uno a persona: ognuno il suo «Riprendi»</string>
-    <string name="profile_explain">Ogni profilo ha il suo «Riprendi» e i suoi visti. Un profilo bambino mostra solo film e serie adatti alla sua età.</string>
-    <string name="profile_kid_until">Bambino · fino a %1$d anni</string>
     <string name="profile_edit">Modifica profilo</string>
     <string name="profile_add">Aggiungi un profilo</string>
     <string name="profile_delete_q">Eliminare «%1$s»?</string>
@@ -425,7 +421,6 @@
     <string name="profile_delete">Elimina profilo</string>
     <string name="profile_name">Nome</string>
     <string name="profile_kid">Profilo bambino</string>
-    <string name="profile_kid_sub">Solo film e serie per la sua età, senza canali né servizi</string>
     <string name="profile_age_n">%1$d anni</string>
     <string name="profile_save">Salva</string>
     <string name="home_lib_scanning">Preparo la tua videoteca…</string>

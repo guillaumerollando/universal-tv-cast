@@ -39,7 +39,7 @@
     <string name="err_channel_denied">Saluran ini tidak merespons (error %1$s): link-nya mungkin sudah tidak berfungsi, atau hanya tersedia di negaranya sendiri.</string>
     <string name="err_source_unreachable">Video tidak merespons: situs atau saluran mungkin sedang offline. Coba lagi nanti.</string>
     <string name="notice_tv_not_starting">TV tidak memulai pemutaran. Apakah TV menyala? TV dalam mode siaga menerima video tetapi tidak menampilkannya.</string>
-    <string name="stream_phone_only">Siaran ini (RTSP / RTMP) diputar di ponsel, bukan di TV.</string>
+    <string name="stream_phone_only">Siaran ini (RTSP) diputar di ponsel, bukan di TV.</string>
     <string name="style_message_hint">Selamat datang di rumah!</string>
     <string name="notice_tv_standby">%1$s sedang siaga. Nyalakan dengan remotnya, lalu coba lagi.</string>
     <string name="amb_title">Suasana</string>

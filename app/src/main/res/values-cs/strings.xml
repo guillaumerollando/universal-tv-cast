@@ -510,11 +510,7 @@
     <string name="dl_season">Řada %1$d</string>
     <string name="home_downloads">Stažené</string>
     <string name="cd_download">Stáhnout</string>
-    <string name="profile_title">Profil</string>
-    <string name="profile_main">Hlavní</string>
     <string name="profile_sub_none">Jeden na osobu: každý má své „Pokračovat“</string>
-    <string name="profile_explain">Každý profil má své „Pokračovat“ a zhlédnuté. Dětský profil ukazuje jen filmy a seriály pro jeho věk.</string>
-    <string name="profile_kid_until">Dítě · do %1$d let</string>
     <string name="profile_edit">Upravit profil</string>
     <string name="profile_add">Přidat profil</string>
     <string name="profile_delete_q">Smazat „%1$s“?</string>
@@ -522,7 +518,6 @@
     <string name="profile_delete">Smazat profil</string>
     <string name="profile_name">Jméno</string>
     <string name="profile_kid">Dětský profil</string>
-    <string name="profile_kid_sub">Jen filmy a seriály pro jeho věk, bez kanálů a služeb</string>
     <string name="profile_age_n">%1$d let</string>
     <string name="profile_save">Uložit</string>
     <plurals name="browser_found">

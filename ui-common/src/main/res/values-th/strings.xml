@@ -112,6 +112,11 @@
     <string name="tv_free_films">ดูภาพยนตร์เสรี</string>
     <string name="tv_free_films_on">ภาพยนตร์เสรี: เปิด</string>
     <string name="search_sort_source">ตามแหล่งที่มา</string>
+    <string name="profile_title">โปรไฟล์</string>
+    <string name="profile_main">หลัก</string>
+    <string name="profile_explain">แต่ละโปรไฟล์มี “ดูต่อ” และรายการที่ดูแล้วของตัวเอง โปรไฟล์เด็กจะแสดงเฉพาะภาพยนตร์และซีรีส์ที่เหมาะกับวัย</string>
+    <string name="profile_kid_until">เด็ก · ไม่เกิน %1$d ปี</string>
+    <string name="profile_kid_sub">เฉพาะภาพยนตร์และซีรีส์ที่เหมาะกับวัย ไม่มีช่องหรือบริการ</string>
     <plurals name="lan_episodes">
         <item quantity="other">%d ตอน</item>
     </plurals>

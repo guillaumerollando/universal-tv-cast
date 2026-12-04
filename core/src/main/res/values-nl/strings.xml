@@ -104,7 +104,7 @@
     <string name="viz_dance_desc">Daartussenin: sluiers van gekleurd licht die over het hele scherm golven.</string>
     <string name="err_cast_format">De Cast-speler kon deze video niet afspelen (formaat niet ondersteund). Probeer de DLNA-optie van dezelfde tv of een andere bron.</string>
     <string name="home_photos">Album</string>
-    <string name="stream_phone_only">Deze stream (RTSP / RTMP) speelt op de telefoon, niet op de tv.</string>
+    <string name="stream_phone_only">Deze stream (RTSP) speelt op de telefoon, niet op de tv.</string>
     <string name="cd_prev_photo">Vorige foto</string>
     <string name="cd_next_photo">Volgende foto</string>
     <string name="cd_rewind">10 seconden terug</string>

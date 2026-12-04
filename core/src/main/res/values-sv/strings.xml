@@ -39,7 +39,7 @@
     <string name="err_channel_denied">Den här kanalen svarar inte (fel %1$s): länken kanske inte fungerar längre, eller så är den bara tillgänglig i sitt eget land.</string>
     <string name="err_source_unreachable">Videon svarar inte: sajten eller kanalen kan vara offline. Försök igen senare.</string>
     <string name="notice_tv_not_starting">Tv:n startar inte uppspelningen. Är den påslagen? En tv i viloläge tar emot videon men visar den inte.</string>
-    <string name="stream_phone_only">Den här strömmen (RTSP / RTMP) spelas upp på telefonen, inte på tv:n.</string>
+    <string name="stream_phone_only">Den här strömmen (RTSP) spelas upp på telefonen, inte på tv:n.</string>
     <string name="style_message_hint">Välkommen hem!</string>
     <string name="notice_tv_standby">%1$s är i viloläge. Slå på den med fjärrkontrollen och försök igen.</string>
     <string name="amb_title">Stämning</string>

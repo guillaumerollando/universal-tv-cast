@@ -103,6 +103,11 @@
     <string name="detail_ep_list">Episódios</string>
     <string name="detail_play">Reproduzir</string>
     <string name="detail_resume">Continuar em %1$d min</string>
+    <string name="profile_title">Perfil</string>
+    <string name="profile_main">Principal</string>
+    <string name="profile_explain">Cada perfil tem seu “Continuar” e seus vistos. Um perfil infantil só mostra filmes e séries da idade dele.</string>
+    <string name="profile_kid_until">Infantil · até %1$d anos</string>
+    <string name="profile_kid_sub">Só filmes e séries da idade dele, sem canais nem serviços</string>
     <string name="detail_seen">Visto</string>
     <string name="detail_mark_seen">Marcar visto</string>
     <string name="detail_hm">%1$d h %2$02d</string>

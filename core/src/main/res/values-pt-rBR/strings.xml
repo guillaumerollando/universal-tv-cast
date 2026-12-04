@@ -104,7 +104,7 @@
     <string name="viz_dance_desc">Meio-termo: véus de luz colorida que ondulam pela tela inteira.</string>
     <string name="err_cast_format">O player Cast não conseguiu ler este vídeo (formato não suportado). Tente a opção DLNA da mesma TV ou outra fonte.</string>
     <string name="home_photos">Álbum</string>
-    <string name="stream_phone_only">Esta transmissão (RTSP / RTMP) toca no celular, não na TV.</string>
+    <string name="stream_phone_only">Esta transmissão (RTSP) toca no celular, não na TV.</string>
     <string name="cd_prev_photo">Foto anterior</string>
     <string name="cd_next_photo">Próxima foto</string>
     <string name="cd_rewind">Voltar 10 segundos</string>

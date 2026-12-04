@@ -39,7 +39,7 @@
     <string name="err_channel_denied">このチャンネルが応答しません（エラー %1$s）。リンクが無効になったか、その国でしか視聴できない可能性があります。</string>
     <string name="err_source_unreachable">動画が応答しません。サイトやチャンネルがオフラインの可能性があります。しばらくしてからもう一度お試しください。</string>
     <string name="notice_tv_not_starting">テレビで再生が始まりません。テレビの電源は入っていますか？スタンバイ中のテレビは動画を受け付けますが、表示しません。</string>
-    <string name="stream_phone_only">このストリーム（RTSP / RTMP）はテレビではなくスマホで再生されます。</string>
+    <string name="stream_phone_only">このストリーム（RTSP）はテレビではなくスマホで再生されます。</string>
     <string name="style_message_hint">おかえりなさい!</string>
     <string name="notice_tv_standby">%1$s はスタンバイ中です。リモコンで電源を入れてから、もう一度お試しください。</string>
     <string name="amb_title">アンビエンス</string>

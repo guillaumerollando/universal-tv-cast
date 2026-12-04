@@ -510,11 +510,7 @@
     <string name="dl_season">シーズン %1$d</string>
     <string name="home_downloads">ダウンロード済み</string>
     <string name="cd_download">ダウンロード</string>
-    <string name="profile_title">プロフィール</string>
-    <string name="profile_main">メイン</string>
     <string name="profile_sub_none">1人に1つ：それぞれ自分の「続きを見る」</string>
-    <string name="profile_explain">プロフィールごとに「続きを見る」と視聴済みが分かれます。キッズプロフィールでは年齢に合った映画とシリーズだけが表示されます。</string>
-    <string name="profile_kid_until">キッズ・%1$d歳まで</string>
     <string name="profile_edit">プロフィールを編集</string>
     <string name="profile_add">プロフィールを追加</string>
     <string name="profile_delete_q">「%1$s」を削除しますか？</string>
@@ -522,7 +518,6 @@
     <string name="profile_delete">プロフィールを削除</string>
     <string name="profile_name">名前</string>
     <string name="profile_kid">キッズプロフィール</string>
-    <string name="profile_kid_sub">年齢に合った映画とシリーズのみ。チャンネルやサービスは表示しません</string>
     <string name="profile_age_n">%1$d歳</string>
     <string name="profile_save">保存</string>
     <plurals name="browser_found">

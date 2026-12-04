@@ -39,7 +39,7 @@
     <string name="err_channel_denied">Bu kanal yanıt vermiyor (hata %1$s): bağlantısı artık çalışmıyor olabilir ya da yalnızca kendi ülkesinde izlenebiliyor olabilir.</string>
     <string name="err_source_unreachable">Video yanıt vermiyor: site veya kanal çevrim dışı olabilir. Daha sonra tekrar deneyin.</string>
     <string name="notice_tv_not_starting">TV oynatmayı başlatmıyor. Açık mı? Bekleme modundaki bir TV videoyu kabul eder ama göstermez.</string>
-    <string name="stream_phone_only">Bu yayın (RTSP / RTMP) televizyonda değil, telefonda oynatılır.</string>
+    <string name="stream_phone_only">Bu yayın (RTSP) televizyonda değil, telefonda oynatılır.</string>
     <string name="style_message_hint">Evimize hoş geldin!</string>
     <string name="notice_tv_standby">%1$s bekleme modunda. Kumandasıyla aç, sonra tekrar dene.</string>
     <string name="amb_title">Ambiyans</string>

@@ -112,6 +112,11 @@
     <string name="tv_free_films">Смотреть свободные фильмы</string>
     <string name="tv_free_films_on">Свободные фильмы: вкл.</string>
     <string name="search_sort_source">По источнику</string>
+    <string name="profile_title">Профиль</string>
+    <string name="profile_main">Основной</string>
+    <string name="profile_explain">У каждого профиля своё «Продолжить» и свои просмотренные. Детский профиль показывает только фильмы и сериалы по возрасту.</string>
+    <string name="profile_kid_until">Детский · до %1$d лет</string>
+    <string name="profile_kid_sub">Только фильмы и сериалы по возрасту, без каналов и сервисов</string>
     <plurals name="lan_episodes">
         <item quantity="one">%d серия</item>
         <item quantity="few">%d серии</item>

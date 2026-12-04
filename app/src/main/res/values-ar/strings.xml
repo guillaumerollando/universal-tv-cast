@@ -510,11 +510,7 @@
     <string name="dl_season">الموسم %1$d</string>
     <string name="home_downloads">المُنزَّلة</string>
     <string name="cd_download">تنزيل</string>
-    <string name="profile_title">الملف الشخصي</string>
-    <string name="profile_main">الرئيسي</string>
     <string name="profile_sub_none">ملف لكل شخص: لكلٍّ «متابعة» خاصة به</string>
-    <string name="profile_explain">لكل ملف «متابعة» وقائمة مشاهدات خاصة به. ملف الطفل لا يعرض إلا الأفلام والمسلسلات المناسبة لعمره.</string>
-    <string name="profile_kid_until">طفل · حتى %1$d سنوات</string>
     <string name="profile_edit">تعديل الملف</string>
     <string name="profile_add">إضافة ملف</string>
     <string name="profile_delete_q">حذف «%1$s»؟</string>
@@ -522,7 +518,6 @@
     <string name="profile_delete">حذف الملف</string>
     <string name="profile_name">الاسم</string>
     <string name="profile_kid">ملف طفل</string>
-    <string name="profile_kid_sub">فقط الأفلام والمسلسلات المناسبة لعمره، دون قنوات أو خدمات</string>
     <string name="profile_age_n">%1$d سنوات</string>
     <string name="profile_save">حفظ</string>
     <plurals name="browser_found">

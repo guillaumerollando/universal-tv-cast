@@ -413,11 +413,7 @@
     <string name="dl_season">Temporada %1$d</string>
     <string name="home_downloads">Baixados</string>
     <string name="cd_download">Baixar</string>
-    <string name="profile_title">Perfil</string>
-    <string name="profile_main">Principal</string>
     <string name="profile_sub_none">Um por pessoa: cada um com seu “Continuar”</string>
-    <string name="profile_explain">Cada perfil tem seu “Continuar” e seus vistos. Um perfil infantil só mostra filmes e séries da idade dele.</string>
-    <string name="profile_kid_until">Infantil · até %1$d anos</string>
     <string name="profile_edit">Editar perfil</string>
     <string name="profile_add">Adicionar um perfil</string>
     <string name="profile_delete_q">Excluir “%1$s”?</string>
@@ -425,7 +421,6 @@
     <string name="profile_delete">Excluir perfil</string>
     <string name="profile_name">Nome</string>
     <string name="profile_kid">Perfil infantil</string>
-    <string name="profile_kid_sub">Só filmes e séries da idade dele, sem canais nem serviços</string>
     <string name="profile_age_n">%1$d anos</string>
     <string name="profile_save">Salvar</string>
     <string name="home_lib_scanning">Montando sua videoteca…</string>

@@ -112,6 +112,11 @@
     <string name="tv_free_films">查看自由电影</string>
     <string name="tv_free_films_on">自由电影：已开启</string>
     <string name="search_sort_source">按来源</string>
+    <string name="profile_title">个人资料</string>
+    <string name="profile_main">主资料</string>
+    <string name="profile_explain">每个资料都有自己的“继续观看”和已看记录。儿童资料只显示适合其年龄的电影和剧集。</string>
+    <string name="profile_kid_until">儿童 · %1$d 岁以下</string>
+    <string name="profile_kid_sub">只显示适合其年龄的电影和剧集，不含频道和服务</string>
     <plurals name="lan_episodes">
         <item quantity="other">%d 集</item>
     </plurals>

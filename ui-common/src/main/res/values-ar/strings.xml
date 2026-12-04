@@ -112,6 +112,11 @@
     <string name="tv_free_films">مشاهدة الأفلام الحرة</string>
     <string name="tv_free_films_on">الأفلام الحرة: مفعّلة</string>
     <string name="search_sort_source">حسب المصدر</string>
+    <string name="profile_title">الملف الشخصي</string>
+    <string name="profile_main">الرئيسي</string>
+    <string name="profile_explain">لكل ملف «متابعة» وقائمة مشاهدات خاصة به. ملف الطفل لا يعرض إلا الأفلام والمسلسلات المناسبة لعمره.</string>
+    <string name="profile_kid_until">طفل · حتى %1$d سنوات</string>
+    <string name="profile_kid_sub">فقط الأفلام والمسلسلات المناسبة لعمره، دون قنوات أو خدمات</string>
     <plurals name="lan_episodes">
         <item quantity="zero">%d حلقة</item>
         <item quantity="one">حلقة واحدة</item>

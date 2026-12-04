@@ -103,6 +103,11 @@
     <string name="detail_ep_list">Épisodes</string>
     <string name="detail_play">Lire</string>
     <string name="detail_resume">Reprendre à %1$d min</string>
+    <string name="profile_title">Profil</string>
+    <string name="profile_main">Principal</string>
+    <string name="profile_explain">Chaque profil a son « Reprendre » et ses « vu ». Un profil enfant ne montre que les films et séries de son âge.</string>
+    <string name="profile_kid_until">Enfant · jusqu’à %1$d ans</string>
+    <string name="profile_kid_sub">Seulement les films et séries de son âge, sans chaînes ni services</string>
     <string name="detail_seen">Vu</string>
     <string name="detail_mark_seen">Marquer vu</string>
     <string name="detail_hm">%1$d h %2$02d</string>

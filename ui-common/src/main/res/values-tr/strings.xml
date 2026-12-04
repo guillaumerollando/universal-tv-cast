@@ -112,6 +112,11 @@
     <string name="tv_free_films">Serbest filmleri gör</string>
     <string name="tv_free_films_on">Serbest filmler: açık</string>
     <string name="search_sort_source">Kaynağa göre</string>
+    <string name="profile_title">Profil</string>
+    <string name="profile_main">Ana profil</string>
+    <string name="profile_explain">Her profilin kendi “Devam et”i ve izlenenleri var. Çocuk profili yalnızca yaşına uygun film ve dizileri gösterir.</string>
+    <string name="profile_kid_until">Çocuk · %1$d yaşa kadar</string>
+    <string name="profile_kid_sub">Yalnızca yaşına uygun film ve diziler, kanal ve servis yok</string>
     <plurals name="lan_episodes">
         <item quantity="one">%d bölüm</item>
         <item quantity="other">%d bölüm</item>

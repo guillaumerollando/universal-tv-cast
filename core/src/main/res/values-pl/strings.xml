@@ -39,7 +39,7 @@
     <string name="err_channel_denied">Ten kanał nie odpowiada (błąd %1$s): jego link mógł przestać działać albo kanał jest dostępny tylko w swoim kraju.</string>
     <string name="err_source_unreachable">Wideo nie odpowiada: strona lub kanał mogą być offline. Spróbuj później.</string>
     <string name="notice_tv_not_starting">Telewizor nie rozpoczyna odtwarzania. Czy jest włączony? Telewizor w trybie czuwania przyjmuje wideo, ale go nie pokazuje.</string>
-    <string name="stream_phone_only">Ten strumień (RTSP / RTMP) odtwarza się w telefonie, nie na telewizorze.</string>
+    <string name="stream_phone_only">Ten strumień (RTSP) odtwarza się w telefonie, nie na telewizorze.</string>
     <string name="style_message_hint">Witaj w domu!</string>
     <string name="notice_tv_standby">%1$s jest w trybie czuwania. Włącz go pilotem i spróbuj ponownie.</string>
     <string name="amb_title">Nastrój</string>

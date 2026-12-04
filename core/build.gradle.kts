@@ -49,7 +49,6 @@ dependencies {
     api("androidx.media3:media3-exoplayer-hls:1.6.1")
     api("androidx.media3:media3-exoplayer-dash:1.6.1")
     api("androidx.media3:media3-exoplayer-rtsp:1.6.1")
-    api("androidx.media3:media3-datasource-rtmp:1.6.1")
     // Dossiers partagés du réseau (Windows, Mac, NAS : SMB 1 à 3).
     api("eu.agno3.jcifs:jcifs-ng:2.1.10")
     // Google Cast et pack soutien : version Play seulement.

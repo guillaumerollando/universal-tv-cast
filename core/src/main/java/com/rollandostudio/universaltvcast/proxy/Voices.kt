@@ -29,8 +29,8 @@ object Voices {
 
     // ------------------------------------------------------------------ MP4 / MOV
 
-    /** Une piste son d'un MP4 : sa boîte « trak » (position absolue dans le fichier). */
-    class Mp4Track(val trakAt: Long, val lang: String?, val label: String?)
+    /** Une piste son d'un MP4 : sa langue et son nom. */
+    class Mp4Track(val lang: String?, val label: String?)
 
     /**
      * Pistes son d'un MP4, en lisant ses boîtes de premier niveau (le « moov » peut être au début ou à la fin).
@@ -51,14 +51,14 @@ object Voices {
             if (type == "moov") {
                 if (sz > 64L * 1024 * 1024) return emptyList()
                 val moov = read(p, sz.toInt())
-                return tracksInMoov(moov, p)
+                return tracksInMoov(moov)
             }
             p += sz
         }
         return emptyList()
     }
 
-    private fun tracksInMoov(m: ByteArray, at: Long): List<Mp4Track> {
+    private fun tracksInMoov(m: ByteArray): List<Mp4Track> {
         val out = mutableListOf<Mp4Track>()
         children(m, 8, m.size) { type, s, e ->
             if (type != "trak") return@children
@@ -83,7 +83,7 @@ object Voices {
                     }
                 }
             }
-            if (handler == "soun") out += Mp4Track(at + s, lang, label)
+            if (handler == "soun") out += Mp4Track(lang, label)
         }
         return out
     }

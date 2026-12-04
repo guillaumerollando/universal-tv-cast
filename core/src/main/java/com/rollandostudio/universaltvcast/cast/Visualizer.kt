@@ -99,7 +99,6 @@ class Visualizer(private val source: (Long) -> Spectrum.Frame?) {
         c.drawCircle(x, y, r * 1.6f, glowP)
     }
     private val path = Path()
-    private val path2 = Path()
     private val stars = Array(420) { floatArrayOf(rnd(-1f, 1f), rnd(-1f, 1f), rnd(0.05f, 1f)) }
     private fun rnd(a: Float, b: Float) = a + (b - a) * Math.random().toFloat()
 
@@ -485,11 +484,6 @@ class Visualizer(private val source: (Long) -> Spectrum.Frame?) {
             soft[i] = sum / w
         }
     }
-    /** Valeur du spectre adouci à la position [pos] (0..n-1), interpolée entre deux bandes. */
-    private fun softAt(pos: Float): Float {
-        val q = pos.coerceIn(0f, n - 1f); val i0 = q.toInt().coerceAtMost(n - 2); val fr = q - i0
-        return soft[i0] * (1 - fr) + soft[i0 + 1] * fr
-    }
     private fun mandala(c: Canvas) {
         val t = (System.currentTimeMillis() - start) / 1000f
         softSpectrum()
@@ -610,15 +604,6 @@ class Visualizer(private val source: (Long) -> Spectrum.Frame?) {
         fun ch(x: Int, s: Int) = (x shr s) and 0xFF
         fun m(s: Int) = (ch(a, s) * (1 - t) + ch(b, s) * t).toInt()
         return (0xFF shl 24) or (m(16) shl 16) or (m(8) shl 8) or m(0)
-    }
-
-    /** Couleur complémentaire (teinte décalée de 150°), un peu plus claire : elle répond à l'accent. */
-    private fun complement(c: Int): Int {
-        val hsv = FloatArray(3)
-        Color.colorToHSV(c, hsv)
-        hsv[0] = (hsv[0] + 150f) % 360f
-        hsv[1] = min(1f, hsv[1] * 0.9f); hsv[2] = min(1f, hsv[2] * 1.1f + 0.1f)
-        return Color.HSVToColor(hsv)
     }
 
     private companion object {

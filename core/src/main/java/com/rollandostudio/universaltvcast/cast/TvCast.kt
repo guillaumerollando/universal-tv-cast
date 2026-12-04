@@ -575,10 +575,6 @@ object TvCast {
         }
     }
 
-    /**
-     * L'appli source n'a pas fourni de sous-titres (Stremio n'en transmet jamais) : on les cherche
-     * d'après le nom du fichier, avant le premier envoi à la télé (5 s au plus).
-     */
     /** L'image de la page arrive après le lancement : la vidéo en cours venue de cette page en profite. */
     fun setPageImage(page: String, image: String) {
         val m0 = _state.value.media ?: return
@@ -699,6 +695,10 @@ object TvCast {
         if (!sending()) exec { castAt(pos) }
     }
 
+    /**
+     * L'appli source n'a pas fourni de sous-titres (Stremio n'en transmet jamais) : on les cherche
+     * d'après le nom du fichier, avant le premier envoi à la télé (5 s au plus).
+     */
     private suspend fun identify() {
         val m = _state.value.media ?: return
         val name = m.fileName ?: return
@@ -837,9 +837,9 @@ object TvCast {
         return true
     }
 
-    /** Sous-titres choisis, avant décalage. */
     // ------------------------------------------------------------------ sous-titres (chargement)
 
+    /** Sous-titres choisis, avant décalage. */
     private var rawSubtitle: ByteArray? = null
 
     private fun applySubtitle() {
@@ -993,8 +993,6 @@ object TvCast {
         startPolling()
     }
 
-    private var embeddedKey: String? = null
-
     private fun embeddedUrl(m: Media, s: CastState, continuous: Boolean, base: String): String? {
         val srt = proxy.subtitle ?: return null
         if (continuous || s.isHls || !Library.embedSubs.value) return null
@@ -1004,7 +1002,6 @@ object TvCast {
         val id = if (m.isLocal) proxy.registerLocal(Uri.parse(m.url)) else remoteId ?: return null
         val lang = m.subs.getOrNull(s.subIndex)?.let { langOf(it.name) } ?: "und"
         if (!proxy.prepareEmbedded(id, srt, lang)) return null
-        embeddedKey = id
         return "$base/v/$id/video-st$subVersion.mp4"
     }
 
@@ -1229,7 +1226,6 @@ object TvCast {
     /** Vrai si l'appli a mis la vidéo en pause le temps d'un réglage (sous-titres). */
     @Volatile private var pausedForPanel = false
 
-    /** On ouvre le réglage des sous-titres : la vidéo se met d'abord en pause, puis on règle tranquillement. */
     /**
      * Juste avant de changer les sous-titres : la vidéo se met en pause (une fois), le temps du réglage.
      * Ouvrir le panneau sans rien changer ne coupe pas la lecture.
@@ -1489,19 +1485,6 @@ object TvCast {
         if (r.cast) CastControl.setVolume(v) else Dlna.setVolume(r, v)
     }
 
-    /** Vrai si la télé se laisse régler le son depuis l'appli (Cast, ou DLNA avec le service de rendu). */
-    fun canSetVolume(): Boolean = target()?.let { it.cast || it.rcUrl != null } == true
-
-    /** Lit le volume de la télé une fois (pour placer le curseur), sans message si elle ne répond pas. */
-    fun loadVolume() {
-        if (_state.value.volume != null) return
-        val r = target() ?: return
-        scope.launch {
-            runCatching { if (r.cast) CastControl.volume() else Dlna.getVolume(r) }
-                .onSuccess { v -> _state.update { it.copy(volume = v) } }
-        }
-    }
-
     /**
      * Curseur de volume : la valeur affichée suit le doigt tout de suite ; la télé ne reçoit que la dernière demandée
      * (une seule commande à la fois, les intermédiaires sont sautées).
@@ -1534,9 +1517,9 @@ object TvCast {
         if (s.active && s.isHls && s.continuous != on) castAt(s.position)
     }
 
-    /** Choisit la piste son (langue) ; la vidéo reprend au même endroit avec elle. */
     // ------------------------------------------------------------------ langue et sous-titres (réglages)
 
+    /** Choisit la piste son (langue) ; la vidéo reprend au même endroit avec elle. */
     fun selectAudio(index: Int) {
         val s = _state.value
         val t = s.audioTracks.getOrNull(index) ?: return

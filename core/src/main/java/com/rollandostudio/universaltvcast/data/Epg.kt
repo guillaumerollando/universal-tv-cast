@@ -10,7 +10,6 @@ import kotlinx.coroutines.withContext
 import org.xmlpull.v1.XmlPullParser
 import com.rollandostudio.universaltvcast.net.Http
 import java.io.File
-import java.text.Normalizer
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.zip.GZIPInputStream

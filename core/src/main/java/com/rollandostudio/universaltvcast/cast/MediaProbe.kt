@@ -11,12 +11,7 @@ internal object MediaProbe {
     /**
      * Ce qu'un fichier contient déjà : langues des sous-titres (MKV) et voix (MKV, MP4 / MOV, TS).
      */
-    class Inside(
-        val subs: List<String>,
-        val voices: List<com.rollandostudio.universaltvcast.proxy.Voices.Voice>,
-        val mp4: List<com.rollandostudio.universaltvcast.proxy.Voices.Mp4Track>? = null,
-        val ts: com.rollandostudio.universaltvcast.proxy.Voices.TsInfo? = null,
-    )
+    class Inside(val subs: List<String>, val voices: List<com.rollandostudio.universaltvcast.proxy.Voices.Voice>)
 
     fun embedded(app: Context, m: Media): Inside {
         val V = com.rollandostudio.universaltvcast.proxy.Voices
@@ -34,12 +29,12 @@ internal object MediaProbe {
             ext in setOf("mp4", "m4v", "mov") || mime.contains("mp4") || mime.contains("quicktime") -> {
                 val r = reader(app, m) ?: return none
                 val tracks = V.mp4Tracks(r.first, r.second)
-                Inside(emptyList(), V.mp4Voices(tracks), mp4 = tracks)
+                Inside(emptyList(), V.mp4Voices(tracks))
             }
             ext in setOf("ts", "m2t", "mts") || mime.contains("mp2t") || mime == "video/mpeg" -> {
                 val r = reader(app, m) ?: return none
                 val info = V.tsInfo(r.second(0, minOf(r.first, 2_000_000L).toInt())) ?: return none
-                Inside(emptyList(), V.tsVoices(info), ts = info)
+                Inside(emptyList(), V.tsVoices(info))
             }
             else -> none
         }

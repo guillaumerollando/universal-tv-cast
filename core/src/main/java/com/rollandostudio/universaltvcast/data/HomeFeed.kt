@@ -2,7 +2,6 @@ package com.rollandostudio.universaltvcast.data
 
 import com.rollandostudio.universaltvcast.lan.LanStore
 import com.rollandostudio.universaltvcast.lan.Videotheque
-import java.text.Normalizer
 
 /**
  * Le contenu de l'accueil, toutes sources mêlées, comme Canal+ : la vidéothèque du réseau (NAS, ordinateur), les

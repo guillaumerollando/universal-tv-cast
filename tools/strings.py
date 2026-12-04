@@ -890,6 +890,9 @@ S = {
 "start_copy": ["Copy the link", "Copier le lien", "Copiar el enlace", "Link kopieren", "Copia il link", "Link kopiëren", "Copiar o link"],
 "start_copied": ["Link copied", "Lien copié", "Enlace copiado", "Link kopiert", "Link copiato", "Link gekopieerd", "Link copiado"],
 "next_episode": ["Next episode", "Épisode suivant", "Siguiente episodio", "Nächste Folge", "Episodio successivo", "Volgende aflevering", "Próximo episódio"],
+"contrechamp_see": ["See in Contrechamp", "Voir dans Contrechamp", "Ver en Contrechamp", "In Contrechamp ansehen", "Vedi in Contrechamp", "Bekijk in Contrechamp", "Ver no Contrechamp"],
+"contrechamp_reviews": ["Reviews and ratings", "Avis et notes", "Opiniones y notas", "Kritiken und Bewertungen", "Recensioni e voti", "Recensies en beoordelingen", "Avaliações e notas"],
+"contrechamp_same_devs": ["From the same developers", "Par les mêmes développeurs", "De los mismos desarrolladores", "Von denselben Entwicklern", "Dagli stessi sviluppatori", "Van dezelfde ontwikkelaars", "Dos mesmos desenvolvedores"],
 "settings_power": ["Power saving", "Économie d’énergie", "Ahorro de energía", "Energiesparmodus", "Risparmio energetico", "Energiebesparing", "Economia de energia"],
 "settings_power_sub": [
  "Turns off the glow around the video, the blur and the animations, and checks live TV less often. Video quality stays the same. Turns on by itself when your phone saves battery.",

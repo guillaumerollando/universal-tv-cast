@@ -517,6 +517,9 @@
     <string name="dl_unreachable">”%1$s” svarar inte: den måste vara på och i samma wifi som telefonen.</string>
     <string name="profile_unknown">Visa även videor utan känd åldersgräns</string>
     <string name="profile_unknown_sub">Egna videor, filer som appen inte känner igen</string>
+    <string name="contrechamp_see">Visa i Contrechamp</string>
+    <string name="contrechamp_reviews">Recensioner och betyg</string>
+    <string name="contrechamp_same_devs">Från samma utvecklare</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d videor</item>

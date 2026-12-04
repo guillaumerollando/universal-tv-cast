@@ -517,6 +517,9 @@
     <string name="dl_unreachable">„%1$s” nie odpowiada: musi być włączony i w tej samej sieci Wi-Fi co telefon.</string>
     <string name="profile_unknown">Pokazuj też filmy bez znanej kategorii wiekowej</string>
     <string name="profile_unknown_sub">Własne nagrania, pliki, których aplikacja nie rozpoznaje</string>
+    <string name="contrechamp_see">Zobacz w Contrechamp</string>
+    <string name="contrechamp_reviews">Recenzje i oceny</string>
+    <string name="contrechamp_same_devs">Od tych samych twórców</string>
     <plurals name="browser_found">
         <item quantity="one">%d wideo</item>
         <item quantity="few">%d wideo</item>

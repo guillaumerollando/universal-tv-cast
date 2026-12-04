@@ -517,6 +517,9 @@
     <string name="dl_unreachable">“%1$s” जवाब नहीं दे रहा: उसे चालू और फ़ोन वाले Wi-Fi पर होना चाहिए।</string>
     <string name="profile_unknown">बिना उम्र रेटिंग वाले वीडियो भी दिखाएँ</string>
     <string name="profile_unknown_sub">निजी वीडियो, वे फ़ाइलें जिन्हें ऐप नहीं पहचानता</string>
+    <string name="contrechamp_see">Contrechamp में देखें</string>
+    <string name="contrechamp_reviews">समीक्षाएँ और रेटिंग</string>
+    <string name="contrechamp_same_devs">उन्हीं डेवलपर्स से</string>
     <plurals name="browser_found">
         <item quantity="one">%d वीडियो</item>
         <item quantity="other">%d वीडियो</item>

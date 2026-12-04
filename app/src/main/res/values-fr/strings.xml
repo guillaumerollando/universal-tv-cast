@@ -492,6 +492,9 @@
     <string name="start_copy">Copier le lien</string>
     <string name="start_copied">Lien copié</string>
     <string name="next_episode">Épisode suivant</string>
+    <string name="contrechamp_see">Voir dans Contrechamp</string>
+    <string name="contrechamp_reviews">Avis et notes</string>
+    <string name="contrechamp_same_devs">Par les mêmes développeurs</string>
     <string name="settings_power">Économie d’énergie</string>
     <string name="settings_power_sub">Coupe la lueur autour de la vidéo, le flou et les animations, et suit le direct moins souvent. La qualité vidéo ne change pas. S’active tout seul quand ton téléphone économise sa batterie.</string>
     <string name="tv_asleep">Ne répond pas : éteinte ?</string>

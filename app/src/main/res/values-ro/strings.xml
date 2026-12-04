@@ -517,6 +517,9 @@
     <string name="dl_unreachable">„%1$s” nu răspunde: trebuie să fie pornit și în aceeași rețea Wi-Fi ca telefonul.</string>
     <string name="profile_unknown">Arată și videoclipurile fără vârstă cunoscută</string>
     <string name="profile_unknown_sub">Videoclipuri personale, fișiere pe care aplicația nu le recunoaște</string>
+    <string name="contrechamp_see">Vezi în Contrechamp</string>
+    <string name="contrechamp_reviews">Recenzii și note</string>
+    <string name="contrechamp_same_devs">De la aceiași dezvoltatori</string>
     <plurals name="browser_found">
         <item quantity="one">%d videoclip</item>
         <item quantity="few">%d videoclipuri</item>

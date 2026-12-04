@@ -762,7 +762,10 @@
   "profile_save": "บันทึก",
   "dl_unreachable": "“%1$s” ไม่ตอบสนอง ต้องเปิดอยู่และอยู่ใน Wi-Fi เดียวกับโทรศัพท์",
   "profile_unknown": "แสดงวิดีโอที่ไม่ทราบช่วงอายุด้วย",
-  "profile_unknown_sub": "วิดีโอส่วนตัว ไฟล์ที่แอปไม่รู้จัก"
+  "profile_unknown_sub": "วิดีโอส่วนตัว ไฟล์ที่แอปไม่รู้จัก",
+  "contrechamp_see": "ดูใน Contrechamp",
+  "contrechamp_reviews": "รีวิวและคะแนน",
+  "contrechamp_same_devs": "จากนักพัฒนาเดียวกัน"
  },
  "plurals": {
   "browser_found": {

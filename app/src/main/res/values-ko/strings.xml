@@ -517,6 +517,9 @@
     <string name="dl_unreachable">‘%1$s’이(가) 응답하지 않아요. 켜져 있고 휴대폰과 같은 Wi-Fi에 있어야 해요.</string>
     <string name="profile_unknown">연령 정보가 없는 동영상도 표시</string>
     <string name="profile_unknown_sub">개인 동영상, 앱이 인식하지 못하는 파일</string>
+    <string name="contrechamp_see">Contrechamp에서 보기</string>
+    <string name="contrechamp_reviews">리뷰 및 평점</string>
+    <string name="contrechamp_same_devs">같은 개발자의 앱</string>
     <plurals name="browser_found">
         <item quantity="other">동영상 %d개</item>
     </plurals>

@@ -6,6 +6,8 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.RateReview
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -13,9 +15,11 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import com.rollandostudio.universaltvcast.R
 import com.rollandostudio.universaltvcast.data.Available
 import com.rollandostudio.universaltvcast.data.Callers
@@ -37,19 +41,36 @@ internal fun LinkedTitle() {
 }
 
 /**
- * « Voir dans Contrechamp » : avis et notes du film ou de la série [id]. Contrechamp absent : sa page du Play Store,
- * « Par les mêmes développeurs ». Le nom « Contrechamp » ne se traduit pas.
+ * « Voir dans Contrechamp » : avis et notes du film ou de la série [id]. Seulement si Contrechamp est installé
+ * (décision de Guillaume : pas de promo sur la fiche ; pour ceux qui ne l'ont pas, une ligne dans « À propos »).
+ * Le nom « Contrechamp » ne se traduit pas.
  */
 @Composable
 internal fun ContrechampRow(type: Available.Type, id: Int, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
     val installed = remember { Callers.installed(ctx) }
+    if (!installed) return
     SettingRow(
         title = stringResource(R.string.contrechamp_see),
-        sub = stringResource(if (installed) R.string.contrechamp_reviews else R.string.contrechamp_same_devs),
+        sub = stringResource(R.string.contrechamp_reviews),
         icon = Icons.Rounded.RateReview,
         modifier = modifier,
         onClick = { openContrechamp(ctx, type, id) },
+    )
+}
+
+/** « À propos » : « Par les mêmes développeurs · Contrechamp », discret ; ouvre l'appli, sinon sa page du Play Store. */
+@Composable
+internal fun ContrechampAbout(modifier: Modifier = Modifier) {
+    val ctx = LocalContext.current
+    Text(
+        stringResource(R.string.contrechamp_same_devs) + " · Contrechamp",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = modifier.clickable(role = Role.Button) {
+            val launch = ctx.packageManager.getLaunchIntentForPackage(Callers.CONTRECHAMP)
+            runCatching { ctx.startActivity(launch ?: Intent(Intent.ACTION_VIEW, Uri.parse(CONTRECHAMP_STORE))) }
+        },
     )
 }
 

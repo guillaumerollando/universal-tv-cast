@@ -166,6 +166,7 @@ internal fun SettingsSheet(onDismiss: () -> Unit) {
                         }
                     }
                     Text(stringResource(R.string.about_body), style = MaterialTheme.typography.bodyMedium)
+                    ContrechampAbout()
                     // Mention exigée par TMDB (affiches, titres et résumés des films) : son logo officiel, plus discret que
                     // celui de l'appli, et sa phrase officielle (en anglais) ; le logo mène à themoviedb.org.
                     if (Tmdb.enabled) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

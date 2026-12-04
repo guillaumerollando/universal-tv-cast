@@ -289,6 +289,41 @@ object Available {
         kotlinx.coroutines.withTimeoutOrNull(6000) { Tmdb.pin(id, null, t == Type.SHOW, emptyList())?.title }
     }.getOrNull()
 
+    // ---- « Voir dans Contrechamp » (fiche, fin d'un film ou d'un épisode)
+
+    /** Les vidéos d'un service ouvertes depuis le lancement : de quoi retrouver leur titre (calcul fait à la demande). */
+    private val opened = java.util.concurrent.ConcurrentHashMap<String, () -> Pair<Type, Int>?>()
+
+    /** Un film d'un service vient d'être ouvert (son adresse de lecture, [url]). */
+    fun openedMovie(url: String, m: Xtream.Movie) { opened[url] = { movieId(m)?.let { Type.MOVIE to it } } }
+    /** Les épisodes d'une série d'un service : ils renvoient à la série entière. */
+    fun openedEpisodes(urls: List<String>, s: Xtream.Series) {
+        val f = { seriesId(s)?.let { Type.SHOW to it } }
+        urls.forEach { opened[it] = f }
+    }
+
+    /** Identifiant TMDB d'un film ou d'une série d'un service, sans réseau. */
+    fun movieId(m: Xtream.Movie): Int? = idFor(m.tmdb, m.name, m.year ?: m.releaseYear, false, ::lookup)
+    fun seriesId(s: Xtream.Series): Int? = idFor(s.tmdb, s.name, s.year?.toIntOrNull(), true, ::lookup)
+
+    /**
+     * Le titre (film, ou série entière pour un épisode) de la vidéo [m] en cours, sans réseau : service ouvert depuis
+     * le lancement, vidéothèque du réseau, sinon d'après le nom (cache de TMDB). Null : inconnu (vidéo d'un site…).
+     */
+    fun forMedia(m: com.rollandostudio.universaltvcast.cast.Media): Pair<Type, Int>? {
+        if (m.channel != null) return null
+        opened[m.url]?.let { f -> return f() }
+        val cached = { title: String, y: Int?, s: Boolean -> Tmdb.cached(title, y, s)?.id }
+        Videotheque.items.value.firstOrNull { it.url == m.url }?.let { i ->
+            return lanId(i, cached)?.let { (if (i.series != null) Type.SHOW else Type.MOVIE) to it }
+        }
+        val name = m.fileName ?: m.title
+        val p = Catalog.parse(name)
+        val series = m.season != null || p.isEpisode
+        if (p.title.length < 2) return null
+        return Tmdb.cached(p.title, p.year, series)?.id?.let { (if (series) Type.SHOW else Type.MOVIE) to it }
+    }
+
     // ---- Vidéothèque du réseau
 
     /**

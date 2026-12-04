@@ -212,7 +212,8 @@ internal fun detailOf(i: HomeFeed.Item, onVodSeries: (HomeFeed.Vod) -> Unit): De
             onPlay = { openTile(t) },
             seriesInfo = if (m == null) libSeries(i) else null,
             onEpisodes = if (m == null) ({ openTile(t) }) else null,
-            dlItem = m, dlTile = t.takeIf { m == null })
+            dlItem = m, dlTile = t.takeIf { m == null },
+            tmdb = m?.tmdb ?: t.episodes?.firstNotNullOfOrNull { it.tmdb })
     }
     is HomeFeed.Vod -> {
         val mv = i.movie
@@ -226,7 +227,8 @@ internal fun detailOf(i: HomeFeed.Item, onVodSeries: (HomeFeed.Vod) -> Unit): De
             onPlay = { openVod(i, onVodSeries) },
             // Série d'un service : ses épisodes sont demandés à l'ouverture de la fiche, pour lancer le premier.
             loadSeries = sr?.let { { vodSeries(i) } },
-            onEpisodes = if (sr != null) ({ onVodSeries(i) }) else null)
+            onEpisodes = if (sr != null) ({ onVodSeries(i) }) else null,
+            tmdb = mv?.tmdb ?: sr?.tmdb)
     }
 }
 

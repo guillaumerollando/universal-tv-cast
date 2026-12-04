@@ -336,7 +336,8 @@ object Xtream {
 
     /** Un film du service, repris là où l'on s'était arrêté ([Resume]). */
     fun movieMedia(a: Account, m: Movie): Media =
-        Media(url = movieUrl(a, m), title = m.name, posterUrl = m.poster, fileName = "${m.name}.${m.ext}").also { remember(it); save() }.let(::resumed)
+        Media(url = movieUrl(a, m), title = m.name, posterUrl = m.poster, fileName = "${m.name}.${m.ext}")
+            .also { remember(it); save(); Available.openedMovie(it.url, m) }.let(::resumed)
 
     /** Les épisodes d'une série, chacun avec l'adresse du suivant (« Épisode suivant » à la fin). */
     fun episodeMedias(a: Account, s: Series, info: SeriesInfo): List<Media> {
@@ -347,6 +348,6 @@ object Xtream {
             Media(url = episodeUrl(a, e), title = title, posterUrl = s.cover, backdropUrl = info.backdrop ?: e.image,
                 season = e.season, episode = e.number, fileName = "${s.name}.S%02dE%02d.${e.ext}".format(e.season, e.number),
                 nextUrl = eps.getOrNull(i + 1)?.let { episodeUrl(a, it) })
-        }.onEach(::remember).also { save() }.map(::resumed)
+        }.onEach(::remember).also { save(); Available.openedEpisodes(it.map { m -> m.url }, s) }.map(::resumed)
     }
 }

@@ -19,7 +19,9 @@ import kotlinx.coroutines.launch
 import com.rollandostudio.universaltvcast.core.R
 import com.rollandostudio.universaltvcast.data.Channels
 import com.rollandostudio.universaltvcast.data.IptvStore
+import com.rollandostudio.universaltvcast.Engine
 import com.rollandostudio.universaltvcast.data.Library
+import com.rollandostudio.universaltvcast.data.Resume
 import com.rollandostudio.universaltvcast.data.Power
 import com.rollandostudio.universaltvcast.dlna.Dlna
 import com.rollandostudio.universaltvcast.dlna.Renderer
@@ -151,12 +153,25 @@ object TvCast {
                 st.copy(audioTracks = tracks, audioIndex = 0)
             }
         }
-        // Avancement noté toutes les 15 s : « Reprendre » saura ce qui est fini.
+        // Avancement noté toutes les 15 s : « Reprendre » saura ce qui est fini. À l'arrêt et au changement de vidéo,
+        // la dernière position connue est notée tout de suite et écrite sur le disque : sinon on perdait jusqu'à 15 s
+        // (et tout, juste après une avance rapide). Pas près de la fin : « vu » s'en charge, et le noter l'effacerait.
         scope.launch {
             var last = 0L
+            var seen: Triple<String, Double, Double>? = null
+            fun noteSeen() {
+                val (url, pos, dur) = seen ?: return
+                seen = null
+                if (Resume.finished(pos, dur, false)) return
+                Library.setProgress(url, pos, dur)
+                Engine.flush()
+            }
             _state.collect { s ->
-                val m = s.media ?: return@collect
+                val m = s.media
+                if (m == null || m.url != seen?.first || s.phase == Phase.STOPPED) noteSeen()
+                if (m == null || s.phase == Phase.STOPPED) return@collect
                 if (s.slides != null || s.live || s.duration <= 0 || s.position <= 0) return@collect
+                seen = Triple(m.url, s.position, s.duration)
                 val now = System.currentTimeMillis()
                 if (now - last < 15_000) return@collect
                 last = now

@@ -23,6 +23,9 @@ object TvNav {
     val current: Screen get() = stack.last()
     fun go(s: Screen) { if (current != s) stack.add(s) }
     fun menu(s: Screen) { stack.clear(); stack.add(Screen.Home); if (s != Screen.Home) stack.add(s) }
+    /** Où l'on était sur l'accueil (rangée, vignette) : on y revient en sortant du lecteur ou d'une fiche. */
+    var homeSpot: Pair<Int, Int>? = null
+
     /** false : on est à l'accueil (Retour quitte l'appli). */
     fun back(): Boolean = if (stack.size > 1) { stack.removeAt(stack.lastIndex); true } else false
 }

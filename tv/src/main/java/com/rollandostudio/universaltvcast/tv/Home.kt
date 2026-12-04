@@ -47,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -84,6 +85,7 @@ private const val ROW_MAX = 12
  * L'accueil de la télé : le même que celui du téléphone (Reprendre, Mes favoris, Chaînes, puis les films et séries
  * de toutes les sources), dessiné pour la télécommande. Le haut de l'écran montre l'élément sélectionné.
  */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen() {
     val recents by Library.recents.collectAsState()
@@ -105,12 +107,22 @@ fun HomeScreen() {
     // À l'arrivée sur l'accueil (ou quand le contenu apparaît), la sélection va sur la première vignette.
     val first = remember { androidx.compose.ui.focus.FocusRequester() }
     val hasContent = resume.isNotEmpty() || favs.isNotEmpty() || channels.isNotEmpty() || feed.isNotEmpty()
-    LaunchedEffect(hasContent) { if (hasContent) { kotlinx.coroutines.delay(150); runCatching { first.requestFocus() } } }
-    fun f(row: Int, k: Int): Modifier = if (row == 0 && k == 0) Modifier.focusRequester(first) else Modifier
-    val list = rememberLazyListState()
+    // En revenant (lecteur, fiche), la sélection retourne sur la vignette qu'on avait quittée.
+    val spot = remember { TvNav.homeSpot }
+    val back = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(hasContent) {
+        if (!hasContent) return@LaunchedEffect
+        kotlinx.coroutines.delay(150)
+        if (spot == null || runCatching { back.requestFocus() }.isFailure) runCatching { first.requestFocus() }
+    }
+    fun f(row: Int, k: Int): Modifier = Modifier
+        .onFocusChanged { if (it.isFocused) TvNav.homeSpot = row to k }
+        .then(if (spot == row to k) Modifier.focusRequester(back) else if (row == 0 && k == 0) Modifier.focusRequester(first) else Modifier)
+    fun startAt(row: Int) = spot?.takeIf { it.first == row }?.second?.let { (it - 1).coerceAtLeast(0) } ?: 0
+    val list = rememberLazyListState(initialFirstVisibleItemIndex = spot?.first ?: 0)
     val scope = rememberCoroutineScope()
-    // La rangée sélectionnée remonte juste sous le haut de l'écran (le reste défile en douceur derrière).
-    fun rowFocused(i: Int) { scope.launch { list.animateScrollToItem(i) } }
+    // La rangée sélectionnée remonte juste sous le haut de l'écran (voir PinStart : un seul défilement, en douceur).
+    fun rowFocused(@Suppress("UNUSED_PARAMETER") i: Int) {}
 
     Box(Modifier.fillMaxSize()) {
         Cinema(hero)
@@ -119,25 +131,33 @@ fun HomeScreen() {
             return@Box
         }
         // Les rangées défilent sous le haut de l'écran, qui reste à l'élément sélectionné.
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides PinStart(58f)) {
         LazyColumn(
             state = list,
-            modifier = Modifier.fillMaxSize().padding(top = 206.dp),
+            // Le haut de la zone des rangées s'efface en fondu : la rangée d'avant disparaît sous le titre sans bord net.
+            modifier = Modifier.fillMaxSize().padding(top = 206.dp)
+                .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+                .drawWithContent {
+                    drawContent()
+                    drawRect(Brush.verticalGradient(0f to Color.Transparent, 26.dp.toPx() / size.height to Color.Black),
+                        blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+                },
             contentPadding = PaddingValues(top = 6.dp, bottom = 300.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             var idx = 0
             if (resume.isNotEmpty()) { val i = idx++; item(key = "resume") {
-                TvRow(stringResource(R.string.home_resume), Modifier.onFocusChanged { if (it.hasFocus) rowFocused(i) }) {
+                TvRow(stringResource(R.string.home_resume), Modifier.onFocusChanged { if (it.hasFocus) rowFocused(i) }, startAt(i)) {
                     items(resume.take(ROW_MAX).size) { k -> val r = resume[k]; ResumeCard(r, f(i, k), onFocus = { hero = r.hero() }) { openResume(r) } }
                 }
             } }
             if (favs.isNotEmpty()) { val i = idx++; item(key = "favs") {
-                TvRow(stringResource(R.string.home_favorites), Modifier.onFocusChanged { if (it.hasFocus) rowFocused(i) }) {
+                TvRow(stringResource(R.string.home_favorites), Modifier.onFocusChanged { if (it.hasFocus) rowFocused(i) }, startAt(i)) {
                     items(favs.size) { k -> FavTile(favs[k].second, f(i, k)) { hero = it } }
                 }
             } }
             if (channels.isNotEmpty()) { val i = idx++; item(key = "channels") {
-                TvRow(stringResource(R.string.home_channels), Modifier.onFocusChanged { if (it.hasFocus) rowFocused(i) }) {
+                TvRow(stringResource(R.string.home_channels), Modifier.onFocusChanged { if (it.hasFocus) rowFocused(i) }, startAt(i)) {
                     items(channels.take(ROW_MAX).size) { k -> val ch = channels[k]
                         ChannelTile(ch, f(i, k), onFocus = { hero = Hero(ch.channelName, null, null, 0xFF2E5FB8) }) { play(ch.toMedia()) }
                     }
@@ -147,7 +167,7 @@ fun HomeScreen() {
             feed.forEach { row ->
                 val i = idx++
                 item(key = row.key) {
-                    TvRow(rowTitle(row), Modifier.onFocusChanged { if (it.hasFocus) rowFocused(i) }) {
+                    TvRow(rowTitle(row), Modifier.onFocusChanged { if (it.hasFocus) rowFocused(i) }, startAt(i)) {
                         items(row.items.take(24).size) { k -> val it0 = row.items[k]
                             PosterCard(it0.poster, it0.title, f(i, k), backdrop = it0.hero().backdrop, onFocus = { hero = it0.hero() }) { openFeed(it0) }
                         }
@@ -155,7 +175,19 @@ fun HomeScreen() {
                 }
             }
         }
+        }
     }
+}
+
+/**
+ * Défilement des applis de télé : l'élément sélectionné se cale au début (rangée en haut sous le titre, affiche à
+ * gauche de sa rangée) et le reste glisse derrière lui, en douceur. Remplace le défilement par défaut, qui amène
+ * seulement l'élément à l'écran (on voyait alors le bas de la rangée d'avant).
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+private class PinStart(private val startDp: Float) : androidx.compose.foundation.gestures.BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
+        offset - startDp * android.content.res.Resources.getSystem().displayMetrics.density
 }
 
 // ------------------------------------------------------------------ haut de l'écran
@@ -224,13 +256,16 @@ private fun Welcome() {
 
 // ------------------------------------------------------------------ rangées et tuiles
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-fun TvRow(title: String, modifier: Modifier = Modifier, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
+fun TvRow(title: String, modifier: Modifier = Modifier, startAt: Int = 0, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
+    val state = rememberLazyListState(initialFirstVisibleItemIndex = startAt)
     var has by remember { mutableStateOf(false) }
     Column(modifier.onFocusChanged { has = it.hasFocus }) {
         Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 40.dp, bottom = 12.dp))
-        androidx.compose.runtime.CompositionLocalProvider(LocalRowFocused provides has) {
-            LazyRow(contentPadding = PaddingValues(horizontal = 40.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), content = content)
+        androidx.compose.runtime.CompositionLocalProvider(LocalRowFocused provides has,
+            androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides PinStart(40f)) {
+            LazyRow(state = state, contentPadding = PaddingValues(horizontal = 40.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), content = content)
         }
     }
 }

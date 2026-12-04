@@ -762,7 +762,10 @@
   "profile_save": "حفظ",
   "dl_unreachable": "«%1$s» لا يستجيب: يجب أن يكون قيد التشغيل وعلى شبكة Wi-Fi نفسها مع الهاتف.",
   "profile_unknown": "إظهار مقاطع الفيديو التي لا يُعرف عمرها أيضًا",
-  "profile_unknown_sub": "مقاطع فيديو شخصية، ملفات لا يتعرّف عليها التطبيق"
+  "profile_unknown_sub": "مقاطع فيديو شخصية، ملفات لا يتعرّف عليها التطبيق",
+  "contrechamp_see": "عرض في Contrechamp",
+  "contrechamp_reviews": "المراجعات والتقييمات",
+  "contrechamp_same_devs": "من نفس المطورين"
  },
  "plurals": {
   "browser_found": {

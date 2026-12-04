@@ -515,6 +515,9 @@
     <string name="dl_unreachable">«%1$s» لا يستجيب: يجب أن يكون قيد التشغيل وعلى شبكة Wi-Fi نفسها مع الهاتف.</string>
     <string name="profile_unknown">إظهار مقاطع الفيديو التي لا يُعرف عمرها أيضًا</string>
     <string name="profile_unknown_sub">مقاطع فيديو شخصية، ملفات لا يتعرّف عليها التطبيق</string>
+    <string name="contrechamp_see">عرض في Contrechamp</string>
+    <string name="contrechamp_reviews">المراجعات والتقييمات</string>
+    <string name="contrechamp_same_devs">من نفس المطورين</string>
     <plurals name="browser_found">
         <item quantity="zero">%d فيديو</item>
         <item quantity="one">%d فيديو</item>

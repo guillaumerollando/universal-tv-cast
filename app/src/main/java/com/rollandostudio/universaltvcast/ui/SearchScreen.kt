@@ -99,6 +99,9 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
     // Petite pause après la frappe avant d'interroger les sources en ligne.
     var settled by remember { mutableStateOf("") }
     LaunchedEffect(query) { kotlinx.coroutines.delay(if (query.isBlank()) 0 else 450); settled = query.trim() }
+    // Titre demandé par Contrechamp qui n'est plus disponible : on le cherche (s'il est connu).
+    val asked by Nav.searchQuery.collectAsState()
+    LaunchedEffect(asked) { asked?.let { query = it; Nav.searchQuery.value = null } }
     Column(Modifier.fillMaxSize()) {
         // Bouton de filtre à côté de la recherche (le classique) : « Chercher dans » une source, ou partout. Il ne
         // retire rien de l'appli ; il reste allumé tant qu'un filtre est choisi.

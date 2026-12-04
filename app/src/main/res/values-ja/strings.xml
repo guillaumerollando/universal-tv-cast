@@ -515,6 +515,9 @@
     <string name="dl_unreachable">「%1$s」が応答しません。電源が入っていて、スマホと同じ Wi-Fi にある必要があります。</string>
     <string name="profile_unknown">年齢区分のない動画も表示</string>
     <string name="profile_unknown_sub">ホームビデオ、アプリが認識できないファイル</string>
+    <string name="contrechamp_see">Contrechampで見る</string>
+    <string name="contrechamp_reviews">レビューと評価</string>
+    <string name="contrechamp_same_devs">同じ開発者のアプリ</string>
     <plurals name="browser_found">
         <item quantity="other">%d 本の動画</item>
     </plurals>

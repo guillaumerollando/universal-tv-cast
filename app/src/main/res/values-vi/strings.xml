@@ -515,6 +515,9 @@
     <string name="dl_unreachable">“%1$s” không phản hồi: cần đang bật và cùng Wi-Fi với điện thoại.</string>
     <string name="profile_unknown">Hiện cả video không rõ độ tuổi</string>
     <string name="profile_unknown_sub">Video cá nhân, tệp mà ứng dụng không nhận ra</string>
+    <string name="contrechamp_see">Xem trong Contrechamp</string>
+    <string name="contrechamp_reviews">Đánh giá và điểm</string>
+    <string name="contrechamp_same_devs">Từ cùng nhà phát triển</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>

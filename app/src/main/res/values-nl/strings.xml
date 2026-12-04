@@ -490,6 +490,9 @@
     <string name="start_tv_steps">Kopieer deze link, tik op ‘Link plakken’ en plak hem: alle zenders komen binnen. Dit werkt met elke zenderlijst.</string>
     <string name="start_copy">Link kopiëren</string>
     <string name="start_copied">Link gekopieerd</string>
+    <string name="contrechamp_see">Bekijk in Contrechamp</string>
+    <string name="contrechamp_reviews">Recensies en beoordelingen</string>
+    <string name="contrechamp_same_devs">Van dezelfde ontwikkelaars</string>
     <string name="settings_power">Energiebesparing</string>
     <string name="settings_power_sub">Zet de gloed rond de video, de vervaging en de animaties uit en volgt live-tv minder vaak. De videokwaliteit blijft gelijk. Gaat vanzelf aan als je telefoon batterij bespaart.</string>
     <string name="tv_asleep">Reageert niet: uitgeschakeld?</string>

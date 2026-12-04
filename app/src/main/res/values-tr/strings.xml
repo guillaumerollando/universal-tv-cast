@@ -515,6 +515,9 @@
     <string name="dl_unreachable">“%1$s” yanıt vermiyor: açık ve telefonla aynı Wi-Fi’de olmalı.</string>
     <string name="profile_unknown">Yaş sınırı bilinmeyen videoları da göster</string>
     <string name="profile_unknown_sub">Kişisel videolar, uygulamanın tanımadığı dosyalar</string>
+    <string name="contrechamp_see">Contrechamp’ta gör</string>
+    <string name="contrechamp_reviews">Yorumlar ve puanlar</string>
+    <string name="contrechamp_same_devs">Aynı geliştiricilerden</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d video</item>

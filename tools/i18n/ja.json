@@ -762,7 +762,10 @@
   "profile_save": "保存",
   "dl_unreachable": "「%1$s」が応答しません。電源が入っていて、スマホと同じ Wi-Fi にある必要があります。",
   "profile_unknown": "年齢区分のない動画も表示",
-  "profile_unknown_sub": "ホームビデオ、アプリが認識できないファイル"
+  "profile_unknown_sub": "ホームビデオ、アプリが認識できないファイル",
+  "contrechamp_see": "Contrechampで見る",
+  "contrechamp_reviews": "レビューと評価",
+  "contrechamp_same_devs": "同じ開発者のアプリ"
  },
  "plurals": {
   "browser_found": {

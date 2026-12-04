@@ -762,7 +762,10 @@
   "profile_save": "保存",
   "dl_unreachable": "“%1$s”无响应：它需要开机，并与手机在同一 Wi-Fi 中。",
   "profile_unknown": "同时显示没有年龄分级的视频",
-  "profile_unknown_sub": "个人视频、应用无法识别的文件"
+  "profile_unknown_sub": "个人视频、应用无法识别的文件",
+  "contrechamp_see": "在 Contrechamp 中查看",
+  "contrechamp_reviews": "评论和评分",
+  "contrechamp_same_devs": "同一开发者出品"
  },
  "plurals": {
   "browser_found": {

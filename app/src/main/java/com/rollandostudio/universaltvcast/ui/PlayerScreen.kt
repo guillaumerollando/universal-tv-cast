@@ -37,6 +37,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import com.rollandostudio.universaltvcast.data.Available
+import com.rollandostudio.universaltvcast.lan.LanStore
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -216,6 +219,15 @@ fun PlayerScreen(state: CastState, onChooseTv: () -> Unit) {
         if (nextEp != null) BigButton(stringResource(if (nextLoading) R.string.next_episode_loading else R.string.next_episode),
             icon = Icons.Rounded.SkipNext, kind = ButtonKind.Outlined, enabled = !nextLoading, loading = nextLoading,
             onClick = { Nav.nextEpisode.value = nextEp })
+        // Fin d'un film ou d'un épisode (ou déjà vu) : ce qu'en disent les gens, dans Contrechamp. Discret, sous le reste.
+        val ending = !channel && ((state.duration > 0 && state.position >= state.duration * 0.9) ||
+            LanStore.watched.collectAsState().value[media.url]?.finished == true)
+        if (ending) {
+            val title by produceState<Pair<Available.Type, Int>?>(null, media.url) {
+                value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { Available.forMedia(media) }.getOrNull() }
+            }
+            title?.let { (t, id) -> ContrechampRow(t, id) }
+        }
         // Direct : pas de sous-titres à régler ; à la place, de quoi zapper. Le mode de lecture des listes HLS
         // (flux continu ou non) se règle seulement dans les Réglages.
         // Langue et sous-titres : deux réglages de même nature, rapprochés.

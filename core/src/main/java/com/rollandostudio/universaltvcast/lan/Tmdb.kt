@@ -115,6 +115,27 @@ object Tmdb {
         }
     }
 
+    /**
+     * Le premier résultat d'une recherche par titre et année : identifiant et année trouvée, sans la fiche et sans
+     * rien garder ici (la liste des titres disponibles, `data/Available`, garde ses propres correspondances : des
+     * milliers de titres d'un abonnement ne doivent pas chasser du cache les fiches de la vidéothèque).
+     */
+    suspend fun searchId(title: String, year: Int, series: Boolean): Pair<Int, Int?>? {
+        if (!enabled || title.length < 2) return null
+        return withContext(Dispatchers.IO) {
+            gate.withPermit {
+                runCatching {
+                    val kind = if (series) "tv" else "movie"
+                    val res = get("search/$kind?language=$locale&query=${Http.enc(title)}" +
+                        if (series) "&first_air_date_year=$year" else "&year=$year").optJSONArray("results")
+                    res?.takeIf { it.length() > 0 }?.getJSONObject(0)?.let { h ->
+                        h.getInt("id") to h.optString(if (series) "first_air_date" else "release_date").take(4).toIntOrNull()
+                    }
+                }.getOrElse { throw Unreachable(it) }
+            }
+        }
+    }
+
     /** Fiche complète du film ou de la série [id] ([searchPoster] : l'affiche de la recherche, déjà dans la langue). */
     private fun sheet(series: Boolean, id: Int, searchPoster: String?): JSONObject {
         val kind = if (series) "tv" else "movie"

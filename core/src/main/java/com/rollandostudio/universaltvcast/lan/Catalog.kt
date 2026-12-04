@@ -45,6 +45,8 @@ object Catalog {
         val rating: Double? = null,
         /** Identifiant IMDb (« tt1375666 ») : pour le titre et le résumé dans la langue du téléphone. */
         val imdb: String? = null,
+        /** Identifiant TMDB du film ou de la série, quand TMDB l'a reconnu. */
+        val tmdb: Int? = null,
     ) {
         val isEpisode: Boolean get() = season != null && episode != null
     }
@@ -174,9 +176,9 @@ object Catalog {
                 return if (base.isEpisode) {
                     val ep = Tmdb.episode(t.id, base.season!!, base.episode!!)
                     base.copy(title = t.title, poster = t.poster, logo = t.logo, backdrop = t.backdrop, episodeTitle = ep?.first,
-                        still = ep?.second ?: t.backdrop, imdb = t.imdb)
+                        still = ep?.second ?: t.backdrop, imdb = t.imdb, tmdb = t.id)
                 } else base.copy(title = title, year = base.year ?: t.year, poster = t.poster, backdrop = t.backdrop, logo = t.logo,
-                    genres = t.genres, rating = t.rating, imdb = t.imdb)
+                    genres = t.genres, rating = t.rating, imdb = t.imdb, tmdb = t.id)
             }
         }
         val m = lookup(p.title, p.year, series) ?: return base
@@ -250,7 +252,7 @@ object Catalog {
         val base = parse(folderName)
         if (!online || base.title.length < 2) return null
         if (Tmdb.enabled) (try { Tmdb.find(base.title, base.year, true) } catch (e: Tmdb.Unreachable) { return null })?.let { t ->
-            return Info(t.title, year = t.year, poster = t.poster, backdrop = t.backdrop, logo = t.logo, genres = t.genres, rating = t.rating, imdb = t.imdb)
+            return Info(t.title, year = t.year, poster = t.poster, backdrop = t.backdrop, logo = t.logo, genres = t.genres, rating = t.rating, imdb = t.imdb, tmdb = t.id)
         }
         val m = lookup(base.title, base.year, true) ?: return null
         val id = m.optString("id")

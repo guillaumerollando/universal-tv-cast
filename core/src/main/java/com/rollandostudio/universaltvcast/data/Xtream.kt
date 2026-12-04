@@ -38,8 +38,15 @@ object Xtream {
                      /** Films libres : résumé (en anglais, d'Internet Archive) et durée en secondes. */
                      val plot: String? = null, val durSec: Int? = null,
                      /** Image horizontale du film (TMDB), pour l'image de fond de la télé. */
-                     val backdrop: String? = null)
-    data class Series(val id: String, val name: String, val cover: String?, val rating: Double?, val category: String?, val plot: String?, val year: String?)
+                     val backdrop: String? = null,
+                     /** Identifiant TMDB donné par le serveur (« tmdb » ou « tmdb_id »), s'il le donne. */
+                     val tmdb: Int? = null,
+                     /** Année donnée à part par le serveur (« year », « releasedate ») : pour reconnaître le film. */
+                     val releaseYear: Int? = null)
+    data class Series(val id: String, val name: String, val cover: String?, val rating: Double?, val category: String?, val plot: String?, val year: String?,
+                      val tmdb: Int? = null,
+                     /** Année donnée à part par le serveur (« year », « releasedate ») : pour reconnaître le film. */
+                     val releaseYear: Int? = null)
     data class Episode(val id: String, val season: Int, val number: Int, val title: String, val ext: String, val image: String?, val plot: String?)
     data class SeriesInfo(val plot: String?, val backdrop: String?, val episodes: List<Episode>)
 
@@ -102,6 +109,11 @@ object Xtream {
         dir = File(ctx.cacheDir, "xtream").apply { mkdirs() }
         prefs = ctx.getSharedPreferences("xtream", Context.MODE_PRIVATE)
         _freeOn.value = prefs!!.getBoolean("free", false)
+        // Liste des titres disponibles (Contrechamp) : un abonnement retiré, ou les films libres, n'y comptent plus.
+        bg.launch {
+            kotlinx.coroutines.flow.combine(IptvStore.lists, _freeOn) { l, free -> accounts(l, free) }
+                .collect { Available.retainAccounts(it) }
+        }
         // Films et épisodes déjà ouverts : de quoi les rouvrir après un redémarrage (« Reprendre », épisode suivant).
         runCatching {
             val o = JSONObject(prefs!!.getString("known", "{}")!!)
@@ -164,13 +176,15 @@ object Xtream {
         if (!fresh) (memory[key] as? List<Movie>)?.let { return@withContext it }
         if (a == FREE) return@withContext freeLocalized(key)
         val out = ArrayList<Movie>()
-        readArray(cached("$key.json", a.api("get_vod_streams"), fresh)) { o ->
+        val f = cached("$key.json", a.api("get_vod_streams"), fresh)
+        readArray(f) { o ->
             val id = o["stream_id"] ?: return@readArray
             out += Movie(id, o["name"]?.trim().orEmpty(), o["stream_icon"]?.takeIf { it.startsWith("http") },
                 o["rating"]?.toDoubleOrNull()?.takeIf { it > 0 }, o["category_id"], o["container_extension"]?.ifEmpty { null } ?: "mp4",
-                o["added"]?.toLongOrNull() ?: 0L)
+                o["added"]?.toLongOrNull() ?: 0L, tmdb = tmdbOf(o), releaseYear = yearOf(o))
         }
         memory[key] = out
+        Available.onMovies(a, out, f.lastModified())
         out
     }
 
@@ -180,15 +194,27 @@ object Xtream {
         if (a == FREE) return@withContext emptyList()
         if (!fresh) (memory[key] as? List<Series>)?.let { return@withContext it }
         val out = ArrayList<Series>()
-        readArray(cached("$key.json", a.api("get_series"), fresh)) { o ->
+        val f = cached("$key.json", a.api("get_series"), fresh)
+        readArray(f) { o ->
             val id = o["series_id"] ?: return@readArray
             out += Series(id, o["name"]?.trim().orEmpty(), o["cover"]?.takeIf { it.startsWith("http") },
                 o["rating"]?.toDoubleOrNull()?.takeIf { it > 0 }, o["category_id"], o["plot"]?.takeIf { it.isNotBlank() },
-                (o["releaseDate"] ?: o["release_date"] ?: o["year"])?.take(4)?.takeIf { it.all(Char::isDigit) && it.length == 4 })
+                (o["releaseDate"] ?: o["release_date"] ?: o["year"])?.take(4)?.takeIf { it.all(Char::isDigit) && it.length == 4 },
+                tmdb = tmdbOf(o))
         }
         memory[key] = out
+        Available.onSeries(a, out, f.lastModified())
         out
     }
+
+    /** L'identifiant TMDB que donnent beaucoup de serveurs (« tmdb », parfois « tmdb_id ») ; « 0 » ou vide : aucun. */
+    internal fun tmdbOf(o: Map<String, String?>): Int? =
+        listOf("tmdb", "tmdb_id").firstNotNullOfOrNull { o[it]?.trim()?.toIntOrNull()?.takeIf { id -> id > 0 } }
+
+    /** L'année d'un film quand le serveur la donne à part (« year », « releasedate » : « 2010-07-16 »). */
+    internal fun yearOf(o: Map<String, String?>): Int? =
+        listOf("year", "releasedate", "release_date").firstNotNullOfOrNull { k -> o[k]?.trim()?.take(4)?.takeIf { it.length == 4 && it.all(Char::isDigit) }?.toInt() }
+            ?.takeIf { it in 1880..2100 }
 
     private val bg = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
     @Volatile private var warming: kotlinx.coroutines.Job? = null
@@ -202,6 +228,7 @@ object Xtream {
     private suspend fun freeLocalized(key: String): List<Movie> {
         val raw = freeMovies()
         if (!Tmdb.enabled) return raw.also { memory[key] = it }
+
         fun done() = raw.all { Tmdb.known(freeTitle(it), it.year, false) }
         if (!done()) {
             val job = warming?.takeIf { it.isActive } ?: bg.launch {
@@ -212,9 +239,12 @@ object Xtream {
         val out = raw.map { m ->
             val t = Tmdb.cached(freeTitle(m), m.year, false)
                 ?.takeIf { t -> m.year == null || t.year == null || kotlin.math.abs(t.year - m.year) <= 1 } ?: return@map m
-            m.copy(name = t.title + (m.year?.let { " ($it)" } ?: ""), poster = t.poster ?: m.poster, rating = t.rating, plot = t.overview ?: m.plot, backdrop = t.backdrop)
+            m.copy(name = t.title + (m.year?.let { " ($it)" } ?: ""), poster = t.poster ?: m.poster, rating = t.rating, plot = t.overview ?: m.plot, backdrop = t.backdrop,
+                tmdb = t.id)
         }
         if (done()) memory[key] = out
+        // Liste des titres disponibles (Contrechamp) : les films rattachés à TMDB, comme pour leurs affiches.
+        Available.onIds(FREE, Kind.MOVIES, out.mapNotNull { it.tmdb })
         return out
     }
 
@@ -306,7 +336,8 @@ object Xtream {
 
     /** Un film du service, repris là où l'on s'était arrêté ([Resume]). */
     fun movieMedia(a: Account, m: Movie): Media =
-        Media(url = movieUrl(a, m), title = m.name, posterUrl = m.poster, fileName = "${m.name}.${m.ext}").also { remember(it); save() }.let(::resumed)
+        Media(url = movieUrl(a, m), title = m.name, posterUrl = m.poster, fileName = "${m.name}.${m.ext}")
+            .also { remember(it); save(); Available.openedMovie(it.url, m) }.let(::resumed)
 
     /** Les épisodes d'une série, chacun avec l'adresse du suivant (« Épisode suivant » à la fin). */
     fun episodeMedias(a: Account, s: Series, info: SeriesInfo): List<Media> {
@@ -317,6 +348,6 @@ object Xtream {
             Media(url = episodeUrl(a, e), title = title, posterUrl = s.cover, backdropUrl = info.backdrop ?: e.image,
                 season = e.season, episode = e.number, fileName = "${s.name}.S%02dE%02d.${e.ext}".format(e.season, e.number),
                 nextUrl = eps.getOrNull(i + 1)?.let { episodeUrl(a, it) })
-        }.onEach(::remember).also { save() }.map(::resumed)
+        }.onEach(::remember).also { save(); Available.openedEpisodes(it.map { m -> m.url }, s) }.map(::resumed)
     }
 }

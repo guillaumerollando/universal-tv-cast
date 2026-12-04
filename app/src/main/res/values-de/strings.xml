@@ -490,6 +490,9 @@
     <string name="start_tv_steps">Kopiere diesen Link, tippe auf „Link einfügen“ und füge ihn ein: Alle Sender sind da. Das klappt mit jeder Senderliste.</string>
     <string name="start_copy">Link kopieren</string>
     <string name="start_copied">Link kopiert</string>
+    <string name="contrechamp_see">In Contrechamp ansehen</string>
+    <string name="contrechamp_reviews">Kritiken und Bewertungen</string>
+    <string name="contrechamp_same_devs">Von denselben Entwicklern</string>
     <string name="settings_power">Energiesparmodus</string>
     <string name="settings_power_sub">Schaltet das Leuchten um das Video, die Unschärfe und die Animationen ab und prüft Live-TV seltener. Die Videoqualität bleibt gleich. Schaltet sich automatisch ein, wenn dein Handy Akku spart.</string>
     <string name="tv_asleep">Antwortet nicht: ausgeschaltet?</string>

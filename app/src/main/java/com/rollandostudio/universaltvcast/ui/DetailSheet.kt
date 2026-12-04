@@ -52,7 +52,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.rollandostudio.universaltvcast.R
+import com.rollandostudio.universaltvcast.data.Available
 import com.rollandostudio.universaltvcast.lan.Catalog
+import com.rollandostudio.universaltvcast.lan.Tmdb
 import com.rollandostudio.universaltvcast.lan.LanStore
 import com.rollandostudio.universaltvcast.lan.Videotheque
 
@@ -83,6 +85,8 @@ internal data class Detail(
     /** Vidéo du NAS (film) ou série du NAS : bouton « Télécharger » (pour la regarder sans réseau). */
     val dlItem: Videotheque.Item? = null,
     val dlTile: Videotheque.Tile? = null,
+    /** Identifiant TMDB connu de la source (« Voir dans Contrechamp ») ; sinon celui trouvé par [lookup]. */
+    val tmdb: Int? = null,
 )
 
 /** Une série vue de la fiche : ce qu'on en a, l'épisode à lancer ([Details], le même calcul que la télé), et le lancer. */
@@ -104,6 +108,12 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
         looked = true
     }
     val watched by LanStore.watched.collectAsState()
+    // Le titre pour Contrechamp : celui de la source, sinon celui que l'annuaire vient de trouver (sans réseau).
+    val tmdb by produceState(d.tmdb, d, looked) {
+        if (value == null && looked) value = d.lookup?.let { (t, y) ->
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Tmdb.cached(t, y, d.series)?.id }
+        }
+    }
     val si by produceState(d.seriesInfo, d) { d.loadSeries?.let { l -> runCatching { l() }.getOrNull()?.let { value = it } } }
     val w = d.watchUrl?.let { watched[it] }
     val year = d.year ?: extra?.year
@@ -161,6 +171,8 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
                 if (plot != null) Text(plot, style = MaterialTheme.typography.bodyMedium, maxLines = if (open) 30 else 4,
                     overflow = TextOverflow.Ellipsis, modifier = Modifier.clickable { open = !open })
             }
+            // Avis et notes dans Contrechamp (autre appli du studio), quand on sait de quel titre il s'agit.
+            tmdb?.let { ContrechampRow(if (d.series) Available.Type.SHOW else Available.Type.MOVIE, it) }
             Spacer(Modifier.weight(1f))
             // Le bouton sous le pouce : grand, en bas de la fiche.
             Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 16.dp),

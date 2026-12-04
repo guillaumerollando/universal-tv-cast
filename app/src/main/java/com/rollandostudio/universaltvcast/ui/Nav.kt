@@ -2,6 +2,7 @@ package com.rollandostudio.universaltvcast.ui
 
 import com.rollandostudio.universaltvcast.cast.Media
 import com.rollandostudio.universaltvcast.cast.TvCast
+import com.rollandostudio.universaltvcast.data.HomeFeed
 import com.rollandostudio.universaltvcast.lan.LanStore
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -43,6 +44,10 @@ object Nav {
     val network = MutableStateFlow(false)
     /** Dossier favori à ouvrir directement en arrivant sur « Réseau ». */
     val networkFolder = MutableStateFlow<LanStore.Folder?>(null)
+    /** Fiche d'un film ou d'une série à ouvrir (lien « universaltvcast://title/… » venu de Contrechamp). */
+    val openTitle = MutableStateFlow<HomeFeed.Item?>(null)
+    /** Texte à chercher en arrivant sur l'onglet Rechercher (titre demandé qui n'est plus disponible). */
+    val searchQuery = MutableStateFlow<String?>(null)
     /** Le navigateur affiche son bouton « N vidéos » (en bas à droite). */
     val browserVideoButton = MutableStateFlow(false)
 }

@@ -515,6 +515,9 @@
     <string name="dl_unreachable">“%1$s” tidak merespons: harus menyala dan di Wi-Fi yang sama dengan ponsel.</string>
     <string name="profile_unknown">Tampilkan juga video tanpa batas usia</string>
     <string name="profile_unknown_sub">Video pribadi, file yang tidak dikenali aplikasi</string>
+    <string name="contrechamp_see">Lihat di Contrechamp</string>
+    <string name="contrechamp_reviews">Ulasan dan rating</string>
+    <string name="contrechamp_same_devs">Dari pengembang yang sama</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>

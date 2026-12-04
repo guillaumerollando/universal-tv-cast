@@ -762,7 +762,10 @@
   "profile_save": "Salvează",
   "dl_unreachable": "„%1$s” nu răspunde: trebuie să fie pornit și în aceeași rețea Wi-Fi ca telefonul.",
   "profile_unknown": "Arată și videoclipurile fără vârstă cunoscută",
-  "profile_unknown_sub": "Videoclipuri personale, fișiere pe care aplicația nu le recunoaște"
+  "profile_unknown_sub": "Videoclipuri personale, fișiere pe care aplicația nu le recunoaște",
+  "contrechamp_see": "Vezi în Contrechamp",
+  "contrechamp_reviews": "Recenzii și note",
+  "contrechamp_same_devs": "De la aceiași dezvoltatori"
  },
  "plurals": {
   "browser_found": {

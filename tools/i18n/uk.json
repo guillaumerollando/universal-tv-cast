@@ -762,7 +762,10 @@
   "profile_save": "Зберегти",
   "dl_unreachable": "«%1$s» не відповідає: він має бути увімкнений і в тій самій мережі Wi-Fi, що й телефон.",
   "profile_unknown": "Показувати й відео без вікового рейтингу",
-  "profile_unknown_sub": "Особисті відео, файли, які застосунок не розпізнає"
+  "profile_unknown_sub": "Особисті відео, файли, які застосунок не розпізнає",
+  "contrechamp_see": "Відкрити в Contrechamp",
+  "contrechamp_reviews": "Відгуки й оцінки",
+  "contrechamp_same_devs": "Від тих самих розробників"
  },
  "plurals": {
   "browser_found": {

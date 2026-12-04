@@ -4,6 +4,11 @@
     <!-- Téléchargement d'un film du NAS pour le regarder sans réseau (lancé par l'utilisateur, notification visible). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
+    <!-- Contrechamp (autre appli du studio) : lire sa signature (seul lui lit la liste des titres) et savoir s'il est installé. -->
+    <queries>
+        <package android:name="com.rollandostudio.contrechamp" />
+    </queries>
+
 
     <application
         android:name=".TvCastApplication"
@@ -37,6 +42,14 @@
                 <data android:mimeType="application/x-mpegurl" />
                 <data android:mimeType="application/vnd.apple.mpegurl" />
                 <data android:mimeType="audio/x-mpegurl" />
+            </intent-filter>
+
+            <!-- Ouvrir un film ou une série d'après son identifiant TMDB (lien venu de Contrechamp, autre appli du studio) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="universaltvcast" android:host="title" />
             </intent-filter>
 
             <!-- « Partager » un lien ou un fichier -->
@@ -178,6 +191,12 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_photos_info" />
         </receiver>
+        <!-- Films et séries disponibles, par identifiant TMDB, pour Contrechamp seul (data/TitlesProvider, lecture seule). -->
+        <provider
+            android:name="com.rollandostudio.universaltvcast.data.TitlesProvider"
+            android:authorities="com.rollandostudio.universaltvcast.titles"
+            android:exported="true"
+            android:grantUriPermissions="false" />
         <service
             android:name=".download.DownloadService"
             android:exported="false"

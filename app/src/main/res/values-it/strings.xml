@@ -490,6 +490,9 @@
     <string name="start_tv_steps">Copia questo link, tocca «Incolla un link» e incollalo: arrivano tutti i canali. Funziona con qualsiasi lista di canali.</string>
     <string name="start_copy">Copia il link</string>
     <string name="start_copied">Link copiato</string>
+    <string name="contrechamp_see">Vedi in Contrechamp</string>
+    <string name="contrechamp_reviews">Recensioni e voti</string>
+    <string name="contrechamp_same_devs">Dagli stessi sviluppatori</string>
     <string name="settings_power">Risparmio energetico</string>
     <string name="settings_power_sub">Disattiva il bagliore intorno al video, la sfocatura e le animazioni, e segue la diretta meno spesso. La qualità del video non cambia. Si attiva da solo quando il telefono risparmia batteria.</string>
     <string name="tv_asleep">Non risponde: spenta?</string>

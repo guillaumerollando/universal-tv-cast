@@ -515,6 +515,9 @@
     <string name="dl_unreachable">«%1$s» не отвечает: он должен быть включён и в той же сети Wi-Fi, что и телефон.</string>
     <string name="profile_unknown">Показывать и видео без возрастного рейтинга</string>
     <string name="profile_unknown_sub">Личные видео, файлы, которые приложение не распознаёт</string>
+    <string name="contrechamp_see">Открыть в Contrechamp</string>
+    <string name="contrechamp_reviews">Отзывы и оценки</string>
+    <string name="contrechamp_same_devs">От тех же разработчиков</string>
     <plurals name="browser_found">
         <item quantity="one">%d видео</item>
         <item quantity="few">%d видео</item>

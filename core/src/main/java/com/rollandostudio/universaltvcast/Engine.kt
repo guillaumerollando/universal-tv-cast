@@ -2,6 +2,7 @@ package com.rollandostudio.universaltvcast
 
 import android.content.Context
 import com.rollandostudio.universaltvcast.cast.Ambiance
+import com.rollandostudio.universaltvcast.data.Available
 import com.rollandostudio.universaltvcast.data.Downloads
 import com.rollandostudio.universaltvcast.data.Library
 import com.rollandostudio.universaltvcast.data.Look
@@ -35,6 +36,7 @@ object Engine {
             Ambiance.init(app)
             Localized.init(app)
             Tmdb.init(app)
+            Available.init(app) // avant la vidéothèque, qui la nourrit
             Videotheque.init(app)
             Downloads.init(app)
             started = true

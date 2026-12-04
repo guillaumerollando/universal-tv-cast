@@ -16,6 +16,7 @@ class TvApplication : Application() {
         TvCast.thisDevice = true
         TvCast.init(this)
         UiSounds.init(this)
+        WatchNext.start(this)
         runCatching { TvLink.start(this) }
     }
 }

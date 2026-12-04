@@ -3,6 +3,9 @@ package com.rollandostudio.universaltvcast.tv
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import androidx.lifecycle.lifecycleScope
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -28,6 +31,26 @@ class TvActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent { TvCastTheme { TvApp() } }
+        resumeFromHome(intent)
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        resumeFromHome(intent)
+    }
+
+    /** Une vidéo choisie dans « Continuer à regarder » de l'accueil de la télé (WatchNext) : on la reprend. */
+    private fun resumeFromHome(i: android.content.Intent?) {
+        val key = i?.getStringExtra(WatchNext.EXTRA) ?: return
+        i.removeExtra(WatchNext.EXTRA)
+        // Appli lancée par ce choix : l'historique se charge encore, on l'attend un peu.
+        lifecycleScope.launch {
+            val rec = kotlinx.coroutines.withTimeoutOrNull(3000) {
+                com.rollandostudio.universaltvcast.data.Library.recents.first { l -> l.any { it.key == key } }
+            }?.firstOrNull { it.key == key } ?: return@launch
+            val start = if (rec.finished) 0.0 else rec.pos
+            if (rec.pageUrl?.startsWith("http") == true) SiteResume.start(this@TvActivity, rec, start) else play(rec.toMedia().copy(startSec = start))
+        }
     }
 
     override fun onResume() {

@@ -270,7 +270,11 @@ object Library {
         // Même série : le nouvel épisode remplace l'ancien (et garde son image si celui-ci n'en a pas). Même clé,
         // même vidéo, ou même nom de série sur le même site (adresses qui changent d'un épisode à l'autre).
         val old = _recents.value.filter { it.key == r0.key || it.url == r0.url || it.sameSeriesAs(r0) }
-        val r = if (r0.poster == null) r0.copy(poster = old.firstNotNullOfOrNull { it.poster } ?: bookmarkFor(m.pageUrl ?: "")?.image) else r0
+        val r1 = if (r0.poster == null) r0.copy(poster = old.firstNotNullOfOrNull { it.poster } ?: bookmarkFor(m.pageUrl ?: "")?.image) else r0
+        // Reprise (même vidéo, ou même page avec une adresse renouvelée) : on garde où l'on en était tant que la
+        // lecture n'a pas avancé ; sinon une reprise qui échoue effaçait l'endroit où l'on s'était arrêté.
+        val prev = old.firstOrNull { it.url == r1.url } ?: old.firstOrNull { it.key == r1.key && it.season == r1.season && it.episode == r1.episode }
+        val r = if (m.startSec > 0 && prev != null) r1.copy(pos = m.startSec, dur = prev.dur) else r1
         _recents.value = (listOf(r) + (_recents.value - old.toSet())).take(60)
         saveRecents()
     }

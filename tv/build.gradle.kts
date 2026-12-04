@@ -62,5 +62,7 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.media3:media3-ui:1.6.1")
+    // Rangée « Continuer à regarder » des télés Android TV (Watch Next).
+    implementation("androidx.tvprovider:tvprovider:1.1.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }

@@ -12,6 +12,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import com.rollandostudio.universaltvcast.net.Http
+import com.rollandostudio.universaltvcast.util.objects
 import java.io.File
 
 /**
@@ -37,8 +38,7 @@ object IptvStore {
         dir = File(ctx.filesDir, "iptv").apply { mkdirs() }
         _lists.value = runCatching {
             val a = JSONArray(prefs.getString("lists", "[]"))
-            (0 until a.length()).map { i ->
-                val o = a.getJSONObject(i)
+            a.objects().map { o ->
                 Playlist(o.getString("id"), o.getString("name"), o.getString("source"), o.optInt("count"), o.optLong("updated"),
                     o.optString("guide").takeIf { it.isNotBlank() })
             }

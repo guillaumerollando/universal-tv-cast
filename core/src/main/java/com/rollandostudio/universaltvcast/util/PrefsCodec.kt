@@ -61,6 +61,4 @@ object PrefsCodec {
             is Set<*> -> ed.putStringSet(k, v.map { it.toString() }.toSet())
         }
     }
-
-    private fun JSONArray.strings() = (0 until length()).map { getString(it) }
 }

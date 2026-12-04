@@ -1,6 +1,7 @@
 package com.rollandostudio.universaltvcast.data
 
 import android.content.Context
+import com.rollandostudio.universaltvcast.util.objects
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.json.JSONArray
@@ -126,7 +127,7 @@ object Profiles {
 
     private fun read(json: String): List<Profile> = runCatching {
         val a = JSONArray(json)
-        (0 until a.length()).map { a.getJSONObject(it) }.map { o ->
+        a.objects().map { o ->
             Profile(o.getString("id"), o.optString("name"), o.optInt("age", -1).takeIf { it >= 0 }, o.optLong("color", 0xFFFFB74D), o.optBoolean("gone"), o.optBoolean("unknown"))
         }
     }.getOrDefault(emptyList())

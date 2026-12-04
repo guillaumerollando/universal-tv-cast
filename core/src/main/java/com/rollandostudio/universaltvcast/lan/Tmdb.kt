@@ -7,6 +7,8 @@ import com.rollandostudio.universaltvcast.net.Http
 import com.rollandostudio.universaltvcast.util.JsonFileCache
 import com.rollandostudio.universaltvcast.util.JsonFileCacheByKey
 import com.rollandostudio.universaltvcast.util.entryList
+import com.rollandostudio.universaltvcast.util.objects
+import com.rollandostudio.universaltvcast.util.strings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -76,7 +78,7 @@ object Tmdb {
     /** L'image dans la langue du téléphone, sinon sans texte (affiche) ou en anglais, sinon la première. */
     private fun pick(a: JSONArray?, size: String, noTextFirst: Boolean = false): String? {
         if (a == null || a.length() == 0) return null
-        val all = (0 until a.length()).map { a.getJSONObject(it) }
+        val all = a.objects()
         fun of(l: String?) = all.firstOrNull { (it.optString("iso_639_1").ifEmpty { null }) == l }
         // Fond : sans texte d'abord (une affiche écrite ne fait pas un fond) ; affiche, logo : la langue d'abord.
         val best = (if (noTextFirst) of(null) else null) ?: of(lang) ?: of("en") ?: all.first()
@@ -126,8 +128,7 @@ object Tmdb {
             .put("overview", d.optString("overview"))
             .put("rating", d.optDouble("vote_average", 0.0))
             .put("imdb", d.optJSONObject("external_ids")?.optString("imdb_id").orEmpty())
-            .put("genres", JSONArray((0 until (d.optJSONArray("genres")?.length() ?: 0))
-                .mapNotNull { GENRES[d.getJSONArray("genres").getJSONObject(it).getInt("id")] }.distinct()))
+            .put("genres", JSONArray(d.optJSONArray("genres").objects().mapNotNull { GENRES[it.getInt("id")] }.distinct()))
         val img = d.optJSONObject("images")
         // Affiche : celle de la recherche (ou de la fiche) est déjà celle de la langue ; sinon la meilleure des images.
         ((searchPoster ?: d.optString("poster_path").ifEmpty { null })?.let { IMG + "w500" + it }
@@ -186,28 +187,28 @@ object Tmdb {
                         (if (series) "content_ratings" else "release_dates") + "&include_video_language=$lang,en")
                     val o = JSONObject().put("tg", d.optString("tagline"))
                     // Bande-annonce : YouTube, « Trailer » d'abord, la langue du téléphone d'abord.
-                    val vids = d.optJSONObject("videos")?.optJSONArray("results")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty()
+                    val vids = d.optJSONObject("videos")?.optJSONArray("results").objects()
                         .filter { it.optString("site") == "YouTube" && it.optString("type") in setOf("Trailer", "Teaser") }
                     vids.sortedWith(compareBy({ it.optString("type") != "Trailer" }, { it.optString("iso_639_1") != lang }, { !it.optBoolean("official") }))
                         .firstOrNull()?.let { o.put("yt", it.optString("key")) }
                     // Âge conseillé : le pays du téléphone, sinon les États-Unis.
                     val country = Locale.getDefault().country.ifEmpty { "US" }
                     fun ageIn(c: String): String? = if (series)
-                        d.optJSONObject("content_ratings")?.optJSONArray("results")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
-                            ?.firstOrNull { it.optString("iso_3166_1") == c }?.optString("rating")?.ifEmpty { null }
-                    else d.optJSONObject("release_dates")?.optJSONArray("results")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
-                        ?.firstOrNull { it.optString("iso_3166_1") == c }?.optJSONArray("release_dates")
-                        ?.let { a -> (0 until a.length()).map { a.getJSONObject(it).optString("certification") } }?.firstOrNull { it.isNotBlank() }
+                        d.optJSONObject("content_ratings")?.optJSONArray("results").objects()
+                            .firstOrNull { it.optString("iso_3166_1") == c }?.optString("rating")?.ifEmpty { null }
+                    else d.optJSONObject("release_dates")?.optJSONArray("results").objects()
+                        .firstOrNull { it.optString("iso_3166_1") == c }?.optJSONArray("release_dates")
+                        ?.objects()?.map { it.optString("certification") }?.firstOrNull { it.isNotBlank() }
                     (ageIn(country) ?: ageIn("US"))?.let { o.put("age", it) }
                     // Distribution : réalisation (film) ou création (série), puis les premiers rôles.
                     val cast = JSONArray()
                     fun person(n: String, r: String?, p: String?) = JSONObject().put("n", n).put("r", r.orEmpty()).put("p", p.orEmpty())
-                    if (series) d.optJSONArray("created_by")?.let { a -> for (i in 0 until minOf(2, a.length())) a.getJSONObject(i).let {
-                        cast.put(person(it.optString("name"), "creator", it.optString("profile_path"))) } }
-                    else d.optJSONObject("credits")?.optJSONArray("crew")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
-                        ?.filter { it.optString("job") == "Director" }?.take(2)?.forEach { cast.put(person(it.optString("name"), "director", it.optString("profile_path"))) }
-                    d.optJSONObject("credits")?.optJSONArray("cast")?.let { a -> for (i in 0 until minOf(8, a.length())) a.getJSONObject(i).let {
-                        cast.put(person(it.optString("name"), it.optString("character"), it.optString("profile_path"))) } }
+                    if (series) d.optJSONArray("created_by").objects().take(2).forEach {
+                        cast.put(person(it.optString("name"), "creator", it.optString("profile_path"))) }
+                    else d.optJSONObject("credits")?.optJSONArray("crew").objects()
+                        .filter { it.optString("job") == "Director" }.take(2).forEach { cast.put(person(it.optString("name"), "director", it.optString("profile_path"))) }
+                    d.optJSONObject("credits")?.optJSONArray("cast").objects().take(8).forEach {
+                        cast.put(person(it.optString("name"), it.optString("character"), it.optString("profile_path"))) }
                     o.put("cast", cast)
                     cache[key] = o; o
                 }.onFailure { Log.i(TAG, "extras $id : ${it.message}") }.getOrNull()
@@ -215,7 +216,7 @@ object Tmdb {
         } ?: return null
         val c = o.optJSONArray("cast")
         return Extras(o.optString("tg").ifEmpty { null }, o.optString("yt").ifEmpty { null }, o.optString("age").ifEmpty { null },
-            (0 until (c?.length() ?: 0)).map { c!!.getJSONObject(it) }.map { Person(it.optString("n"), it.optString("r").ifEmpty { null },
+            c.objects().map { Person(it.optString("n"), it.optString("r").ifEmpty { null },
                 it.optString("p").ifEmpty { null }?.let { p -> IMG + "w185" + p }) })
     }
 
@@ -231,10 +232,8 @@ object Tmdb {
                 cache[key] ?: runCatching {
                     val eps = get("tv/$tvId/season/$season?language=$locale").optJSONArray("episodes") ?: JSONArray()
                     val m = JSONObject()
-                    for (i in 0 until eps.length()) eps.getJSONObject(i).let { e ->
-                        m.put(e.optInt("episode_number").toString(), JSONObject().put("n", e.optString("name")).put("s", e.optString("still_path"))
-                            .put("o", e.optString("overview")).put("r", e.optInt("runtime")))
-                    }
+                    for (e in eps.objects()) m.put(e.optInt("episode_number").toString(), JSONObject().put("n", e.optString("name"))
+                        .put("s", e.optString("still_path")).put("o", e.optString("overview")).put("r", e.optInt("runtime")))
                     cache[key] = m; m
                 }.onFailure { Log.i(TAG, "saison $tvId/$season : ${it.message}") }.getOrNull()
             }
@@ -255,11 +254,11 @@ object Tmdb {
             gate.withPermit {
                 cache[key] ?: runCatching {
                     val a = get(if (series) "tv/$id/content_ratings" else "movie/$id/release_dates").optJSONArray("results") ?: JSONArray()
-                    val all = (0 until a.length()).map { a.getJSONObject(it) }
+                    val all = a.objects()
                     fun of(c: String): String? = all.firstOrNull { it.optString("iso_3166_1") == c }?.let { r ->
                         if (series) r.optString("rating").ifEmpty { null }
-                        else r.optJSONArray("release_dates")?.let { d -> (0 until d.length()).map { d.getJSONObject(it).optString("certification") } }
-                            ?.firstOrNull { it.isNotBlank() }
+                        else r.optJSONArray("release_dates").objects().map { it.optString("certification") }
+                            .firstOrNull { it.isNotBlank() }
                     }
                     val o = JSONObject()
                     of(Locale.getDefault().country.ifEmpty { "US" })?.let { o.put("here", it) }
@@ -280,9 +279,7 @@ object Tmdb {
                 cache[key] ?: runCatching {
                     val eps = get("tv/$tvId/season/$season?language=$locale").optJSONArray("episodes") ?: JSONArray()
                     val m = JSONObject()
-                    for (i in 0 until eps.length()) eps.getJSONObject(i).let { e ->
-                        m.put(e.optInt("episode_number").toString(), JSONObject().put("n", e.optString("name")).put("s", e.optString("still_path")))
-                    }
+                    for (e in eps.objects()) m.put(e.optInt("episode_number").toString(), JSONObject().put("n", e.optString("name")).put("s", e.optString("still_path")))
                     cache[key] = m; m
                 }.getOrNull()
             }
@@ -296,7 +293,7 @@ object Tmdb {
         fun s(k: String) = optString(k).ifEmpty { null }
         val g = optJSONArray("genres")
         return Meta(getInt("id"), optBoolean("tv"), getString("title"), s("year")?.toIntOrNull(), s("poster"), s("backdrop"), s("logo"),
-            s("overview"), optInt("runtime").takeIf { it > 0 }, (0 until (g?.length() ?: 0)).map { g!!.getString(it) },
+            s("overview"), optInt("runtime").takeIf { it > 0 }, g.strings(),
             optDouble("rating").takeIf { !it.isNaN() && it > 0 }, s("imdb"), optInt("seasons").takeIf { it > 0 }, optInt("episodes").takeIf { it > 0 })
     }
 }

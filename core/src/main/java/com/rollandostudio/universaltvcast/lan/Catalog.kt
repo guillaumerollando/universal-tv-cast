@@ -6,6 +6,8 @@ import com.rollandostudio.universaltvcast.net.Http
 import com.rollandostudio.universaltvcast.subs.SubtitleFinder
 import com.rollandostudio.universaltvcast.util.JsonFileCache
 import com.rollandostudio.universaltvcast.util.entryList
+import com.rollandostudio.universaltvcast.util.objects
+import com.rollandostudio.universaltvcast.util.strings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -202,7 +204,7 @@ object Catalog {
                         emptyMap(), connectTimeout = 8000).bytes)).optJSONObject("meta") ?: return@runCatching
                     val g = j.optJSONArray("genres") ?: j.optJSONArray("genre")
                     synchronized(m) {
-                        m.put("g", org.json.JSONArray().apply { for (i in 0 until (g?.length() ?: 0)) put(g!!.getString(i)) })
+                        m.put("g", org.json.JSONArray(g.strings()))
                         j.optString("imdbRating").toDoubleOrNull()?.let { m.put("r", it) }
                         // Pour la fiche : résumé et durée (« 148 min »).
                         j.optString("description").takeIf { it.isNotBlank() }?.let { m.put("desc", it.take(1200)) }
@@ -213,7 +215,7 @@ object Catalog {
             }
         }
         val g = m.optJSONArray("g")
-        return (0 until (g?.length() ?: 0)).map { g!!.getString(it) } to m.optDouble("r").takeIf { !it.isNaN() }
+        return g.strings() to m.optDouble("r").takeIf { !it.isNaN() }
     }
 
     /** Ce que montre la fiche d'un film ou d'une série : résumé, durée, genres, année (null si l'annuaire ne le connaît pas). */
@@ -282,8 +284,7 @@ object Catalog {
                     val j = JSONObject(String(Http.fetch("https://v3-cinemeta.strem.io/meta/series/$id.json", emptyMap(), connectTimeout = 8000).bytes))
                     val v = j.optJSONObject("meta")?.optJSONArray("videos") ?: return@runCatching emptyMap()
                     buildMap {
-                        for (i in 0 until v.length()) {
-                            val e = v.getJSONObject(i)
+                        for (e in v.objects()) {
                             val name = e.optString("name").ifEmpty { e.optString("title") }
                             if (name.isNotBlank()) put("${e.optInt("season")}:${e.optInt("episode")}", name)
                         }

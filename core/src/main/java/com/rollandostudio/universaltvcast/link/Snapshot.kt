@@ -7,6 +7,7 @@ import com.rollandostudio.universaltvcast.data.Library
 import com.rollandostudio.universaltvcast.data.Profiles
 import com.rollandostudio.universaltvcast.lan.LanStore
 import com.rollandostudio.universaltvcast.util.PrefsCodec
+import com.rollandostudio.universaltvcast.util.toStringMap
 import org.json.JSONObject
 import java.io.File
 
@@ -85,7 +86,7 @@ object Snapshot {
         }
         LanStore.init(ctx)
         LanStore.absorbMedia()
-        snap.optJSONObject("pw")?.let { pw -> LanStore.importPasswords(pw.keys().asSequence().associateWith { pw.getString(it) }) }
+        snap.optJSONObject("pw")?.let { pw -> LanStore.importPasswords(pw.toStringMap()) }
         // Pack soutien pris sur le téléphone : il vaut aussi sur la télé (même personne, téléphone relié par code).
         // Retenu à part (« fromPhone ») : la vérification de la boutique de la télé ne doit pas le retirer.
         ctx.getSharedPreferences("support", Context.MODE_PRIVATE).edit().putBoolean("fromPhone", snap.optBoolean("pack"))

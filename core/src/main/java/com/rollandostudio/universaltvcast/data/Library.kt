@@ -9,6 +9,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 import com.rollandostudio.universaltvcast.cast.Media
 import com.rollandostudio.universaltvcast.util.DelayedWrite
+import com.rollandostudio.universaltvcast.util.objects
+import com.rollandostudio.universaltvcast.util.strings
+import com.rollandostudio.universaltvcast.util.toStringMap
 
 data class Recent(
     val title: String, val url: String, val mime: String?, val headers: Map<String, String>, val pageUrl: String?, val time: Long,
@@ -152,15 +155,14 @@ object Library {
         _embedSubs.value = prefs.getBoolean("embed_subs", true)
         _smoothSlides.value = prefs.getBoolean("smooth_slides_v2", false)
         _powerSaver.value = prefs.getBoolean("power_saver", false)
-        _favOrder.value = runCatching { JSONArray(prefs.getString("fav_order", "[]")).let { a -> (0 until a.length()).map { a.getString(it) } } }.getOrDefault(emptyList())
+        _favOrder.value = runCatching { JSONArray(prefs.getString("fav_order", "[]")).strings() }.getOrDefault(emptyList())
         _dismissedTips.value = prefs.getStringSet("tips_dismissed", emptySet()).orEmpty().toSet()
         _favChannels.value = runCatching {
             val a = JSONArray(prefs.getString("fav_channels", "[]"))
-            (0 until a.length()).map { i -> a.getJSONObject(i).let { o ->
-                val h = o.optJSONObject("headers")
+            a.objects().map { o ->
                 FavChannel(o.getString("url"), o.getString("name"), o.optString("logo").ifEmpty { null },
-                    h?.keys()?.asSequence()?.associateWith { h.getString(it) } ?: emptyMap(), o.optString("page").ifEmpty { null })
-            } }
+                    o.optJSONObject("headers").toStringMap(), o.optString("page").ifEmpty { null })
+            }
         }.getOrDefault(emptyList())
     }
 
@@ -357,8 +359,7 @@ object Library {
         val y = runCatching { readRecents(JSONArray(b ?: "[]")) }.getOrDefault(emptyList())
         val keep = mergeRecentLists(x, y).map { it.url }.toSet()
         // Les entrées gardées, au format enregistré (on reprend l'objet JSON d'origine : rien de perdu).
-        val raw = (runCatching { JSONArray(a ?: "[]") }.getOrDefault(JSONArray()).let { j -> (0 until j.length()).map { j.getJSONObject(it) } } +
-            runCatching { JSONArray(b ?: "[]") }.getOrDefault(JSONArray()).let { j -> (0 until j.length()).map { j.getJSONObject(it) } })
+        val raw = runCatching { JSONArray(a ?: "[]") }.getOrNull().objects() + runCatching { JSONArray(b ?: "[]") }.getOrNull().objects()
         return JSONArray(raw.filter { it.optString("url") in keep }.groupBy { it.optString("url") }.values
             .map { g -> g.maxBy { it.optLong("time") } }.sortedByDescending { it.optLong("time") }).toString()
     }
@@ -487,14 +488,12 @@ object Library {
         return arr.toString()
     }
 
-    private fun readRecents(a: JSONArray) = (0 until a.length()).map { i ->
-        val o = a.getJSONObject(i)
-        val h = o.optJSONObject("headers")
+    private fun readRecents(a: JSONArray) = a.objects().map { o ->
         Recent(
             title = o.getString("title"),
             url = o.getString("url"),
             mime = o.optString("mime").ifEmpty { null },
-            headers = h?.keys()?.asSequence()?.associateWith { h.getString(it) } ?: emptyMap(),
+            headers = o.optJSONObject("headers").toStringMap(),
             pageUrl = o.optString("page").ifEmpty { null },
             poster = o.optString("poster").ifEmpty { null },
             fileName = o.optString("file").ifEmpty { null },
@@ -507,8 +506,7 @@ object Library {
         )
     }.distinctBy { it.key } // anciennes listes : un épisode par entrée
 
-    private fun readBookmarks(a: JSONArray) = (0 until a.length()).map { i ->
-        val o = a.getJSONObject(i)
+    private fun readBookmarks(a: JSONArray) = a.objects().map { o ->
         Bookmark(o.getString("title"), o.getString("url"), o.optInt("ep", -1).takeIf { it >= 0 }, o.optLong("time"),
             o.optString("img").ifEmpty { null }, o.optString("name").ifEmpty { null })
     }

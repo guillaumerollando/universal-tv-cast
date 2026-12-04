@@ -2,6 +2,8 @@ package com.rollandostudio.universaltvcast.lan
 
 import android.content.Context
 import android.util.Log
+import com.rollandostudio.universaltvcast.util.objects
+import com.rollandostudio.universaltvcast.util.strings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -148,11 +150,11 @@ object Videotheque {
 
     private fun readRoots(): List<Root> = runCatching {
         val a = JSONArray(prefs.getString("roots", "[]"))
-        (0 until a.length()).map { i -> a.getJSONObject(i).let { o ->
+        a.objects().map { o ->
             Root(LanDevice.Kind.valueOf(o.getString("kind")), o.getString("host"), o.optInt("port", -1), o.getString("device"),
                 o.optString("ref"), o.getString("title"), o.optString("share").ifEmpty { null }, o.optString("location").ifEmpty { null },
                 o.optBoolean("on", true))
-        } }
+        }
     }.getOrDefault(emptyList())
 
     private fun saveRoots(next: List<Root>) {
@@ -486,14 +488,14 @@ object Videotheque {
     private fun readItems(): List<Item> = runCatching {
         if (!file.exists()) return emptyList()
         val a = JSONArray(file.readText())
-        (0 until a.length()).map { k -> a.getJSONObject(k).let { o ->
+        a.objects().map { o ->
             fun s(n: String) = o.optString(n).ifEmpty { null }
             Item(o.getString("u"), o.getString("r"), o.getString("n"), o.getString("root"), s("m"), o.optLong("d").takeIf { it > 0 },
                 s("s"), s("sr"), s("st"), o.getString("t"), o.optInt("y").takeIf { it > 0 }, s("p"), s("b"), s("l"),
-                o.optJSONArray("g")?.let { g -> (0 until g.length()).map { g.getString(it) } } ?: emptyList(),
+                o.optJSONArray("g").strings(),
                 o.optDouble("ra").takeIf { !it.isNaN() }, o.optBoolean("k"), s("im"), s("lg"), o.optDouble("du").takeIf { !it.isNaN() },
                 s("nf"), s("lp"), s("lb"), s("ll"), o.optInt("ag2", -2).takeIf { it >= -1 })
-        } }.also { list -> list.filter { it.known || it.poster != null }.forEach { asked += it.url } }
+        }.also { list -> list.filter { it.known || it.poster != null }.forEach { asked += it.url } }
     }.getOrDefault(emptyList())
 
     @Synchronized

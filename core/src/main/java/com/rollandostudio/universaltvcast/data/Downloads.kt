@@ -1,12 +1,13 @@
 package com.rollandostudio.universaltvcast.data
 
 import android.content.Context
+import com.rollandostudio.universaltvcast.util.DelayedWrite
+import com.rollandostudio.universaltvcast.util.Disk
+import com.rollandostudio.universaltvcast.util.objects
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import org.json.JSONArray
-import com.rollandostudio.universaltvcast.util.DelayedWrite
-import com.rollandostudio.universaltvcast.util.Disk
 import org.json.JSONObject
 import java.io.File
 
@@ -51,8 +52,7 @@ object Downloads {
         if (::app.isInitialized) return
         app = ctx.applicationContext
         _list.value = runCatching {
-            val a = JSONArray(index.readText())
-            (0 until a.length()).map { read(a.getJSONObject(it)) }
+            JSONArray(index.readText()).objects().map { read(it) }
         }.getOrDefault(emptyList())
             // Coupé en route (appli arrêtée) : à reprendre, pas « en cours ».
             .map { if (it.state == State.RUNNING) it.copy(state = State.WAITING) else it }

@@ -7,6 +7,7 @@ import android.util.Base64
 import com.rollandostudio.universaltvcast.util.DelayedWrite
 import com.rollandostudio.universaltvcast.util.JsonFileCache
 import com.rollandostudio.universaltvcast.util.entryList
+import com.rollandostudio.universaltvcast.util.objects
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -61,8 +62,7 @@ object LanStore {
 
     fun all(): List<Saved> = runCatching {
         val a = JSONArray(prefs.getString("devices", "[]"))
-        (0 until a.length()).map { i ->
-            val o = a.getJSONObject(i)
+        a.objects().map { o ->
             Saved(LanDevice.Kind.valueOf(o.getString("kind")), o.getString("name"), o.getString("host"), o.optInt("port", -1),
                 o.optString("user").ifEmpty { null }, o.optString("domain").ifEmpty { null },
                 o.optString("location").ifEmpty { null }, o.optLong("usedAt"), o.optString("share").ifEmpty { null })
@@ -313,8 +313,7 @@ object LanStore {
 
     private fun readFolders(): List<Folder> = runCatching {
         val a = JSONArray(prefs.getString("folders", "[]"))
-        (0 until a.length()).map { i ->
-            val o = a.getJSONObject(i)
+        a.objects().map { o ->
             Folder(LanDevice.Kind.valueOf(o.getString("kind")), o.getString("host"), o.optInt("port", -1),
                 o.getString("device"), o.getString("ref"), o.getString("title"),
                 o.optString("share").ifEmpty { null }, o.optString("location").ifEmpty { null },

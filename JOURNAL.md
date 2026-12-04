@@ -2448,3 +2448,21 @@ Demande de Guillaume : des règles communes pour les composants semblables, sur 
 - `CONTRECHAMP_PLAY` et `CONTRECHAMP_EAS` sont à remplir dans `Callers.kt` à la publication de Contrechamp. D'ici là, aucune version release de Contrechamp ne peut lire la liste.
 - Les données de test d'UTC sur l'AVD tiiz-recent ont été effacées pendant l'essai : il faut remettre les racines du faux NAS au prochain essai.
 - Rien n'est poussé (UTC ni site).
+
+## 2026-12-04 (nuit) — Fiche Play Store et Play Console
+
+**Fait**
+- Fiche réécrite pour la version actuelle (fr, en, puis 22 langues), captures refaites, AAB 1.0.0 signé (commits d7f0257, 3a362bb).
+- Play Console (compte Rollando Studio, appli id 4973735118447527960) :
+  - appli créée (com.rollandostudio.universaltvcast, appli, sans frais) ;
+  - déclarations : confidentialité (…/universal-tv-cast/privacy), accès sans restriction, pas d'annonces, public 13 ans et plus, pas d'identifiant publicitaire, pas d'appli gouvernementale, ni financière, ni santé, sécurité des données « aucune donnée collectée ni partagée » ;
+  - paramètres : catégorie « Lecteurs et éditeurs vidéo », contact rollandostudio@gmail.com, site rollandostudio.com ;
+  - fiche par défaut (en-US) + 23 langues, relues après rechargement ; icône, bannière, 7 captures en-US, 6 captures fr-FR ; déclaration IA « ne pas signaler » ; fiche enregistrée ;
+  - production : 178 pays ciblés ; version 1 ouverte (brouillon), nom « 1.0.0 » tapé, pas encore d'AAB.
+
+**Pas fait**
+- Classification du contenu (IARC) : la remplir vaut acceptation des conditions de l'IARC, attend l'accord de Guillaume.
+- AAB à glisser par Guillaume (12 Mo > limite de 10 Mo de l'outil) : `app/build/outputs/bundle/playRelease/app-play-release.aab`.
+- Pack soutien `pack_soutien` 2,99 € : demain, après le profil de paiement.
+- Statut de professionnel à déclarer avant février 2027 (bandeau de la Console).
+- Envoi à l'examen.

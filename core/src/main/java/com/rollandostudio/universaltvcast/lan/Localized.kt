@@ -3,14 +3,17 @@ package com.rollandostudio.universaltvcast.lan
 import android.content.Context
 import android.util.Log
 import com.rollandostudio.universaltvcast.net.Http
+import com.rollandostudio.universaltvcast.util.JsonFileCache
+import com.rollandostudio.universaltvcast.util.JsonFileCacheByKey
+import com.rollandostudio.universaltvcast.util.entryList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import java.io.File
 import java.net.URLEncoder
 import java.util.Locale
-import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Titre et résumé d'un film ou d'une série dans la langue du téléphone, à partir de son identifiant IMDb : le titre
@@ -22,8 +25,6 @@ object Localized {
     private const val UA = "UniversalTVCast/1.0 (+https://rollandostudio.com)"
     private lateinit var app: Context
     private val gate = Semaphore(3)
-    private val cache = ConcurrentHashMap<String, JSONObject>()
-    @Volatile private var loaded = false
 
     fun init(ctx: Context) { app = ctx.applicationContext }
 
@@ -34,25 +35,20 @@ object Localized {
     /** Marque de la langue des titres (et de leur source) : ce qui ne la porte pas est à refaire. */
     val tag: String get() = if (Tmdb.enabled) Tmdb.tag else lang
 
+    /** Titres et résumés déjà demandés, une langue par fichier (avant : une clé des préférences, reprise une fois). */
     private val prefs get() = app.getSharedPreferences("localized", Context.MODE_PRIVATE)
-
-    private fun load() {
-        if (loaded || !::app.isInitialized) return
-        loaded = true
-        runCatching { val o = JSONObject(prefs.getString(lang, "{}")!!); o.keys().forEach { cache[it] = o.getJSONObject(it) } }
+    private val caches = JsonFileCacheByKey { l ->
+        JsonFileCache({ if (::app.isInitialized) File(app.filesDir, "localized-$l.json") else null }, max = 6000,
+            legacy = { JSONObject(prefs.getString(l, "{}")!!).entryList() },
+            dropLegacy = { prefs.edit().remove(l).apply() })
     }
-
-    private fun save() {
-        val o = JSONObject(); cache.entries.take(6000).forEach { (k, v) -> o.put(k, v) }
-        prefs.edit().putString(lang, o.toString()).apply()
-    }
+    private val cache: JsonFileCache get() = caches.of(lang)
 
     private fun json(url: String) = JSONObject(String(Http.fetch(url, mapOf("User-Agent" to UA), connectTimeout = 8000).bytes))
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
 
     /** Wikidata : l'élément du film (Q…), son titre dans la langue, sa page Wikipédia. */
     private suspend fun entity(imdb: String): JSONObject? {
-        load()
         cache[imdb]?.let { return it }
         if (!::app.isInitialized || !Regex("tt\\d+").matches(imdb)) return null
         return withContext(Dispatchers.IO) {
@@ -72,7 +68,7 @@ object Localized {
                         label?.let { o.put("t", it) }
                         e.optJSONObject("sitelinks")?.optJSONObject("${lang}wiki")?.optString("title")?.ifEmpty { null }?.let { o.put("w", it) }
                     }
-                    cache[imdb] = o; save(); o
+                    cache[imdb] = o; o
                 }.onFailure { Log.i("TvCastLocal", "wikidata $imdb : ${it.message}") }.getOrNull()
             }
         }
@@ -111,7 +107,7 @@ object Localized {
                     var out = paras.firstOrNull().orEmpty()
                     if (out.length < 220 && paras.size > 1) out += "\n\n" + paras[1]
                     if (out.length > 700) out = out.take(700).let { t -> t.substring(0, (t.lastIndexOf(". ").takeIf { it > 200 } ?: t.length - 1) + 1) }
-                    out.ifBlank { null }?.also { e.put("s", it); save() }
+                    out.ifBlank { null }?.also { e.put("s", it); cache.changed() }
                 }.onFailure { Log.i("TvCastLocal", "wikipédia $page : ${it.message}") }.getOrNull()
             }
         }

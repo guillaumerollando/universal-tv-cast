@@ -35,6 +35,7 @@ object Snapshot {
                 }
                 t?.let { o.put(k, it) }
             }
+            if (name == "lan") o.put("media", JSONObject().put("s", LanStore.mediaJson()))
             out.put(name, o)
         }
         out.put("pw", JSONObject(LanStore.exportPasswords() as Map<*, *>))
@@ -113,6 +114,7 @@ object Snapshot {
             }
         }
         LanStore.init(ctx)
+        LanStore.absorbMedia()
         snap.optJSONObject("pw")?.let { pw -> LanStore.importPasswords(pw.keys().asSequence().associateWith { pw.getString(it) }) }
         // Pack soutien pris sur le téléphone : il vaut aussi sur la télé (même personne, téléphone relié par code).
         // Retenu à part (« fromPhone ») : la vérification de la boutique de la télé ne doit pas le retirer.

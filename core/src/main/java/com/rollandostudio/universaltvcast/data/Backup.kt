@@ -41,6 +41,8 @@ object Backup {
                         if (name == "lan" && k.startsWith("pw:")) continue // mot de passe chiffré par ce téléphone
                         o.put(k, typed(v ?: continue))
                     }
+                    // Les vidéos du réseau déjà lancées (gardées dans un fichier à part) : sous leur ancienne clé.
+                    if (name == "lan") o.put("media", typed(com.rollandostudio.universaltvcast.lan.LanStore.mediaJson()))
                     zip.putNextEntry(ZipEntry("prefs/$name.json"))
                     zip.write(o.toString().toByteArray())
                     zip.closeEntry()

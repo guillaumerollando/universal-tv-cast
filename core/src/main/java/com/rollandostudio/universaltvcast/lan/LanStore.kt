@@ -4,8 +4,11 @@ import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import com.rollandostudio.universaltvcast.util.JsonFileCache
+import com.rollandostudio.universaltvcast.util.entryList
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -109,47 +112,55 @@ object LanStore {
     private val _watched = kotlinx.coroutines.flow.MutableStateFlow<Map<String, Watch>>(emptyMap())
     @Volatile private var watchLoaded = false
     val watched: kotlinx.coroutines.flow.StateFlow<Map<String, Watch>> get() {
-        if (!watchLoaded) {
-            watchLoaded = true
-            _watched.value = parseWatched(prefs.getString(com.rollandostudio.universaltvcast.data.Profiles.key("watched"), "{}")!!)
+        // Lu sous verrou, et marqué lu seulement après : un autre fil ne voit jamais un relevé vide (qu'il écrirait).
+        if (!watchLoaded) synchronized(this) {
+            if (!watchLoaded) {
+                _watched.value = parseWatched(prefs.getString(com.rollandostudio.universaltvcast.data.Profiles.key("watched"), "{}")!!)
+                watchLoaded = true
+            }
         }
         return _watched
     }
 
-    /** Vidéos lancées depuis le réseau : de quoi les rouvrir (« Reprendre », épisode suivant) sans le dossier. */
+    /**
+     * Vidéos lancées depuis le réseau : de quoi les rouvrir (« Reprendre », épisode suivant) sans le dossier. Dans un
+     * fichier à part ; la clé « media » des préférences (d'avant, ou d'une sauvegarde, ou recopiée du téléphone) y est
+     * reprise puis effacée.
+     */
     private const val MAX_MEDIA = 300
-    private val known = java.util.concurrent.ConcurrentHashMap<String, JSONObject>()
-    @Volatile private var knownLoaded = false
+    private val known = JsonFileCache({ if (::app.isInitialized) File(app.filesDir, "lan-media.json") else null }, MAX_MEDIA,
+        legacy = { legacyMedia() }, dropLegacy = { prefs.edit().remove("media").apply() })
 
-    private fun loadKnown() {
-        if (knownLoaded) return
-        knownLoaded = true
-        runCatching { val o = JSONObject(prefs.getString("media", "{}")!!); o.keys().forEach { known[it] = o.getJSONObject(it) } }
+    private fun legacyMedia() = JSONObject(prefs.getString("media", "{}")!!).entryList().sortedBy { it.second.optLong("t") }
+
+    /** Les vidéos retenues, au format de la clé « media » (sauvegarde, recopie vers la télé). */
+    fun mediaJson(): String = JSONObject().apply { known.entries().forEach { (k, v) -> put(k, v) } }.toString()
+
+    /** Une clé « media » vient d'être écrite dans les préférences (recopie du téléphone) : reprise tout de suite. */
+    fun absorbMedia() {
+        val old = runCatching { legacyMedia() }.getOrDefault(emptyList())
+        old.forEach { (k, v) -> if (!known.contains(k)) known[k] = v }
+        prefs.edit().remove("media").apply()
     }
 
     /** Retient une vidéo du réseau (et la suivante du dossier, pour « Épisode suivant »). */
     @Synchronized
     fun remember(m0: com.rollandostudio.universaltvcast.cast.Media, device: LanDevice? = null) {
         val m = com.rollandostudio.universaltvcast.data.Downloads.original(m0)
-        loadKnown()
+        val prev = known[m.url]
         known[m.url] = JSONObject().put("title", m.title)
-            .put("device", device?.name ?: known[m.url]?.optString("device").orEmpty())
-            .put("host", device?.host ?: known[m.url]?.optString("host").orEmpty())
-            .put("port", device?.port ?: known[m.url]?.optInt("port", -1) ?: -1)
+            .put("device", device?.name ?: prev?.optString("device").orEmpty())
+            .put("host", device?.host ?: prev?.optString("host").orEmpty())
+            .put("port", device?.port ?: prev?.optInt("port", -1) ?: -1)
             .put("smb", device?.kind == LanDevice.Kind.SHARE).put("mime", m.mime ?: "").put("file", m.fileName ?: "")
             .put("poster", m.posterUrl ?: "").put("backdrop", m.backdropUrl ?: "").put("logo", m.logoUrl ?: "")
             .put("season", m.season ?: -1).put("episode", m.episode ?: -1).put("next", m.nextUrl ?: "")
             .put("t", System.currentTimeMillis())
-        val keep = known.entries.sortedByDescending { it.value.optLong("t") }.take(MAX_MEDIA)
-        val o = JSONObject(); keep.forEach { (k, v) -> o.put(k, v) }
-        known.keys.retainAll(keep.map { it.key }.toSet())
-        prefs.edit().putString("media", o.toString()).apply()
     }
 
-    fun isLan(url: String): Boolean { loadKnown(); return known.containsKey(url) }
+    fun isLan(url: String): Boolean = known.contains(url)
 
     fun mediaFor(url: String): com.rollandostudio.universaltvcast.cast.Media? {
-        loadKnown()
         val o = known[url] ?: return null
         fun s(k: String) = o.optString(k).ifEmpty { null }
         // Téléchargée : la copie du téléphone (marche aussi loin du NAS).
@@ -283,7 +294,7 @@ object LanStore {
     private const val MAX_FOLDERS = 30
     private val _folders = kotlinx.coroutines.flow.MutableStateFlow<List<Folder>>(emptyList())
     val folders: kotlinx.coroutines.flow.StateFlow<List<Folder>> get() {
-        if (!loaded) { loaded = true; _folders.value = readFolders() }
+        if (!loaded) synchronized(this) { if (!loaded) { _folders.value = readFolders(); loaded = true } }
         return _folders
     }
     @Volatile private var loaded = false

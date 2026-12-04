@@ -33,6 +33,21 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
+/**
+ * La mise en page de toutes les vignettes de l'appli (affiches, chaînes, favoris, vidéos), sur tous les écrans :
+ * - [edge] : la marge sur les côtés d'une rangée ou d'une grille, alignée sur les titres des rubriques ;
+ * - [gap] : l'écart entre deux vignettes, en largeur comme en hauteur ;
+ * - [gapUnderText] : l'écart en hauteur quand un nom est écrit sous la vignette ;
+ * - [poster] : largeur minimale d'une affiche en grille (trois colonnes sur un téléphone).
+ * Une grille ou une rangée de vignettes prend toujours ces valeurs, jamais les siennes.
+ */
+internal object Tiles {
+    val edge = 16.dp
+    val gap = 4.dp
+    val gapUnderText = 8.dp
+    val poster = 104.dp
+}
+
 /** Largeur d'une affiche (2:3) dans une rangée ; une vignette large (16:9) prend la place de deux. */
 internal val CARD_WIDTH = 112.dp
 internal val CARD_WIDE_WIDTH = 200.dp

@@ -102,8 +102,8 @@ fun SiteIcon(host: String, size: Int = 28) {
 fun FavoritesRow(bookmarks: List<Bookmark>, onOpen: (String) -> Unit) {
     val ordered = bookmarks.filter { it.isSeries }
     androidx.compose.foundation.lazy.LazyRow(
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Tiles.edge),
+        horizontalArrangement = Arrangement.spacedBy(Tiles.gap),
         verticalAlignment = Alignment.Top,
     ) {
         items(ordered.size, key = { ordered[it].key }) { i ->
@@ -309,8 +309,8 @@ fun FolderTile(f: com.rollandostudio.universaltvcast.lan.LanStore.Folder, modifi
 fun SitesGrid(sites: List<SiteItem>, modifier: Modifier = Modifier, onOpen: (String) -> Unit) {
     androidx.compose.foundation.layout.FlowRow(
         modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(ChannelTiles.gap),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Tiles.gap),
+        verticalArrangement = Arrangement.spacedBy(Tiles.gapUnderText),
     ) {
         // Mêmes tuiles que « Mes favoris » sur l'accueil.
         sites.forEach { s -> SiteTile(s, tile = true, onOpen = onOpen) }

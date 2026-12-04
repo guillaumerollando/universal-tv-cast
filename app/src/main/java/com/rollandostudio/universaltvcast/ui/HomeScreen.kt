@@ -164,9 +164,9 @@ fun HomeScreen(
             // Tous les favoris en grille, mêmes tuiles ; les déplacements s'y animent aussi.
             androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                 columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(ChannelTiles.width),
-                contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 16.dp + LocalBottomInset.current),
-                horizontalArrangement = Arrangement.spacedBy(ChannelTiles.gap, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(start = Tiles.edge, end = Tiles.edge, top = 4.dp, bottom = 16.dp + LocalBottomInset.current),
+                horizontalArrangement = Arrangement.spacedBy(Tiles.gap, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(Tiles.gapUnderText),
             ) {
                 items(favs.size, key = { favs[it].first }) { i -> Box(Modifier.animateItem()) { favTile(i) } }
             }
@@ -215,7 +215,7 @@ fun HomeScreen(
                 Column {
                     SectionHeader(stringResource(R.string.home_resume), null) {}
                     // Même écart entre cartes que toutes les autres rangées.
-                    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(ChannelTiles.gap)) {
+                    LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
                         items(resume.take(ROW_MAX), key = { "r" + it.key }) { r -> ResumeCard(r, onBrowse) }
                         if (resume.size > ROW_MAX) item(key = "r-all") { SeeAllCard { showAll = 1 } }
                     }
@@ -226,7 +226,7 @@ fun HomeScreen(
                 Column {
                     SectionHeader(stringResource(if (folders.isEmpty() && favChannels.isEmpty() && presets.isEmpty()) R.string.home_sites else R.string.home_favorites), null) {}
                     // Même rangée que les chaînes : tuiles 16:10 serrées ; un favori déplacé glisse à sa nouvelle place.
-                    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(ChannelTiles.gap)) {
+                    LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
                         items(minOf(favs.size, ROW_MAX), key = { favs[it].first }) { i -> Box(Modifier.animateItem()) { favTile(i) } }
                         if (favs.size > ROW_MAX) item(key = "f-all") {
                             SeeAllTile(stringResource(R.string.home_see_all), Modifier.width(ChannelTiles.width).aspectRatio(16f / 10f), ChannelTiles.corner) { showAll = 2 }
@@ -237,7 +237,7 @@ fun HomeScreen(
             if (channels.isNotEmpty() && !kid) item {
                 Column {
                     SectionHeader(stringResource(R.string.home_channels), null) {}
-                    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(ChannelTiles.gap)) {
+                    LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
                         items(channels.take(ROW_MAX), key = { "c" + it.key }) { ch -> ChannelTile(ch, onBrowse) }
                         // Toujours au bout : toutes les chaînes des listes importées (bien plus que les récentes).
                         item(key = "c-all") {
@@ -256,7 +256,7 @@ fun HomeScreen(
                 val row = openRows[i]
                 Column {
                     SectionHeader(stringResource(row.title), null) {}
-                    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(ChannelTiles.gap)) {
+                    LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
                         items(row.hits, key = { it.key }) { h -> HitCard(h, Modifier.width(if (h.wide) CARD_WIDE_WIDTH else CARD_WIDTH)) }
                     }
                 }
@@ -325,12 +325,12 @@ fun HomeScreen(
 
         // Les quatre façons de caster, en grandes tuiles aux couleurs des actions (les mêmes que « Caster autre chose »).
         item {
-            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.padding(horizontal = Tiles.edge), verticalArrangement = Arrangement.spacedBy(Tiles.gap)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
                     BigActionTile(Icons.Rounded.Public, stringResource(R.string.home_browse_tile), stringResource(R.string.home_browse_short), ActionColors.WEB, Modifier.weight(1f)) { onBrowse(null) }
                     BigActionTile(Icons.Rounded.PhotoLibrary, stringResource(CoreR.string.home_photos), stringResource(R.string.home_photos_short), ActionColors.ALBUM, Modifier.weight(1f), onClick = onPickPhotos)
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
                     BigActionTile(Icons.Rounded.Lan, stringResource(R.string.home_network), stringResource(R.string.home_network_short), ActionColors.NETWORK, Modifier.weight(1f), onClick = onNetwork)
                     BigActionTile(Icons.Rounded.Link, stringResource(R.string.home_link), stringResource(R.string.home_link_short), ActionColors.LINK, Modifier.weight(1f),
                         highlight = showLinkTile, onClick = { showLinkTile = false; onPasteLink() })
@@ -339,7 +339,7 @@ fun HomeScreen(
         }
         // Les autres sources (listes de chaînes, fichiers) : en tuiles, comme sur l'accueil d'un habitué.
         item {
-            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(ChannelTiles.gap)) {
+            LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
                 item { ActionTile(Icons.Rounded.LiveTv, stringResource(R.string.home_lists_tile), ActionColors.LISTS) { Nav.iptv.value = "" } }
                 item { ActionTile(Icons.Rounded.FolderOpen, stringResource(R.string.home_files_tile), ActionColors.FILES, onClick = onPickFile) }
                 item { AmbianceTile() }
@@ -370,9 +370,9 @@ private fun AllResume(items: List<ResumeItem>, onBrowse: (String?) -> Unit, onCl
         }
         LazyVerticalGrid(
             columns = GridCells.Adaptive(160.dp),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp + LocalBottomInset.current),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PaddingValues(start = Tiles.edge, end = Tiles.edge, top = 4.dp, bottom = 16.dp + LocalBottomInset.current),
+            horizontalArrangement = Arrangement.spacedBy(Tiles.gap),
+            verticalArrangement = Arrangement.spacedBy(Tiles.gapUnderText),
         ) {
             gridItems(items, key = { "a" + it.key }) { r -> ResumeCard(r, onBrowse, Modifier.fillMaxWidth()) }
         }
@@ -582,7 +582,7 @@ private fun CastActionsRow(
     showLists: Boolean, highlightLink: Boolean,
 ) {
     // Ambiance : gratuite (les idées toutes faites ; le pack soutien ouvre la personnalisation), toujours en deuxième.
-    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(ChannelTiles.gap)) {
+    LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
         // Pas de « Sites web » ici : l'onglet Navigateur est là pour ça (il reste dans les grandes tuiles du nouveau venu).
         item { ActionTile(Icons.Rounded.PhotoLibrary, stringResource(CoreR.string.home_photos), ActionColors.ALBUM, onClick = onPickPhotos) }
         item(key = "amb") { AmbianceTile() }

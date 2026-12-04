@@ -199,11 +199,11 @@ internal fun LanFolderView(
     }
 
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(108.dp),
+        columns = GridCells.Adaptive(Tiles.poster),
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 24.dp + LocalBottomInset.current),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalArrangement = Arrangement.spacedBy(if (showDetails) 12.dp else 10.dp),
+        contentPadding = PaddingValues(start = Tiles.edge, end = Tiles.edge, top = 4.dp, bottom = 24.dp + LocalBottomInset.current),
+        horizontalArrangement = Arrangement.spacedBy(Tiles.gap),
+        verticalArrangement = Arrangement.spacedBy(if (showDetails) Tiles.gapUnderText else Tiles.gap),
     ) {
         val full: (androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope) -> GridItemSpan = { GridItemSpan(it.maxLineSpan) }
         if (episodesMode) {
@@ -211,7 +211,7 @@ internal fun LanFolderView(
         }
         // « Au hasard » (un film pas encore vu, parmi ceux affichés) et les genres présents dans le dossier.
         if (!episodesMode && videos0.size >= 2) item(span = full, key = "chips") {
-            androidx.compose.foundation.lazy.LazyRow(Modifier.bleed(14.dp), contentPadding = PaddingValues(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            androidx.compose.foundation.lazy.LazyRow(Modifier.bleed(Tiles.edge), contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 item {
                     androidx.compose.material3.AssistChip(
                         onClick = {

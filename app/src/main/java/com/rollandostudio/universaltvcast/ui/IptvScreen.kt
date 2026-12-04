@@ -484,7 +484,7 @@ private fun ChannelBrowser(channels: List<Iptv.Channel>?, onClose: () -> Unit) {
             shown.isEmpty() -> Text(stringResource(R.string.iptv_none_found), modifier = Modifier.padding(start = 16.dp, top = headerDp + 16.dp),
                 color = c.onSurfaceVariant)
             else -> LazyVerticalGrid(
-                columns = GridCells.Adaptive(84.dp),
+                columns = GridCells.Adaptive(80.dp),
                 state = gridState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = ChannelTiles.edge, end = ChannelTiles.edge, top = headerDp,
@@ -726,8 +726,8 @@ fun ZapSection(media: Media) {
                     val p = m.measure(cs.copy(minWidth = cs.maxWidth + extra, maxWidth = cs.maxWidth + extra))
                     layout(cs.maxWidth, p.height) { p.place(-extra / 2, 0) }
                 },
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(ChannelTiles.gap),
+                contentPadding = PaddingValues(horizontal = Tiles.edge),
+                horizontalArrangement = Arrangement.spacedBy(Tiles.gap),
             ) {
                 items(suggestions, key = { "z" + it.url }) { ch ->
                     ChannelArt(

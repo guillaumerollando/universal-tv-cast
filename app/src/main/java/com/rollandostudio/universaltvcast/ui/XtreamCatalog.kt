@@ -151,13 +151,13 @@ internal fun XtreamCatalog(
         shown.isEmpty() -> Text(stringResource(R.string.iptv_none_found), color = c.onSurfaceVariant,
             modifier = Modifier.padding(contentPadding).padding(16.dp))
         else -> LazyVerticalGrid(
-            columns = GridCells.Adaptive(104.dp),
+            columns = GridCells.Adaptive(Tiles.poster),
             state = state,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = contentPadding.calculateTopPadding(),
+            contentPadding = PaddingValues(start = Tiles.edge, end = Tiles.edge, top = contentPadding.calculateTopPadding(),
                 bottom = contentPadding.calculateBottomPadding()),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(Tiles.gap),
+            verticalArrangement = Arrangement.spacedBy(Tiles.gap),
         ) {
             items(shown, key = { it.key }) { v ->
                 VodTile(v) {
@@ -482,9 +482,9 @@ private fun BrowseGrid(items: List<com.rollandostudio.universaltvcast.data.HomeF
         { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }
     val tLib = stringResource(R.string.sources_videos); val tFree = stringResource(R.string.free_title); val tServ = stringResource(R.string.search_src_services)
     val c = MaterialTheme.colorScheme
-    LazyVerticalGrid(state = state, columns = GridCells.Adaptive(104.dp),
-        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 16.dp + LocalBottomInset.current),
-        horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyVerticalGrid(state = state, columns = GridCells.Adaptive(Tiles.poster),
+        contentPadding = PaddingValues(start = Tiles.edge, end = Tiles.edge, bottom = 16.dp + LocalBottomInset.current),
+        horizontalArrangement = Arrangement.spacedBy(Tiles.gap), verticalArrangement = Arrangement.spacedBy(Tiles.gap)) {
         if (sections) {
             val groups = items.groupBy { i ->
                 when { i is com.rollandostudio.universaltvcast.data.HomeFeed.Lib -> 0
@@ -565,9 +565,9 @@ private fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<Op
     LaunchedEffect(gridState.isScrollInProgress) { if (gridState.isScrollInProgress) { keyboard?.hide(); focus.clearFocus() } }
     LazyVerticalGrid(
         state = gridState,
-        columns = GridCells.Adaptive(104.dp),
-        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 16.dp + LocalBottomInset.current),
-        horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
+        columns = GridCells.Adaptive(Tiles.poster),
+        contentPadding = PaddingValues(start = Tiles.edge, end = Tiles.edge, bottom = 16.dp + LocalBottomInset.current),
+        horizontalArrangement = Arrangement.spacedBy(Tiles.gap), verticalArrangement = Arrangement.spacedBy(Tiles.gap),
     ) {
         // Mes vidéos : la vidéothèque (avec affiches et fiche), puis ce que les autres appareils du réseau ont trouvé.
         val lanRest = lan?.filter { it.key.removePrefix("lan:") !in libRefs }.orEmpty()

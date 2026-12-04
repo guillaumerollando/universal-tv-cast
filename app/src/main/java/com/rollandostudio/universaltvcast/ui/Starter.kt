@@ -144,8 +144,8 @@ fun StarterSection(
         SectionTitle(stringResource(R.string.start_title), Modifier.padding(horizontal = 16.dp).semantics { heading() })
         // Une rangée de cartes (plus larges que les tuiles : on présente ce qu'on ne connaît pas encore) : les chaînes
         // gratuites, puis des sites gratuits et légaux.
-        androidx.compose.foundation.lazy.LazyRow(contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(ChannelTiles.gap)) {
+        androidx.compose.foundation.lazy.LazyRow(contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Tiles.edge),
+            horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
             if (channels) item(key = FREE_TV) {
                 StarterCard(stringResource(R.string.start_tv_title), stringResource(R.string.start_tv_sub), ActionColors.LISTS,
                     dismissMenu(FREE_TV), onClick = { freeTv = true }) {
@@ -269,8 +269,8 @@ fun StarterSites(onBrowse: (String) -> Unit, known: Set<String> = emptySet()) {
     if (list.isEmpty()) return
     Text(stringResource(R.string.start_sites_title), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
     // Mêmes tuiles que sur l'accueil, et comme elles jusqu'au bord de l'écran (posées dans un bloc à marge de 16 dp).
-    androidx.compose.foundation.lazy.LazyRow(Modifier.bleed(16.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(ChannelTiles.gap)) {
+    androidx.compose.foundation.lazy.LazyRow(Modifier.bleed(Tiles.edge), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Tiles.edge),
+        horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
         items(list.size, key = { list[it].host }) { i -> StarterSiteCard(list[i], onBrowse) }
     }
 }

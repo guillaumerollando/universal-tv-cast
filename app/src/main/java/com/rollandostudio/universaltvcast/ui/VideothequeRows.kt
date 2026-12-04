@@ -83,7 +83,7 @@ internal fun FeedRows(vod: HomeFeed.VodData, onVodSeries: (HomeFeed.Vod) -> Unit
         rows.forEach { row ->
             Column {
                 LibHeader(rowTitle(row), row.items.size > ROW) { full = row }
-                LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(ChannelTiles.gap)) {
+                LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
                     items(row.items.take(ROW), key = { it.key }) { t -> Box(Modifier.width(CARD_WIDTH)) { FeedCard(t) { open(t) } } }
                     if (row.items.size > ROW) item(key = "all") {
                         SeeAllTile(stringResource(R.string.home_see_all), Modifier.width(CARD_WIDTH).aspectRatio(2f / 3f), 12.dp) { full = row }
@@ -115,7 +115,7 @@ private fun DownloadedRow(all: List<Videotheque.Item>, roots: List<Videotheque.R
     if (groups.isEmpty()) return
     Column {
         LibHeader(stringResource(R.string.home_downloads), false) {}
-        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(ChannelTiles.gap)) {
+        LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
             items(groups, key = { "dl" + it.first().source }) { g ->
                 val d = g.first()
                 val tile = tiles.firstOrNull { t -> t.movie?.url == d.source || t.episodes?.any { e -> e.url == d.source } == true }
@@ -188,9 +188,9 @@ private fun FeedGrid(row: HomeFeed.Row, onVodSeries: (HomeFeed.Vod) -> Unit, onC
                     IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.cd_back)) }
                     Text(rowTitle(row), style = MaterialTheme.typography.titleLarge)
                 }
-                // Trois colonnes sur un téléphone, comme la recherche ; la fiche s'ouvre par-dessus la grille (le retour y ramène).
-                LazyVerticalGrid(GridCells.Adaptive(104.dp), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                // Mêmes écarts que partout ([Tiles]) ; la fiche s'ouvre par-dessus la grille (le retour y ramène).
+                LazyVerticalGrid(GridCells.Adaptive(Tiles.poster), contentPadding = PaddingValues(start = Tiles.edge, end = Tiles.edge, top = 4.dp, bottom = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Tiles.gap), verticalArrangement = Arrangement.spacedBy(Tiles.gap)) {
                     items(row.items, key = { it.key }) { t -> FeedCard(t) { open(t) } }
                 }
             }

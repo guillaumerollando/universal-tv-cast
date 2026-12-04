@@ -2377,3 +2377,4 @@ même identifiant d'appli). Remis aussitôt en version téléphone (`adb install
 
 **Pas fait**
 - Rien de poussé.
+- **Une seule règle d'écarts pour toutes les vignettes** (`Tiles` dans `MediaCard.kt`) : marge de 16 dp sur les côtés (alignée sur les titres), 4 dp entre deux vignettes en largeur comme en hauteur, 8 dp en hauteur quand un nom est écrit sous la vignette, affiches en grille de 104 dp minimum. Appliquée à l'accueil (rangées, tuiles d'actions, tous les favoris, tout « Reprendre »), « Tout voir », la recherche, le catalogue d'un service, les dossiers du réseau, les favoris et sites, la mosaïque des chaînes (80 dp minimum pour garder quatre colonnes) et le navigateur. Toute nouvelle grille ou rangée de vignettes doit prendre ces valeurs.

@@ -221,6 +221,32 @@ object Tmdb {
                 it.optString("p").ifEmpty { null }?.let { p -> IMG + "w185" + p }) })
     }
 
+    /** Un épisode d'une saison : titre, image, résumé, durée (minutes). */
+    data class Ep(val name: String?, val still: String?, val overview: String?, val runtime: Int?)
+
+    /** Les épisodes de la saison [season] de la série [tvId] (page série de la télé), demandés une fois. */
+    suspend fun season(tvId: Int, season: Int): Map<Int, Ep> {
+        if (!enabled) return emptyMap()
+        load()
+        val key = "e2|$tvId|$season"
+        val o = cache[key] ?: withContext(Dispatchers.IO) {
+            gate.withPermit {
+                cache[key] ?: runCatching {
+                    val eps = get("tv/$tvId/season/$season?language=$locale").optJSONArray("episodes") ?: JSONArray()
+                    val m = JSONObject()
+                    for (i in 0 until eps.length()) eps.getJSONObject(i).let { e ->
+                        m.put(e.optInt("episode_number").toString(), JSONObject().put("n", e.optString("name")).put("s", e.optString("still_path"))
+                            .put("o", e.optString("overview")).put("r", e.optInt("runtime")))
+                    }
+                    cache[key] = m; save(); m
+                }.onFailure { Log.i(TAG, "saison $tvId/$season : ${it.message}") }.getOrNull()
+            }
+        } ?: return emptyMap()
+        return o.keys().asSequence().mapNotNull { k -> k.toIntOrNull()?.let { n -> o.getJSONObject(k).let { e ->
+            n to Ep(e.optString("n").ifEmpty { null }, e.optString("s").ifEmpty { null }?.let { IMG + "w500" + it },
+                e.optString("o").ifEmpty { null }, e.optInt("r").takeIf { it > 0 }) } } }.toMap()
+    }
+
     /** Titre et image d'un épisode (saison demandée une fois). */
     suspend fun episode(tvId: Int, season: Int, episode: Int): Pair<String?, String?>? {
         if (!enabled) return null

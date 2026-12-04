@@ -39,6 +39,7 @@
     <string name="fav_icon_movie">Film</string>
     <string name="fav_icon_series">Serie</string>
     <string name="lan_hide_watched">Nascondi visti</string>
+    <string name="lan_season">Stagione %1$d</string>
     <string name="genre_action">Azione</string>
     <string name="genre_adventure">Avventura</string>
     <string name="genre_animation">Animazione</string>

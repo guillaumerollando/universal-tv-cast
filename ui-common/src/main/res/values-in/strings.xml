@@ -19,6 +19,7 @@
     <string name="lan_sort_recent">Baru ditambahkan</string>
     <string name="lan_sort_year">Tahun</string>
     <string name="lan_hide_watched">Sembunyikan yang ditonton</string>
+    <string name="lan_season">Musim %1$d</string>
     <string name="genre_action">Aksi</string>
     <string name="genre_adventure">Petualangan</string>
     <string name="genre_animation">Animasi</string>

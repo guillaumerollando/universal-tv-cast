@@ -19,6 +19,7 @@
     <string name="lan_sort_recent">เพิ่มล่าสุด</string>
     <string name="lan_sort_year">ปี</string>
     <string name="lan_hide_watched">ซ่อนที่ดูแล้ว</string>
+    <string name="lan_season">ซีซัน %1$d</string>
     <string name="genre_action">แอ็กชัน</string>
     <string name="genre_adventure">ผจญภัย</string>
     <string name="genre_animation">แอนิเมชัน</string>

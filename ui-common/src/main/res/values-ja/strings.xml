@@ -19,6 +19,7 @@
     <string name="lan_sort_recent">最近追加</string>
     <string name="lan_sort_year">年</string>
     <string name="lan_hide_watched">視聴済みを隠す</string>
+    <string name="lan_season">シーズン%1$d</string>
     <string name="genre_action">アクション</string>
     <string name="genre_adventure">アドベンチャー</string>
     <string name="genre_animation">アニメーション</string>

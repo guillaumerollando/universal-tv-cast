@@ -244,7 +244,6 @@
     <string name="fav_rename">Rename</string>
     <string name="fav_move_left">Move left</string>
     <string name="fav_move_right">Move right</string>
-    <string name="lan_season">Season %1$d</string>
     <string name="lan_watched">Watched</string>
     <string name="lan_other_files">Other files</string>
     <string name="net_unreachable">%1$s isn’t answering. Check that it’s on and on the same Wi-Fi.</string>

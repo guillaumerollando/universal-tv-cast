@@ -19,6 +19,7 @@
     <string name="lan_sort_recent">Недавно добавленные</string>
     <string name="lan_sort_year">Год</string>
     <string name="lan_hide_watched">Скрыть просмотренные</string>
+    <string name="lan_season">Сезон %1$d</string>
     <string name="genre_action">Боевик</string>
     <string name="genre_adventure">Приключения</string>
     <string name="genre_animation">Мультфильм</string>

@@ -19,6 +19,7 @@
     <string name="lan_sort_recent">Nyligen tillagda</string>
     <string name="lan_sort_year">År</string>
     <string name="lan_hide_watched">Dölj sedda</string>
+    <string name="lan_season">Säsong %1$d</string>
     <string name="genre_action">Action</string>
     <string name="genre_adventure">Äventyr</string>
     <string name="genre_animation">Animerat</string>

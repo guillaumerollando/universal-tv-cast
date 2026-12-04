@@ -39,6 +39,7 @@
     <string name="fav_icon_movie">Filme</string>
     <string name="fav_icon_series">Serien</string>
     <string name="lan_hide_watched">Gesehene ausblenden</string>
+    <string name="lan_season">Staffel %1$d</string>
     <string name="genre_action">Action</string>
     <string name="genre_adventure">Abenteuer</string>
     <string name="genre_animation">Animation</string>

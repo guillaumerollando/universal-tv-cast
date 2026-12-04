@@ -19,6 +19,7 @@
     <string name="lan_sort_recent">Нещодавно додані</string>
     <string name="lan_sort_year">Рік</string>
     <string name="lan_hide_watched">Сховати переглянуті</string>
+    <string name="lan_season">Сезон %1$d</string>
     <string name="genre_action">Бойовик</string>
     <string name="genre_adventure">Пригоди</string>
     <string name="genre_animation">Анімація</string>

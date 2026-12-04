@@ -19,6 +19,7 @@
     <string name="lan_sort_recent">Ostatnio dodane</string>
     <string name="lan_sort_year">Rok</string>
     <string name="lan_hide_watched">Ukryj obejrzane</string>
+    <string name="lan_season">Sezon %1$d</string>
     <string name="genre_action">Akcja</string>
     <string name="genre_adventure">Przygodowy</string>
     <string name="genre_animation">Animacja</string>

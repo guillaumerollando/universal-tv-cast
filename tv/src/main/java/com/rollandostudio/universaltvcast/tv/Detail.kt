@@ -31,6 +31,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import kotlinx.coroutines.launch
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.foundation.border
@@ -61,6 +64,7 @@ import com.rollandostudio.universaltvcast.lan.Videotheque
  * combien sont là (« 73 épisodes (3 disponibles) ») ; le bouton lance l'épisode où l'on en est ; « Épisodes » ouvre
  * le dossier. Film du réseau : « Vu / Marquer comme vu ».
  */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun DetailScreen(s: Screen.Detail) {
     val i = s.item
@@ -144,6 +148,35 @@ fun DetailScreen(s: Screen.Detail) {
         resumeMin != null -> stringResource(R.string.detail_resume, resumeMin)
         else -> stringResource(R.string.detail_play)
     }
+    // Série : ses épisodes, pour la rangée façon Netflix (titres, images et résumés de l'annuaire, saison par saison).
+    val tvId by produceState<Int?>(null, i) {
+        if (!series) return@produceState
+        val (t, y) = lookup ?: return@produceState
+        value = runCatching { com.rollandostudio.universaltvcast.lan.Tmdb.find(t, y, true)?.id }.getOrNull()
+    }
+    val libEps = remember(i) { lib?.tile?.takeIf { movie == null }?.let { Videotheque.episodes(it) }.orEmpty() }
+    val tmdbEps = remember(i) { androidx.compose.runtime.mutableStateMapOf<Int, Map<Int, com.rollandostudio.universaltvcast.lan.Tmdb.Ep>>() }
+    LaunchedEffect(tvId, vodEps) {
+        val id = tvId ?: return@LaunchedEffect
+        val seasons = (libEps.map { Catalog.parse(it.name).season ?: 1 } + vodEps?.first?.episodes.orEmpty().map { it.season }).distinct()
+        seasons.forEach { s -> if (s !in tmdbEps) tmdbEps[s] = com.rollandostudio.universaltvcast.lan.Tmdb.season(id, s) }
+    }
+    val cards: List<EpisodeCard> = if (lib != null) libEps.mapIndexed { k, e ->
+        val p = Catalog.parse(e.name); val sn = p.season ?: 1; val n = p.episode ?: (k + 1)
+        val t = tmdbEps[sn]?.get(n); val wt = watched[e.url]
+        EpisodeCard(sn, n, t?.name, t?.still, t?.overview, e.dur ?: t?.runtime?.let { it * 60.0 }, wt?.progress, wt?.finished == true) {
+            val tile = lib.tile
+            Videotheque.playEpisodes(tile, e)?.let { (list, at, d) -> list.getOrNull(at)?.let { m -> LanStore.remember(m, d); play(m) } }
+        }
+    } else vodEps?.let { (si, medias) -> si.episodes.mapIndexedNotNull { k, ep ->
+        val t = tmdbEps[ep.season]?.get(ep.number)
+        val m = medias.getOrNull(k) ?: return@mapIndexedNotNull null
+        EpisodeCard(ep.season, ep.number, ep.title.takeIf { it.isNotBlank() && !it.contains(i.title, true) } ?: t?.name, ep.image ?: t?.still,
+            ep.plot?.takeIf { it.isNotBlank() } ?: t?.overview, t?.runtime?.let { it * 60.0 }, null, false) { play(m) }
+    } }.orEmpty()
+    val nextCard = lib?.tile?.let { Videotheque.nextEpisode(it, watched) }?.let { e -> Catalog.parse(e.name).let { p ->
+        cards.firstOrNull { it.season == (p.season ?: 1) && it.number == p.episode } } } ?: cards.firstOrNull()
+
     val canPlay = !(vod?.series != null && vodEps == null)
     val onPlay = {
         val eps = vodEps
@@ -155,6 +188,11 @@ fun DetailScreen(s: Screen.Detail) {
     Box(Modifier.fillMaxSize()) {
         // Le fond du bandeau de l'accueil, tel quel : en ouvrant le film, l'image reste où elle était.
         Banner(image)
+        // La page défile quand la sélection descend vers les épisodes (série) ; le fond reste en place.
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides ScrollWhenHidden) {
+        val scroll = androidx.compose.foundation.rememberScrollState()
+        val scope = androidx.compose.runtime.rememberCoroutineScope()
+        Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
         Column(Modifier.padding(start = 40.dp, top = 54.dp).width(500.dp)) {
             TitleArt(title, (movie ?: firstEp)?.logo ?: extra?.logo)
             // La note dans un petit encadré (elle vient de l'annuaire, cité dans les réglages), puis le reste en une ligne.
@@ -170,12 +208,14 @@ fun DetailScreen(s: Screen.Detail) {
             }
             more?.tagline?.let { Text(it, style = MaterialTheme.typography.titleMedium.copy(fontStyle = androidx.compose.ui.text.font.FontStyle.Italic),
                 color = c.onSurface.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 16.dp)) }
-            if (plot != null) Text(plot, style = MaterialTheme.typography.bodyLarge, maxLines = if (more?.cast.isNullOrEmpty()) 5 else 3, overflow = TextOverflow.Ellipsis,
+            if (plot != null) Text(plot, style = MaterialTheme.typography.bodyLarge, maxLines = if (more?.cast.isNullOrEmpty() && cards.isEmpty()) 5 else 3, overflow = TextOverflow.Ellipsis,
                 color = c.onSurface.copy(alpha = 0.9f), modifier = Modifier.padding(top = 18.dp))
-            Row(Modifier.padding(top = 30.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Revenir sur les boutons remonte la fiche tout en haut (titre et infos de nouveau visibles).
+            Row(Modifier.padding(top = 30.dp).onFocusChanged { if (it.hasFocus && scroll.value > 0) scope.launch { scroll.animateScrollTo(0) } },
+                horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (canPlay) MainButton(Icons.Rounded.PlayArrow, playLabel, Modifier.focusRequester(first), onClick = onPlay)
-                // Série du réseau : tous les épisodes, rangés par saison (le dossier).
-                if (lib != null && movie == null) Videotheque.seriesFolder(lib.tile)?.let { f ->
+                // Série du réseau sans épisodes reconnus : le dossier de ses saisons (sinon, la rangée des épisodes dessous).
+                if (lib != null && movie == null && cards.isEmpty()) Videotheque.seriesFolder(lib.tile)?.let { f ->
                     Pill(Icons.Rounded.VideoLibrary, stringResource(R.string.detail_ep_list), if (canPlay) Modifier else Modifier.focusRequester(first)) {
                         TvNav.go(Screen.Folder(f))
                     }
@@ -190,11 +230,31 @@ fun DetailScreen(s: Screen.Detail) {
                     }
                 }
             }
+        }
+            if (cards.isNotEmpty()) SeriesEpisodes(cards, nextCard, Modifier.padding(top = 34.dp))
             // Distribution : réalisation ou création d'abord, puis les premiers rôles (sans sélection : rien à ouvrir).
             more?.cast?.takeIf { it.isNotEmpty() }?.let { cast ->
-                // La rangée peut dépasser la colonne du texte (elle passe sous l'image, déjà fondue en bas).
-                Row(Modifier.padding(top = 28.dp).wrapContentWidth(Alignment.Start, unbounded = true), horizontalArrangement = Arrangement.spacedBy(16.dp)) { cast.take(7).forEach { CastFace(it) } }
+                Row(Modifier.padding(start = 40.dp, top = 28.dp, bottom = 40.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) { cast.take(7).forEach { CastFace(it) } }
             }
+        }
+        }
+    }
+}
+
+/**
+ * Défilement de la fiche : rien tant que l'élément sélectionné se voit (sur télé, Compose le place sinon d'office au
+ * tiers de l'écran : la fiche s'ouvrait déjà défilée, titre caché) ; en descendant vers les épisodes, juste assez pour
+ * voir aussi leur titre et le résumé dessous.
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+private object ScrollWhenHidden : androidx.compose.foundation.gestures.BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+        val below = 150 * android.content.res.Resources.getSystem().displayMetrics.density
+        val above = 40 * android.content.res.Resources.getSystem().displayMetrics.density
+        return when {
+            offset < 0 -> offset - above
+            offset + size + below > containerSize -> offset + size + below - containerSize
+            else -> 0f
         }
     }
 }
@@ -208,10 +268,11 @@ private fun AgeBadge(age: String) {
         .border(1.5.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 3.dp))
 }
 
-/** Une personne de la distribution : sa photo en rond, son nom, son rôle. */
+/** Une personne de la distribution : sa photo en rond, son nom (et « Réalisation » ou « Création »). */
 @Composable
 private fun CastFace(p: com.rollandostudio.universaltvcast.lan.Tmdb.Person) {
-    val role = when (p.role) { "director" -> stringResource(R.string.tv_director); "creator" -> stringResource(R.string.tv_creator); else -> p.role }
+    // Pas le nom du personnage (il peut révéler l'intrigue, surtout dans une série) : seulement réalisation ou création.
+    val role = when (p.role) { "director" -> stringResource(R.string.tv_director); "creator" -> stringResource(R.string.tv_creator); else -> null }
     Column(Modifier.width(104.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(64.dp).clip(androidx.compose.foundation.shape.CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh),
             contentAlignment = Alignment.Center) {

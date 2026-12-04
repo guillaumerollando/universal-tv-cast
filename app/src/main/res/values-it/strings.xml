@@ -244,7 +244,6 @@
     <string name="fav_rename">Rinomina</string>
     <string name="fav_move_left">Sposta a sinistra</string>
     <string name="fav_move_right">Sposta a destra</string>
-    <string name="lan_season">Stagione %1$d</string>
     <string name="lan_watched">Visto</string>
     <string name="lan_other_files">Altri file</string>
     <string name="net_unreachable">%1$s non risponde. Controlla che sia acceso e sulla stessa rete Wi-Fi.</string>

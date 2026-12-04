@@ -19,6 +19,7 @@
     <string name="lan_sort_recent">المضافة حديثًا</string>
     <string name="lan_sort_year">السنة</string>
     <string name="lan_hide_watched">إخفاء ما تمت مشاهدته</string>
+    <string name="lan_season">الموسم %1$d</string>
     <string name="genre_action">أكشن</string>
     <string name="genre_adventure">مغامرة</string>
     <string name="genre_animation">رسوم متحركة</string>

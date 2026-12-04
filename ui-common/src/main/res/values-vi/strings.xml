@@ -19,6 +19,7 @@
     <string name="lan_sort_recent">Mới thêm</string>
     <string name="lan_sort_year">Năm</string>
     <string name="lan_hide_watched">Ẩn phim đã xem</string>
+    <string name="lan_season">Mùa %1$d</string>
     <string name="genre_action">Hành động</string>
     <string name="genre_adventure">Phiêu lưu</string>
     <string name="genre_animation">Hoạt hình</string>

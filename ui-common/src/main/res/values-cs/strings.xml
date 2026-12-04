@@ -19,6 +19,7 @@
     <string name="lan_sort_recent">Nedávno přidané</string>
     <string name="lan_sort_year">Rok</string>
     <string name="lan_hide_watched">Skrýt zhlédnuté</string>
+    <string name="lan_season">Řada %1$d</string>
     <string name="genre_action">Akční</string>
     <string name="genre_adventure">Dobrodružný</string>
     <string name="genre_animation">Animovaný</string>

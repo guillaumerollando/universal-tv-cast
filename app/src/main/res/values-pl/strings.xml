@@ -319,7 +319,6 @@
     <string name="net_help_linux">Najprościej: Ustawienia → Udostępnianie → włącz „Udostępnianie multimediów” i wybierz foldery; komputer pojawi się tu sam. (Jeśli brakuje filmów MP4: zainstaluj gstreamer1.0-plugins-good i gstreamer1.0-libav.)\nAlbo jak w Windows: Pliki → prawy przycisk na folderze → „Udostępnianie w sieci lokalnej”, potem raz ustaw hasło udostępniania (sudo smbpasswd -a twoja_nazwa).</string>
     <string name="settings_art">Plakaty filmów</string>
     <string name="settings_art_sub">Pokazuje plakat i prawdziwy tytuł filmów z Twojego NAS-a lub komputera. Wyszukiwany jest tylko oczyszczony tytuł (katalog Stremio), nigdy plik.</string>
-    <string name="lan_season">Sezon %1$d</string>
     <string name="lan_watched">Obejrzane</string>
     <string name="lan_other_files">Inne pliki</string>
     <string name="net_unreachable">%1$s nie odpowiada. Sprawdź, czy jest włączone i w tej samej sieci Wi-Fi.</string>

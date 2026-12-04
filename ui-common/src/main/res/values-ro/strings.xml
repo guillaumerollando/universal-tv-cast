@@ -19,6 +19,7 @@
     <string name="lan_sort_recent">Adăugate recent</string>
     <string name="lan_sort_year">An</string>
     <string name="lan_hide_watched">Ascunde vizionatele</string>
+    <string name="lan_season">Sezonul %1$d</string>
     <string name="genre_action">Acțiune</string>
     <string name="genre_adventure">Aventură</string>
     <string name="genre_animation">Animație</string>

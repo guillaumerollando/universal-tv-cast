@@ -19,6 +19,7 @@
     <string name="lan_sort_recent">Yeni eklenenler</string>
     <string name="lan_sort_year">Yıl</string>
     <string name="lan_hide_watched">İzlenenleri gizle</string>
+    <string name="lan_season">Sezon %1$d</string>
     <string name="genre_action">Aksiyon</string>
     <string name="genre_adventure">Macera</string>
     <string name="genre_animation">Animasyon</string>

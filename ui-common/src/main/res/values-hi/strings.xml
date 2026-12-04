@@ -19,6 +19,7 @@
     <string name="lan_sort_recent">हाल ही में जोड़े गए</string>
     <string name="lan_sort_year">वर्ष</string>
     <string name="lan_hide_watched">देखे हुए छिपाएँ</string>
+    <string name="lan_season">सीज़न %1$d</string>
     <string name="genre_action">एक्शन</string>
     <string name="genre_adventure">साहसिक</string>
     <string name="genre_animation">एनिमेशन</string>

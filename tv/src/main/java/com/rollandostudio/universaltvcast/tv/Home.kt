@@ -74,10 +74,9 @@ import com.rollandostudio.universaltvcast.lan.LanStore
 import com.rollandostudio.universaltvcast.lan.Videotheque
 import kotlinx.coroutines.launch
 
-/** Le haut de l'écran : titre et infos de l'élément sélectionné (son image, elle, fait l'aura de la vignette). */
-data class Hero(val title: String, val sub: String?, val image: String?, val color: Long? = null,
-                /** Image horizontale du film (jamais une affiche étirée) : fonds des styles F et G. */
-                val backdrop: String? = null)
+/** Le haut de l'écran : titre et infos de l'élément sélectionné, et son image horizontale pour le bandeau
+ *  (jamais une affiche étirée ; null : pas d'image, le titre seul). */
+data class Hero(val title: String, val sub: String? = null, val backdrop: String? = null)
 
 private const val ROW_MAX = 12
 
@@ -159,7 +158,7 @@ fun HomeScreen() {
             if (channels.isNotEmpty()) { val i = idx++; item(key = "channels") {
                 TvRow(stringResource(R.string.home_channels), Modifier.onFocusChanged { if (it.hasFocus) rowFocused(i) }, startAt(i)) {
                     items(channels.take(ROW_MAX).size) { k -> val ch = channels[k]
-                        ChannelTile(ch, f(i, k), onFocus = { hero = Hero(ch.channelName, null, null, 0xFF2E5FB8) }) { play(ch.toMedia()) }
+                        ChannelTile(ch, f(i, k), onFocus = { hero = Hero(ch.channelName) }) { play(ch.toMedia()) }
                     }
                     item { SeeAllTile(stringResource(R.string.home_see_all)) { TvNav.menu(Screen.Channels) } }
                 }
@@ -169,7 +168,7 @@ fun HomeScreen() {
                 item(key = row.key) {
                     TvRow(rowTitle(row), Modifier.onFocusChanged { if (it.hasFocus) rowFocused(i) }, startAt(i)) {
                         items(row.items.take(24).size) { k -> val it0 = row.items[k]
-                            PosterCard(it0.poster, it0.title, f(i, k), backdrop = it0.hero().backdrop, onFocus = { hero = it0.hero() }) { openFeed(it0) }
+                            PosterCard(it0.poster, it0.title, f(i, k), onFocus = { hero = it0.hero() }) { openFeed(it0) }
                         }
                     }
                 }
@@ -195,32 +194,19 @@ private class PinStart(private val startDp: Float) : androidx.compose.foundation
 /** L'image de l'élément sélectionné, à droite, fondue dans le fond ; elle change en fondu enchaîné. */
 @Composable
 internal fun Cinema(hero: Hero?) {
-    // Pas d'image en fond (une affiche verticale étalée sur un écran horizontal ne marche pas : Guillaume) ; le fond
-    // de l'appli, avec le même dégradé vert sombre que l'en-tête du téléphone. L'image est dans l'aura de la vignette.
+    // Le bandeau cinéma (choix de Guillaume) : l'image horizontale de la sélection en grand, en haut à droite, fondue
+    // dans le fond vers le texte et vers les rangées ; elle change en fondu enchaîné. Jamais une affiche verticale
+    // étirée : sans image horizontale (chaîne, dossier), seulement le titre sur le dégradé de l'appli.
     val bg = MaterialTheme.colorScheme.background
-    // Style D (essai) : le haut de l'écran prend doucement la couleur de la sélection, assombrie (jamais d'image).
-    val amb = TvLook.ambient.takeIf { TvLook.style == TvLook.Style.D }
-    val top by androidx.compose.animation.animateColorAsState(
-        amb?.let { androidx.compose.ui.graphics.lerp(Color(0xFF0F1115), it, 0.42f) } ?: Color(0xFF123B37),
-        androidx.compose.animation.core.tween(700), label = "ambient")
-    // F : l'image horizontale du film en grand, en haut à droite ; G : en fond de tout l'écran, assombrie.
-    val st = TvLook.style
-    if (st == TvLook.Style.F || st == TvLook.Style.G) androidx.compose.animation.Crossfade(hero?.backdrop, animationSpec = androidx.compose.animation.core.tween(450), label = "backdrop") { b ->
-        if (b != null) Box(if (st == TvLook.Style.G) Modifier.fillMaxSize() else Modifier.fillMaxWidth().height(400.dp)) {
-            if (st == TvLook.Style.F) {
-                NetImage(b, Modifier.align(Alignment.TopEnd).fillMaxHeight().aspectRatio(16f / 9f), maxSide = 1280)
-                Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0.32f to bg, 0.62f to bg.copy(alpha = 0.35f), 1f to Color.Transparent)))
-                Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to bg)))
-            } else {
-                NetImage(b, Modifier.fillMaxSize(), maxSide = 1280)
-                Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.62f)))
-                Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0f to bg.copy(alpha = 0.85f), 0.5f to Color.Transparent)))
-            }
+    Box(Modifier.fillMaxWidth().height(330.dp).background(Brush.verticalGradient(0f to Color(0xFF123B37), 1f to bg)))
+    androidx.compose.animation.Crossfade(hero?.backdrop, animationSpec = tween(450), label = "backdrop") { b ->
+        if (b != null) Box(Modifier.fillMaxWidth().height(400.dp)) {
+            NetImage(b, Modifier.align(Alignment.TopEnd).fillMaxHeight().aspectRatio(16f / 9f), maxSide = 1280)
+            Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0.32f to bg, 0.62f to bg.copy(alpha = 0.35f), 1f to Color.Transparent)))
+            Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to bg)))
         }
     }
-    Box(Modifier.fillMaxWidth().height(if (amb != null) 520.dp else 330.dp).background(
-        if (st == TvLook.Style.F || st == TvLook.Style.G) Brush.verticalGradient(0f to Color.Transparent, 1f to Color.Transparent)
-        else Brush.verticalGradient(0f to top, 1f to bg))) {
+    Box(Modifier.fillMaxWidth().height(330.dp)) {
         AnimatedContent(hero, transitionSpec = {
             (fadeIn(tween(380, delayMillis = 120)) + slideInVertically(tween(380, delayMillis = 120)) { it / 6 }) togetherWith fadeOut(tween(160))
         }, label = "heroText", modifier = Modifier.padding(start = 40.dp, top = 54.dp, end = 360.dp)) { h ->
@@ -260,11 +246,9 @@ private fun Welcome() {
 @Composable
 fun TvRow(title: String, modifier: Modifier = Modifier, startAt: Int = 0, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
     val state = rememberLazyListState(initialFirstVisibleItemIndex = startAt)
-    var has by remember { mutableStateOf(false) }
-    Column(modifier.onFocusChanged { has = it.hasFocus }) {
+    Column(modifier) {
         Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 40.dp, bottom = 12.dp))
-        androidx.compose.runtime.CompositionLocalProvider(LocalRowFocused provides has,
-            androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides PinStart(40f)) {
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides PinStart(40f)) {
             LazyRow(state = state, contentPadding = PaddingValues(horizontal = 40.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), content = content)
         }
     }
@@ -273,7 +257,7 @@ fun TvRow(title: String, modifier: Modifier = Modifier, startAt: Int = 0, conten
 @Composable
 private fun ResumeCard(r: ResumeItem, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
     Column(Modifier.width(220.dp)) {
-        AuraCard(r.image, 220.dp, 124.dp, 14.dp, modifier, onFocus = onFocus, onClick = onClick) {
+        TvCard(220.dp, 124.dp, 14.dp, modifier, onFocus = onFocus, onClick = onClick) {
             NetImage(r.image, Modifier.fillMaxSize())
             r.progress?.let { p ->
                 Box(Modifier.align(Alignment.BottomStart).padding(10.dp).fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.3f))) {
@@ -297,7 +281,7 @@ private fun resumeSub(r: ResumeItem): String? {
     }
 }
 
-private fun ResumeItem.hero() = Hero(cleanTitle(title), null, image)
+private fun ResumeItem.hero() = Hero(cleanTitle(title), backdrop = image)
 
 /** « Big Buck Bunny (2008) » → « Big Buck Bunny » (l'année n'a rien à faire dans un titre affiché en grand). */
 fun cleanTitle(t: String): String = com.rollandostudio.universaltvcast.lan.Catalog.parse(t).title.ifBlank { t }
@@ -308,8 +292,7 @@ private val TILE_H = 82.dp
 @Composable
 private fun ColorTile(icon: ImageVector, label: String, color: Long, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
     val c = Color(color)
-    // Sans image : l'aura prend la couleur de la tuile.
-    AuraCard(null, TILE_W, TILE_H, 14.dp, modifier, color = c, onFocus = onFocus, onClick = onClick) {
+    TvCard(TILE_W, TILE_H, 14.dp, modifier, onFocus = onFocus, onClick = onClick) {
         Column(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(c, c.copy(red = c.red * 0.6f, green = c.green * 0.6f, blue = c.blue * 0.6f)))),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Icon(icon, null, tint = Color.White, modifier = Modifier.size(24.dp))
@@ -325,14 +308,14 @@ private fun FavTile(f: Any, modifier: Modifier, setHero: (Hero) -> Unit) {
         is LanStore.Folder -> {
             val col = f.color ?: 0xFF6D3FD8
             ColorTile(if (f.icon == "series") Icons.Rounded.VideoLibrary else if (f.icon == "movie") Icons.Rounded.Movie else Icons.Rounded.Folder,
-                f.name, col, modifier, { setHero(Hero(f.name, f.deviceName, null, col)) }) { TvNav.go(Screen.Folder(f)) }
+                f.name, col, modifier, { setHero(Hero(f.name, f.deviceName)) }) { TvNav.go(Screen.Folder(f)) }
         }
-        is Library.FavChannel -> ChannelLike(f.name, f.logo, modifier, { setHero(Hero(f.name, null, null, 0xFF2E5FB8)) }) {
+        is Library.FavChannel -> ChannelLike(f.name, f.logo, modifier, { setHero(Hero(f.name)) }) {
             play(Media(url = f.url, title = f.name, headers = f.headers, pageUrl = f.page, posterUrl = f.logo, channel = f.name))
         }
         is Ambiance.Preset -> {
             val col = f.color ?: AMBIANCE_COLOR
-            ColorTile(Icons.Rounded.AutoAwesome, f.name, col, modifier, { setHero(Hero(f.name, null, null, col)) }) {
+            ColorTile(Icons.Rounded.AutoAwesome, f.name, col, modifier, { setHero(Hero(f.name)) }) {
                 // Ambiance favorite : elle se lance tout de suite, sur la télé.
                 Ambiance.applyPreset(f, start = true); TvNav.go(Screen.AmbiancePlay)
             }
@@ -374,25 +357,11 @@ private fun Row2(icon: ImageVector, label: String) {
 }
 
 @Composable
-fun PosterCard(poster: String?, title: String, modifier: Modifier = Modifier, badge: String? = null, backdrop: String? = null,
+fun PosterCard(poster: String?, title: String, modifier: Modifier = Modifier, badge: String? = null,
                onFocus: () -> Unit, onClick: () -> Unit) {
-    // H (essai) : sélectionnée, l'affiche s'ouvre en format cinéma et montre l'image du film ; les voisines se poussent.
-    var open by remember { mutableStateOf(false) }
-    val opens = TvLook.style == TvLook.Style.H && backdrop != null
-    val w by androidx.compose.animation.core.animateDpAsState(if (opens && open) 277.dp else 104.dp,
-        androidx.compose.animation.core.spring(dampingRatio = 0.85f, stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow), label = "open")
-    AuraCard(poster, w, 156.dp, 12.dp, modifier.onFocusChanged { open = it.isFocused }, onFocus = onFocus, onClick = onClick) {
+    TvCard(104.dp, 156.dp, 12.dp, modifier, onFocus = onFocus, onClick = onClick) {
         Text(title, style = MaterialTheme.typography.labelLarge, maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.align(Alignment.Center).padding(10.dp))
         NetImage(poster, Modifier.fillMaxSize(), maxSide = 480)
-        if (opens) {
-            val a by androidx.compose.animation.core.animateFloatAsState(if (open) 1f else 0f, androidx.compose.animation.core.tween(380), label = "openImg")
-            if (a > 0.01f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = a }) {
-                NetImage(backdrop, Modifier.fillMaxSize(), maxSide = 960)
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.85f))))
-                Text(cleanTitle(title), style = MaterialTheme.typography.titleMedium, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.align(Alignment.BottomStart).padding(12.dp))
-            }
-        }
         // Ce qui sert au tri (l'année, la note), en haut à droite (recherche).
         badge?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = Color.White, modifier = Modifier.align(Alignment.TopEnd).padding(5.dp)
             .clip(RoundedCornerShape(8.dp)).background(Color.Black.copy(alpha = 0.6f)).padding(horizontal = 6.dp, vertical = 2.dp)) }
@@ -443,12 +412,12 @@ internal fun HomeFeed.Item.hero(): Hero = when (this) {
         val m = tile.movie ?: tile.episodes?.firstOrNull()
         val bits = listOfNotNull(m?.year?.toString(), m?.genres?.take(2)?.joinToString(" · ")?.takeIf { it.isNotEmpty() },
             m?.rating?.let { "★ %.1f".format(it) })
-        Hero(title, bits.joinToString("  ·  ").ifEmpty { null }, m?.backdrop ?: poster, backdrop = m?.backdrop)
+        Hero(title, bits.joinToString("  ·  ").ifEmpty { null }, m?.backdrop)
     }
     is HomeFeed.Vod -> {
         // « Big Buck Bunny (2008) » : l'année va sur la ligne d'infos, pas dans le titre (comme sur le téléphone).
         val p = com.rollandostudio.universaltvcast.lan.Catalog.parse(title)
-        Hero(p.title.ifBlank { title }, (movie?.year ?: p.year)?.toString(), poster, backdrop = movie?.backdrop)
+        Hero(p.title.ifBlank { title }, (movie?.year ?: p.year)?.toString(), movie?.backdrop)
     }
 }
 

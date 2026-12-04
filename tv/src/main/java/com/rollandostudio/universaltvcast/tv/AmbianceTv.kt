@@ -91,7 +91,7 @@ fun AmbianceScreen() {
 @Composable
 private fun IdeaTile(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, sub: String, color: Long, modifier: Modifier, onClick: () -> Unit) {
     val c = Color(color)
-    AuraCard(null, 190.dp, 110.dp, 16.dp, modifier, color = c, onClick = onClick) {
+    TvCard(190.dp, 110.dp, 16.dp, modifier, onClick = onClick) {
         Column(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(c, c.copy(red = c.red * 0.55f, green = c.green * 0.55f, blue = c.blue * 0.55f))))
             .padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
             androidx.compose.material3.Icon(icon, null, tint = Color.White, modifier = Modifier.size(26.dp))

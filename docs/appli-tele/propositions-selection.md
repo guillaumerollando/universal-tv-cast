@@ -1,4 +1,9 @@
-# Sélection à la télécommande : 10 propositions (à départager)
+# Sélection à la télécommande : 10 propositions
+
+**Choix de Guillaume (2026-12-04, matin) : F, le bandeau cinéma**, « de très très loin » : cohérent, pertinent, prenant.
+Les auras (A à E, H, J) : jugées très moches (il les imaginait bien plus diffuses) ; H : animation pas réussie. D était
+la moins mauvaise des auras. Les autres styles et toute l'aura ont été retirés du code (`tv/Card.kt` : liseré blanc
+net ; `Cinema` dans `tv/Home.kt` : le bandeau). Vidéo du résultat : `propositions/F-choisie.mp4`.
 
 2026-12-04 (nuit). Vidéos (sur le PC, pas dans le dépôt) : `docs/appli-tele/propositions/A.mp4` … `J.mp4`, et
 `toutes-les-propositions.mp4` qui les enchaîne. Même parcours pour toutes : on descend sur la rangée « Films », on

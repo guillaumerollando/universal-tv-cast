@@ -35,7 +35,7 @@ import androidx.compose.material3.MaterialTheme
 fun Modifier.tvSelectable(
     corner: Dp = 14.dp,
     scale: Float = 1.08f,
-    /** Halo à la couleur de l'appli autour du liseré (false : une aura s'en charge, voir Aura.kt). */
+    /** Halo à la couleur de l'appli autour du liseré (false : liseré seul, voir TvCard). */
     glow: Boolean = true,
     /** Liseré de la sélection : sa couleur (null : celle de l'appli) ; [border] false : pas de liseré. */
     border: Boolean = true,

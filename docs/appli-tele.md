@@ -5,8 +5,8 @@ chaînes + Tout voir, films et séries de toutes sources, effet cinéma, animati
 sélectionné d'office, message si rien ne démarre), dossiers du NAS depuis les favoris, toutes les chaînes, liaison par
 code, recopie des réglages, envoi d'une vidéo du téléphone, réglages ; recherche et fiche (session TVcast).
 Fait aussi (nuit du 4) : Ambiance jouée par la télé, commandes du téléphone pendant que la télé lit, historique
-recopié dans les deux sens, recherche vocale, 10 propositions de sélection (`appli-tele/propositions-selection.md`).
-À faire : choix du style de sélection (Guillaume), reprise des vidéos de sites qui retrouve la vidéo de la page,
+recopié dans les deux sens, recherche vocale, 10 propositions de sélection ; **choix : bandeau cinéma (F)**, sans aura (`appli-tele/propositions-selection.md`).
+À faire : reprise des vidéos de sites qui retrouve la vidéo de la page,
 reçu d'achat signé pour le pack.
 Date : 2026-12-03.
 

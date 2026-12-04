@@ -1,5 +1,6 @@
 package com.rollandostudio.universaltvcast.data
 
+import com.rollandostudio.universaltvcast.util.Io
 import android.content.Context
 import android.content.SharedPreferences
 import android.net.Uri
@@ -62,12 +63,8 @@ object IptvStore {
             val c = Http.open(url, emptyMap(), connectTimeout = 8000)
             try {
                 if (c.responseCode >= 400) return@runCatching false
-                val buf = ByteArray(64 * 1024)
-                var n = 0
-                c.inputStream.use { s ->
-                    while (n < buf.size) { val r = s.read(buf, n, buf.size - n); if (r < 0) break; n += r }
-                }
-                Iptv.isChannelList(String(buf, 0, n, Charsets.UTF_8))
+                val head = c.inputStream.use { Io.readUpTo(it, 64 * 1024) }
+                Iptv.isChannelList(String(head, Charsets.UTF_8))
             } finally { c.disconnect() }
         }.getOrDefault(false)
     }

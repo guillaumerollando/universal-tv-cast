@@ -1,5 +1,6 @@
 package com.rollandostudio.universaltvcast.data
 
+import com.rollandostudio.universaltvcast.lan.Catalog
 import com.rollandostudio.universaltvcast.lan.LanStore
 import com.rollandostudio.universaltvcast.lan.Videotheque
 import com.rollandostudio.universaltvcast.util.Text
@@ -15,6 +16,13 @@ object HomeFeed {
         val key: String; val title: String; val poster: String?; val rating: Double?
         /** Date d'ajout (ms), 0 si inconnue. */
         val date: Long
+        /** Une série (de la vidéothèque ou d'un service) plutôt qu'un film. */
+        val isSeries: Boolean get() = when (this) {
+            is Lib -> tile.episodes != null
+            is Vod -> series != null
+        }
+        /** Note sur 10 ([Ratings]) ; null si absente. */
+        val rating10: Double? get() = Ratings.normalize(rating)
     }
     data class Lib(val tile: Videotheque.Tile) : Item {
         override val key get() = "l" + tile.key
@@ -108,10 +116,13 @@ object HomeFeed {
 
     // --- Parcourir (onglet « Rechercher » avant de taper) : trier, choisir un genre, comme dans un dossier du réseau. ---
 
-    /** Année d'un film ou d'une série. */
+    /**
+     * Année d'un film ou d'une série : celle de l'annuaire ou du service, sinon celle écrite dans le titre
+     * (« Big Buck Bunny (2008) »), sinon la date de sortie d'une série d'un service (« 2008-05-20 »).
+     */
     fun year(i: Item): Int? = when (i) {
         is Lib -> i.tile.movie?.year ?: i.tile.episodes?.firstNotNullOfOrNull { it.year }
-        is Vod -> i.movie?.year ?: i.series?.year?.take(4)?.toIntOrNull()
+        is Vod -> i.movie?.year ?: Catalog.parse(i.title).year ?: i.series?.year?.take(4)?.toIntOrNull()
     }
 
     /** Genres d'une tuile, dans la langue de l'écran : ceux de l'annuaire (vidéothèque), la catégorie (services, films libres). */
@@ -137,7 +148,7 @@ object HomeFeed {
         val value: (Item) -> Double? = when (sort) {
             "recent" -> { i -> i.date.takeIf { d -> d > 0 }?.toDouble() }
             "year" -> { i -> year(i)?.toDouble() }
-            "rating" -> { i -> i.rating?.let { r -> if (r > 10) r / 10 else r } }
+            "rating" -> { i -> i.rating?.let(Ratings::scale) }
             else -> { _ -> null }
         }
         val keyed = items.map { Keyed(it, fold(it.title), value(it)) }

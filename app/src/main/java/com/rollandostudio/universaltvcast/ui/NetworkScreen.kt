@@ -127,8 +127,7 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
             // Serveurs retenus qui n'ont pas répondu à la recherche : on les interroge directement.
             LanStore.all().filter { it.kind == LanDevice.Kind.MEDIA_SERVER }.forEach { s ->
                 launch {
-                    runCatching { s.location?.let { MediaServers.describe(it) } ?: MediaServers.probe(s.host, s.port.takeIf { it > 0 }) }
-                        .getOrNull()?.let { d -> scope.launch { addDevice(d) } }
+                    MediaServers.find(s.location, s.host, s.port)?.let { d -> scope.launch { addDevice(d) } }
                 }
             }
             a.join(); b.join()
@@ -144,9 +143,7 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
                 runCatching {
                     when {
                         d.kind == LanDevice.Kind.MEDIA_SERVER -> {
-                            val dev = if (d.controlUrl != null) d
-                                else d.location?.let { runCatching { MediaServers.describe(it) }.getOrNull() }
-                                    ?: MediaServers.probe(d.host, d.port.takeIf { it > 0 }) ?: error("introuvable")
+                            val dev = MediaServers.resolve(d)
                             // Photos écartées, sauf à côté de vidéos : ce sont alors leurs affiches (« Film.jpg », « poster.jpg »).
                             val all = MediaServers.browse(dev, place.ref ?: "0")
                             fun base(n: String) = n.substringBeforeLast('.').lowercase()

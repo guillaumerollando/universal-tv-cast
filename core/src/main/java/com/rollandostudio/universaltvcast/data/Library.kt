@@ -174,7 +174,10 @@ object Library {
     }
 
     /** Chaîne mise en favori (★) : elle ressort dans « Mes favoris », comme un site ou un dossier du réseau. */
-    data class FavChannel(val url: String, val name: String, val logo: String?, val headers: Map<String, String> = emptyMap(), val page: String? = null)
+    data class FavChannel(val url: String, val name: String, val logo: String?, val headers: Map<String, String> = emptyMap(), val page: String? = null) {
+        /** De quoi la lancer (sa page d'origine comprise), comme une chaîne d'une liste. */
+        fun toMedia(): Media = Iptv.channelMedia(url, name, logo, headers, page)
+    }
     private val _favChannels = MutableStateFlow<List<FavChannel>>(emptyList())
     val favChannels: StateFlow<List<FavChannel>> = _favChannels
     fun isFavChannel(url: String) = _favChannels.value.any { it.url == url }

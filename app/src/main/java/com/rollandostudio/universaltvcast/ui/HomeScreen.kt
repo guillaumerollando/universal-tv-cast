@@ -72,8 +72,7 @@ fun HomeScreen(
     val c = MaterialTheme.colorScheme
     // Profil enfant : son « Reprendre » et la vidéothèque de son âge ; ni favoris, ni chaînes, ni services.
     val profileNow by Profiles.current.collectAsState()
-    val profiles by Profiles.all.collectAsState()
-    val kid = remember(profileNow, profiles) { Profiles.kid }
+    val kid by Profiles.isKid.collectAsState()
 
     val resume = remember(recents, bookmarks) { resumeItems(recents, bookmarks) }
     val sites = remember(bookmarks) { siteItems(bookmarks) }

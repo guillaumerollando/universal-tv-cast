@@ -89,6 +89,8 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
     var cats by remember(kind) { mutableStateOf<List<String>>(emptyList()) }
     var cat by rememberSaveable(kind) { mutableStateOf<String?>(null) }
     val open by OpenSources.on.collectAsState()
+    // Profil enfant : lu comme un flux, la page se refait au changement de profil.
+    val kid by Profiles.isKid.collectAsState()
     val k = kind?.let { Xtream.Kind.valueOf(it) }
     val c = MaterialTheme.colorScheme
     val grid = rememberLazyGridState()
@@ -185,7 +187,7 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
             MixedResults(settled, accounts, open, picked.toSet())
         } else if (browsing) {
             // Profil enfant : seulement la vidéothèque (filtrée par âge), pas les services ni les sources ouvertes.
-            fun on(k: String) = (picked.isEmpty() || k in picked) && (!Profiles.kid || k == "videos")
+            fun on(k: String) = (picked.isEmpty() || k in picked) && (!kid || k == "videos")
             val browseLib = libOn && on("videos")
             val vodAccs = accounts.filter { if (it == Xtream.FREE) on("free") else on("services") }
             val libItems by Videotheque.items.collectAsState()
@@ -200,7 +202,7 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
             val watched by LanStore.watched.collectAsState()
             val everything = remember(lib, vod) { lib + vod.movies + vod.series }
             val all = remember(everything, k) {
-                everything.filter { when (k) { Xtream.Kind.MOVIES -> !isSeries(it); Xtream.Kind.SERIES -> isSeries(it); else -> true } }
+                everything.filter { when (k) { Xtream.Kind.MOVIES -> !it.isSeries; Xtream.Kind.SERIES -> it.isSeries; else -> true } }
             }
             // Nom d'un genre dans la langue de l'appli (« Comedy » → « Comédie »), pour le mêler aux catégories des services.
             val gName: (String) -> String = remember(ctx) { { code: String -> Labels.genre(ctx, code) } }
@@ -229,7 +231,7 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
                 }
                 item { Pill(stringResource(R.string.xtream_all), kind == null) { kind = null } }
                 item { Pill(stringResource(R.string.fav_icon_movie), kind == "MOVIES", icon = Icons.Rounded.Movie) { kind = "MOVIES" } }
-                if (everything.any(::isSeries)) item {
+                if (everything.any { it.isSeries }) item {
                     Pill(stringResource(R.string.fav_icon_series), kind == "SERIES", icon = Icons.Rounded.VideoLibrary) { kind = "SERIES" }
                 }
                 if (genres.size >= 2) {
@@ -296,7 +298,8 @@ internal fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<O
     // [src] : une seule source (« videos » : NAS et ordinateurs ; « free » : films libres ; « services » : services de
     // chaînes ; « tv », « pt », « ia ») ou toutes ; les autres ne sont pas interrogées.
     // Toutes les sources sont cherchées une fois ; le filtre ne fait que montrer ou cacher (immédiat).
-    fun on(k: String) = (picked.isEmpty() || k in picked) && (!Profiles.kid || k == "videos")
+    val kid by Profiles.isKid.collectAsState()
+    fun on(k: String) = (picked.isEmpty() || k in picked) && (!kid || k == "videos")
     val freeAcc = accounts.filter { it == Xtream.FREE }; val servAcc = accounts.filter { it != Xtream.FREE }
     val free0 by produceState<List<VodItem>?>(null, q, accounts) { value = if (freeAcc.isEmpty()) emptyList() else vodSearch(freeAcc, q) }
     val vod0 by produceState<List<VodItem>?>(null, q, accounts) { value = if (servAcc.isEmpty()) emptyList() else vodSearch(servAcc, q) }
@@ -310,7 +313,7 @@ internal fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<O
     }
     // Une source décochée compte comme vide (ni affichée, ni attendue).
     val free = if (on("free")) free0 else emptyList(); val vod = if (on("services")) vod0 else emptyList()
-    val tv = if (on("tv")) tv0 else emptyList(); val lan = if (on("videos") && !Profiles.kid) lan0 else emptyList()
+    val tv = if (on("tv")) tv0 else emptyList(); val lan = if (on("videos") && !kid) lan0 else emptyList()
     val pt = if (on("pt")) pt0 else emptyList(); val ia = if (on("ia")) ia0 else emptyList()
     var series by remember { mutableStateOf<VodItem?>(null) }
     series?.series?.let { sr -> SeriesSheet(series!!.account, sr, onDismiss = { series = null }, onPlayed = { series = null }) }

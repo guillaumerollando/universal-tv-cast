@@ -44,8 +44,8 @@ object Profiles {
         if (::shared.isInitialized) return
         shared = ctx.getSharedPreferences("profiles", Context.MODE_PRIVATE)
         local = ctx.getSharedPreferences("profile_here", Context.MODE_PRIVATE)
-        _all.value = read(shared.getString("list", "[]")!!).filter { !it.gone }
-        _current.value = local.getString("current", MAIN)!!.takeIf { it == MAIN || _all.value.any { p -> p.id == it } } ?: MAIN
+        setAll(read(shared.getString("list", "[]")!!).filter { !it.gone })
+        setCurrent(local.getString("current", MAIN)!!.takeIf { it == MAIN || _all.value.any { p -> p.id == it } } ?: MAIN)
     }
 
     /**
@@ -54,9 +54,18 @@ object Profiles {
      */
     fun reload() {
         if (!::shared.isInitialized) return
-        _all.value = read(shared.getString("list", "[]")!!).filter { !it.gone }
-        _current.value = local.getString("current", MAIN)!!.takeIf { it == MAIN || _all.value.any { p -> p.id == it } } ?: MAIN
+        setAll(read(shared.getString("list", "[]")!!).filter { !it.gone })
+        setCurrent(local.getString("current", MAIN)!!.takeIf { it == MAIN || _all.value.any { p -> p.id == it } } ?: MAIN)
     }
+
+    /**
+     * Profil enfant choisi ? Un flux, pour que l'écran se refasse au changement de profil (lire [kid] pendant le dessin
+     * ne le préviendrait pas). Tenu à jour à chaque changement de la liste ou du profil choisi.
+     */
+    private val _isKid = MutableStateFlow(false)
+    val isKid: StateFlow<Boolean> = _isKid
+    private fun setAll(l: List<Profile>) { _all.value = l; _isKid.value = kid }
+    private fun setCurrent(id: String) { _current.value = id; _isKid.value = kid }
 
     /** Le profil choisi (null : celui de départ). */
     fun profile(): Profile? = _all.value.firstOrNull { it.id == _current.value }
@@ -78,7 +87,7 @@ object Profiles {
 
     fun switchTo(id: String) {
         if (id == _current.value || (id != MAIN && _all.value.none { it.id == id })) return
-        _current.value = id
+        setCurrent(id)
         local.edit().putString("current", id).apply()
         synchronized(listeners) { listeners.toList() }.forEach { runCatching { it() } }
     }
@@ -104,7 +113,7 @@ object Profiles {
 
     private fun save(list: List<Profile>) {
         shared.edit().putString("list", write(list)).apply()
-        _all.value = list.filter { !it.gone }
+        setAll(list.filter { !it.gone })
     }
 
     /** La liste enregistrée (avec les profils supprimés), pour l'autre appareil. */

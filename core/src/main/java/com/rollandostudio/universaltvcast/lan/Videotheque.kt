@@ -219,8 +219,7 @@ object Videotheque {
     private fun walk(root: Root): List<Item> {
         var d = root.device()
         if (d.kind == LanDevice.Kind.MEDIA_SERVER) {
-            d = d.location?.let { runCatching { MediaServers.describe(it) }.getOrNull() }
-                ?: MediaServers.probe(d.host, d.port.takeIf { it > 0 }) ?: error("serveur introuvable")
+            d = MediaServers.resolve(d)
         }
         val out = ArrayList<Item>()
         // (dossier, chaîne de ses parents : nom et référence), en largeur, jusqu'à 12 niveaux et 30 000 vidéos.

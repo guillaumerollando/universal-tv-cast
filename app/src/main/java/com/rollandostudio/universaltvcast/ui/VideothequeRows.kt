@@ -111,6 +111,7 @@ private fun DownloadedRow(all: List<Videotheque.Item>, roots: List<Videotheque.R
     val dls by Downloads.list.collectAsState()
     if (dls.isEmpty()) return
     val profileNow by Profiles.current.collectAsState()
+    val kid by Profiles.isKid.collectAsState()
     val tiles = remember(all, roots, profileNow) { Videotheque.browse(all, roots) }
     // Chaque film ou épisode vers sa vignette, une fois (plutôt que de tout parcourir pour chaque téléchargement).
     val tileOf = remember(tiles) {
@@ -119,8 +120,8 @@ private fun DownloadedRow(all: List<Videotheque.Item>, roots: List<Videotheque.R
         }
     }
     // Profil enfant : seulement les téléchargements de son âge.
-    val groups = remember(dls, tileOf, profileNow) {
-        dls.groupBy { it.series ?: it.source }.values.toList().filter { g -> !Profiles.kid || g.first().source in tileOf }
+    val groups = remember(dls, tileOf, kid) {
+        dls.groupBy { it.series ?: it.source }.values.toList().filter { g -> !kid || g.first().source in tileOf }
     }
     if (groups.isEmpty()) return
     Column {
@@ -159,12 +160,9 @@ private fun rowTitle(r: HomeFeed.Row): String = when (r.kind) {
     HomeFeed.Kind.OTHER -> stringResource(R.string.home_lib_other)
 }
 
-/** Une série (de la vidéothèque ou d'un service) plutôt qu'un film. */
-internal fun isSeries(i: HomeFeed.Item) = (i as? HomeFeed.Lib)?.tile?.episodes != null || (i as? HomeFeed.Vod)?.series != null
-
 @Composable
 internal fun FeedCard(i: HomeFeed.Item, badge: String? = null, onClick: () -> Unit) {
-    val series = isSeries(i)
+    val series = i.isSeries
     // Film libre dont l'« affiche » est une image tirée du film (Internet Archive) : le titre est écrit dessus,
     // sinon on ne sait pas ce que c'est. Pas de note : sans source affichée, elle n'apprend rien.
     val v = i as? HomeFeed.Vod
@@ -220,7 +218,7 @@ internal fun detailOf(i: HomeFeed.Item, onVodSeries: (HomeFeed.Vod) -> Unit): De
         // « Big Buck Bunny (2008) » : l'année va sur la ligne d'infos, pas dans le titre.
         val parsed = Catalog.parse(i.title)
         val sr = i.series
-        Detail(title = parsed.title.ifBlank { i.title }, year = mv?.year ?: parsed.year ?: sr?.year?.take(4)?.toIntOrNull(), image = i.poster, plot = mv?.plot ?: sr?.plot,
+        Detail(title = Catalog.displayTitle(i.title), year = HomeFeed.year(i), image = i.poster, plot = mv?.plot ?: sr?.plot,
             durationSec = mv?.durSec?.toDouble(),
             // Film d'un service ou film libre : « vu » et reprise comme pour ceux du NAS.
             watchUrl = mv?.let { Xtream.movieUrl(i.account, it) },

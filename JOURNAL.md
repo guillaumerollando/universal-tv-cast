@@ -2304,3 +2304,23 @@ même identifiant d'appli). Remis aussitôt en version téléphone (`adb install
 **Pas fait / à faire**
 - Essai réel des `.nfo` et images locales sur un NAS (pas de faux serveur SMB sur le PC).
 - Nom de l'appli : à voir plus tard avec Guillaume (nom propre + description dans le titre du store).
+
+## 2026-12-04 (journée) — Appli télé : bandeau cinéma, fiche, séries, sons (session dev-6c)
+**Fait** (commité, pas poussé), chaque point vu et validé par Guillaume en vidéo :
+- Sélection : **bandeau cinéma** (F) choisi ; auras et styles d'essai retirés ; liseré en dégradé de la couleur de l'appli.
+- Bandeau : note, année, durée ou saisons, deux genres, **logo du titre** (TMDB), préchargés sans animation.
+- Rangées : plus de petit saut pendant l'agrandissement des vignettes (vérifié image par image).
+- **Fiche** : s'ouvre depuis le bandeau (les rangées descendent, l'image ne bouge pas) ; même ligne d'infos que le
+  bandeau plus une seconde ligne (âge conseillé, épisodes) ; accroche, résumé, distribution (sans noms de personnages),
+  bouton « Bande-annonce » (appli YouTube, masqué si absente ; ouverture non testée faute de YouTube sur l'émulateur).
+- **Page de série** façon Netflix : saisons, épisodes (image, titre, durée, avancement), résumé de l'épisode, lecture
+  enchaînée (NAS et services) ; défilement minimal.
+- **Sons** de l'interface, ambiance « accord » (choix de Guillaume), coupables dans les réglages.
+- Recherche : « Dicter » (voix), champ qui n'ouvre le clavier qu'à l'appui sur OK.
+- Ambiance jouée par la télé ; Wikimedia : titre des œuvres sans codes « QS: ».
+- Bug corrigé : la télé ne faisait jamais l'inventaire de la vidéothèque du NAS.
+
+**Pas fait / pas vérifié**
+- Essai sur une vraie télé (perf. des petits boîtiers, liaison téléphone ↔ télé sur un vrai Wi-Fi, bande-annonce).
+- Play Console : facteur de forme Android TV, captures télé, examen manuel de Google pour les applis télé.
+- Achat du pack directement sur la télé ; reprise des vidéos de sites qui retrouve la vidéo de la page.

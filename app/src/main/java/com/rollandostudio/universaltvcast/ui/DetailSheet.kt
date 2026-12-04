@@ -199,7 +199,7 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
                 if (d.watchUrl != null && !d.series) {
                     val seen = w?.finished == true
                     OutlinedButton(onClick = {
-                        if (seen) LanStore.progress(d.watchUrl, 0.0, w?.dur ?: 0.0, done = false) else LanStore.finished(d.watchUrl)
+                        if (seen) LanStore.unmark(d.watchUrl) else LanStore.finished(d.watchUrl)
                     }, modifier = Modifier.height(58.dp), shape = RoundedCornerShape(18.dp)) {
                         Icon(if (seen) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, null,
                             tint = if (seen) c.primary else c.onSurfaceVariant)

@@ -78,12 +78,13 @@ fun TvApp() {
                 Screen.Home -> WithMenu(s) { HomeScreen() }
                 Screen.Channels -> WithMenu(s) { ChannelsScreen() }
                 Screen.Search -> WithMenu(s) { SearchScreen() }
-                Screen.Ambiance -> WithMenu(s) { SoonScreen(s) }
+                Screen.Ambiance -> WithMenu(s) { AmbianceScreen() }
                 is Screen.Detail -> DetailScreen(s)
                 Screen.Settings -> WithMenu(s) { SettingsScreen() }
                 Screen.Link -> PairScreen()
                 is Screen.Folder -> WithMenu(Screen.Home) { FolderScreen(s) }
                 Screen.Player -> PlayerScreen()
+                Screen.AmbiancePlay -> AmbiancePlayScreen()
             }
         }
     }

@@ -359,7 +359,8 @@ object Ambiance {
 
     private fun launch() = TvCast.exec {
         val chosen = TvCast._state.value.renderer
-        if (chosen == null) {
+        // Appli de la télé : l'ambiance se lit sur la télé elle-même (pas d'autre télé à choisir).
+        if (chosen == null && !TvCast.thisDevice) {
             TvCast._state.update { it.copy(notice = Notice(R.string.notice_pick_tv)) }
             TvCast.discover()
             return@exec
@@ -437,7 +438,13 @@ object Ambiance {
         }
         first?.let { showImage(st, it) }
         Album.useStream(st)
-        try {
+        if (chosen == null) {
+            // Télé : on lit soi-même le flux de l'ambiance (le même que celui envoyé aux autres télés).
+            withContext(Dispatchers.IO) { st.awaitSegments(3, 8000) }
+            val url = TvCast.proxy.baseUrl() + "/s/live.m3u8"
+            PhoneEngine.play(app, Media(url = url, title = app.getString(R.string.amb_title), mime = "application/x-mpegurl"), 0.0, null, true, null)
+            TvCast._state.update { it.copy(onPhone = true) }
+        } else try {
             val used = try {
                 Album.sendStreamToTv(chosen, st, app.getString(R.string.amb_title))
             } catch (e: kotlinx.coroutines.CancellationException) {
@@ -493,9 +500,9 @@ object Ambiance {
         }
         CastService.start(app)
         TvCast._state.update { it.copy(phase = Phase.PLAYING, ambiance = Now(th, md, f?.station?.name, credit, track)) }
-        Log.i(TAG, "ambiance sur ${chosen.name} : ${th.name}, radio ${f?.station?.name ?: "aucune"}")
-        AmbLog.add("départ sur ${chosen.name} : ${th.name}, radio ${f?.station?.name ?: "aucune"}")
-        watchTv(st, TvCast.via ?: chosen)
+        Log.i(TAG, "ambiance sur ${chosen?.name ?: "cette télé"} : ${th.name}, radio ${f?.station?.name ?: "aucune"}")
+        AmbLog.add("départ sur ${chosen?.name ?: "cette télé"} : ${th.name}, radio ${f?.station?.name ?: "aucune"}")
+        if (chosen != null) watchTv(st, TvCast.via ?: chosen)
         loop?.cancel()
         loop = TvCast.scope.launch(Dispatchers.IO) {
             var next = if (th == Theme.VISUALIZER) null else images.next()
@@ -667,6 +674,16 @@ object Ambiance {
     }
 
     private fun stopFeed() { feed?.stop(); feed = null }
+
+    /** Appli de la télé : arrête l'ambiance qu'elle lit elle-même (image, radio, flux). */
+    fun stopOnThisDevice() {
+        PhoneEngine.stop()
+        Album.stopStream()
+        stopFeed()
+        current = null
+        _preview.value = null
+        TvCast._state.update { it.copy(ambiance = null, phase = Phase.STOPPED, onPhone = true) }
+    }
 
     private fun showImage(st: SlideStream, img: Image) {
         credit = img.credit
@@ -897,11 +914,11 @@ object Ambiance {
         val thumb = info.optString("thumburl").ifBlank { return@runCatching null }
         val meta = info.optJSONObject("extmetadata")
         fun field(k: String) = meta?.optJSONObject(k)?.optString("value").orEmpty()
-            .replace(Regex("<[^>]+>"), "").replace(Regex("\\s+"), " ").trim()
+            .replace(Regex("<[^>]+>"), " ").replace(Regex("\\s+"), " ").trim()
         val artist = field("Artist").take(60)
         val license = field("LicenseShortName")
-        // Titre de l'œuvre, sans les codes Wikidata qui le suivent parfois (« label QS:Lfr,"…" »).
-        val work = if (theme == Theme.MUSEUM) field("ObjectName").replace(Regex("\\s*label QS:.*$"), "").trim().take(70) else ""
+        // Titre de l'œuvre, sans les codes Wikidata qui le suivent parfois (« label QS:Lfr,"…" », « title QS:P1476,… »).
+        val work = if (theme == Theme.MUSEUM) field("ObjectName").replace(Regex("\\s*(label|title)\\s+QS:.*$"), "").trim().take(70) else ""
         val ic = Http.open(thumb, mapOf("User-Agent" to UA), connectTimeout = 8000, readTimeout = 20_000)
         val bytes = try { ic.inputStream.use { it.readBytes() } } finally { ic.disconnect() }
         val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return@runCatching null

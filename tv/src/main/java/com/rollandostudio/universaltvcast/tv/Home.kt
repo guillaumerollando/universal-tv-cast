@@ -332,7 +332,10 @@ private fun FavTile(f: Any, modifier: Modifier, setHero: (Hero) -> Unit) {
         }
         is Ambiance.Preset -> {
             val col = f.color ?: AMBIANCE_COLOR
-            ColorTile(Icons.Rounded.AutoAwesome, f.name, col, modifier, { setHero(Hero(f.name, null, null, col)) }) { TvNav.menu(Screen.Ambiance) }
+            ColorTile(Icons.Rounded.AutoAwesome, f.name, col, modifier, { setHero(Hero(f.name, null, null, col)) }) {
+                // Ambiance favorite : elle se lance tout de suite, sur la télé.
+                Ambiance.applyPreset(f, start = true); TvNav.go(Screen.AmbiancePlay)
+            }
         }
     }
 }

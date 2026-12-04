@@ -12,6 +12,7 @@ sealed class Screen {
     data object Settings : Screen()
     data class Folder(val folder: LanStore.Folder, val path: List<Pair<String, String>> = emptyList()) : Screen()
     data object Player : Screen()
+    data object AmbiancePlay : Screen()
     data object Link : Screen()
     /** La fiche d'un film ou d'une série (accueil, recherche). */
     data class Detail(val item: com.rollandostudio.universaltvcast.data.HomeFeed.Item) : Screen()

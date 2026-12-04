@@ -50,7 +50,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -119,14 +118,14 @@ fun HomeScreen() {
     val order by Library.favOrder.collectAsState()
     val presetsAll by Ambiance.presets.collectAsState()
     val packOn by Supporter.unlocked.collectAsState()
-    val resume = remember(recents, bookmarks) { resumeItems(recents, bookmarks).filter { it.recent != null } }
+    val resume = remember(recents, bookmarks) { resumeItems(recents, bookmarks).filter { it.recent != null }.distinctBy { it.key } }
     // Profil enfant : son « Reprendre » et la vidéothèque de son âge ; ni favoris, ni chaînes, ni services.
     val kid = kidProfile()
-    val channels = remember(recents, kid) { if (kid) emptyList() else recents.filter { it.live } }
+    val channels = remember(recents, kid) { if (kid) emptyList() else recents.filter { it.live }.distinctBy { it.url } }
     // Pas de navigateur sur la télé : les sites en favori restent sur le téléphone.
     val favs = remember(folders, favChannels, order, presetsAll, packOn, kid) {
         if (kid) return@remember emptyList()
-        orderedFavorites(folders, favChannels, emptyList(), if (packOn) presetsAll else emptyList(), order)
+        orderedFavorites(folders, favChannels, emptyList(), if (packOn) presetsAll else emptyList(), order).distinctBy { it.first }
     }
     val feed = feedRows(kid)
     val activity = LocalContext.current as? android.app.Activity
@@ -150,9 +149,6 @@ fun HomeScreen() {
         .then(if (spot == row to k) Modifier.focusRequester(back) else if (row == 0 && k == 0) Modifier.focusRequester(first) else Modifier)
     fun startAt(row: Int) = spot?.takeIf { it.first == row }?.second?.let { (it - 1).coerceAtLeast(0) } ?: 0
     val list = rememberLazyListState(initialFirstVisibleItemIndex = spot?.first ?: 0)
-    val scope = rememberCoroutineScope()
-    // La rangée sélectionnée remonte juste sous le haut de l'écran (voir PinStart : un seul défilement, en douceur).
-    fun rowFocused(@Suppress("UNUSED_PARAMETER") i: Int) {}
 
     Box(Modifier.fillMaxSize()) {
         Cinema(hero)
@@ -179,18 +175,18 @@ fun HomeScreen() {
         ) {
             var idx = 0
             if (resume.isNotEmpty()) { val i = idx++; item(key = "resume") {
-                TvRow(stringResource(R.string.home_resume), Modifier.onFocusChanged { if (it.hasFocus) rowFocused(i) }, startAt(i)) {
-                    items(resume.take(ROW_MAX).size) { k -> val r = resume[k]; ResumeCard(r, f(i, k), onFocus = { hero = it }) { openResume(r, activity) } }
+                TvRow(stringResource(R.string.home_resume), startAt = startAt(i)) {
+                    items(resume.take(ROW_MAX).size, key = { resume[it].key }) { k -> val r = resume[k]; ResumeCard(r, f(i, k), onFocus = { hero = it }) { openResume(r, activity) } }
                 }
             } }
             if (favs.isNotEmpty()) { val i = idx++; item(key = "favs") {
-                TvRow(stringResource(R.string.home_favorites), Modifier.onFocusChanged { if (it.hasFocus) rowFocused(i) }, startAt(i)) {
-                    items(favs.size) { k -> FavTile(favs[k].second, f(i, k)) { hero = it } }
+                TvRow(stringResource(R.string.home_favorites), startAt = startAt(i)) {
+                    items(favs.size, key = { favs[it].first }) { k -> FavTile(favs[k].second, f(i, k)) { hero = it } }
                 }
             } }
             if (channels.isNotEmpty()) { val i = idx++; item(key = "channels") {
-                TvRow(stringResource(R.string.home_channels), Modifier.onFocusChanged { if (it.hasFocus) rowFocused(i) }, startAt(i)) {
-                    items(channels.take(ROW_MAX).size) { k -> val ch = channels[k]
+                TvRow(stringResource(R.string.home_channels), startAt = startAt(i)) {
+                    items(channels.take(ROW_MAX).size, key = { channels[it].url }) { k -> val ch = channels[k]
                         ChannelTile(ch, f(i, k), onFocus = { hero = Hero(ch.channelName) }) { play(ch.toMedia()) }
                     }
                     item { SeeAllTile(stringResource(R.string.home_see_all)) { TvNav.menu(Screen.Channels) } }
@@ -199,8 +195,9 @@ fun HomeScreen() {
             feed.forEach { row ->
                 val i = idx++
                 item(key = row.key) {
-                    TvRow(rowTitle(row), Modifier.onFocusChanged { if (it.hasFocus) rowFocused(i) }, startAt(i)) {
-                        items(row.items.take(24).size) { k -> val it0 = row.items[k]
+                    val keys = remember(row) { uniqueKeys(row.items.take(24).map { it.key }) }
+                    TvRow(rowTitle(row), startAt = startAt(i)) {
+                        items(keys.size, key = { keys[it] }) { k -> val it0 = row.items[k]
                             PosterCard(it0.poster, it0.title, f(i, k), onFocus = { hero = it0.hero() }) { openFeed(it0) }
                         }
                     }
@@ -254,7 +251,6 @@ internal fun Cinema(hero: Hero?) {
     // Le bandeau cinéma (choix de Guillaume) : l'image horizontale de la sélection en grand, en haut à droite, fondue
     // dans le fond vers le texte et vers les rangées ; elle change en fondu enchaîné. Jamais une affiche verticale
     // étirée : sans image horizontale (chaîne, dossier), seulement le titre sur le dégradé de l'appli.
-    val bg = MaterialTheme.colorScheme.background
     // Ce que l'annuaire ajoute (note, genres, durée, image), demandé quand la sélection s'arrête un instant sur l'élément
     // (pas à chaque vignette survolée) ; gardé tant que l'appli tourne (au retour d'une fiche, rien ne clignote).
     val extras = heroExtras
@@ -532,6 +528,12 @@ private fun rowTitle(r: HomeFeed.Row): String = when (r.kind) {
     HomeFeed.Kind.OTHER -> stringResource(R.string.home_lib_other)
 }
 
+
+/** Clés d'une rangée : la clé de l'élément, suivie de sa place s'il revient deux fois (une clé en double ferait planter la rangée). */
+private fun uniqueKeys(keys: List<String>): List<String> {
+    val seen = HashSet<String>()
+    return keys.mapIndexed { k, key -> if (seen.add(key)) key else "$key#$k" }
+}
 
 internal fun HomeFeed.Item.hero(): Hero = when (this) {
     is HomeFeed.Lib -> {

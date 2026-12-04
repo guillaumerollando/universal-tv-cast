@@ -72,7 +72,7 @@ fun ChannelsScreen() {
                 contentPadding = PaddingValues(start = TvDims.edge, end = TvDims.edge, top = 26.dp, bottom = TvDims.bottom),
                 horizontalArrangement = Arrangement.spacedBy(TvDims.gap), verticalArrangement = Arrangement.spacedBy(TvDims.gridRowGap),
             ) {
-                items(shown.size) { i ->
+                items(shown.size, key = { shown[it].url }) { i ->
                     val c = shown[i]
                     Column(Modifier.width(TvDims.tileW)) {
                         ChannelTileFor(c.name, c.logo, if (i == 0) Modifier.focusRequester(first) else Modifier) {

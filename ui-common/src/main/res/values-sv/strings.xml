@@ -86,7 +86,6 @@
     <string name="tv_stuck_title">Jag kan inte spela upp videon här</string>
     <string name="tv_stuck_body">Den svarar inte från tv:n den här gången. Försök från telefonen.</string>
     <string name="tv_retry">Försök igen</string>
-    <string name="tv_soon_body">Den här skärmen kommer snart till tv:n. Tills dess ställer du in allt i appen i telefonen.</string>
     <string name="tv_pair_step1">Öppna Universal TV Cast i telefonen, på samma wifi</string>
     <string name="tv_pair_step2">Tryck på ”Koppla en tv” i inställningarna</string>
     <string name="tv_pair_step3">Skriv den här koden</string>

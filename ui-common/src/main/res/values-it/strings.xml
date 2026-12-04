@@ -17,7 +17,6 @@
     <string name="tv_stuck_title">Non riesco a riprodurre questo video qui</string>
     <string name="tv_stuck_body">Questa volta non risponde dalla TV. Prova dal tuo telefono.</string>
     <string name="tv_retry">Riprova</string>
-    <string name="tv_soon_body">Questa schermata arriverà presto sulla TV. Nel frattempo, si regola tutto dall’app del telefono.</string>
     <string name="tv_pair_step1">Apri Universal TV Cast sul telefono, sulla stessa Wi-Fi</string>
     <string name="tv_pair_step2">Nelle impostazioni, tocca «Collega una TV»</string>
     <string name="tv_pair_step3">Digita questo codice</string>

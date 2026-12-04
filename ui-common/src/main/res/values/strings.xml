@@ -17,7 +17,6 @@
     <string name="tv_stuck_title">I can’t play this video here</string>
     <string name="tv_stuck_body">It isn’t responding from the TV this time. Try from your phone.</string>
     <string name="tv_retry">Try again</string>
-    <string name="tv_soon_body">This screen is coming soon on the TV. Meanwhile, everything can be set from the phone app.</string>
     <string name="tv_pair_step1">Open Universal TV Cast on your phone, on the same Wi-Fi</string>
     <string name="tv_pair_step2">In the settings, tap “Link a TV”</string>
     <string name="tv_pair_step3">Type this code</string>

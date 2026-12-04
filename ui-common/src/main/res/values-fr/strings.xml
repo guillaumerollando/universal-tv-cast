@@ -17,7 +17,6 @@
     <string name="tv_stuck_title">Je n’arrive pas à lire cette vidéo ici</string>
     <string name="tv_stuck_body">Elle ne répond pas depuis la télé cette fois-ci. Essaie depuis ton téléphone.</string>
     <string name="tv_retry">Réessayer</string>
-    <string name="tv_soon_body">Cet écran arrive bientôt sur la télé. En attendant, tout se règle depuis l’appli du téléphone.</string>
     <string name="tv_pair_step1">Ouvre Universal TV Cast sur ton téléphone, sur le même Wi-Fi</string>
     <string name="tv_pair_step2">Dans les réglages, touche « Relier une télé »</string>
     <string name="tv_pair_step3">Tape ce code</string>

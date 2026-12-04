@@ -86,7 +86,6 @@
     <string name="tv_stuck_title">لا أستطيع تشغيل هذا الفيديو هنا</string>
     <string name="tv_stuck_body">لا يستجيب من التلفاز هذه المرة. جرّب من هاتفك.</string>
     <string name="tv_retry">إعادة المحاولة</string>
-    <string name="tv_soon_body">ستصل هذه الشاشة قريبًا إلى التلفاز. في الأثناء، يمكن ضبط كل شيء من تطبيق الهاتف.</string>
     <string name="tv_pair_step1">افتح Universal TV Cast على هاتفك، على شبكة Wi-Fi نفسها</string>
     <string name="tv_pair_step2">في الإعدادات، اضغط «ربط تلفاز»</string>
     <string name="tv_pair_step3">اكتب هذا الرمز</string>

@@ -86,7 +86,6 @@
     <string name="tv_stuck_title">मैं यह वीडियो यहाँ नहीं चला पा रहा</string>
     <string name="tv_stuck_body">इस बार यह टीवी से जवाब नहीं दे रहा। अपने फ़ोन से आज़माएँ।</string>
     <string name="tv_retry">फिर से कोशिश करें</string>
-    <string name="tv_soon_body">यह स्क्रीन जल्द ही टीवी पर आएगी। तब तक सब कुछ फ़ोन ऐप से सेट करें।</string>
     <string name="tv_pair_step1">अपने फ़ोन पर उसी Wi-Fi पर Universal TV Cast खोलें</string>
     <string name="tv_pair_step2">सेटिंग में “टीवी जोड़ें” पर टैप करें</string>
     <string name="tv_pair_step3">यह कोड लिखें</string>

@@ -17,7 +17,6 @@
     <string name="tv_stuck_title">Ich kann dieses Video hier nicht abspielen</string>
     <string name="tv_stuck_body">Es antwortet diesmal nicht vom Fernseher aus. Versuch es über dein Handy.</string>
     <string name="tv_retry">Erneut versuchen</string>
-    <string name="tv_soon_body">Dieser Bildschirm kommt bald auf den Fernseher. Bis dahin lässt sich alles in der Handy-App einstellen.</string>
     <string name="tv_pair_step1">Öffne Universal TV Cast auf deinem Handy, im selben WLAN</string>
     <string name="tv_pair_step2">Tippe in den Einstellungen auf „Fernseher verbinden“</string>
     <string name="tv_pair_step3">Gib diesen Code ein</string>

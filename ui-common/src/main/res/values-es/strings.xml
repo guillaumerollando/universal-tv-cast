@@ -17,7 +17,6 @@
     <string name="tv_stuck_title">No consigo reproducir este vídeo aquí</string>
     <string name="tv_stuck_body">Esta vez no responde desde la tele. Prueba desde tu móvil.</string>
     <string name="tv_retry">Reintentar</string>
-    <string name="tv_soon_body">Esta pantalla llegará pronto a la tele. Mientras tanto, todo se ajusta desde la app del móvil.</string>
     <string name="tv_pair_step1">Abre Universal TV Cast en tu móvil, en la misma Wi-Fi</string>
     <string name="tv_pair_step2">En los ajustes, toca «Vincular una tele»</string>
     <string name="tv_pair_step3">Escribe este código</string>

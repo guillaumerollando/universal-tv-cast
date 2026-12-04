@@ -86,7 +86,6 @@
     <string name="tv_stuck_title">เล่นวิดีโอนี้ที่นี่ไม่ได้</string>
     <string name="tv_stuck_body">ครั้งนี้ไม่ตอบสนองจากทีวี ลองจากโทรศัพท์ของคุณ</string>
     <string name="tv_retry">ลองอีกครั้ง</string>
-    <string name="tv_soon_body">หน้าจอนี้จะมาบนทีวีเร็ว ๆ นี้ ระหว่างนี้ตั้งค่าทุกอย่างได้จากแอปในโทรศัพท์</string>
     <string name="tv_pair_step1">เปิด Universal TV Cast ในโทรศัพท์ที่ใช้ Wi-Fi เดียวกัน</string>
     <string name="tv_pair_step2">ในการตั้งค่า แตะ “เชื่อมต่อทีวี”</string>
     <string name="tv_pair_step3">พิมพ์รหัสนี้</string>

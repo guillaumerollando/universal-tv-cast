@@ -95,7 +95,7 @@ fun PlayerScreen() {
     var stuck by remember(s.media?.url) { mutableStateOf(false) }
     var started by remember(s.media?.url) { mutableStateOf(false) }
     // Démarrée : elle joue vraiment (la position, elle, vaut déjà l'endroit de la reprise avant toute lecture).
-    if (s.phase == Phase.PLAYING) started = true
+    LaunchedEffect(s.phase) { if (s.phase == Phase.PLAYING) started = true }
     // Le message fermé (Réessayer), la télécommande revient au lecteur (le bouton qui avait le focus a disparu).
     LaunchedEffect(stuck) { if (!stuck) runCatching { rootFocus.requestFocus() } }
     val finding = SiteResume.finding

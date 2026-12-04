@@ -86,7 +86,6 @@
     <string name="tv_stuck_title">Nu reușesc să redau acest video aici</string>
     <string name="tv_stuck_body">De data aceasta nu răspunde de pe televizor. Încearcă de pe telefon.</string>
     <string name="tv_retry">Reîncearcă</string>
-    <string name="tv_soon_body">Acest ecran ajunge curând pe televizor. Până atunci, totul se setează din aplicația de pe telefon.</string>
     <string name="tv_pair_step1">Deschide Universal TV Cast pe telefon, în aceeași rețea Wi-Fi</string>
     <string name="tv_pair_step2">În setări, atinge „Conectează un televizor”</string>
     <string name="tv_pair_step3">Introdu acest cod</string>

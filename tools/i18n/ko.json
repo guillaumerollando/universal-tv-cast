@@ -690,7 +690,6 @@
   "tv_stuck_title": "이 동영상을 여기서 재생할 수 없어요",
   "tv_stuck_body": "이번에는 TV에서 응답하지 않아요. 휴대폰에서 시도해 보세요.",
   "tv_retry": "다시 시도",
-  "tv_soon_body": "이 화면은 곧 TV에 추가됩니다. 그동안 모든 설정은 휴대폰 앱에서 할 수 있어요.",
   "tv_pair_step1": "같은 Wi-Fi에서 휴대폰의 Universal TV Cast를 여세요",
   "tv_pair_step2": "설정에서 ‘TV 연결’을 누르세요",
   "tv_pair_step3": "이 코드를 입력하세요",

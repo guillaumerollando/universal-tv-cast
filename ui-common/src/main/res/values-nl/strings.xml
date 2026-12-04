@@ -17,7 +17,6 @@
     <string name="tv_stuck_title">Ik kan deze video hier niet afspelen</string>
     <string name="tv_stuck_body">Hij reageert deze keer niet vanaf de tv. Probeer het via je telefoon.</string>
     <string name="tv_retry">Opnieuw</string>
-    <string name="tv_soon_body">Dit scherm komt binnenkort naar de tv. Tot die tijd stel je alles in via de telefoon-app.</string>
     <string name="tv_pair_step1">Open Universal TV Cast op je telefoon, op hetzelfde wifi</string>
     <string name="tv_pair_step2">Tik in de instellingen op ‘Tv koppelen’</string>
     <string name="tv_pair_step3">Typ deze code</string>

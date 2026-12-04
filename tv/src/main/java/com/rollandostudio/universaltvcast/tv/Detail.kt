@@ -94,12 +94,14 @@ fun DetailScreen(s: Screen.Detail) {
     // Image horizontale seulement (jamais une affiche verticale étirée), comme le bandeau de l'accueil.
     val image = (movie ?: firstEp)?.backdrop ?: vod?.movie?.backdrop ?: extra?.backdrop ?: lookup?.let { (t, y) -> bannerBackdrop(t, y, series) }
     // Série : ce qu'on a (saisons, épisodes) et la série entière d'après l'annuaire, sans faire croire qu'elle est courte.
+    // Calculés une fois (pas à chaque recomposition) : ce que la vidéothèque sait de la série.
+    val facts = remember(lib?.tile, movie) { lib?.tile?.takeIf { movie == null }?.let { Videotheque.facts(it) } }
     val have: Pair<Int, Int>? = when {
-        lib != null && movie == null -> Videotheque.facts(lib.tile).let { it.seasons to it.episodes }
+        facts != null -> facts.seasons to facts.episodes
         vodEps != null -> vodEps!!.first.episodes.let { e -> e.map { it.season }.distinct().size to e.size }
         else -> null
     }
-    val avgMin = lib?.tile?.takeIf { movie == null }?.let { Videotheque.facts(it).avgSec }?.let { (it / 60).toInt() }
+    val avgMin = facts?.avgSec?.let { (it / 60).toInt() }
     val seriesMeta = have?.let { (hs, he) ->
         val allEps = extra?.episodes?.takeIf { it > he }
         val allSeasons = extra?.seasons?.takeIf { allEps != null && it >= hs } ?: hs
@@ -115,7 +117,7 @@ fun DetailScreen(s: Screen.Detail) {
         ?: (vod?.movie?.plot ?: vod?.series?.plot)?.takeIf { it.isNotBlank() && looked }
 
     // Le bouton principal : ce qu'il lance, et ce qu'il dit.
-    val next = lib?.tile?.takeIf { movie == null }?.let { Videotheque.nextEpisode(it, watched) }
+    val next = remember(lib?.tile, movie, watched) { lib?.tile?.takeIf { movie == null }?.let { Videotheque.nextEpisode(it, watched) } }
     val nextP = next?.let { Catalog.parse(it.name) }
     // Ce qui a été vu et où l'on en est : film du NAS, et aussi film d'un service ou film libre (même suivi).
     val watchUrl = movie?.url ?: vod?.movie?.let { Xtream.movieUrl(vod.account, it) }
@@ -144,21 +146,21 @@ fun DetailScreen(s: Screen.Detail) {
         val seasons = (libEps.map { Catalog.parse(it.name).season ?: 1 } + vodEps?.first?.episodes.orEmpty().map { it.season }).distinct()
         seasons.forEach { s -> if (s !in tmdbEps) tmdbEps[s] = com.rollandostudio.universaltvcast.lan.Tmdb.season(id, s) }
     }
-    val cards: List<EpisodeCard> = if (lib != null) libEps.mapIndexed { k, e ->
+    val tmdbNow = tmdbEps.toMap()
+    val cards: List<EpisodeCard> = remember(libEps, vodEps, watched, tmdbNow) { if (lib != null) libEps.mapIndexed { k, e ->
         val p = Catalog.parse(e.name); val sn = p.season ?: 1; val n = p.episode ?: (k + 1)
-        val t = tmdbEps[sn]?.get(n); val wt = watched[e.url]
+        val t = tmdbNow[sn]?.get(n); val wt = watched[e.url]
         EpisodeCard(sn, n, t?.name, t?.still, t?.overview, e.dur ?: t?.runtime?.let { it * 60.0 }, wt?.progress, wt?.finished == true) {
             val tile = lib.tile
             Videotheque.playEpisodes(tile, e)?.let { (list, at, d) -> list.getOrNull(at)?.let { m -> LanStore.remember(m, d); play(m) } }
         }
     } else vodEps?.let { (si, medias) -> si.episodes.mapIndexedNotNull { k, ep ->
-        val t = tmdbEps[ep.season]?.get(ep.number)
+        val t = tmdbNow[ep.season]?.get(ep.number)
         val m = medias.getOrNull(k) ?: return@mapIndexedNotNull null
         EpisodeCard(ep.season, ep.number, ep.title.takeIf { it.isNotBlank() && !it.contains(i.title, true) } ?: t?.name, ep.image ?: t?.still,
             ep.plot?.takeIf { it.isNotBlank() } ?: t?.overview, t?.runtime?.let { it * 60.0 }, null, false) { play(m) }
-    } }.orEmpty()
-    val nextCard = lib?.tile?.let { Videotheque.nextEpisode(it, watched) }?.let { e -> Catalog.parse(e.name).let { p ->
-        cards.firstOrNull { it.season == (p.season ?: 1) && it.number == p.episode } } } ?: cards.firstOrNull()
+    } }.orEmpty() }
+    val nextCard = nextP?.let { p -> cards.firstOrNull { it.season == (p.season ?: 1) && it.number == p.episode } } ?: cards.firstOrNull()
 
     val canPlay = !(vod?.series != null && vodEps == null)
     val onPlay = {

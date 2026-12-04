@@ -86,7 +86,6 @@
     <string name="tv_stuck_title">無法在這裡播放這部影片</string>
     <string name="tv_stuck_body">這次從電視上沒有回應。請在手機上試試。</string>
     <string name="tv_retry">重試</string>
-    <string name="tv_soon_body">此畫面即將登上電視。在那之前，所有設定都可以在手機 App 中完成。</string>
     <string name="tv_pair_step1">在連接同一 Wi-Fi 的手機上開啟 Universal TV Cast</string>
     <string name="tv_pair_step2">在設定中點選「連接電視」</string>
     <string name="tv_pair_step3">輸入此代碼</string>

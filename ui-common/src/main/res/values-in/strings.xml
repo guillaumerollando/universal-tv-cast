@@ -86,7 +86,6 @@
     <string name="tv_stuck_title">Video ini tidak bisa diputar di sini</string>
     <string name="tv_stuck_body">Kali ini tidak merespons dari TV. Coba dari ponsel Anda.</string>
     <string name="tv_retry">Coba lagi</string>
-    <string name="tv_soon_body">Layar ini segera hadir di TV. Sementara itu, semuanya bisa diatur dari aplikasi ponsel.</string>
     <string name="tv_pair_step1">Buka Universal TV Cast di ponsel, di Wi-Fi yang sama</string>
     <string name="tv_pair_step2">Di pengaturan, ketuk “Hubungkan TV”</string>
     <string name="tv_pair_step3">Ketik kode ini</string>

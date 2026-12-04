@@ -690,7 +690,6 @@
   "tv_stuck_title": "无法在这里播放这个视频",
   "tv_stuck_body": "这次从电视上没有响应。请在手机上试试。",
   "tv_retry": "重试",
-  "tv_soon_body": "此页面即将登陆电视。在此之前，所有设置都可以在手机应用中完成。",
   "tv_pair_step1": "在连接同一 Wi-Fi 的手机上打开 Universal TV Cast",
   "tv_pair_step2": "在设置中点按“连接电视”",
   "tv_pair_step3": "输入此代码",

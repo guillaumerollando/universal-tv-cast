@@ -5,6 +5,7 @@ import android.text.format.Formatter
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import com.rollandostudio.universaltvcast.data.Ratings
 import com.rollandostudio.universaltvcast.uicommon.R
 import java.util.Locale
 
@@ -24,7 +25,7 @@ object Labels {
     }
 
     /** Note sur 10 : certaines sources la donnent sur 100 (« 74 » → 7,4) ; null si absente ou nulle. */
-    fun ratingValue(r: Double?): Double? = r?.let { if (it > 10) it / 10 else it }?.takeIf { it > 0 }
+    fun ratingValue(r: Double?): Double? = Ratings.normalize(r)
 
     /** Note sans l'étoile, dans la langue du téléphone, une décimale : « 7,4 ». */
     fun ratingNumber(r: Double): String = String.format(Locale.getDefault(), "%.1f", ratingValue(r) ?: r)

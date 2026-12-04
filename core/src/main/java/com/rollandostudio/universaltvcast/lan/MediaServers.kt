@@ -82,6 +82,18 @@ object MediaServers {
         return null
     }
 
+    /**
+     * Retrouve un serveur déjà connu : par l'adresse de sa description s'il l'a donnée, sinon en sondant ses ports
+     * habituels. Null s'il ne répond pas. Réseau : hors du fil principal.
+     */
+    fun find(location: String?, host: String, port: Int): LanDevice? =
+        location?.let { runCatching { describe(it) }.getOrNull() }
+            ?: runCatching { probe(host, port.takeIf { it > 0 }) }.getOrNull()
+
+    /** L'appareil prêt à parcourir (son adresse de commande connue) ; lève une erreur s'il ne répond pas. */
+    fun resolve(d: LanDevice): LanDevice =
+        if (d.controlUrl != null) d else find(d.location, d.host, d.port) ?: error("serveur introuvable")
+
     /** Contenu d'un dossier (« 0 » : la racine) ; dossiers d'abord, puis vidéos, musiques et photos. */
     fun browse(d: LanDevice, objectId: String): List<LanEntry> {
         val out = mutableListOf<LanEntry>()

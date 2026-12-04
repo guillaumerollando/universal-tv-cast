@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
-import java.net.URLEncoder
 
 /**
  * Sources ouvertes qu'on ajoute d'un toucher (écran « Sources ») : des catalogues publics, faits pour être réutilisés,
@@ -57,7 +56,6 @@ object OpenSources {
                    val caption: Boolean = true, val open: suspend () -> Media?)
 
     private val UNSAFE = Regex("(?i)\\b(sex|nude|nudi|naked|erotic|porn|xxx|nazi)")
-    private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
     private fun json(url: String) = JSONObject(String(Http.fetch(url, emptyMap(), connectTimeout = 10_000).bytes))
 
     // ---- PeerTube ----
@@ -65,7 +63,7 @@ object OpenSources {
         // Licence libre obligatoire (Creative Commons ou domaine public), et pas la catégorie « Films » : c'est là
         // que se glissent les films mis en ligne sans droits (souvent sans licence, parfois avec une fausse).
         val licences = (1..7).joinToString("") { "&licenceOneOf=$it" }
-        val base = "https://sepiasearch.org/api/v1/search/videos?search=${enc(query)}&count=40&nsfw=false&isLive=false$licences"
+        val base = "https://sepiasearch.org/api/v1/search/videos?search=${Http.enc(query)}&count=40&nsfw=false&isLive=false$licences"
         // Dans la langue du téléphone d'abord (et les vidéos sans langue indiquée) ; trop peu : toutes les langues.
         val lang = java.util.Locale.getDefault().language
         val local = runCatching { json("$base&languageOneOf=$lang&languageOneOf=_unknown").optJSONArray("data") }.getOrNull()
@@ -120,7 +118,7 @@ object OpenSources {
 
     suspend fun archive(query: String): List<Hit> = withContext(Dispatchers.IO) {
         val q = "title:(${query.replace(Regex("[():\"]"), " ")}) AND $ARCHIVE_SCOPE"
-        val url = "https://archive.org/advancedsearch.php?q=${enc(q)}&fl[]=identifier&fl[]=title&fl[]=year&sort[]=downloads+desc&rows=30&output=json"
+        val url = "https://archive.org/advancedsearch.php?q=${Http.enc(q)}&fl[]=identifier&fl[]=title&fl[]=year&sort[]=downloads+desc&rows=30&output=json"
         val docs = json(url).optJSONObject("response")?.optJSONArray("docs") ?: JSONArray()
         (0 until docs.length()).mapNotNull { i ->
             val d = docs.getJSONObject(i)
@@ -135,7 +133,7 @@ object OpenSources {
     /** Les plus regardés d'une collection tenue par Internet Archive (domaine public ou Creative Commons). */
     private suspend fun archiveCollection(collection: String): List<Hit> = withContext(Dispatchers.IO) {
         val q = "collection:$collection AND mediatype:movies AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons*)"
-        val url = "https://archive.org/advancedsearch.php?q=${enc(q)}&fl[]=identifier&fl[]=title&fl[]=year&sort[]=downloads+desc&rows=24&output=json"
+        val url = "https://archive.org/advancedsearch.php?q=${Http.enc(q)}&fl[]=identifier&fl[]=title&fl[]=year&sort[]=downloads+desc&rows=24&output=json"
         val docs = json(url).optJSONObject("response")?.optJSONArray("docs") ?: JSONArray()
         (0 until docs.length()).mapNotNull { i ->
             val d = docs.getJSONObject(i)
@@ -179,7 +177,7 @@ object OpenSources {
             val fmt = f.optString("format").lowercase()
             when { "h.264" in fmt && "hd" !in fmt -> 0; "512kb" in fmt -> 1; else -> 2 }
         } ?: return@withContext null
-        val name = best.optString("name").split('/').joinToString("/") { URLEncoder.encode(it, "UTF-8").replace("+", "%20") }
+        val name = best.optString("name").split('/').joinToString("/") { Http.enc(it, pathSafe = true) }
         Media(url = "https://archive.org/download/$id/$name", title = title, posterUrl = "https://archive.org/services/img/$id",
             pageUrl = "https://archive.org/details/$id")
     }
@@ -214,8 +212,7 @@ object OpenSources {
         val q = fold(query.trim())
         val found = ArrayList<LanEntry>()
         for (s in LanStore.all().filter { it.kind == LanDevice.Kind.MEDIA_SERVER }) {
-            val d = s.location?.let { runCatching { MediaServers.describe(it) }.getOrNull() }
-                ?: runCatching { MediaServers.probe(s.host, s.port.takeIf { it > 0 }) }.getOrNull() ?: continue
+            val d = MediaServers.find(s.location, s.host, s.port) ?: continue
             MediaServers.search(d, query)?.let { found += it }
         }
         found += indexShares().filter { fold(it.name).contains(q) }

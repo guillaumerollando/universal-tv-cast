@@ -12,7 +12,6 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
-import java.net.URLEncoder
 import java.util.Locale
 
 /**
@@ -22,7 +21,6 @@ import java.util.Locale
  * Gardé sur le téléphone : une seule demande par film.
  */
 object Localized {
-    private const val UA = "UniversalTVCast/1.0 (+https://rollandostudio.com)"
     private lateinit var app: Context
     private val gate = Semaphore(3)
 
@@ -44,8 +42,7 @@ object Localized {
     }
     private val cache: JsonFileCache get() = caches.of(lang)
 
-    private fun json(url: String) = JSONObject(String(Http.fetch(url, mapOf("User-Agent" to UA), connectTimeout = 8000).bytes))
-    private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
+    private fun json(url: String) = JSONObject(String(Http.fetch(url, mapOf("User-Agent" to Http.APP_UA), connectTimeout = 8000).bytes))
 
     /** Wikidata : l'élément du film (Q…), son titre dans la langue, sa page Wikipédia. */
     private suspend fun entity(imdb: String): JSONObject? {
@@ -56,13 +53,13 @@ object Localized {
                 cache[imdb]?.let { return@withPermit it }
                 runCatching {
                     val search = json("https://www.wikidata.org/w/api.php?action=query&list=search&format=json&srsearch=" +
-                        enc("haswbstatement:P345=$imdb")).getJSONObject("query").getJSONArray("search")
+                        Http.enc("haswbstatement:P345=$imdb")).getJSONObject("query").getJSONArray("search")
                     val o = JSONObject()
                     if (search.length() > 0) {
                         val q = search.getJSONObject(0).getString("title")
                         val labelLangs = if (lang == "zh") "zh|zh-hans|zh-hant" else lang
                         val e = json("https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=labels|sitelinks&ids=$q" +
-                            "&languages=${enc(labelLangs)}&sitefilter=${lang}wiki").getJSONObject("entities").getJSONObject(q)
+                            "&languages=${Http.enc(labelLangs)}&sitefilter=${lang}wiki").getJSONObject("entities").getJSONObject(q)
                         val labels = e.optJSONObject("labels")
                         val label = labels?.keys()?.asSequence()?.firstNotNullOfOrNull { labels.getJSONObject(it).optString("value").ifEmpty { null } }
                         label?.let { o.put("t", it) }
@@ -96,7 +93,7 @@ object Localized {
             gate.withPermit {
                 runCatching {
                     val variant = when (Locale.getDefault().country) { "TW", "HK", "MO" -> "&variant=zh-tw"; else -> if (lang == "zh") "&variant=zh-cn" else "" }
-                    val pages = json("https://$lang.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json$variant&titles=${enc(page)}")
+                    val pages = json("https://$lang.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json$variant&titles=${Http.enc(page)}")
                         .getJSONObject("query").getJSONObject("pages")
                     val text = pages.getJSONObject(pages.keys().next()).optString("extract")
                     val names = PLOT[lang] ?: PLOT.getValue("en")

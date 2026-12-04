@@ -1,5 +1,6 @@
 package com.rollandostudio.universaltvcast.ui
 
+import com.rollandostudio.universaltvcast.data.Details
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -84,9 +85,8 @@ internal data class Detail(
     val dlTile: Videotheque.Tile? = null,
 )
 
-/** Une série vue de la fiche : [next] épisode à lancer (saison, épisode), [resume] s'il est commencé, [started] si on a déjà vu un épisode. */
-internal data class SeriesInfo(val seasons: Int, val episodes: Int, val avgSec: Double?, val next: Pair<Int, Int>?,
-                               val resume: Boolean, val started: Boolean, val play: () -> Unit)
+/** Une série vue de la fiche : ce qu'on en a, l'épisode à lancer ([Details], le même calcul que la télé), et le lancer. */
+internal data class SeriesInfo(val have: Details.Have, val next: Details.Next?, val play: () -> Unit)
 
 /**
  * Fiche rapide d'un film ou d'une série : une fenêtre qui monte du bas (la moitié de l'écran au plus), l'image et le
@@ -112,14 +112,11 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
     // Ce qu'on a peut n'être qu'une partie de la série (3 épisodes de Game of Thrones sur le NAS) : on montre la série
     // entière d'après l'annuaire, et combien d'épisodes sont là (« 8 saisons · 73 épisodes (3 disponibles) »).
     val seriesMeta = si?.let { info ->
-        val avg = info.avgSec?.let { (it / 60).toInt() }
-        val allEps = extra?.episodes?.takeIf { it > info.episodes }
-        val allSeasons = extra?.seasons?.takeIf { allEps != null && it >= info.seasons } ?: info.seasons
-        listOfNotNull(pluralStringResource(R.plurals.lan_seasons, allSeasons, allSeasons),
-            if (allEps == null) pluralStringResource(R.plurals.lan_episodes, info.episodes, info.episodes)
-            else pluralStringResource(R.plurals.lan_episodes, allEps, allEps) + " (" +
-                pluralStringResource(R.plurals.detail_available, info.episodes, info.episodes) + ")",
-            avg?.let { stringResource(R.string.detail_avg, it) } ?: extra?.runtime?.let { "≈ $it" })
+        val f = Details.facts(info.have, extra)
+        listOfNotNull(pluralStringResource(R.plurals.lan_seasons, f.seasons, f.seasons),
+            pluralStringResource(R.plurals.lan_episodes, f.episodes, f.episodes) +
+                (f.available?.let { " (" + pluralStringResource(R.plurals.detail_available, it, it) + ")" } ?: ""),
+            f.avgMin?.let { stringResource(R.string.detail_avg, it) } ?: f.runtime?.let { "≈ $it" })
     }
     val duration = (if (d.series) null else runtimeLabel(d.durationSec?.takeIf { it > 60 })) ?: extra?.runtime
     // Résumé de l'annuaire d'abord (dans la langue du téléphone) ; celui de la source (souvent en anglais) sinon, et
@@ -173,26 +170,25 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
                 // Film : le bouton ▶ seul (« Lire » ne tenait pas à côté de « Marquer vu » et du téléchargement).
                 val iconOnly = !d.series
                 Button(onClick = { onDismiss(); info?.play?.invoke() ?: d.onPlay() }, modifier = Modifier.weight(1f).height(Buttons.heroHeight)) {
-                    val resume = w?.progress?.let { (w.pos / 60).toInt() }
+                    val action = Details.playAction(d.series, info?.next, w)
+                    val label = when (action.kind) {
+                        Details.Play.RESUME_EPISODE -> stringResource(R.string.detail_resume_ep, action.season, action.episode)
+                        Details.Play.NEXT_EPISODE -> stringResource(R.string.detail_next_ep, action.season, action.episode)
+                        Details.Play.PLAY_EPISODE -> stringResource(R.string.detail_play_ep, action.season, action.episode)
+                        Details.Play.EPISODES -> stringResource(R.string.detail_episodes)
+                        Details.Play.RESUME -> stringResource(R.string.detail_resume, action.minutes)
+                        Details.Play.PLAY -> stringResource(R.string.detail_play)
+                    }
                     if (iconOnly) Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Rounded.PlayArrow, if (resume != null && resume >= 1) stringResource(R.string.detail_resume, resume)
-                            else stringResource(R.string.detail_play), Modifier.size(34.dp))
+                        Icon(Icons.Rounded.PlayArrow, label, Modifier.size(34.dp))
                         // Déjà commencé : une petite barre dit où la lecture reprendra.
                         w?.progress?.let { p ->
                             LinearProgressIndicator(progress = { p }, modifier = Modifier.width(44.dp).height(3.dp),
                                 color = c.onPrimary, trackColor = c.onPrimary.copy(alpha = 0.3f), drawStopIndicator = {})
                         }
                     } else Icon(if (d.series && info == null) Icons.Rounded.VideoLibrary else Icons.Rounded.PlayArrow, null, Modifier.size(26.dp))
-                    val n = info?.next
                     if (!iconOnly) Spacer(Modifier.width(Buttons.iconGap))
-                    if (!iconOnly) Text(when {
-                        d.series && n != null && info.resume -> stringResource(R.string.detail_resume_ep, n.first, n.second)
-                        d.series && n != null && info.started -> stringResource(R.string.detail_next_ep, n.first, n.second)
-                        d.series && n != null -> stringResource(R.string.detail_play_ep, n.first, n.second)
-                        d.series -> stringResource(R.string.detail_episodes)
-                        resume != null && resume >= 1 -> stringResource(R.string.detail_resume, resume)
-                        else -> stringResource(R.string.detail_play)
-                    }, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                    if (!iconOnly) Text(label, style = MaterialTheme.typography.titleMedium, maxLines = 1)
                 }
                 if (d.series && d.onEpisodes != null && info != null) {
                     OutlinedButton(onClick = { onDismiss(); d.onEpisodes.invoke() }, modifier = Modifier.height(Buttons.heroHeight)) {

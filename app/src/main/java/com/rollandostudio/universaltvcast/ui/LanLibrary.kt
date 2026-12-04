@@ -1,5 +1,6 @@
 package com.rollandostudio.universaltvcast.ui
 
+import com.rollandostudio.universaltvcast.lan.LanBrowser
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.Image
@@ -297,7 +298,7 @@ private fun onPlayOther(e: LanEntry, others: List<LanEntry>, onPlay: (LanEntry, 
     onPlay(e, others, emptyMap())
 
 private val LanEntry.url: String
-    get() = device.let { d -> if (d?.kind == LanDevice.Kind.SHARE) Smb.contentUri(d, ref).toString() else ref }
+    get() = LanBrowser.playUrl(this)
 
 /** Adresse de lecture d'une vidéo (celle que l'historique et « vu » retiennent). */
 internal fun lanUrl(e: LanEntry): String = e.url

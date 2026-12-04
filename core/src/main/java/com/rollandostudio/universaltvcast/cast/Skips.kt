@@ -25,6 +25,29 @@ object Skips {
     /** Passage à sauter, en secondes ; [end] null : jusqu'à la fin de la vidéo. */
     data class Segment(val kind: Kind, val start: Double, val end: Double?)
 
+    /**
+     * Le bouton « Passer » à montrer maintenant : [segment] le passage en cours ; [next] l'épisode suivant à lancer à
+     * la place (pendant le générique de fin d'un épisode dont on connaît la suite), sinon null.
+     */
+    data class Offer(val segment: Segment, val next: String?)
+
+    /**
+     * Le passage en cours, la même règle sur le téléphone et la télé : montré dès une demi-seconde avant son début,
+     * caché 1,5 s avant sa fin (le saut ne servirait plus à rien) ; jamais pendant un direct ; pas pendant le générique
+     * de fin d'un film (rien à passer vers). [next] : l'épisode suivant (calculé une fois par vidéo par l'écran).
+     */
+    fun current(s: CastState, next: String? = s.nextEpisodeUrl()): Offer? {
+        if (s.live) return null
+        val pos = s.position
+        val dur = s.duration
+        val seg = s.skips.firstOrNull { g ->
+            val end = g.end ?: dur
+            pos >= g.start - 0.5 && end > 0 && pos < end - 1.5
+        } ?: return null
+        if (seg.kind == Kind.CREDITS && next == null && seg.end.let { e -> e == null || e >= dur - 5 }) return null
+        return Offer(seg, next?.takeIf { seg.kind == Kind.CREDITS })
+    }
+
     private const val TAG = "TvCastSkip"
     private fun enc(s: String) = Http.enc(s, pathSafe = true)
 

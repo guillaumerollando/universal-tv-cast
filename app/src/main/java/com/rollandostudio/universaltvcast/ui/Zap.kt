@@ -163,8 +163,5 @@ fun ZapSection(media: Media) {
 
 /** Lance une chaîne d'une liste sur la télé et passe à l'écran de lecture. */
 fun playChannel(ch: Iptv.Channel) {
-    playNow(Media(
-        url = ch.url, title = ch.name, headers = ch.headers, posterUrl = ch.logo, channel = ch.name,
-        mime = if (ch.url.substringBefore('?').endsWith(".m3u8", true)) "application/vnd.apple.mpegurl" else null,
-    ))
+    playNow(ch.toMedia())
 }

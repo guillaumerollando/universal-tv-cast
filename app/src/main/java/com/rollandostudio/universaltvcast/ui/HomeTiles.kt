@@ -36,7 +36,6 @@ import com.rollandostudio.universaltvcast.R
 import com.rollandostudio.universaltvcast.cast.AMBIANCE_COLOR
 import com.rollandostudio.universaltvcast.cast.Ambiance
 import com.rollandostudio.universaltvcast.cast.TvCast
-import com.rollandostudio.universaltvcast.data.Iptv
 import com.rollandostudio.universaltvcast.data.Library
 import com.rollandostudio.universaltvcast.data.Recent
 import com.rollandostudio.universaltvcast.data.ResumeItem
@@ -105,7 +104,7 @@ internal fun FavChannelTile(ch: Library.FavChannel, onBrowse: (String?) -> Unit,
     // La chaîne telle quelle : son logo sur son fond, comme dans « Chaînes ».
     FavTileFrame(ch.name, menu, showLabel = false, onClick = {
         if (ch.page != null) onBrowse(ch.page)
-        else playChannel(Iptv.Channel(ch.name, ch.url, ch.logo, headers = ch.headers))
+        else playNow(ch.toMedia())
     }) {
         ChannelArt(name = ch.name, logo = ch.logo, streamUrl = ch.url, pad = ChannelTiles.logoPad, modifier = Modifier.matchParentSize())
     }

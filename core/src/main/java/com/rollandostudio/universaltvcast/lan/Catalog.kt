@@ -1,5 +1,6 @@
 package com.rollandostudio.universaltvcast.lan
 
+import com.rollandostudio.universaltvcast.net.Metahub
 import android.content.Context
 import android.util.Log
 import com.rollandostudio.universaltvcast.net.Http
@@ -74,6 +75,9 @@ object Catalog {
         val p = SubtitleFinder.parse(fileName)
         return Info(title = prettify(p.title), year = p.year, season = p.season, episode = p.episode)
     }
+
+    /** Le titre à afficher, tiré d'un nom (« Big Buck Bunny (2008) » → « Big Buck Bunny ») ; illisible : tel quel. */
+    fun displayTitle(name: String): String = parse(name).title.ifBlank { name }
 
     /** « dune part two » → « Dune Part Two » (les noms de fichiers sont souvent en minuscules). */
     private fun prettify(t: String): String =
@@ -180,17 +184,17 @@ object Catalog {
         // Le titre écrit dans le fichier par son propriétaire passe avant celui de l'annuaire (souvent en anglais).
         val title = tags?.title?.takeIf { it.isNotEmpty() && !named.isEpisode } ?: m.optString("name").ifEmpty { base.title }
         val poster = m.optString("poster").ifEmpty { null }?.replace("/poster/small/", "/poster/medium/")
-            ?: "https://images.metahub.space/poster/medium/$id/img"
+            ?: Metahub.image("poster", id)
         val (genres, rating) = details(m, if (series) "series" else "movie")
         return if (base.isEpisode) {
             val name = episodeTitles(id)["${base.season}:${base.episode}"]
-            base.copy(title = title, poster = poster, logo = "https://images.metahub.space/logo/medium/$id/img",
+            base.copy(title = title, poster = poster, logo = Metahub.image("logo", id),
                 backdrop = m.optString("background").ifEmpty { null },
                 episodeTitle = name, still = "https://episodes.metahub.space/$id/${base.season}/${base.episode}/w780.jpg")
         } else base.copy(
             title = title, year = base.year ?: m.optString("year").take(4).toIntOrNull(), poster = poster, imdb = id.takeIf { it.startsWith("tt") },
-            backdrop = m.optString("background").ifEmpty { null } ?: "https://images.metahub.space/background/medium/$id/img",
-            logo = "https://images.metahub.space/logo/medium/$id/img", genres = genres, rating = rating,
+            backdrop = m.optString("background").ifEmpty { null } ?: Metahub.image("background", id),
+            logo = Metahub.image("logo", id), genres = genres, rating = rating,
         )
     }
 
@@ -251,8 +255,8 @@ object Catalog {
         val m = lookup(base.title, base.year, true) ?: return null
         val id = m.optString("id")
         return Info(m.optString("name").ifEmpty { base.title }, imdb = id.takeIf { it.startsWith("tt") }, poster = m.optString("poster").ifEmpty { null }
-            ?: "https://images.metahub.space/poster/medium/$id/img",
-            backdrop = m.optString("background").ifEmpty { null }, logo = "https://images.metahub.space/logo/medium/$id/img")
+            ?: Metahub.image("poster", id),
+            backdrop = m.optString("background").ifEmpty { null }, logo = Metahub.image("logo", id))
     }
 
     private suspend fun lookup(title: String, year: Int?, series: Boolean): JSONObject? {

@@ -16,7 +16,6 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
-import java.net.URLEncoder
 import java.util.Locale
 
 /**
@@ -67,7 +66,6 @@ object Tmdb {
         val sep = if (path.contains('?')) "&" else "?"
         return JSONObject(String(Http.fetch("https://api.themoviedb.org/3/$path${sep}api_key=${BuildConfig.TMDB_KEY}", emptyMap(), connectTimeout = 8000).bytes))
     }
-    private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
 
     /** Genres de TMDB → codes de l'appli (ceux qu'elle sait traduire : « Drama », « Sci-Fi »…). */
     private val GENRES = mapOf(28 to "Action", 12 to "Adventure", 16 to "Animation", 35 to "Comedy", 80 to "Crime", 99 to "Documentary",
@@ -104,7 +102,7 @@ object Tmdb {
                 cache[key]?.let { return@withPermit it.toMeta() }
                 runCatching {
                     val kind = if (series) "tv" else "movie"
-                    fun search(y: Int?) = get("search/$kind?language=$locale&query=${enc(title)}" +
+                    fun search(y: Int?) = get("search/$kind?language=$locale&query=${Http.enc(title)}" +
                         (y?.let { if (series) "&first_air_date_year=$it" else "&year=$it" } ?: "")).optJSONArray("results")
                     // Avec l'année d'abord ; sans, si rien (année du fichier parfois fausse d'un an).
                     val res = search(year)?.takeIf { it.length() > 0 } ?: if (year != null) search(null) else null

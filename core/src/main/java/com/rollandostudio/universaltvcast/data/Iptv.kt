@@ -1,5 +1,6 @@
 package com.rollandostudio.universaltvcast.data
 
+import com.rollandostudio.universaltvcast.cast.Media
 import com.rollandostudio.universaltvcast.net.Streams
 import java.util.Locale
 
@@ -17,7 +18,22 @@ object Iptv {
         /** Identifiant de la chaîne dans le guide des programmes (« ARTEFrench.fr »), et son pays (« fr »). */
         val tvgId: String? = null,
         val country: String? = null,
+        /** Chaîne venue d'un site (favori, chaîne regardée) : sa page. */
+        val page: String? = null,
+    ) {
+        /** De quoi la lancer, la même chose sur le téléphone et la télé. */
+        fun toMedia(): Media = channelMedia(url, name, logo, headers, page)
+    }
+
+    /**
+     * Une chaîne à lancer : son logo en affiche, son nom de chaîne (direct), sa page d'origine s'il y en a une. Liste
+     * HLS (« .m3u8 ») : dit tout de suite, la lecture n'a pas à le deviner.
+     */
+    fun channelMedia(url: String, name: String, logo: String?, headers: Map<String, String>, page: String? = null) = Media(
+        url = url, title = name, headers = headers, posterUrl = logo, channel = name, pageUrl = page,
+        mime = if (url.substringBefore('?').endsWith(".m3u8", true)) HLS_MIME else null,
     )
+    const val HLS_MIME = "application/vnd.apple.mpegurl"
 
     /**
      * Une liste de chaînes, et pas une liste HLS (celle d'une vidéo ou d'un direct) : des #EXTINF, mais aucune

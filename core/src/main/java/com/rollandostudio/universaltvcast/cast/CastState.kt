@@ -54,6 +54,9 @@ data class CastState(
     val remote: String? = null,
 ) {
     val active: Boolean get() = phase in setOf(Phase.SENDING, Phase.BUFFERING, Phase.PLAYING, Phase.PAUSED)
+
+    /** L'épisode suivant de ce qui se lit ([Media.nextEpisodeUrl]) ; jamais pendant un direct. */
+    fun nextEpisodeUrl(): String? = if (live) null else media?.nextEpisodeUrl()
 }
 
 internal class NoTv : IOException("no tv")

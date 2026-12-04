@@ -1,5 +1,6 @@
 package com.rollandostudio.universaltvcast.ui
 
+import com.rollandostudio.universaltvcast.lan.LanBrowser
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -127,8 +128,7 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
             // Serveurs retenus qui n'ont pas répondu à la recherche : on les interroge directement.
             LanStore.all().filter { it.kind == LanDevice.Kind.MEDIA_SERVER }.forEach { s ->
                 launch {
-                    runCatching { s.location?.let { MediaServers.describe(it) } ?: MediaServers.probe(s.host, s.port.takeIf { it > 0 }) }
-                        .getOrNull()?.let { d -> scope.launch { addDevice(d) } }
+                    MediaServers.find(s.location, s.host, s.port)?.let { d -> scope.launch { addDevice(d) } }
                 }
             }
             a.join(); b.join()
@@ -140,37 +140,13 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
         loading = true; error = null; entries = null
         scope.launch {
             val d = place.device
-            val r = withContext(Dispatchers.IO) {
-                runCatching {
-                    when {
-                        d.kind == LanDevice.Kind.MEDIA_SERVER -> {
-                            val dev = if (d.controlUrl != null) d
-                                else d.location?.let { runCatching { MediaServers.describe(it) }.getOrNull() }
-                                    ?: MediaServers.probe(d.host, d.port.takeIf { it > 0 }) ?: error("introuvable")
-                            // Photos écartées, sauf à côté de vidéos : ce sont alors leurs affiches (« Film.jpg », « poster.jpg »).
-                            val all = MediaServers.browse(dev, place.ref ?: "0")
-                            fun base(n: String) = n.substringBeforeLast('.').lowercase()
-                            val videos = all.filter { it.kind == LanEntry.Kind.VIDEO }.map { base(it.name) }.toSet()
-                            all.filter { e ->
-                                e.folder || e.kind != LanEntry.Kind.PHOTO || base(e.name).let { b ->
-                                    videos.isNotEmpty() && (b in videos || videos.any { b.startsWith("$it-") } || b in setOf("poster", "folder", "cover"))
-                                }
-                            }
-                        }
-                        place.ref == null -> Smb.shares(d)
-                        else -> Smb.list(d, place.ref)
-                    }
-                }
-            }
+            // Photos écartées sauf les affiches ; appareil ouvert avec succès : retenu pour la prochaine fois.
+            val r = runCatching { LanBrowser.list(d, place.ref) }
             loading = false
             r.onFailure { android.util.Log.i("TvCastLan", "dossier illisible (${d.kind} ${d.address} ${place.ref}) : $it", it) }
             r.onSuccess {
                 entries = it
-                // Appareil ouvert avec succès : retenu pour la prochaine fois (sans toucher à son identifiant).
-                if (place.ref == null && LanStore.find(d.kind, d.host, d.port) == null) {
-                    LanStore.save(LanStore.Saved(d.kind, d.name, d.host, d.port, location = d.location, share = d.share))
-                    savedKeys = LanStore.all().map { s -> s.key }.toSet()
-                }
+                if (place.ref == null) savedKeys = LanStore.all().map { s -> s.key }.toSet()
             }.onFailure { e ->
                 if (e is Smb.NeedLogin) { loginFor = d; if (path.lastOrNull() == place) path.removeAt(path.lastIndex) }
                 else error = errFolder
@@ -202,30 +178,9 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
                 val i = photos.indexOf(e).coerceAtLeast(0)
                 TvCast.openPhotos((photos.drop(i) + photos.take(i)).map { Smb.contentUri(d, it.ref) })
             }
-            LanEntry.Kind.VIDEO -> {
-                // Toutes les vidéos du dossier sont retenues dans l'ordre : « Épisode suivant » et « Reprendre » les
-                // rouvrent sans repasser par le dossier.
-                val order = all.filter { it.kind == LanEntry.Kind.VIDEO }
-                val watched = LanStore.watched.value
-                fun mediaOf(v: LanEntry, next: LanEntry?): Media {
-                    val i = infos[v.name] ?: Catalog.parse(v.name)
-                    val title = when {
-                        i.isEpisode && i.episodeTitle != null -> "${i.title} – ${i.episodeTitle}"
-                        i.isEpisode -> "${i.title} S%02dE%02d".format(i.season, i.episode)
-                        else -> i.title
-                    }
-                    val url = lanUrl(v)
-                    val w = watched[url]
-                    return Media(url = url, title = title, mime = v.mime, fileName = v.name,
-                        posterUrl = i.poster ?: v.thumb, backdropUrl = i.still ?: i.backdrop, logoUrl = i.logo,
-                        // « Épisode suivant » : seulement d'un épisode à l'autre, pas entre deux films.
-                        season = i.season, episode = i.episode, nextUrl = next?.takeIf { i.isEpisode }?.let(::lanUrl),
-                        startSec = if (w != null && w.progress != null) w.pos - 5 else 0.0)
-                }
-                val list = order.mapIndexed { n, v -> mediaOf(v, order.getOrNull(n + 1)) }
-                list.forEach { LanStore.remember(it, d) }
-                TvCast.open(list.firstOrNull { it.url == lanUrl(e) } ?: mediaOf(e, null))
-            }
+            // Toutes les vidéos du dossier sont retenues dans l'ordre : « Épisode suivant » et « Reprendre » les
+            // rouvrent sans repasser par le dossier.
+            LanEntry.Kind.VIDEO -> TvCast.open(LanBrowser.playlist(all, d, infos, e).first)
             else -> {
                 val m = if (d.kind == LanDevice.Kind.MEDIA_SERVER) Media(url = e.ref, title = e.name, mime = e.mime, posterUrl = e.thumb)
                 else Media(url = Smb.contentUri(d, e.ref).toString(), title = e.name, mime = e.mime, fileName = e.name)
@@ -403,14 +358,7 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
                         onFolder = { f -> go(Place(f.device!!, f.ref, f.name)) },
                         onPlay = { e, all, infos -> play(e, all, infos) },
                         // Contenu d'un sous-dossier (les saisons d'une série, montrées dépliables).
-                        load = { f ->
-                            withContext(Dispatchers.IO) {
-                                runCatching {
-                                    val d = f.device!!
-                                    if (d.kind == LanDevice.Kind.MEDIA_SERVER) MediaServers.browse(d, f.ref) else Smb.list(d, f.ref)
-                                }.getOrDefault(emptyList())
-                            }
-                        },
+                        load = { f -> LanBrowser.children(f) },
                     )
                     }
                 }

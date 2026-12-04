@@ -1,5 +1,7 @@
 package com.rollandostudio.universaltvcast.ui
 
+import com.rollandostudio.universaltvcast.data.Browse
+import com.rollandostudio.universaltvcast.data.BrowsePrefs
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -89,6 +91,8 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
     var cats by remember(kind) { mutableStateOf<List<String>>(emptyList()) }
     var cat by rememberSaveable(kind) { mutableStateOf<String?>(null) }
     val open by OpenSources.on.collectAsState()
+    // Profil enfant : lu comme un flux, la page se refait au changement de profil.
+    val kid by Profiles.isKid.collectAsState()
     val k = kind?.let { Xtream.Kind.valueOf(it) }
     val c = MaterialTheme.colorScheme
     val grid = rememberLazyGridState()
@@ -116,10 +120,9 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
         if (picked.any { it !in avail }) picked = picked.filter { it in avail }
         // Parcourir (avant de taper) : trier, un genre, masquer les vus, au hasard — comme dans un dossier du réseau.
         val ctx = LocalContext.current
-        val prefs = remember { ctx.getSharedPreferences("search", android.content.Context.MODE_PRIVATE) }
-        var sort by remember { mutableStateOf(prefs.getString("sort", "source") ?: "source") }
-        var desc by remember { mutableStateOf(prefs.getBoolean("desc", true)) }
-        var hideWatched by remember { mutableStateOf(prefs.getBoolean("hide_watched", false)) }
+        val prefs = remember { BrowsePrefs(ctx) }
+        var settings by remember { mutableStateOf(prefs.load()) }
+        fun change(s: Browse.Settings) { settings = s; prefs.save(s) }
         val browsing = settled.length < 2 && (accounts.isNotEmpty() || libOn)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { SearchPill(query, { query = it }, R.string.search_hint) }
@@ -129,7 +132,7 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
             val filtering = choices.size > 2
             if (sorting || filtering) Box(Modifier.padding(end = 8.dp)) {
                 var menu by remember { mutableStateOf(false) }
-                val active = picked.isNotEmpty() || (sorting && (sort != "source" || hideWatched))
+                val active = picked.isNotEmpty() || (sorting && settings.changed)
                 IconButton(onClick = { menu = true },
                     colors = if (active) IconButtonDefaults.filledTonalIconButtonColors() else IconButtonDefaults.iconButtonColors()) {
                     Icon(Icons.Rounded.Tune, stringResource(R.string.search_filter), tint = if (active) c.primary else c.onSurface)
@@ -141,24 +144,25 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
                         // le tri choisi en inverse le sens.
                         Text(stringResource(R.string.lan_sort), style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
-                        listOf("source" to R.string.search_sort_source, "recent" to R.string.lan_sort_recent, "name" to R.string.lan_sort_name,
-                            "year" to R.string.lan_sort_year, "rating" to R.string.lan_sort_rating).forEach { (key, label) ->
+                        Browse.SORTS.forEach { key ->
+                            val label = when (key) {
+                                "source" -> R.string.search_sort_source; "recent" -> R.string.lan_sort_recent; "name" -> R.string.lan_sort_name
+                                "year" -> R.string.lan_sort_year; else -> R.string.lan_sort_rating
+                            }
+                            val on = settings.sort == key
                             DropdownMenuItem(
                                 text = { Text(stringResource(label)) },
-                                leadingIcon = { if (sort == key) Icon(Icons.Rounded.Check, null) else Spacer(Modifier.size(24.dp)) },
+                                leadingIcon = { if (on) Icon(Icons.Rounded.Check, null) else Spacer(Modifier.size(24.dp)) },
                                 trailingIcon = {
-                                    if (sort == key && key != "source") Icon(if (desc) Icons.Rounded.ArrowUpward else Icons.Rounded.ArrowDownward,
-                                        stringResource(if (desc) R.string.lan_sort_desc else R.string.lan_sort_asc), tint = c.primary)
+                                    if (on && key != "source") Icon(if (settings.desc) Icons.Rounded.ArrowUpward else Icons.Rounded.ArrowDownward,
+                                        stringResource(if (settings.desc) R.string.lan_sort_desc else R.string.lan_sort_asc), tint = c.primary)
                                 },
-                                onClick = {
-                                    if (sort == key) desc = !desc else { sort = key; desc = key != "name" }
-                                    prefs.edit().putString("sort", sort).putBoolean("desc", desc).apply()
-                                })
+                                onClick = { change(settings.pick(key)) })
                         }
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.lan_hide_watched)) },
-                            leadingIcon = { Checkbox(hideWatched, null) },
-                            onClick = { hideWatched = !hideWatched; prefs.edit().putBoolean("hide_watched", hideWatched).apply() })
+                            leadingIcon = { Checkbox(settings.hideWatched, null) },
+                            onClick = { change(settings.toggleHideWatched()) })
                     }
                     if (sorting && filtering) HorizontalDivider()
                     if (filtering) {
@@ -185,7 +189,7 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
             MixedResults(settled, accounts, open, picked.toSet())
         } else if (browsing) {
             // Profil enfant : seulement la vidéothèque (filtrée par âge), pas les services ni les sources ouvertes.
-            fun on(k: String) = (picked.isEmpty() || k in picked) && (!Profiles.kid || k == "videos")
+            fun on(k: String) = (picked.isEmpty() || k in picked) && (!kid || k == "videos")
             val browseLib = libOn && on("videos")
             val vodAccs = accounts.filter { if (it == Xtream.FREE) on("free") else on("services") }
             val libItems by Videotheque.items.collectAsState()
@@ -199,18 +203,12 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
             }
             val watched by LanStore.watched.collectAsState()
             val everything = remember(lib, vod) { lib + vod.movies + vod.series }
-            val all = remember(everything, k) {
-                everything.filter { when (k) { Xtream.Kind.MOVIES -> !isSeries(it); Xtream.Kind.SERIES -> isSeries(it); else -> true } }
-            }
+            val all = remember(everything, k) { Browse.ofKind(everything, k) }
             // Nom d'un genre dans la langue de l'appli (« Comedy » → « Comédie »), pour le mêler aux catégories des services.
             val gName: (String) -> String = remember(ctx) { { code: String -> Labels.genre(ctx, code) } }
             val genres = remember(all) { HomeFeed.genreList(all, gName) }
             var genre by rememberSaveable(kind) { mutableStateOf<String?>(null) }
-            val shown = remember(all, genre, sort, desc, hideWatched, watched) {
-                all.filter { i -> genre.let { g -> g == null || HomeFeed.hasGenre(i, g, gName) } }
-                    .filter { !hideWatched || !HomeFeed.seen(it, watched) }
-                    .let { if (sort == "source") it else HomeFeed.sorted(it, sort, desc) }
-            }
+            val shown = remember(all, genre, settings, watched) { Browse.browse(all, genre, settings, watched, gName) }
             var detail by remember { mutableStateOf<Detail?>(null) }
             var series by remember { mutableStateOf<VodItem?>(null) }
             detail?.let { d -> DetailSheet(d) { detail = null } }
@@ -223,13 +221,12 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
                 // Au hasard : un titre pas encore vu parmi ceux affichés, sa fiche s'ouvre.
                 if (shown.size >= 2) item {
                     Pill(stringResource(R.string.lan_random), false, icon = Icons.Rounded.Casino) {
-                        val pool = shown.filter { !HomeFeed.seen(it, watched) }.ifEmpty { shown }
-                        pool.randomOrNull()?.let(openItem)
+                        Browse.random(shown, watched)?.let(openItem)
                     }
                 }
                 item { Pill(stringResource(R.string.xtream_all), kind == null) { kind = null } }
                 item { Pill(stringResource(R.string.fav_icon_movie), kind == "MOVIES", icon = Icons.Rounded.Movie) { kind = "MOVIES" } }
-                if (everything.any(::isSeries)) item {
+                if (everything.any { it.isSeries }) item {
                     Pill(stringResource(R.string.fav_icon_series), kind == "SERIES", icon = Icons.Rounded.VideoLibrary) { kind = "SERIES" }
                 }
                 if (genres.size >= 2) {
@@ -238,12 +235,11 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
                 }
             }
             // Sur l'affiche : ce qui sert au tri (l'année, la note), comme dans un dossier du réseau.
-            val badge: (HomeFeed.Item) -> String? = when (sort) {
-                "year" -> { i -> HomeFeed.year(i)?.toString() }
-                "rating" -> { i -> i.rating?.let { Labels.rating(it) } }
-                else -> { _ -> null }
+            val sort = settings.sort
+            val badge: (HomeFeed.Item) -> String? = { i ->
+                Browse.badge(i, sort)?.let { b -> b.year?.toString() ?: b.rating?.let { Labels.rating(it) } }
             }
-            BrowseGrid(shown, sections = sort == "source", badge = badge, state = grid, open = openItem)
+            BrowseGrid(shown, sections = settings.bySource, badge = badge, state = grid, open = openItem)
         } else {
             // Rien à découvrir sans catalogue : on dit où l'on cherche, et comment ajouter une source.
             EmptyState(Icons.Rounded.Search, stringResource(R.string.tab_search), stringResource(R.string.search_empty),
@@ -268,14 +264,9 @@ internal fun BrowseGrid(items: List<HomeFeed.Item>, sections: Boolean,
         contentPadding = PaddingValues(start = Tiles.edge, end = Tiles.edge, bottom = 16.dp + LocalBottomInset.current),
         horizontalArrangement = Arrangement.spacedBy(Tiles.gap), verticalArrangement = Arrangement.spacedBy(Tiles.gap)) {
         if (sections) {
-            val groups = items.groupBy { i ->
-                when { i is HomeFeed.Lib -> 0
-                    (i as HomeFeed.Vod).account == Xtream.FREE -> 1; else -> 2 }
-            }
-            listOf(0 to tLib, 1 to tFree, 2 to tServ).forEach { (g, title) ->
-                val list = groups[g].orEmpty()
-                if (list.isEmpty()) return@forEach
-                item(span = full, key = "h$g") {
+            Browse.groupBySource(items).forEach { (g, list) ->
+                val title = when (g) { Browse.Source.VIDEOS -> tLib; Browse.Source.FREE -> tFree; Browse.Source.SERVICES -> tServ }
+                item(span = full, key = "h${g.ordinal}") {
                     SectionTitle(title, inset = 0.dp)
                 }
                 items(list, key = { it.key }) { i -> FeedCard(i, badge(i)) { open(i) } }
@@ -296,7 +287,8 @@ internal fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<O
     // [src] : une seule source (« videos » : NAS et ordinateurs ; « free » : films libres ; « services » : services de
     // chaînes ; « tv », « pt », « ia ») ou toutes ; les autres ne sont pas interrogées.
     // Toutes les sources sont cherchées une fois ; le filtre ne fait que montrer ou cacher (immédiat).
-    fun on(k: String) = (picked.isEmpty() || k in picked) && (!Profiles.kid || k == "videos")
+    val kid by Profiles.isKid.collectAsState()
+    fun on(k: String) = (picked.isEmpty() || k in picked) && (!kid || k == "videos")
     val freeAcc = accounts.filter { it == Xtream.FREE }; val servAcc = accounts.filter { it != Xtream.FREE }
     val free0 by produceState<List<VodItem>?>(null, q, accounts) { value = if (freeAcc.isEmpty()) emptyList() else vodSearch(freeAcc, q) }
     val vod0 by produceState<List<VodItem>?>(null, q, accounts) { value = if (servAcc.isEmpty()) emptyList() else vodSearch(servAcc, q) }
@@ -310,7 +302,7 @@ internal fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<O
     }
     // Une source décochée compte comme vide (ni affichée, ni attendue).
     val free = if (on("free")) free0 else emptyList(); val vod = if (on("services")) vod0 else emptyList()
-    val tv = if (on("tv")) tv0 else emptyList(); val lan = if (on("videos") && !Profiles.kid) lan0 else emptyList()
+    val tv = if (on("tv")) tv0 else emptyList(); val lan = if (on("videos") && !kid) lan0 else emptyList()
     val pt = if (on("pt")) pt0 else emptyList(); val ia = if (on("ia")) ia0 else emptyList()
     var series by remember { mutableStateOf<VodItem?>(null) }
     series?.series?.let { sr -> SeriesSheet(series!!.account, sr, onDismiss = { series = null }, onPlayed = { series = null }) }

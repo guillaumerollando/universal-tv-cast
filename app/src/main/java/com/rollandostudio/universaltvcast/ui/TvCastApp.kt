@@ -1,5 +1,6 @@
 package com.rollandostudio.universaltvcast.ui
 
+import com.rollandostudio.universaltvcast.data.Resolver
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -128,25 +129,15 @@ fun TvCastApp() {
     val nextRequest by Nav.nextEpisode.collectAsState()
     LaunchedEffect(nextRequest) {
         nextRequest?.let { url ->
-            // Film ou épisode d'un abonnement IPTV (épisode suivant) : rouvert directement, sans le navigateur.
-            Xtream.mediaFor(url)?.let { m ->
-                playNow(m)
-                Nav.nextEpisode.value = null; Nav.resuming.value = null; Nav.nextLoading.value = false
-                return@LaunchedEffect
-            }
-            // Vidéo du réseau (épisode suivant d'un dossier, « Reprendre ») : rouverte directement, sans le navigateur.
-            val lan = LanStore.mediaFor(url)
-            if (lan != null) {
-                // L'appareil d'abord : éteint ou hors du Wi-Fi, on le dit clairement plutôt qu'un échec de lecture.
-                val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { LanStore.reachable(url) }
-                if (ok) { playNow(lan) }
+            // Film ou épisode d'un service, vidéo du réseau : rouverts directement ; une page de site : par le navigateur.
+            when (val r = Resolver.mediaFor(url)) {
+                is Resolver.Result.Ready -> playNow(r.media)
                 // Message là où l'on a touché (accueil ou lecture), sans changer d'écran.
-                else android.widget.Toast.makeText(context, context.getString(R.string.net_unreachable,
-                    LanStore.deviceName(url)), android.widget.Toast.LENGTH_LONG).show()
-                Nav.nextEpisode.value = null; Nav.resuming.value = null; Nav.nextLoading.value = false
-                return@LaunchedEffect
+                is Resolver.Result.Unreachable -> android.widget.Toast.makeText(context,
+                    context.getString(R.string.net_unreachable, r.device), android.widget.Toast.LENGTH_LONG).show()
+                is Resolver.Result.Web -> { Nav.nextLoading.value = true; browser.playNextInBackground(url); Nav.nextEpisode.value = null; return@LaunchedEffect }
             }
-            Nav.nextLoading.value = true; browser.playNextInBackground(url); Nav.nextEpisode.value = null
+            Nav.nextEpisode.value = null; Nav.resuming.value = null; Nav.nextLoading.value = false
         }
     }
     val urlRequest by Nav.openUrl.collectAsState()

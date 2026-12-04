@@ -48,6 +48,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.rollandostudio.universaltvcast.R
 import com.rollandostudio.universaltvcast.cast.Media
 import com.rollandostudio.universaltvcast.cast.TvCast
+import com.rollandostudio.universaltvcast.data.Details
 import com.rollandostudio.universaltvcast.data.Downloads
 import com.rollandostudio.universaltvcast.data.HomeFeed
 import com.rollandostudio.universaltvcast.data.Profiles
@@ -111,6 +112,7 @@ private fun DownloadedRow(all: List<Videotheque.Item>, roots: List<Videotheque.R
     val dls by Downloads.list.collectAsState()
     if (dls.isEmpty()) return
     val profileNow by Profiles.current.collectAsState()
+    val kid by Profiles.isKid.collectAsState()
     val tiles = remember(all, roots, profileNow) { Videotheque.browse(all, roots) }
     // Chaque film ou épisode vers sa vignette, une fois (plutôt que de tout parcourir pour chaque téléchargement).
     val tileOf = remember(tiles) {
@@ -119,8 +121,8 @@ private fun DownloadedRow(all: List<Videotheque.Item>, roots: List<Videotheque.R
         }
     }
     // Profil enfant : seulement les téléchargements de son âge.
-    val groups = remember(dls, tileOf, profileNow) {
-        dls.groupBy { it.series ?: it.source }.values.toList().filter { g -> !Profiles.kid || g.first().source in tileOf }
+    val groups = remember(dls, tileOf, kid) {
+        dls.groupBy { it.series ?: it.source }.values.toList().filter { g -> !kid || g.first().source in tileOf }
     }
     if (groups.isEmpty()) return
     Column {
@@ -137,10 +139,9 @@ private fun DownloadedRow(all: List<Videotheque.Item>, roots: List<Videotheque.R
                         icon = if (d.series != null) Icons.Rounded.VideoLibrary else Icons.Rounded.Movie) {
                         if (tile != null) open(HomeFeed.Lib(tile))
                         else g.firstOrNull { it.done }?.let { x ->
-                            val w = LanStore.watched.value[x.source]
                             playNow(Media(url = x.url, title = x.title, fileName = java.io.File(x.file).name,
                                 posterUrl = x.poster, backdropUrl = x.backdrop, season = x.season, episode = x.episode,
-                                startSec = if (w?.progress != null) w.pos - 5 else 0.0))
+                                startSec = LanStore.resumeAt(x.source)))
                         }
                     }
                 }
@@ -160,12 +161,9 @@ private fun rowTitle(r: HomeFeed.Row): String = when (r.kind) {
     HomeFeed.Kind.OTHER -> stringResource(R.string.home_lib_other)
 }
 
-/** Une série (de la vidéothèque ou d'un service) plutôt qu'un film. */
-internal fun isSeries(i: HomeFeed.Item) = (i as? HomeFeed.Lib)?.tile?.episodes != null || (i as? HomeFeed.Vod)?.series != null
-
 @Composable
 internal fun FeedCard(i: HomeFeed.Item, badge: String? = null, onClick: () -> Unit) {
-    val series = isSeries(i)
+    val series = i.isSeries
     // Film libre dont l'« affiche » est une image tirée du film (Internet Archive) : le titre est écrit dessus,
     // sinon on ne sait pas ce que c'est. Pas de note : sans source affichée, elle n'apprend rien.
     val v = i as? HomeFeed.Vod
@@ -209,70 +207,48 @@ internal fun detailOf(i: HomeFeed.Item, onVodSeries: (HomeFeed.Vod) -> Unit): De
         val f = m ?: t.episodes!!.first()
         Detail(title = t.title, year = m?.year, image = f.backdrop ?: f.poster, logo = f.logo, genres = m?.genres.orEmpty(), rating = m?.rating,
             // L'annuaire se cherche avec le titre tiré du fichier (le titre affiché peut être traduit).
-            series = m == null, watchUrl = m?.url,
-            lookup = if (f.known) Catalog.parse(f.name).let { p -> p.title to (m?.year ?: p.year) } else null,
+            series = m == null, watchUrl = Details.watchUrl(i),
+            lookup = Details.lookup(i),
             onPlay = { openTile(t) },
-            seriesInfo = if (m == null) libSeries(t) else null,
+            seriesInfo = if (m == null) libSeries(i) else null,
             onEpisodes = if (m == null) ({ openTile(t) }) else null,
             dlItem = m, dlTile = t.takeIf { m == null })
     }
     is HomeFeed.Vod -> {
         val mv = i.movie
         // « Big Buck Bunny (2008) » : l'année va sur la ligne d'infos, pas dans le titre.
-        val parsed = Catalog.parse(i.title)
         val sr = i.series
-        Detail(title = parsed.title.ifBlank { i.title }, year = mv?.year ?: parsed.year ?: sr?.year?.take(4)?.toIntOrNull(), image = i.poster, plot = mv?.plot ?: sr?.plot,
+        Detail(title = Catalog.displayTitle(i.title), year = HomeFeed.year(i), image = i.poster, plot = mv?.plot ?: sr?.plot,
             durationSec = mv?.durSec?.toDouble(),
             // Film d'un service ou film libre : « vu » et reprise comme pour ceux du NAS.
-            watchUrl = mv?.let { Xtream.movieUrl(i.account, it) },
-            series = mv == null, lookup = parsed.title to (mv?.year ?: parsed.year),
+            watchUrl = Details.watchUrl(i),
+            series = mv == null, lookup = Details.lookup(i),
             onPlay = { openVod(i, onVodSeries) },
             // Série d'un service : ses épisodes sont demandés à l'ouverture de la fiche, pour lancer le premier.
-            loadSeries = sr?.let { s -> { vodSeries(i.account, s) } },
+            loadSeries = sr?.let { { vodSeries(i) } },
             onEpisodes = if (sr != null) ({ onVodSeries(i) }) else null)
     }
 }
 
-/** Une série de la vidéothèque : saisons, épisodes, durée moyenne, et l'épisode à lancer. */
-private fun libSeries(t: Videotheque.Tile): SeriesInfo {
-    val f = Videotheque.facts(t)
-    val watched = LanStore.watched.value
-    val next = Videotheque.nextEpisode(t, watched)
-    val p = next?.let { Catalog.parse(it.name) }
-    return SeriesInfo(f.seasons, f.episodes, f.avgSec, p?.let { (it.season ?: 1) to (it.episode ?: 1) },
-        resume = next?.let { watched[it.url]?.progress } != null,
-        started = t.episodes.orEmpty().any { watched[it.url]?.let { w -> w.finished || w.progress != null } == true },
-        play = {
-            val from = next ?: return@SeriesInfo
-            val (medias, at, d) = Videotheque.playEpisodes(t, from) ?: return@SeriesInfo
-            medias.forEach { LanStore.remember(it, d) }
-            playNow(medias[at])
-        })
-}
+/** Une série de la vidéothèque : saisons, épisodes, durée moyenne, et l'épisode à lancer (celui où l'on en est). */
+private fun libSeries(i: HomeFeed.Lib): SeriesInfo =
+    SeriesInfo(Details.have(i)!!, Details.next(i, LanStore.watched.value), play = { Details.play(i)?.let { playNow(it.first) } })
 
 /** Une série d'un service : ses saisons et épisodes (demandés au service), le premier épisode à lancer. */
-private suspend fun vodSeries(a: Xtream.Account, s: Xtream.Series): SeriesInfo? {
-    val si = Xtream.seriesInfo(a, s)
-    if (si.episodes.isEmpty()) return null
-    val medias = Xtream.episodeMedias(a, s, si)
-    val first = si.episodes.first()
-    return SeriesInfo(si.episodes.map { it.season }.distinct().size, si.episodes.size, null, first.season to first.number,
-        resume = false, started = false, play = { playNow(medias[0]) })
+private suspend fun vodSeries(v: HomeFeed.Vod): SeriesInfo? {
+    val loaded = Details.loadVodSeries(v) ?: return null
+    val have = Details.have(v, loaded) ?: return null
+    return SeriesInfo(have, Details.next(v, emptyMap(), loaded), play = { Details.play(v, loaded = loaded)?.let { playNow(it.first) } })
 }
 
-/** Un film d'un service : lu tout de suite ; une série : sa fiche (saisons, épisodes). */
+/** Un film d'un service : lu tout de suite (repris là où l'on s'était arrêté) ; une série : sa fiche (saisons, épisodes). */
 private fun openVod(v: HomeFeed.Vod, onSeries: (HomeFeed.Vod) -> Unit) {
-    val m = v.movie
-    if (m != null) { playNow(Xtream.movieMedia(v.account, m)) }
+    if (v.movie != null) Details.play(v)?.let { playNow(it.first) }
     else onSeries(v)
 }
 
 /** Un film : lu tout de suite (reprise où on en était) ; une série : son dossier s'ouvre (saisons, épisodes). */
 private fun openTile(t: Videotheque.Tile) {
-    val movie = t.movie
-    if (movie != null) {
-        val (m, d) = Videotheque.play(movie) ?: return
-        LanStore.remember(m, d)
-        playNow(m)
-    } else Videotheque.seriesFolder(t)?.let { Nav.networkFolder.value = it; Nav.network.value = true }
+    if (t.movie != null) Details.play(HomeFeed.Lib(t))?.let { playNow(it.first) }
+    else Videotheque.seriesFolder(t)?.let { Nav.networkFolder.value = it; Nav.network.value = true }
 }

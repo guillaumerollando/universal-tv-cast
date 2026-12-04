@@ -210,9 +210,7 @@ fun PlayerScreen(state: CastState, onChooseTv: () -> Unit) {
             enabled = state.phase != Phase.LOADING,
             onClick = { if (state.onPhone) { TvCast.toTv(); if (state.renderer == null) onChooseTv() } else TvCast.toPhone() })
         // Épisode suivant (lien repéré sur le site, ou déduit de l'adresse) : il s'ouvre dans le navigateur.
-        val nextEp = remember(media.nextUrl, media.pageUrl) {
-            if (channel) null else media.nextUrl ?: media.pageUrl?.let { Episodes.find(it)?.next?.takeIf { n -> n.isNotEmpty() } }
-        }
+        val nextEp = remember(media.nextUrl, media.pageUrl, channel) { if (channel) null else media.nextEpisodeUrl() }
         // Chargé en arrière-plan : la vidéo en cours continue jusqu'à ce que l'épisode suivant prenne le relais.
         val nextLoading by Nav.nextLoading.collectAsState()
         if (nextEp != null) BigButton(stringResource(if (nextLoading) R.string.next_episode_loading else R.string.next_episode),

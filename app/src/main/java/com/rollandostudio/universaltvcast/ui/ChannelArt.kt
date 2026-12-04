@@ -42,12 +42,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Un seul format de tuile de chaîne dans toute l'appli : accueil, mosaïque, récentes, zapping. [width] : 84 dp, pour
- * que la mosaïque tienne en 4 colonnes sur un téléphone ordinaire (411 dp de large ; 3 sur un petit de 375 dp).
+ * Un seul format de tuile de chaîne dans toute l'appli : accueil, mosaïque, récentes, zapping. [width] : 80 dp, pour
+ * que la mosaïque tienne en 4 colonnes dès 375 dp de large (marges de 16 dp, écarts de 4 dp).
  * [small] : le logo en petit, à côté d'un texte (liste « En ce moment », guide des programmes).
  */
 object ChannelTiles {
-    val width = 84.dp
+    val width = 80.dp
     val gap = Tiles.gap
     val corner = Radius.tile
     val logoPad = 8.dp

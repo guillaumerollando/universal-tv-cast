@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Noms des genres : lus par leur nom (Labels.genre, getIdentifier), le rétrécissement des ressources ne les voit pas. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@string/genre_*" />

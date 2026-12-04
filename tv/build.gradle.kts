@@ -2,9 +2,9 @@
 // écrans pensés pour la télécommande. Même identifiant que l'appli du téléphone (même fiche Play, piste « Android TV »).
 // Voir docs/appli-tele.md.
 plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.android")
-    id("org.jetbrains.kotlin.plugin.compose")
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)
 }
 
 android {
@@ -59,12 +59,12 @@ kotlin { jvmToolchain(17) }
 dependencies {
     implementation(project(":core"))
     implementation(project(":ui-common"))
-    implementation("androidx.activity:activity-compose:1.10.1")
-    implementation("androidx.compose.foundation:foundation")
-    implementation("androidx.media3:media3-ui:1.6.1")
+    implementation(libs.activity.compose)
+    implementation(libs.compose.foundation)
+    implementation(libs.media3.ui)
     // Rangée « Continuer à regarder » des télés Android TV (Watch Next).
-    implementation("androidx.tvprovider:tvprovider:1.1.0")
+    implementation(libs.tvprovider)
     // QR codes (partager, signaler un problème : la télé n'a ni mail ni feuille de partage).
-    implementation("com.google.zxing:core:3.5.3")
-    debugImplementation("androidx.compose.ui:ui-tooling")
+    implementation(libs.zxing.core)
+    debugImplementation(libs.compose.ui.tooling)
 }

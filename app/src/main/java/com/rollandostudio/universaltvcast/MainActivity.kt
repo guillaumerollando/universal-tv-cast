@@ -1,6 +1,5 @@
 package com.rollandostudio.universaltvcast
 
-import android.app.Application
 import android.content.Intent
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -22,7 +21,6 @@ import com.rollandostudio.universaltvcast.cast.PhoneEngine
 import com.rollandostudio.universaltvcast.cast.TvCast
 import com.rollandostudio.universaltvcast.data.Library
 import com.rollandostudio.universaltvcast.data.Look
-import com.rollandostudio.universaltvcast.data.SupportStore
 import com.rollandostudio.universaltvcast.data.resumeItems
 import com.rollandostudio.universaltvcast.lan.Videotheque
 import com.rollandostudio.universaltvcast.link.PhoneLink
@@ -39,18 +37,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.rollandostudio.universaltvcast.core.R as CoreR
-
-class TvCastApplication : Application() {
-    override fun onCreate() {
-        super.onCreate()
-        TvCast.init(this)
-        PhoneLink.init(this)
-        SupportStore.prepare(this)
-        val app = this
-        Library.onChanged = { WidgetKit.refresh(app) }
-        WidgetKit.refresh(app)
-    }
-}
 
 /** Extensions de fichiers vidéo ou son : lus directement, sans vérifier s'il s'agit d'une page web. */
 private val MEDIA_EXT = setOf("mp4", "m4v", "mkv", "webm", "ts", "m2ts", "mts", "avi", "mov", "m3u8", "m3u", "mpd",

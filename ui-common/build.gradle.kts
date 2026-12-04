@@ -1,8 +1,8 @@
 // Identité visuelle commune au téléphone (:app) et à la télé (:tv) : couleurs, polices, thème, accent du pack soutien.
 plugins {
-    id("com.android.library")
-    id("org.jetbrains.kotlin.android")
-    id("org.jetbrains.kotlin.plugin.compose")
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)
 }
 
 android {
@@ -25,10 +25,10 @@ kotlin { jvmToolchain(17) }
 
 dependencies {
     api(project(":core"))
-    val bom = platform("androidx.compose:compose-bom:2025.05.00")
+    val bom = platform(libs.compose.bom)
     api(bom)
-    api("androidx.compose.ui:ui")
-    api("androidx.compose.material3:material3")
-    api("androidx.compose.material:material-icons-extended")
-    api("androidx.lifecycle:lifecycle-runtime-compose:2.9.0")
+    api(libs.compose.ui)
+    api(libs.compose.material3)
+    api(libs.compose.material.icons.extended)
+    api(libs.lifecycle.runtime.compose)
 }

@@ -1,7 +1,7 @@
 plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.android")
-    id("org.jetbrains.kotlin.plugin.compose")
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)
 }
 
 android {
@@ -90,24 +90,20 @@ kotlin { jvmToolchain(17) }
 dependencies {
     // Le moteur (sources, réseau, envoi vers la télé…), commun avec l'appli de la télé.
     implementation(project(":core"))
+    // Thème commun ; donne aussi Compose (BOM, ui, material3, icônes, lifecycle-runtime-compose) en « api ».
     implementation(project(":ui-common"))
-    val bom = platform("androidx.compose:compose-bom:2025.05.00")
-    implementation(bom)
-    implementation("androidx.activity:activity-compose:1.10.1")
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.0")
-    implementation("androidx.compose.ui:ui")
-    implementation("dev.chrisbanes.haze:haze:1.6.4") // flou derrière la barre d’onglets
-    implementation("androidx.compose.material3:material3")
-    implementation("androidx.compose.material:material-icons-extended")
-    implementation("androidx.compose.ui:ui-tooling-preview")
-    implementation("androidx.webkit:webkit:1.13.0")
+    implementation(libs.activity.compose)
+    implementation(libs.haze) // flou derrière la barre d’onglets
+    implementation(libs.androidx.webkit)
     // Avis sur le Play Store, sans quitter l'appli (version Play).
-    "playImplementation"("com.google.android.play:review-ktx:2.0.2")
-    implementation("androidx.fragment:fragment-ktx:1.8.6")
-    implementation("androidx.media3:media3-ui:1.6.1")
+    "playImplementation"(libs.play.review.ktx)
+    // Pas utilisé directement : force une version récente de Fragment, que des bibliothèques tirent dans une version
+    // trop ancienne pour les « ActivityResult » (vérification lint InvalidFragmentVersionForActivityResult).
+    implementation(libs.fragment.ktx)
+    implementation(libs.media3.ui)
     // Téléchargement « plus léger » : le film converti sur le téléphone (720p), par la puce vidéo.
-    implementation("androidx.media3:media3-transformer:1.6.1")
-    implementation("androidx.media3:media3-effect:1.6.1")
-    debugImplementation("androidx.compose.ui:ui-tooling")
-    testImplementation("junit:junit:4.13.2")
+    implementation(libs.media3.transformer)
+    implementation(libs.media3.effect)
+    debugImplementation(libs.compose.ui.tooling)
+    testImplementation(libs.junit)
 }

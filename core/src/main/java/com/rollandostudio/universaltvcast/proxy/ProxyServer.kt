@@ -285,12 +285,7 @@ class ProxyServer(private val ctx: Context) {
                 if (Hls.isPlaylist(bytes)) {
                     val body = rewritePlaylist(id, String(bytes, Charsets.UTF_8), conn.url.toString(), r.headers)
                         .toByteArray(Charsets.UTF_8)
-                    head(out, 200, "OK", listOf(
-                        "Content-Type" to "application/vnd.apple.mpegurl",
-                        "Content-Length" to body.size.toString(),
-                        "Cache-Control" to "no-cache",
-                    ))
-                    if (req.method != "HEAD") out.write(body)
+                    sendBytes(req, out, body, "application/vnd.apple.mpegurl", listOf("Cache-Control" to "no-cache"))
                     return
                 }
                 sendBytes(req, out, bytes, ct ?: Mime.guess(r.url))
@@ -342,8 +337,9 @@ class ProxyServer(private val ctx: Context) {
         }
     }
 
-    private fun sendBytes(req: Req, out: OutputStream, bytes: ByteArray, type: String) {
-        head(out, 200, "OK", listOf("Content-Type" to type, "Content-Length" to bytes.size.toString()) + dlna(true))
+    /** Réponse complète déjà en mémoire (corps omis pour une demande HEAD) ; par défaut, en-têtes DLNA d'une vidéo. */
+    private fun sendBytes(req: Req, out: OutputStream, bytes: ByteArray, type: String, extra: List<Pair<String, String>> = dlna(true)) {
+        head(out, 200, "OK", listOf("Content-Type" to type, "Content-Length" to bytes.size.toString()) + extra)
         if (req.method != "HEAD") out.write(bytes)
     }
 
@@ -545,22 +541,21 @@ class ProxyServer(private val ctx: Context) {
                 val cut = seg.discontinuity && lastSeq >= 0
                 fun send(bytes: ByteArray) =
                     out.write(if (plan.fmp4) mp4Clock.process(bytes, seg.duration, cut) else tsClock.process(bytes, cut))
-                if (fmerger != null && mergedInit && audioPlan != null) {
+                // Son à part : ses morceaux jusqu'au même moment que l'image, recollés à elle (MP4 une fois son
+                // en-tête commun envoyé, ou MPEG-TS).
+                val merge: ((ByteArray, ByteArray) -> ByteArray)? = when {
+                    fmerger != null && mergedInit -> fmerger::merge
+                    merger != null -> merger::merge
+                    else -> null
+                }
+                if (merge != null && audioPlan != null) {
                     val sound = java.io.ByteArrayOutputStream()
                     while (aIdx < audioPlan.segs.size && aTime < vTime) {
                         val aSeg = audioPlan.segs[aIdx++]
-                        fetchSegment(aSeg, r.headers, keys, false)?.let(sound::write)
+                        fetchSegment(aSeg, r.headers, keys, ts = merger != null)?.let(sound::write)
                         aTime += aSeg.duration
                     }
-                    send(fmerger.merge(data, sound.toByteArray()))
-                } else if (merger != null && audioPlan != null) {
-                    val sound = java.io.ByteArrayOutputStream()
-                    while (aIdx < audioPlan.segs.size && aTime < vTime) {
-                        val aSeg = audioPlan.segs[aIdx++]
-                        fetchSegment(aSeg, r.headers, keys, true)?.let(sound::write)
-                        aTime += aSeg.duration
-                    }
-                    send(merger.merge(data, sound.toByteArray()))
+                    send(merge(data, sound.toByteArray()))
                 } else send(data)
                 out.flush()
                 lastSeq = seg.seq
@@ -851,13 +846,10 @@ class ProxyServer(private val ctx: Context) {
     private fun serveImage(req: Req, out: OutputStream) {
         val bytes = images[req.seg.getOrNull(1)] ?: return empty(out, 404, "Not Found")
         if (req.method == "GET") req.seg.getOrNull(1)?.let { fetched += it }
-        head(out, 200, "OK", listOf(
-            "Content-Type" to "image/jpeg",
-            "Content-Length" to bytes.size.toString(),
+        sendBytes(req, out, bytes, "image/jpeg", listOf(
             "transferMode.dlna.org" to "Interactive",
             "contentFeatures.dlna.org" to "DLNA.ORG_PN=JPEG_LRG;DLNA.ORG_OP=00;DLNA.ORG_FLAGS=00900000000000000000000000000000",
         ))
-        if (req.method != "HEAD") out.write(bytes)
     }
 
     private fun parseRange(h: String?, total: Long): Pair<Long, Long>? {
@@ -886,16 +878,12 @@ class ProxyServer(private val ctx: Context) {
         val name = req.seg.getOrNull(1) ?: ""
         when {
             name.endsWith(".m3u8") -> {
-                val b = st.playlist().toByteArray()
-                head(out, 200, "OK", listOf("Content-Type" to "application/vnd.apple.mpegurl",
-                    "Cache-Control" to "no-cache", "Content-Length" to b.size.toString()))
-                if (req.method != "HEAD") out.write(b)
+                sendBytes(req, out, st.playlist().toByteArray(), "application/vnd.apple.mpegurl", listOf("Cache-Control" to "no-cache"))
             }
             name.startsWith("seg") -> {
                 val b = name.removePrefix("seg").substringBefore('.').toIntOrNull()?.let(st::segment)
                     ?: return empty(out, 404, "Not Found")
-                head(out, 200, "OK", listOf("Content-Type" to "video/mp2t", "Content-Length" to b.size.toString()))
-                if (req.method != "HEAD") out.write(b)
+                sendBytes(req, out, b, "video/mp2t", emptyList())
             }
             else -> {
                 // Flux MPEG-TS continu (télés DLNA) : envoyé par blocs, sans fin, tant que la télé lit.
@@ -930,11 +918,7 @@ class ProxyServer(private val ctx: Context) {
         val srt = subtitle ?: return empty(out, 404, "Not Found")
         val vtt = Mime.ext(req.seg.lastOrNull() ?: "") == "vtt"
         val bytes = if (vtt) Subtitles.srtToVtt(srt) else srt
-        head(out, 200, "OK", listOf(
-            "Content-Type" to (if (vtt) "text/vtt; charset=utf-8" else "text/srt; charset=utf-8"),
-            "Content-Length" to bytes.size.toString(),
-        ))
-        if (req.method != "HEAD") out.write(bytes)
+        sendBytes(req, out, bytes, if (vtt) "text/vtt; charset=utf-8" else "text/srt; charset=utf-8", emptyList())
     }
 
     /** Encodage HTTP/1.1 « chunked ». */

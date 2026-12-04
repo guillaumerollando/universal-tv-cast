@@ -648,9 +648,9 @@ object TvCast {
         // Sauf son à part de l'image (CNews, Dailymotion) : l'enregistrement ne garde que l'image, le lecteur
         // attendait le son sans fin ; le lecteur d'Android lit alors la liste lui-même (son et image).
         val liveUrl = if (s.live && s.isHls && !s.splitAudio && m.audioUrl == null && remoteId != null)
-            "${proxy.baseUrl()}/ts/$remoteId/stream.${if (fmp4) "mp4" else "ts"}?start=${start.toLong()}"
+            continuousUrl(proxy.baseUrl(), start, fmp4)
             // Multicast (UDP / RTP) : reçu et relayé en HTTP par le téléphone, que son lecteur lit comme un direct.
-            else if (com.rollandostudio.universaltvcast.net.Streams.multicast(m.url) && remoteId != null) "${proxy.baseUrl()}/r/$remoteId/stream.ts"
+            else if (com.rollandostudio.universaltvcast.net.Streams.multicast(m.url) && remoteId != null) relayUrl(proxy.baseUrl(), "stream.ts")
             else null
         if (s.live) liveClock.start(start)
         PhoneEngine.play(app, m, start, proxy.subtitle, s.isHls, liveUrl)
@@ -936,16 +936,11 @@ object TvCast {
         val embedUrl = embeddedUrl(m, s, continuous, base)
         val (url, rawMime) = when {
             embedUrl != null -> embedUrl to "video/mp4"
-            m.isLocal -> {
-                val uri = Uri.parse(m.url)
-                val type = app.contentResolver.getType(uri)?.takeIf { Mime.isMedia(it) } ?: m.mime ?: Mime.guess(m.title)
-                "$base/l/${proxy.registerLocal(uri)}/media.${Mime.ext(m.title).ifEmpty { "mp4" }}" to type
-            }
-            continuous -> "$base/ts/$remoteId/stream.${if (fmp4) "mp4" else "ts"}?start=${start.toLong()}" to
-                (if (fmp4) "video/mp4" else "video/mp2t")
-            s.isHls -> "$base/r/$remoteId/index.m3u8" to "application/vnd.apple.mpegurl"
-            com.rollandostudio.universaltvcast.net.Streams.multicast(m.url) -> "$base/r/$remoteId/stream.ts" to "video/mp2t"
-            else -> "$base/r/$remoteId/video.${Mime.ext(m.url).ifEmpty { "mp4" }}" to
+            m.isLocal -> localUrl(m, base)
+            continuous -> continuousUrl(base, start, fmp4) to (if (fmp4) "video/mp4" else "video/mp2t")
+            s.isHls -> relayUrl(base, "index.m3u8") to "application/vnd.apple.mpegurl"
+            com.rollandostudio.universaltvcast.net.Streams.multicast(m.url) -> relayUrl(base, "stream.ts") to "video/mp2t"
+            else -> relayUrl(base, "video.${Mime.ext(m.url).ifEmpty { "mp4" }}") to
                 (m.mime?.takeIf { Mime.isMedia(it) } ?: Mime.guess(m.url))
         }
         val mime = Dlna.adaptMime(rawMime, tvMimes)
@@ -1005,6 +1000,20 @@ object TvCast {
         return "$base/v/$id/video-st$subVersion.mp4"
     }
 
+    /** Adresse de la vidéo en cours sur le relais du téléphone, telle quelle ([name] : nom de fichier vu par la télé). */
+    private fun relayUrl(base: String, name: String) = "$base/r/$remoteId/$name"
+
+    /** La vidéo en cours en flux continu (HLS ou DASH recollé par le relais), à partir de [start] secondes. */
+    private fun continuousUrl(base: String, start: Double, mp4: Boolean) =
+        "$base/ts/$remoteId/stream.${if (mp4) "mp4" else "ts"}?start=${start.toLong()}"
+
+    /** Fichier du téléphone servi par le relais : (adresse, type). */
+    private fun localUrl(m: Media, base: String): Pair<String, String> {
+        val uri = Uri.parse(m.url)
+        val type = app.contentResolver.getType(uri)?.takeIf { Mime.isMedia(it) } ?: m.mime ?: Mime.guess(m.title)
+        return "$base/l/${proxy.registerLocal(uri)}/media.${Mime.ext(m.title).ifEmpty { "mp4" }}" to type
+    }
+
     /** Code de langue ISO 639-2 à partir du nom affiché (« Français » → fre). */
     private fun langOf(label: String): String = runCatching {
         java.util.Locale.getAvailableLocales().firstOrNull {
@@ -1015,16 +1024,12 @@ object TvCast {
     /** Envoi vers un appareil Google Cast : vidéo par le relais, sous-titres en piste WebVTT, titre et affiche. */
     private suspend fun castViaGoogleCast(r: Renderer, s: CastState, m: Media, start: Double, base: String, paused: Boolean = false) {
         val (url, mime) = when {
-            m.isLocal -> {
-                val uri = Uri.parse(m.url)
-                val type = app.contentResolver.getType(uri)?.takeIf { Mime.isMedia(it) } ?: m.mime ?: Mime.guess(m.title)
-                "$base/l/${proxy.registerLocal(uri)}/media.${Mime.ext(m.title).ifEmpty { "mp4" }}" to type
-            }
+            m.isLocal -> localUrl(m, base)
             // DASH : le flux continu du relais (image et son recollés), en MP4.
-            dash -> "$base/ts/$remoteId/stream.mp4?start=${start.toLong()}" to "video/mp4"
-            com.rollandostudio.universaltvcast.net.Streams.multicast(m.url) -> "$base/r/$remoteId/stream.ts" to "video/mp2t"
-            s.isHls -> "$base/r/$remoteId/index.m3u8" to "application/x-mpegurl"
-            else -> "$base/r/$remoteId/video.${Mime.ext(m.url).ifEmpty { "mp4" }}" to
+            dash -> continuousUrl(base, start, mp4 = true) to "video/mp4"
+            com.rollandostudio.universaltvcast.net.Streams.multicast(m.url) -> relayUrl(base, "stream.ts") to "video/mp2t"
+            s.isHls -> relayUrl(base, "index.m3u8") to "application/x-mpegurl"
+            else -> relayUrl(base, "video.${Mime.ext(m.url).ifEmpty { "mp4" }}") to
                 (m.mime?.takeIf { Mime.isMedia(it) && it != "video/*" } ?: Mime.guess(m.url))
         }
         proxy.subtitleUrl = null

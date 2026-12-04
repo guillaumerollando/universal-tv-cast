@@ -48,8 +48,7 @@ class TvActivity : ComponentActivity() {
             val rec = kotlinx.coroutines.withTimeoutOrNull(3000) {
                 com.rollandostudio.universaltvcast.data.Library.recents.first { l -> l.any { it.key == key } }
             }?.firstOrNull { it.key == key } ?: return@launch
-            val start = if (rec.finished) 0.0 else rec.pos
-            if (rec.pageUrl?.startsWith("http") == true) SiteResume.start(this@TvActivity, rec, start) else play(rec.toMedia().copy(startSec = start))
+            if (rec.pageUrl?.startsWith("http") == true) SiteResume.start(this@TvActivity, rec, rec.resumeAt) else play(rec.toMedia())
         }
     }
 

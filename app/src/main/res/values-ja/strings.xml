@@ -214,7 +214,6 @@
     <string name="start_tv_steps">このリンクをコピーし、「リンクを貼り付け」をタップして貼り付けると、すべてのチャンネルが追加されます。見つけたどのチャンネルリストでも使えます。</string>
     <string name="start_copy">リンクをコピー</string>
     <string name="start_copied">リンクをコピーしました</string>
-    <string name="next_episode">次のエピソード</string>
     <string name="iptv_title">チャンネルリスト</string>
     <string name="iptv_intro">チャンネルリストは、テレビチャンネルを1つのリンクにまとめたものです。アドレスを貼り付けるかファイルを開くと、すべてのチャンネルがロゴ付きでここに表示されます。</string>
     <string name="iptv_url_hint">リストのアドレス</string>
@@ -314,7 +313,6 @@
     <string name="settings_art_sub">NASやパソコン内の動画のポスターと正式なタイトルを表示します。検索されるのは整えたタイトルだけ(Stremioのカタログ)で、ファイルは送られません。</string>
     <string name="lan_watched">視聴済み</string>
     <string name="lan_other_files">その他のファイル</string>
-    <string name="net_unreachable">%1$s が応答しません。電源が入っていて、同じWi-Fiにつながっているか確認してください。</string>
     <string name="lan_all">すべて</string>
     <string name="lan_sort_asc">昇順</string>
     <string name="lan_sort_desc">降順</string>

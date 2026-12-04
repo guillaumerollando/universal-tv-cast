@@ -18,6 +18,7 @@
     <string name="home_lib_other">기타 동영상</string>
     <string name="sources_videos">내 동영상</string>
     <string name="action_close">닫기</string>
+    <string name="next_episode">다음 에피소드</string>
     <string name="settings_share">앱 공유</string>
     <string name="settings_share_sub">친구에게 보내기</string>
     <string name="home_favorites">즐겨찾기</string>
@@ -27,6 +28,7 @@
     <string name="lan_sort_year">연도</string>
     <string name="lan_hide_watched">시청한 항목 숨기기</string>
     <string name="lan_season">시즌 %1$d</string>
+    <string name="net_unreachable">%1$s이(가) 응답하지 않습니다. 켜져 있고 같은 Wi-Fi에 연결되어 있는지 확인하세요.</string>
     <string name="genre_action">액션</string>
     <string name="genre_adventure">모험</string>
     <string name="genre_animation">애니메이션</string>

@@ -25,14 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.rollandostudio.universaltvcast.cast.Media
-import com.rollandostudio.universaltvcast.lan.LanDevice
+import com.rollandostudio.universaltvcast.lan.LanBrowser
 import com.rollandostudio.universaltvcast.lan.LanEntry
-import com.rollandostudio.universaltvcast.lan.LanStore
-import com.rollandostudio.universaltvcast.lan.MediaServers
-import com.rollandostudio.universaltvcast.lan.Smb
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /**
  * Un dossier du réseau ouvert depuis « Mes favoris » (NAS, ordinateur) : sous-dossiers et vidéos en grille ;
@@ -45,16 +39,10 @@ fun FolderScreen(s: Screen.Folder) {
     val ref = s.path.lastOrNull()?.second ?: f.ref
     val title = s.path.lastOrNull()?.first ?: f.name
     val entries by produceState<List<LanEntry>?>(null, d, ref) {
-        value = withContext(Dispatchers.IO) {
-            runCatching {
-                if (d.kind == LanDevice.Kind.MEDIA_SERVER) {
-                    // Serveur multimédia : on le retrouve d'abord (sa description donne l'adresse de commande).
-                    val dev = if (d.controlUrl != null) d else d.location?.let { runCatching { MediaServers.describe(it) }.getOrNull() }
-                        ?: MediaServers.probe(d.host, d.port.takeIf { it > 0 }) ?: error("introuvable")
-                    MediaServers.browse(dev, ref)
-                } else Smb.list(d, ref)
-            }.getOrDefault(emptyList())
-        }.filter { (it.folder && !com.rollandostudio.universaltvcast.lan.Videotheque.technicalFolder(it.name)) || it.kind == LanEntry.Kind.VIDEO }
+        // Ouverture commune avec le téléphone (serveur multimédia retrouvé, partage) ; rien s'il ne répond pas.
+        // Filtre propre à la télé : seulement les dossiers utiles et les vidéos.
+        value = runCatching { LanBrowser.list(d, ref) }.getOrDefault(emptyList())
+            .filter { (it.folder && !com.rollandostudio.universaltvcast.lan.Videotheque.technicalFolder(it.name)) || it.kind == LanEntry.Kind.VIDEO }
     }
     Column(Modifier.fillMaxSize().padding(top = TvDims.top)) {
         PageTitle(title)
@@ -69,17 +57,12 @@ fun FolderScreen(s: Screen.Folder) {
             contentPadding = PaddingValues(start = TvDims.edge, end = TvDims.edge, top = 24.dp, bottom = TvDims.bottom),
             horizontalArrangement = Arrangement.spacedBy(TvDims.gap), verticalArrangement = Arrangement.spacedBy(TvDims.gridRowGap),
         ) {
-            items(list.size) { i ->
+            items(list.size, key = { list[it].ref }) { i ->
                 val e = list[i]
                 Entry(e, if (i == 0) Modifier.focusRequester(first) else Modifier) {
                     if (e.folder) TvNav.go(s.copy(path = s.path + (e.name to e.ref)))
-                    else {
-                        val dev = e.device ?: d
-                        val url = if (dev.kind == LanDevice.Kind.SHARE) Smb.contentUri(dev, e.ref).toString() else e.ref
-                        val m = Media(url = url, title = e.name.substringBeforeLast('.'), mime = e.mime, fileName = e.name, posterUrl = e.thumb)
-                        LanStore.remember(m, dev)
-                        play(m)
-                    }
+                    // La vidéo et les suivantes du dossier (titres S01E02, reprise, épisode suivant ; toutes retenues).
+                    else play(LanBrowser.playlist(list, e.device ?: d, emptyMap(), e).first)
                 }
             }
         }

@@ -214,7 +214,6 @@
     <string name="start_tv_steps">Скопируй эту ссылку, нажми «Вставить ссылку» и вставь её: появятся все каналы. Подходит любой найденный список каналов.</string>
     <string name="start_copy">Копировать ссылку</string>
     <string name="start_copied">Ссылка скопирована</string>
-    <string name="next_episode">Следующая серия</string>
     <string name="iptv_title">Списки каналов</string>
     <string name="iptv_intro">Список каналов собирает ТВ-каналы в одной ссылке. Вставь его адрес или открой файл: все каналы с логотипами появятся здесь.</string>
     <string name="iptv_url_hint">Адрес списка</string>
@@ -314,7 +313,6 @@
     <string name="settings_art_sub">Показывает постер и настоящее название видео на вашем NAS или компьютере. Ищется только очищенное название (каталог Stremio), но не файл.</string>
     <string name="lan_watched">Просмотрено</string>
     <string name="lan_other_files">Другие файлы</string>
-    <string name="net_unreachable">%1$s не отвечает. Проверьте, что устройство включено и в той же сети Wi-Fi.</string>
     <string name="lan_all">Все</string>
     <string name="lan_sort_asc">По возрастанию</string>
     <string name="lan_sort_desc">По убыванию</string>

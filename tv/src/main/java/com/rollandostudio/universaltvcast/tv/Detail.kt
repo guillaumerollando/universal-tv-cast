@@ -41,9 +41,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.rollandostudio.universaltvcast.cast.Media
+import com.rollandostudio.universaltvcast.data.Details
 import com.rollandostudio.universaltvcast.data.HomeFeed
-import com.rollandostudio.universaltvcast.data.Xtream
 import com.rollandostudio.universaltvcast.lan.Catalog
 import com.rollandostudio.universaltvcast.lan.LanStore
 import com.rollandostudio.universaltvcast.lan.Videotheque
@@ -67,12 +66,8 @@ fun DetailScreen(s: Screen.Detail) {
     val movie = lib?.tile?.movie
     val firstEp = lib?.tile?.episodes?.firstOrNull()
     val series = (lib != null && movie == null) || vod?.series != null
-    val parsed = remember(i) { Catalog.parse(i.title) }
-    // L'annuaire se cherche avec le titre tiré du fichier (le titre affiché peut être déjà traduit).
-    val lookup: Pair<String, Int?>? = remember(i) {
-        if (lib != null) (movie ?: firstEp)?.takeIf { it.known }?.let { f -> Catalog.parse(f.name).let { p -> p.title to (movie?.year ?: p.year) } }
-        else parsed.title.takeIf { it.isNotBlank() }?.let { it to (vod?.movie?.year ?: parsed.year) }
-    }
+    // L'annuaire se cherche avec le titre tiré du fichier (le titre affiché peut être déjà traduit) : règle commune.
+    val lookup: Pair<String, Int?>? = remember(i) { Details.lookup(i) }
     var looked by remember(i) { mutableStateOf(lookup == null) }
     val extra by produceState<Catalog.Overview?>(null, i) {
         value = lookup?.let { (t, y) -> runCatching { Catalog.overview(t, y, series) }.getOrNull() }
@@ -84,54 +79,37 @@ fun DetailScreen(s: Screen.Detail) {
         value = runCatching { com.rollandostudio.universaltvcast.lan.Tmdb.find(t, y, series)?.let { com.rollandostudio.universaltvcast.lan.Tmdb.extras(it.id, series) } }.getOrNull()
     }
     // Série d'un service : ses épisodes, demandés au service (pour lancer le premier).
-    val vodEps by produceState<Pair<Xtream.SeriesInfo, List<Media>>?>(null, i) {
-        val sr = vod?.series ?: return@produceState
-        value = runCatching { Xtream.seriesInfo(vod.account, sr).let { si -> si to Xtream.episodeMedias(vod.account, sr, si) } }.getOrNull()
-            ?.takeIf { it.first.episodes.isNotEmpty() && it.second.isNotEmpty() }
-    }
+    val vodEps by produceState<Details.VodSeries?>(null, i) { value = vod?.let { Details.loadVodSeries(it) } }
 
-    val title = extra?.title ?: if (vod != null) parsed.title.ifBlank { i.title } else i.title
+    val title = extra?.title ?: if (vod != null) Catalog.displayTitle(i.title) else i.title
     // Image horizontale seulement (jamais une affiche verticale étirée), comme le bandeau de l'accueil.
     val image = (movie ?: firstEp)?.backdrop ?: vod?.movie?.backdrop ?: extra?.backdrop ?: lookup?.let { (t, y) -> bannerBackdrop(t, y, series) }
-    // Série : ce qu'on a (saisons, épisodes) et la série entière d'après l'annuaire, sans faire croire qu'elle est courte.
-    // Calculés une fois (pas à chaque recomposition) : ce que la vidéothèque sait de la série.
-    val facts = remember(lib?.tile, movie) { lib?.tile?.takeIf { movie == null }?.let { Videotheque.facts(it) } }
-    val have: Pair<Int, Int>? = when {
-        facts != null -> facts.seasons to facts.episodes
-        vodEps != null -> vodEps!!.first.episodes.let { e -> e.map { it.season }.distinct().size to e.size }
-        else -> null
-    }
-    val avgMin = facts?.avgSec?.let { (it / 60).toInt() }
-    val seriesMeta = have?.let { (hs, he) ->
-        val allEps = extra?.episodes?.takeIf { it > he }
-        val allSeasons = extra?.seasons?.takeIf { allEps != null && it >= hs } ?: hs
-        listOfNotNull(pluralStringResource(R.plurals.lan_seasons, allSeasons, allSeasons),
-            if (allEps == null) pluralStringResource(R.plurals.lan_episodes, he, he)
-            else pluralStringResource(R.plurals.lan_episodes, allEps, allEps) + " (" + pluralStringResource(R.plurals.detail_available, he, he) + ")",
-            avgMin?.let { stringResource(R.string.detail_avg, it) } ?: extra?.runtime?.let { "≈ $it" })
-    }.orEmpty()
+    // Série : ce qu'on a et la série entière d'après l'annuaire, sans faire croire qu'elle est courte (règle commune).
+    val have = remember(i, vodEps) { Details.have(i, vodEps) }
+    val facts = have?.let { Details.facts(it, extra) }
     // Deuxième ligne, sous celle du bandeau (inchangée) : ce que la fiche ajoute (épisodes, durée d'un épisode).
-    val moreMeta = seriesMeta.drop(1).joinToString("   ·   ")
+    val moreMeta = facts?.let { f ->
+        listOfNotNull(
+            pluralStringResource(R.plurals.lan_episodes, f.episodes, f.episodes) +
+                (f.available?.let { " (" + pluralStringResource(R.plurals.detail_available, it, it) + ")" } ?: ""),
+            f.avgMin?.let { stringResource(R.string.detail_avg, it) } ?: f.runtime?.let { "≈ $it" })
+    }.orEmpty().joinToString("   ·   ")
     // Résumé de l'annuaire (dans la langue de la télé) ; celui de la source sinon, une fois l'annuaire répondu.
     val plot = extra?.description?.takeIf { it.isNotBlank() }
         ?: (vod?.movie?.plot ?: vod?.series?.plot)?.takeIf { it.isNotBlank() && looked }
 
-    // Le bouton principal : ce qu'il lance, et ce qu'il dit.
-    val next = remember(lib?.tile, movie, watched) { lib?.tile?.takeIf { movie == null }?.let { Videotheque.nextEpisode(it, watched) } }
-    val nextP = next?.let { Catalog.parse(it.name) }
+    // Le bouton principal : ce qu'il dit et ce qu'il lance (règle commune avec le téléphone).
+    val next = remember(i, watched, vodEps) { Details.next(i, watched, vodEps) }
+    val action = Details.playAction(series, next, Details.watchUrl(i)?.let { watched[it] })
     // Ce qui a été vu et où l'on en est : film du NAS, et aussi film d'un service ou film libre (même suivi).
-    val watchUrl = movie?.url ?: vod?.movie?.let { Xtream.movieUrl(vod.account, it) }
+    val watchUrl = remember(i) { Details.watchUrl(i) }
     val w = watchUrl?.let { watched[it] }
-    val resumeMin = w?.progress?.let { (w.pos / 60).toInt() }?.takeIf { it >= 1 }
-    val started = lib?.tile?.episodes.orEmpty().any { watched[it.url]?.let { x -> x.finished || x.progress != null } == true }
-    val vodFirst = vodEps?.first?.episodes?.firstOrNull()
-    val playLabel = when {
-        nextP != null && next?.let { watched[it.url]?.progress } != null -> stringResource(R.string.detail_resume_ep, nextP.season ?: 1, nextP.episode ?: 1)
-        nextP != null && started -> stringResource(R.string.detail_next_ep, nextP.season ?: 1, nextP.episode ?: 1)
-        nextP != null -> stringResource(R.string.detail_play_ep, nextP.season ?: 1, nextP.episode ?: 1)
-        vodFirst != null -> stringResource(R.string.detail_play_ep, vodFirst.season, vodFirst.number)
-        resumeMin != null -> stringResource(R.string.detail_resume, resumeMin)
-        else -> stringResource(R.string.detail_play)
+    val playLabel = when (action.kind) {
+        Details.Play.RESUME_EPISODE -> stringResource(R.string.detail_resume_ep, action.season, action.episode)
+        Details.Play.NEXT_EPISODE -> stringResource(R.string.detail_next_ep, action.season, action.episode)
+        Details.Play.PLAY_EPISODE -> stringResource(R.string.detail_play_ep, action.season, action.episode)
+        Details.Play.RESUME -> stringResource(R.string.detail_resume, action.minutes)
+        Details.Play.EPISODES, Details.Play.PLAY -> stringResource(R.string.detail_play)
     }
     // Série : ses épisodes, pour la rangée façon Netflix (titres, images et résumés de l'annuaire, saison par saison).
     val tvId by produceState<Int?>(null, i) {
@@ -143,7 +121,7 @@ fun DetailScreen(s: Screen.Detail) {
     val tmdbEps = remember(i) { androidx.compose.runtime.mutableStateMapOf<Int, Map<Int, com.rollandostudio.universaltvcast.lan.Tmdb.Ep>>() }
     LaunchedEffect(tvId, vodEps) {
         val id = tvId ?: return@LaunchedEffect
-        val seasons = (libEps.map { Catalog.parse(it.name).season ?: 1 } + vodEps?.first?.episodes.orEmpty().map { it.season }).distinct()
+        val seasons = (libEps.map { Catalog.parse(it.name).season ?: 1 } + vodEps?.info?.episodes.orEmpty().map { it.season }).distinct()
         seasons.forEach { s -> if (s !in tmdbEps) tmdbEps[s] = com.rollandostudio.universaltvcast.lan.Tmdb.season(id, s) }
     }
     val tmdbNow = tmdbEps.toMap()
@@ -151,26 +129,20 @@ fun DetailScreen(s: Screen.Detail) {
         val p = Catalog.parse(e.name); val sn = p.season ?: 1; val n = p.episode ?: (k + 1)
         val t = tmdbNow[sn]?.get(n); val wt = watched[e.url]
         EpisodeCard(sn, n, t?.name, t?.still, t?.overview, e.dur ?: t?.runtime?.let { it * 60.0 }, wt?.progress, wt?.finished == true) {
-            val tile = lib.tile
-            Videotheque.playEpisodes(tile, e)?.let { (list, at, d) -> list.getOrNull(at)?.let { m -> LanStore.remember(m, d); play(m) } }
+            // Cet épisode et les suivants ; tous retenus (« Épisode suivant » et la reprise les retrouvent).
+            Details.play(i, from = e)?.let { play(it.first) }
         }
-    } else vodEps?.let { (si, medias) -> si.episodes.mapIndexedNotNull { k, ep ->
+    } else vodEps?.let { vs -> vs.info.episodes.mapIndexedNotNull { k, ep ->
         val t = tmdbNow[ep.season]?.get(ep.number)
-        val m = medias.getOrNull(k) ?: return@mapIndexedNotNull null
+        val m = vs.medias.getOrNull(k) ?: return@mapIndexedNotNull null
         EpisodeCard(ep.season, ep.number, ep.title.takeIf { it.isNotBlank() && !it.contains(i.title, true) } ?: t?.name, ep.image ?: t?.still,
             ep.plot?.takeIf { it.isNotBlank() } ?: t?.overview, t?.runtime?.let { it * 60.0 }, null, false) { play(m) }
     } }.orEmpty() }
-    val nextCard = nextP?.let { p -> cards.firstOrNull { it.season == (p.season ?: 1) && it.number == p.episode } } ?: cards.firstOrNull()
+    val nextCard = next?.let { n -> cards.firstOrNull { it.season == n.season && it.number == n.episode } } ?: cards.firstOrNull()
 
     val canPlay = !(vod?.series != null && vodEps == null)
-    val onPlay = {
-        val eps = vodEps
-        val vm = vod?.movie
-        if (vod?.series != null && eps != null) play(eps.second[0])
-        // Film d'un service commencé : on le reprend là où on s'était arrêté.
-        else if (vm != null && w?.progress != null) play(Xtream.movieMedia(vod.account, vm).copy(startSec = (w.pos - 5).coerceAtLeast(0.0)))
-        else playFeed(i)
-    }
+    // Un film (repris selon la règle commune), ou l'épisode où l'on en est et les suivants.
+    val onPlay = { Details.play(i, loaded = vodEps)?.let { play(it.first) }; Unit }
 
     val first = remember { FocusRequester() }
     LaunchedEffect(canPlay) { kotlinx.coroutines.delay(150); runCatching { first.requestFocus() } }

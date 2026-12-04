@@ -27,7 +27,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.rollandostudio.universaltvcast.cast.Media
 import com.rollandostudio.universaltvcast.data.Iptv
 import com.rollandostudio.universaltvcast.data.IptvStore
 
@@ -35,25 +34,18 @@ import com.rollandostudio.universaltvcast.data.IptvStore
  * Toutes les chaînes, en mosaïque de logos : les favorites d'abord, puis celles déjà regardées, puis celles des listes
  * du téléphone (recopiées sur la télé) ; OK lance la chaîne. Aucune : comment en ajouter, et relier le téléphone.
  */
-private data class Ch(val url: String, val name: String, val logo: String?, val headers: Map<String, String>, val page: String? = null)
-
 @Composable
 fun ChannelsScreen() {
     val lists by IptvStore.lists.collectAsState()
     val hidden by IptvStore.hidden.collectAsState()
-    val all by produceState<List<Iptv.Channel>?>(null, lists) { value = IptvStore.allChannels() }
     val favs by com.rollandostudio.universaltvcast.data.Library.favChannels.collectAsState()
     val recents by com.rollandostudio.universaltvcast.data.Library.recents.collectAsState()
     val peers by com.rollandostudio.universaltvcast.link.TvLink.peers.collectAsState()
     val kid = kidProfile()
-    val shown = remember(all, hidden, favs, recents, kid) {
-        if (kid) return@remember emptyList()
-        all?.let { lists ->
-            (favs.map { Ch(it.url, it.name, it.logo, it.headers, it.page) } +
-                recents.filter { it.live }.map { Ch(it.url, it.channelName, it.poster, it.headers, it.pageUrl) } +
-                lists.filter { it.url !in hidden }.map { Ch(it.url, it.name, it.logo, it.headers) }).distinctBy { it.url }
-        }
-    }
+    // La même liste que le téléphone : favorites, puis chaînes regardées absentes des listes, puis les listes (moteur).
+    val shown = produceState<List<Iptv.Channel>?>(null, lists, hidden, favs, recents, kid) {
+        value = if (kid) emptyList() else IptvStore.channelsWith(favs, recents, hidden)
+    }.value
     val first = remember { FocusRequester() }
     LaunchedEffect(shown?.size) { if (shown != null) { kotlinx.coroutines.delay(150); runCatching { first.requestFocus() } } }
     Column(Modifier.fillMaxSize().padding(top = TvDims.top)) {
@@ -76,7 +68,7 @@ fun ChannelsScreen() {
                     val c = shown[i]
                     Column(Modifier.width(TvDims.tileW)) {
                         ChannelTileFor(c.name, c.logo, if (i == 0) Modifier.focusRequester(first) else Modifier) {
-                            play(Media(url = c.url, title = c.name, headers = c.headers, posterUrl = c.logo, channel = c.name, pageUrl = c.page))
+                            play(c.toMedia())
                         }
                         // Le nom sous le logo (sans logo, il est déjà écrit dans la vignette).
                         if (c.logo != null) Text(c.name, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,

@@ -57,7 +57,7 @@ object WatchNext {
                 .setType(TvContractCompat.WatchNextPrograms.TYPE_CLIP)
                 .setWatchNextType(TvContractCompat.WatchNextPrograms.WATCH_NEXT_TYPE_CONTINUE)
                 .setLastEngagementTimeUtcMillis(r.time)
-                .setTitle(cleanTitle(r.seriesTitle))
+                .setTitle(com.rollandostudio.universaltvcast.lan.Catalog.displayTitle(r.seriesTitle))
                 .setDescription(listOfNotNull(r.season?.let { s -> r.episode?.let { e -> "S$s · E$e" } }, r.pageUrl?.let { Uri.parse(it).host?.removePrefix("www.") }).joinToString(" · "))
                 .setLastPlaybackPositionMillis((r.pos * 1000).toInt())
                 .setDurationMillis((r.dur * 1000).toInt())

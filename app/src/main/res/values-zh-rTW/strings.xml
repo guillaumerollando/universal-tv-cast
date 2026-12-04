@@ -214,7 +214,6 @@
     <string name="start_tv_steps">複製這個連結，然後點「貼上連結」並貼上：所有頻道就會加入。也適用於你找到的任何頻道清單。</string>
     <string name="start_copy">複製連結</string>
     <string name="start_copied">已複製連結</string>
-    <string name="next_episode">下一集</string>
     <string name="iptv_title">頻道清單</string>
     <string name="iptv_intro">頻道清單把多個電視頻道集合在一個連結中。貼上它的網址或開啟檔案：所有頻道及其台標都會顯示在這裡。</string>
     <string name="iptv_url_hint">清單網址</string>
@@ -314,7 +313,6 @@
     <string name="settings_art_sub">顯示 NAS 或電腦上影片的海報和正式片名。只會查詢整理後的片名(Stremio 目錄),絕不會上傳檔案。</string>
     <string name="lan_watched">已看</string>
     <string name="lan_other_files">其他檔案</string>
-    <string name="net_unreachable">%1$s 沒有回應。請確認它已開機，並連在同一個 Wi-Fi。</string>
     <string name="lan_all">全部</string>
     <string name="lan_sort_asc">遞增</string>
     <string name="lan_sort_desc">遞減</string>

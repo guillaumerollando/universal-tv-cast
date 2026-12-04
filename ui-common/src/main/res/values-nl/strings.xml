@@ -57,6 +57,7 @@
     <string name="fav_icon_series">Series</string>
     <string name="lan_hide_watched">Bekeken verbergen</string>
     <string name="lan_season">Seizoen %1$d</string>
+    <string name="net_unreachable">%1$s reageert niet. Controleer of het aanstaat en op hetzelfde wifi-netwerk zit.</string>
     <string name="genre_action">Actie</string>
     <string name="genre_adventure">Avontuur</string>
     <string name="genre_animation">Animatie</string>
@@ -116,6 +117,7 @@
     <string name="sources_videos">Mijn video’s</string>
     <string name="home_favorites">Mijn favorieten</string>
     <string name="action_close">Sluiten</string>
+    <string name="next_episode">Volgende aflevering</string>
     <plurals name="lan_seasons">
         <item quantity="one">%d seizoen</item>
         <item quantity="other">%d seizoenen</item>

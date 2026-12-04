@@ -18,6 +18,7 @@
     <string name="home_lib_other">Inne filmy</string>
     <string name="sources_videos">Moje filmy</string>
     <string name="action_close">Zamknij</string>
+    <string name="next_episode">Następny odcinek</string>
     <string name="settings_share">Udostępnij aplikację</string>
     <string name="settings_share_sub">Wyślij znajomemu</string>
     <string name="home_favorites">Moje ulubione</string>
@@ -27,6 +28,7 @@
     <string name="lan_sort_year">Rok</string>
     <string name="lan_hide_watched">Ukryj obejrzane</string>
     <string name="lan_season">Sezon %1$d</string>
+    <string name="net_unreachable">%1$s nie odpowiada. Sprawdź, czy jest włączone i w tej samej sieci Wi-Fi.</string>
     <string name="genre_action">Akcja</string>
     <string name="genre_adventure">Przygodowy</string>
     <string name="genre_animation">Animacja</string>

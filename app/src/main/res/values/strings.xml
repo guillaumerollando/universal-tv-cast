@@ -227,7 +227,6 @@
     <string name="fav_move_right">Move right</string>
     <string name="lan_watched">Watched</string>
     <string name="lan_other_files">Other files</string>
-    <string name="net_unreachable">%1$s isn’t answering. Check that it’s on and on the same Wi-Fi.</string>
     <string name="lan_all">All</string>
     <string name="lan_sort_asc">Ascending</string>
     <string name="lan_sort_desc">Descending</string>
@@ -491,7 +490,6 @@
     <string name="start_tv_steps">Copy this link, then tap “Paste a link” and paste it: all the channels arrive. It works with any channel list you find.</string>
     <string name="start_copy">Copy the link</string>
     <string name="start_copied">Link copied</string>
-    <string name="next_episode">Next episode</string>
     <string name="settings_power">Power saving</string>
     <string name="settings_power_sub">Turns off the glow around the video, the blur and the animations, and checks live TV less often. Video quality stays the same. Turns on by itself when your phone saves battery.</string>
     <string name="tv_asleep">Not responding: switched off?</string>

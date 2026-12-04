@@ -214,7 +214,6 @@
     <string name="start_tv_steps">यह लिंक कॉपी करें, फिर “लिंक पेस्ट करें” टैप करके उसे पेस्ट करें: सारे चैनल आ जाएँगे। यह आपको मिलने वाली किसी भी चैनल लिस्ट के साथ काम करता है।</string>
     <string name="start_copy">लिंक कॉपी करें</string>
     <string name="start_copied">लिंक कॉपी हो गया</string>
-    <string name="next_episode">अगला एपिसोड</string>
     <string name="iptv_title">चैनल लिस्ट</string>
     <string name="iptv_intro">चैनल लिस्ट टीवी चैनलों को एक ही लिंक में इकट्ठा करती है। उसका पता पेस्ट करें या फ़ाइल खोलें: उसके सभी चैनल उनके लोगो के साथ यहाँ मिलेंगे।</string>
     <string name="iptv_url_hint">लिस्ट का पता</string>
@@ -314,7 +313,6 @@
     <string name="settings_art_sub">आपके NAS या कंप्यूटर के वीडियो का पोस्टर और असली नाम दिखाता है। सिर्फ़ साफ़ किया हुआ नाम खोजा जाता है (Stremio का कैटलॉग), फ़ाइल कभी नहीं।</string>
     <string name="lan_watched">देखा हुआ</string>
     <string name="lan_other_files">अन्य फ़ाइलें</string>
-    <string name="net_unreachable">%1$s जवाब नहीं दे रहा। जाँचें कि वह चालू है और उसी Wi-Fi पर है।</string>
     <string name="lan_all">सभी</string>
     <string name="lan_sort_asc">आरोही</string>
     <string name="lan_sort_desc">अवरोही</string>

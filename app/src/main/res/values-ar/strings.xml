@@ -214,7 +214,6 @@
     <string name="start_tv_steps">انسخ هذا الرابط، ثم انقر على «لصق رابط» والصقه: ستصل كل القنوات. يعمل ذلك مع أي قائمة قنوات تجدها.</string>
     <string name="start_copy">نسخ الرابط</string>
     <string name="start_copied">تم نسخ الرابط</string>
-    <string name="next_episode">الحلقة التالية</string>
     <string name="iptv_title">قوائم القنوات</string>
     <string name="iptv_intro">تجمع قائمة القنوات قنوات تلفزيونية في رابط واحد. الصق عنوانها أو افتح الملف: ستجد كل قنواتها هنا مع شعاراتها.</string>
     <string name="iptv_url_hint">عنوان القائمة</string>
@@ -314,7 +313,6 @@
     <string name="settings_art_sub">يعرض ملصق الفيديوهات واسمها الحقيقي على جهاز NAS أو الكمبيوتر. يتم البحث عن العنوان المنظَّف فقط (فهرس Stremio) وليس الملف أبدًا.</string>
     <string name="lan_watched">تمت المشاهدة</string>
     <string name="lan_other_files">ملفات أخرى</string>
-    <string name="net_unreachable">%1$s لا يستجيب. تأكد من أنه يعمل وعلى شبكة Wi-Fi نفسها.</string>
     <string name="lan_all">الكل</string>
     <string name="lan_sort_asc">تصاعدي</string>
     <string name="lan_sort_desc">تنازلي</string>

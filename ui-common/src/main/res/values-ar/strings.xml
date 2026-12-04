@@ -18,6 +18,7 @@
     <string name="home_lib_other">فيديوهات أخرى</string>
     <string name="sources_videos">فيديوهاتي</string>
     <string name="action_close">إغلاق</string>
+    <string name="next_episode">الحلقة التالية</string>
     <string name="settings_share">مشاركة التطبيق</string>
     <string name="settings_share_sub">أرسله إلى صديق</string>
     <string name="home_favorites">مفضلاتي</string>
@@ -27,6 +28,7 @@
     <string name="lan_sort_year">السنة</string>
     <string name="lan_hide_watched">إخفاء ما تمت مشاهدته</string>
     <string name="lan_season">الموسم %1$d</string>
+    <string name="net_unreachable">%1$s لا يستجيب. تأكد من أنه يعمل وعلى شبكة Wi-Fi نفسها.</string>
     <string name="genre_action">أكشن</string>
     <string name="genre_adventure">مغامرة</string>
     <string name="genre_animation">رسوم متحركة</string>

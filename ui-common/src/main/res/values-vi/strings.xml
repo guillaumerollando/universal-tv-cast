@@ -18,6 +18,7 @@
     <string name="home_lib_other">Video khác</string>
     <string name="sources_videos">Video của tôi</string>
     <string name="action_close">Đóng</string>
+    <string name="next_episode">Tập tiếp theo</string>
     <string name="settings_share">Chia sẻ ứng dụng</string>
     <string name="settings_share_sub">Gửi cho bạn bè</string>
     <string name="home_favorites">Mục yêu thích</string>
@@ -27,6 +28,7 @@
     <string name="lan_sort_year">Năm</string>
     <string name="lan_hide_watched">Ẩn phim đã xem</string>
     <string name="lan_season">Mùa %1$d</string>
+    <string name="net_unreachable">%1$s không phản hồi. Hãy kiểm tra thiết bị đang bật và cùng mạng Wi-Fi.</string>
     <string name="genre_action">Hành động</string>
     <string name="genre_adventure">Phiêu lưu</string>
     <string name="genre_animation">Hoạt hình</string>

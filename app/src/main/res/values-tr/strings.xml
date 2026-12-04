@@ -214,7 +214,6 @@
     <string name="start_tv_steps">Bu bağlantıyı kopyalayın, ardından “Bağlantı yapıştır”a dokunup yapıştırın: tüm kanallar gelir. Bulduğunuz her kanal listesiyle çalışır.</string>
     <string name="start_copy">Bağlantıyı kopyala</string>
     <string name="start_copied">Bağlantı kopyalandı</string>
-    <string name="next_episode">Sonraki bölüm</string>
     <string name="iptv_title">Kanal listeleri</string>
     <string name="iptv_intro">Bir kanal listesi TV kanallarını tek bir bağlantıda toplar. Adresini yapıştırın veya dosyayı açın: tüm kanallarını logolarıyla birlikte burada bulursunuz.</string>
     <string name="iptv_url_hint">Liste adresi</string>
@@ -314,7 +313,6 @@
     <string name="settings_art_sub">NAS\'ınızdaki veya bilgisayarınızdaki videoların afişini ve gerçek adını gösterir. Yalnızca temizlenmiş ad aranır (Stremio kataloğu), dosya asla gönderilmez.</string>
     <string name="lan_watched">İzlendi</string>
     <string name="lan_other_files">Diğer dosyalar</string>
-    <string name="net_unreachable">%1$s yanıt vermiyor. Açık ve aynı Wi-Fi ağında olduğundan emin ol.</string>
     <string name="lan_all">Tümü</string>
     <string name="lan_sort_asc">Artan</string>
     <string name="lan_sort_desc">Azalan</string>

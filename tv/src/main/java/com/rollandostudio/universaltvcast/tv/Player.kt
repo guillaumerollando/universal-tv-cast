@@ -1,5 +1,8 @@
 package com.rollandostudio.universaltvcast.tv
 
+import com.rollandostudio.universaltvcast.cast.Media
+import kotlinx.coroutines.launch
+import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import android.view.KeyEvent
@@ -80,7 +83,14 @@ fun PlayerScreen() {
     val playing = s.phase == Phase.PLAYING
     LaunchedEffect(shown, poke, playing) { if (shown && playing) { delay(4500); shown = false } }
 
-    val seg = s.skips.firstOrNull { s.position >= it.start && s.position < (it.end ?: s.duration) - 1 }
+    // « Passer » : la règle commune (Skips.current) ; pendant le générique de fin d'un épisode dont on connaît la
+    // suite, le bouton devient « Épisode suivant » (comme sur le téléphone).
+    val nextUrl = remember(s.media, s.live) { s.nextEpisodeUrl() }
+    val offer = Skips.current(s, nextUrl)
+    val seg = offer?.segment
+    val activity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var unreachable by remember(s.media?.url) { mutableStateOf<String?>(null) }
     val skipFocus = remember { FocusRequester() }
     val pauseFocus = remember { FocusRequester() }
     val rootFocus = remember { FocusRequester() }
@@ -138,13 +148,20 @@ fun PlayerScreen() {
         Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = 48.dp, vertical = 30.dp)) {
             Row(verticalAlignment = Alignment.Bottom) {
                 AnimatedVisibility(shown, enter = fadeIn(tween(250)), exit = fadeOut(tween(300)), modifier = Modifier.weight(1f)) {
-                    Text(cleanTitle(s.media?.title.orEmpty()), style = MaterialTheme.typography.headlineMedium, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(com.rollandostudio.universaltvcast.lan.Catalog.displayTitle(s.media?.title.orEmpty()), style = MaterialTheme.typography.headlineMedium, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
                 // Passer le générique : visible même sans les commandes, et sélectionné d'office.
                 AnimatedVisibility(seg != null, enter = fadeIn(tween(300)) + slideInHorizontally(tween(300)) { it / 3 }, exit = fadeOut(tween(200))) {
-                    val label = when (seg?.kind) { Skips.Kind.RECAP -> R.string.skip_recap; Skips.Kind.CREDITS -> R.string.skip_credits; else -> R.string.skip_intro }
-                    Pill(null, stringResource(label), Modifier.focusRequester(skipFocus)) {
-                        seg?.let { TvCast.seekTo(it.end ?: s.duration, 0) }
+                    val next = offer?.next
+                    val label = when {
+                        next != null -> R.string.next_episode
+                        seg?.kind == Skips.Kind.RECAP -> R.string.skip_recap
+                        seg?.kind == Skips.Kind.CREDITS -> R.string.skip_credits
+                        else -> R.string.skip_intro
+                    }
+                    Pill(if (next != null) Icons.Rounded.SkipNext else null, stringResource(label), Modifier.focusRequester(skipFocus)) {
+                        if (next != null) scope.launch { playNext(next, activity) { unreachable = it } }
+                        else seg?.let { TvCast.seekTo(it.end ?: s.duration, 0) }
                     }
                 }
             }
@@ -173,6 +190,13 @@ fun PlayerScreen() {
         }
 
         val activity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
+        // « Épisode suivant » sur un appareil du réseau éteint : on le dit quelques secondes, la vidéo continue.
+        unreachable?.let { name ->
+            LaunchedEffect(name) { delay(5000); unreachable = null }
+            Text(stringResource(R.string.net_unreachable, name), style = MaterialTheme.typography.titleMedium, color = Color.White,
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = 40.dp).clip(RoundedCornerShape(16.dp))
+                    .background(Color.Black.copy(alpha = 0.75f)).padding(horizontal = 24.dp, vertical = 14.dp))
+        }
         if (stuck) Stuck(onRetry = {
             val m = s.media
             // Vidéo de site : on la recherche de nouveau dans sa page (son adresse a pu expirer) ; sinon on la relance.
@@ -211,6 +235,21 @@ private fun Stuck(onRetry: () -> Unit, onBack: () -> Unit) {
                 Pill(null, stringResource(R.string.tv_retry), Modifier.focusRequester(first), onClick = onRetry)
                 Pill(null, stringResource(R.string.action_close), onClick = onBack)
             }
+        }
+    }
+}
+
+/**
+ * « Épisode suivant » : film ou épisode d'un service, vidéo du réseau, rouverts directement (repris selon la règle
+ * commune) ; une page de site, retrouvée dans sa page comme une reprise ([SiteResume]) ; appareil du réseau éteint :
+ * [unreachable] reçoit son nom, pour le dire.
+ */
+private suspend fun playNext(url: String, activity: android.app.Activity?, unreachable: (String) -> Unit) {
+    when (val r = com.rollandostudio.universaltvcast.data.Resolver.mediaFor(url)) {
+        is com.rollandostudio.universaltvcast.data.Resolver.Result.Ready -> TvCast.open(r.media)
+        is com.rollandostudio.universaltvcast.data.Resolver.Result.Unreachable -> unreachable(r.device)
+        is com.rollandostudio.universaltvcast.data.Resolver.Result.Web -> activity?.let {
+            SiteResume.retry(it, Media(url = url, title = "", pageUrl = url, startSec = com.rollandostudio.universaltvcast.data.Library.resumeAt(url)))
         }
     }
 }

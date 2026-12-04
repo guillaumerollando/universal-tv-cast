@@ -68,6 +68,7 @@ import com.rollandostudio.universaltvcast.cast.AMBIANCE_COLOR
 import com.rollandostudio.universaltvcast.cast.Ambiance
 import com.rollandostudio.universaltvcast.cast.Media
 import com.rollandostudio.universaltvcast.cast.TvCast
+import com.rollandostudio.universaltvcast.data.Details
 import com.rollandostudio.universaltvcast.data.HomeFeed
 import com.rollandostudio.universaltvcast.data.Library
 import com.rollandostudio.universaltvcast.data.Recent
@@ -334,7 +335,7 @@ internal fun Banner(backdrop: String?) {
 @Composable
 internal fun HeroFacts(h: Hero, more: Catalog.Overview?) {
     val ctx = LocalContext.current
-    val rating = (h.rating ?: more?.rating)?.let { if (it > 10) it / 10 else it }?.takeIf { it > 0 }
+    val rating = com.rollandostudio.universaltvcast.data.Ratings.normalize(h.rating ?: more?.rating)
     val series = h.lookup?.third == true || h.seasons != null
     val seasons = h.seasons?.let { have -> more?.seasons?.takeIf { it > have } ?: have } ?: more?.seasons?.takeIf { series }
     val duration = if (series) null else runtimeLabel(h.durSec) ?: more?.runtime?.takeIf { !series }
@@ -392,14 +393,14 @@ private fun ResumeCard(r: ResumeItem, modifier: Modifier, onFocus: (Hero) -> Uni
     val where = resumeSub(r)
     val left = r.recent?.takeIf { !it.done && it.dur > 60 && it.pos > 0 }?.let { ((it.dur - it.pos) / 60).toInt().coerceAtLeast(1) }
         ?.let { stringResource(R.string.tv_left, it) }
-    val hero = Hero(cleanTitle(r.title), listOfNotNull(where, left).joinToString("   ·   ").ifEmpty { null }, r.image)
+    val hero = Hero(com.rollandostudio.universaltvcast.lan.Catalog.displayTitle(r.title), listOfNotNull(where, left).joinToString("   ·   ").ifEmpty { null }, r.image)
     Column(Modifier.width(TvDims.wideW)) {
         TvCard(TvDims.wideW, TvDims.wideH, TvDims.cardCorner, modifier, onFocus = { onFocus(hero) }, onClick = onClick) {
             NetImage(r.image, Modifier.fillMaxSize())
             r.progress?.let { ProgressBar(it, Modifier.align(Alignment.BottomStart)) }
         }
         // Le titre garde ses distances avec la vignette, même agrandie par la sélection.
-        Text(cleanTitle(r.title), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = TvDims.nameGap))
+        Text(com.rollandostudio.universaltvcast.lan.Catalog.displayTitle(r.title), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = TvDims.nameGap))
         resumeSub(r)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
     }
 }
@@ -415,8 +416,6 @@ private fun resumeSub(r: ResumeItem): String? {
 }
 
 
-/** « Big Buck Bunny (2008) » → « Big Buck Bunny » (l'année n'a rien à faire dans un titre affiché en grand). */
-fun cleanTitle(t: String): String = com.rollandostudio.universaltvcast.lan.Catalog.parse(t).title.ifBlank { t }
 
 @Composable
 private fun ColorTile(icon: ImageVector, label: String, color: Long, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
@@ -440,7 +439,7 @@ private fun FavTile(f: Any, modifier: Modifier, setHero: (Hero) -> Unit) {
                 f.name, col, modifier, { setHero(Hero(f.name, f.deviceName)) }) { TvNav.go(Screen.Folder(f)) }
         }
         is Library.FavChannel -> ChannelLike(f.name, f.logo, modifier, { setHero(Hero(f.name)) }) {
-            play(Media(url = f.url, title = f.name, headers = f.headers, pageUrl = f.page, posterUrl = f.logo, channel = f.name))
+            play(f.toMedia())
         }
         is Ambiance.Preset -> {
             val col = f.color ?: AMBIANCE_COLOR
@@ -540,16 +539,16 @@ internal fun HomeFeed.Item.hero(): Hero = when (this) {
         val m = tile.movie ?: tile.episodes?.firstOrNull()
         val series = tile.movie == null
         // L'annuaire se cherche avec le titre tiré du fichier (comme la fiche).
-        val lookup = m?.takeIf { it.known }?.let { f -> Catalog.parse(f.name).let { p -> Triple(p.title, tile.movie?.year ?: p.year, series) } }
+        val lookup = Details.lookup(this)?.let { (t, y) -> Triple(t, y, series) }
         Hero(title, backdrop = m?.backdrop, rating = rating, year = m?.year, durSec = tile.movie?.dur, genres = m?.genres.orEmpty(),
             seasons = if (series) Videotheque.facts(tile).seasons else null, lookup = lookup, logo = m?.logo)
     }
     is HomeFeed.Vod -> {
         // « Big Buck Bunny (2008) » : l'année va sur la ligne d'infos, pas dans le titre (comme sur le téléphone).
         val p = Catalog.parse(title)
-        val y = movie?.year ?: p.year ?: series?.year?.take(4)?.toIntOrNull()
+        val y = HomeFeed.year(this)
         Hero(p.title.ifBlank { title }, backdrop = movie?.backdrop, rating = rating, year = y, durSec = movie?.durSec?.toDouble(),
-            lookup = p.title.takeIf { it.isNotBlank() }?.let { Triple(it, y, series != null) })
+            lookup = Details.lookup(this)?.let { (t, ly) -> Triple(t, ly ?: y, series != null) })
     }
 }
 
@@ -560,41 +559,17 @@ fun play(m: Media) { TvCast.open(m); TvNav.go(Screen.Player) }
 /** Reprendre : la vidéo là où on s'est arrêté ; une vidéo de site est d'abord retrouvée dans sa page (SiteResume). */
 private fun openResume(r: ResumeItem, activity: android.app.Activity?) {
     val rec = r.recent ?: return
-    val start = if (rec.finished) 0.0 else rec.pos
-    if (activity != null && rec.pageUrl?.startsWith("http") == true) SiteResume.start(activity, rec, start)
-    else play(rec.toMedia().copy(startSec = start))
+    // Où reprendre : la règle commune (5 s avant, du début sous 30 s ou si c'est fini), dans rec.resumeAt / toMedia().
+    if (activity != null && rec.pageUrl?.startsWith("http") == true) SiteResume.start(activity, rec, rec.resumeAt)
+    else play(rec.toMedia())
 }
 
 /** Un film ou une série : sa fiche (résumé, durée, note ; « Lire », « Reprendre », l'épisode suivant). */
 private fun openFeed(i: HomeFeed.Item) = TvNav.go(Screen.Detail(i))
 
-/** Lire tout de suite (depuis la fiche) : un film, ou l'épisode où l'on en est d'une série. */
-internal fun playFeed(i: HomeFeed.Item) {
-    when (i) {
-        is HomeFeed.Lib -> {
-            val t = i.tile
-            val movie = t.movie
-            if (movie != null) {
-                val (m, d) = Videotheque.play(movie) ?: return
-                LanStore.remember(m, d)
-                play(m)
-            } else {
-                // Série : l'épisode où l'on en est (ou le premier), puis les suivants.
-                val from = Videotheque.nextEpisode(t, LanStore.watched.value) ?: t.episodes?.firstOrNull() ?: return
-                val (list, at, d) = Videotheque.playEpisodes(t, from) ?: return
-                val m = list.getOrNull(at) ?: return
-                LanStore.remember(m, d)
-                play(m)
-            }
-        }
-        is HomeFeed.Vod -> i.movie?.let { play(Xtream.movieMedia(i.account, it)) }
-    }
-}
+/** Lire tout de suite (depuis la fiche) : un film, ou l'épisode où l'on en est d'une série (et les suivants). */
+internal fun playFeed(i: HomeFeed.Item) { com.rollandostudio.universaltvcast.data.Details.play(i)?.let { play(it.first) } }
 
-/** Le profil choisi sur cette télé est-il un profil enfant ? (relu quand on change de profil ou que la liste change) */
+/** Le profil choisi sur cette télé est-il un profil enfant ? */
 @Composable
-internal fun kidProfile(): Boolean {
-    val now by com.rollandostudio.universaltvcast.data.Profiles.current.collectAsState()
-    val all by com.rollandostudio.universaltvcast.data.Profiles.all.collectAsState()
-    return remember(now, all) { com.rollandostudio.universaltvcast.data.Profiles.kid }
-}
+internal fun kidProfile(): Boolean = com.rollandostudio.universaltvcast.data.Profiles.isKid.collectAsState().value

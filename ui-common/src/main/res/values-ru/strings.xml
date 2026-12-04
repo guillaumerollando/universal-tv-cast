@@ -18,6 +18,7 @@
     <string name="home_lib_other">Другие видео</string>
     <string name="sources_videos">Мои видео</string>
     <string name="action_close">Закрыть</string>
+    <string name="next_episode">Следующая серия</string>
     <string name="settings_share">Поделиться приложением</string>
     <string name="settings_share_sub">Отправить другу</string>
     <string name="home_favorites">Избранное</string>
@@ -27,6 +28,7 @@
     <string name="lan_sort_year">Год</string>
     <string name="lan_hide_watched">Скрыть просмотренные</string>
     <string name="lan_season">Сезон %1$d</string>
+    <string name="net_unreachable">%1$s не отвечает. Проверьте, что устройство включено и в той же сети Wi-Fi.</string>
     <string name="genre_action">Боевик</string>
     <string name="genre_adventure">Приключения</string>
     <string name="genre_animation">Мультфильм</string>

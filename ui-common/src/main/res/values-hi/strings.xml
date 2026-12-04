@@ -18,6 +18,7 @@
     <string name="home_lib_other">अन्य वीडियो</string>
     <string name="sources_videos">मेरे वीडियो</string>
     <string name="action_close">बंद करें</string>
+    <string name="next_episode">अगला एपिसोड</string>
     <string name="settings_share">ऐप शेयर करें</string>
     <string name="settings_share_sub">किसी दोस्त को भेजें</string>
     <string name="home_favorites">मेरे पसंदीदा</string>
@@ -27,6 +28,7 @@
     <string name="lan_sort_year">वर्ष</string>
     <string name="lan_hide_watched">देखे हुए छिपाएँ</string>
     <string name="lan_season">सीज़न %1$d</string>
+    <string name="net_unreachable">%1$s जवाब नहीं दे रहा। जाँचें कि वह चालू है और उसी Wi-Fi पर है।</string>
     <string name="genre_action">एक्शन</string>
     <string name="genre_adventure">साहसिक</string>
     <string name="genre_animation">एनिमेशन</string>

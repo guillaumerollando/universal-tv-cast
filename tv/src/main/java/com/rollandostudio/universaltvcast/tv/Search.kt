@@ -61,6 +61,8 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.rollandostudio.universaltvcast.data.Browse
+import com.rollandostudio.universaltvcast.data.BrowsePrefs
 import com.rollandostudio.universaltvcast.data.HomeFeed
 import com.rollandostudio.universaltvcast.data.Xtream
 import com.rollandostudio.universaltvcast.lan.LanStore
@@ -78,13 +80,13 @@ import com.rollandostudio.universaltvcast.util.Text as TextUtil
 fun SearchScreen() {
     val ctx = LocalContext.current
     val c = MaterialTheme.colorScheme
-    val prefs = remember { ctx.getSharedPreferences("search", android.content.Context.MODE_PRIVATE) }
+    // Tri, sens et « masquer les vus » : retenus, mêmes réglages et mêmes règles que le téléphone (Browse).
+    val prefs = remember { BrowsePrefs(ctx) }
+    var settings by remember { mutableStateOf(prefs.load()) }
+    fun change(s: Browse.Settings) { settings = s; prefs.save(s) }
     var query by rememberSaveable { mutableStateOf("") }
-    var kind by rememberSaveable { mutableStateOf<String?>(null) }
+    var kind by rememberSaveable { mutableStateOf<Xtream.Kind?>(null) }
     var genre by rememberSaveable { mutableStateOf<String?>(null) }
-    var sort by remember { mutableStateOf(prefs.getString("sort", "source") ?: "source") }
-    var desc by remember { mutableStateOf(prefs.getBoolean("desc", true)) }
-    var hideWatched by remember { mutableStateOf(prefs.getBoolean("hide_watched", false)) }
 
     val iptvLists by com.rollandostudio.universaltvcast.data.IptvStore.lists.collectAsState()
     val freeFilms by Xtream.freeOn.collectAsState()
@@ -102,21 +104,14 @@ fun SearchScreen() {
     val everything = remember(lib, vod, q) {
         lib + (vod.movies + vod.series).filter { q.length < 2 || TextUtil.fold(it.title).contains(q) }
     }
-    fun isSeries(i: HomeFeed.Item) = (i as? HomeFeed.Lib)?.tile?.episodes != null || (i as? HomeFeed.Vod)?.series != null
-    val all = remember(everything, kind) {
-        everything.filter { when (kind) { "MOVIES" -> !isSeries(it); "SERIES" -> isSeries(it); else -> true } }
-    }
+    val all = remember(everything, kind) { Browse.ofKind(everything, kind) }
     val gName: (String) -> String = remember(ctx) { { code: String -> Labels.genre(ctx, code) } }
     val genres = remember(all) { HomeFeed.genreList(all, gName) }
-    val shown = remember(all, genre, sort, desc, hideWatched, watched) {
-        all.filter { i -> genre.let { g -> g == null || HomeFeed.hasGenre(i, g, gName) } }
-            .filter { !hideWatched || !HomeFeed.seen(it, watched) }
-            .let { if (sort == "source") it else HomeFeed.sorted(it, sort, desc) }
-    }
-    val badge: (HomeFeed.Item) -> String? = when (sort) {
-        "year" -> { i -> HomeFeed.year(i)?.toString() }
-        "rating" -> { i -> i.rating?.let { r -> "★ " + String.format(java.util.Locale.getDefault(), "%.1f", if (r > 10) r / 10 else r) } }
-        else -> { _ -> null }
+    val shown = remember(all, genre, settings, watched) { Browse.browse(all, genre, settings, watched, gName) }
+    val sort = settings.sort
+    val desc = settings.desc
+    val badge: (HomeFeed.Item) -> String? = { i ->
+        Browse.badge(i, sort)?.let { b -> b.year?.toString() ?: b.rating?.let { Labels.rating(it) } }
     }
     val open = { i: HomeFeed.Item -> TvNav.go(Screen.Detail(i, Screen.Search)) }
 
@@ -164,8 +159,9 @@ fun SearchScreen() {
             item {
                 Box {
                     var menu by remember { mutableStateOf(false) }
-                    val labels = mapOf("source" to R.string.search_sort_source, "recent" to R.string.lan_sort_recent, "name" to R.string.lan_sort_name,
+                    val names = mapOf("source" to R.string.search_sort_source, "recent" to R.string.lan_sort_recent, "name" to R.string.lan_sort_name,
                         "year" to R.string.lan_sort_year, "rating" to R.string.lan_sort_rating)
+                    val labels = Browse.SORTS.associateWith { names.getValue(it) }
                     Pill(Icons.AutoMirrored.Rounded.Sort, stringResource(R.string.lan_sort) + " : " + stringResource(labels.getValue(sort)) +
                         (if (sort == "source") "" else if (desc) " ↑" else " ↓"), Modifier.focusRequester(first), on = sort != "source") { menu = true }
                     DropdownMenu(menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(16.dp)) {
@@ -175,8 +171,7 @@ fun SearchScreen() {
                                 leadingIcon = { if (sort == key) Icon(Icons.Rounded.Check, null, tint = c.primary) else Spacer(Modifier.size(24.dp)) },
                                 onClick = {
                                     // Retoucher le tri choisi en inverse le sens ; un nouveau tri part dans son sens naturel.
-                                    if (sort == key) desc = !desc else { sort = key; desc = key != "name" }
-                                    prefs.edit().putString("sort", sort).putBoolean("desc", desc).apply()
+                                    change(settings.pick(key))
                                     menu = false
                                 })
                         }
@@ -184,20 +179,19 @@ fun SearchScreen() {
                 }
             }
             item {
-                Pill(if (hideWatched) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, stringResource(R.string.lan_hide_watched), on = hideWatched) {
-                    hideWatched = !hideWatched; prefs.edit().putBoolean("hide_watched", hideWatched).apply()
-                }
+                Pill(if (settings.hideWatched) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, stringResource(R.string.lan_hide_watched),
+                    on = settings.hideWatched) { change(settings.toggleHideWatched()) }
             }
             if (shown.size >= 2) item {
                 Pill(Icons.Rounded.Casino, stringResource(R.string.lan_random)) {
-                    shown.filter { !HomeFeed.seen(it, watched) }.ifEmpty { shown }.randomOrNull()?.let(open)
+                    Browse.random(shown, watched)?.let(open)
                 }
             }
             item { Divider() }
             item { Pill(null, stringResource(R.string.xtream_all), on = kind == null) { kind = null } }
-            item { Pill(Icons.Rounded.Movie, stringResource(R.string.fav_icon_movie), on = kind == "MOVIES") { kind = if (kind == "MOVIES") null else "MOVIES" } }
-            if (everything.any(::isSeries)) item {
-                Pill(Icons.Rounded.VideoLibrary, stringResource(R.string.fav_icon_series), on = kind == "SERIES") { kind = if (kind == "SERIES") null else "SERIES" }
+            item { Pill(Icons.Rounded.Movie, stringResource(R.string.fav_icon_movie), on = kind == Xtream.Kind.MOVIES) { kind = if (kind == Xtream.Kind.MOVIES) null else Xtream.Kind.MOVIES } }
+            if (everything.any { it.isSeries }) item {
+                Pill(Icons.Rounded.VideoLibrary, stringResource(R.string.fav_icon_series), on = kind == Xtream.Kind.SERIES) { kind = if (kind == Xtream.Kind.SERIES) null else Xtream.Kind.SERIES }
             }
             if (genres.size >= 2) {
                 item { Divider() }
@@ -220,10 +214,8 @@ fun SearchScreen() {
             }
             if (sort == "source") {
                 // Par source : « Mes vidéos », « Films libres », « Mes services », chacun sous son titre.
-                val groups = shown.groupBy { i -> if (i is HomeFeed.Lib) 0 else if ((i as HomeFeed.Vod).account == Xtream.FREE) 1 else 2 }
-                listOf(0 to R.string.sources_videos, 1 to R.string.free_title, 2 to R.string.search_src_services).forEach { (g, t) ->
-                    val list = groups[g].orEmpty()
-                    if (list.isEmpty()) return@forEach
+                Browse.groupBySource(shown).forEach { (g, list) ->
+                    val t = when (g) { Browse.Source.VIDEOS -> R.string.sources_videos; Browse.Source.FREE -> R.string.free_title; Browse.Source.SERVICES -> R.string.search_src_services }
                     item(key = "h$g", span = { GridItemSpan(maxLineSpan) }) {
                         Text(stringResource(t), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 6.dp))
                     }

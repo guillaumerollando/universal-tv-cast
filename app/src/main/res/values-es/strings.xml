@@ -227,7 +227,6 @@
     <string name="fav_move_right">Mover a la derecha</string>
     <string name="lan_watched">Visto</string>
     <string name="lan_other_files">Otros archivos</string>
-    <string name="net_unreachable">%1$s no responde. Comprueba que esté encendido y en la misma red wifi.</string>
     <string name="lan_all">Todos</string>
     <string name="lan_sort_asc">Ascendente</string>
     <string name="lan_sort_desc">Descendente</string>
@@ -491,7 +490,6 @@
     <string name="start_tv_steps">Copia este enlace, toca «Pegar un enlace» y pégalo: llegan todos los canales. Funciona con cualquier lista de canales.</string>
     <string name="start_copy">Copiar el enlace</string>
     <string name="start_copied">Enlace copiado</string>
-    <string name="next_episode">Siguiente episodio</string>
     <string name="settings_power">Ahorro de energía</string>
     <string name="settings_power_sub">Desactiva el brillo alrededor del vídeo, el desenfoque y las animaciones, y sigue el directo con menos frecuencia. La calidad del vídeo no cambia. Se activa solo cuando el móvil ahorra batería.</string>
     <string name="tv_asleep">No responde: ¿apagada?</string>

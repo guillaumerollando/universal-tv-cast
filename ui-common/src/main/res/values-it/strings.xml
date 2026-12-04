@@ -57,6 +57,7 @@
     <string name="fav_icon_series">Serie</string>
     <string name="lan_hide_watched">Nascondi visti</string>
     <string name="lan_season">Stagione %1$d</string>
+    <string name="net_unreachable">%1$s non risponde. Controlla che sia acceso e sulla stessa rete Wi-Fi.</string>
     <string name="genre_action">Azione</string>
     <string name="genre_adventure">Avventura</string>
     <string name="genre_animation">Animazione</string>
@@ -116,6 +117,7 @@
     <string name="sources_videos">I miei video</string>
     <string name="home_favorites">I miei preferiti</string>
     <string name="action_close">Chiudi</string>
+    <string name="next_episode">Episodio successivo</string>
     <plurals name="lan_seasons">
         <item quantity="one">%d stagione</item>
         <item quantity="many">%d stagioni</item>

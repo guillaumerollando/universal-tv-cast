@@ -227,7 +227,6 @@
     <string name="fav_move_right">Nach rechts</string>
     <string name="lan_watched">Gesehen</string>
     <string name="lan_other_files">Andere Dateien</string>
-    <string name="net_unreachable">%1$s antwortet nicht. Prüfe, ob es eingeschaltet und im selben WLAN ist.</string>
     <string name="lan_all">Alle</string>
     <string name="lan_sort_asc">Aufsteigend</string>
     <string name="lan_sort_desc">Absteigend</string>
@@ -491,7 +490,6 @@
     <string name="start_tv_steps">Kopiere diesen Link, tippe auf „Link einfügen“ und füge ihn ein: Alle Sender sind da. Das klappt mit jeder Senderliste.</string>
     <string name="start_copy">Link kopieren</string>
     <string name="start_copied">Link kopiert</string>
-    <string name="next_episode">Nächste Folge</string>
     <string name="settings_power">Energiesparmodus</string>
     <string name="settings_power_sub">Schaltet das Leuchten um das Video, die Unschärfe und die Animationen ab und prüft Live-TV seltener. Die Videoqualität bleibt gleich. Schaltet sich automatisch ein, wenn dein Handy Akku spart.</string>
     <string name="tv_asleep">Antwortet nicht: ausgeschaltet?</string>

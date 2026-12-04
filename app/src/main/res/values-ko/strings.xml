@@ -214,7 +214,6 @@
     <string name="start_tv_steps">이 링크를 복사한 다음 “링크 붙여넣기”를 탭해 붙여넣으면 모든 채널이 추가돼요. 어떤 채널 목록이든 사용할 수 있어요.</string>
     <string name="start_copy">링크 복사</string>
     <string name="start_copied">링크를 복사했어요</string>
-    <string name="next_episode">다음 에피소드</string>
     <string name="iptv_title">채널 목록</string>
     <string name="iptv_intro">채널 목록은 TV 채널을 링크 하나에 모아 둔 거예요. 주소를 붙여넣거나 파일을 열면 모든 채널을 로고와 함께 여기서 볼 수 있어요.</string>
     <string name="iptv_url_hint">목록 주소</string>
@@ -314,7 +313,6 @@
     <string name="settings_art_sub">NAS나 컴퓨터에 있는 동영상의 포스터와 실제 제목을 보여 줍니다. 정리된 제목만 검색하며(Stremio 카탈로그) 파일은 절대 보내지 않습니다.</string>
     <string name="lan_watched">시청함</string>
     <string name="lan_other_files">기타 파일</string>
-    <string name="net_unreachable">%1$s이(가) 응답하지 않습니다. 켜져 있고 같은 Wi-Fi에 연결되어 있는지 확인하세요.</string>
     <string name="lan_all">전체</string>
     <string name="lan_sort_asc">오름차순</string>
     <string name="lan_sort_desc">내림차순</string>

@@ -18,6 +18,7 @@
     <string name="home_lib_other">Diğer videolar</string>
     <string name="sources_videos">Videolarım</string>
     <string name="action_close">Kapat</string>
+    <string name="next_episode">Sonraki bölüm</string>
     <string name="settings_share">Uygulamayı paylaş</string>
     <string name="settings_share_sub">Bir arkadaşına gönder</string>
     <string name="home_favorites">Favorilerim</string>
@@ -27,6 +28,7 @@
     <string name="lan_sort_year">Yıl</string>
     <string name="lan_hide_watched">İzlenenleri gizle</string>
     <string name="lan_season">Sezon %1$d</string>
+    <string name="net_unreachable">%1$s yanıt vermiyor. Açık ve aynı Wi-Fi ağında olduğundan emin ol.</string>
     <string name="genre_action">Aksiyon</string>
     <string name="genre_adventure">Macera</string>
     <string name="genre_animation">Animasyon</string>

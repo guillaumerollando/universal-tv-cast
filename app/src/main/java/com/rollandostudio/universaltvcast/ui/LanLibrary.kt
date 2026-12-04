@@ -215,7 +215,7 @@ internal fun LanFolderView(
     LazyVerticalGrid(
         columns = GridCells.Adaptive(Tiles.poster),
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = Tiles.edge, end = Tiles.edge, top = 4.dp, bottom = 24.dp + LocalBottomInset.current),
+        contentPadding = PaddingValues(start = Tiles.edge, end = Tiles.edge, top = 4.dp, bottom = 16.dp + LocalBottomInset.current),
         horizontalArrangement = Arrangement.spacedBy(Tiles.gap),
         verticalArrangement = Arrangement.spacedBy(if (showDetails) Tiles.gapUnderText else Tiles.gap),
     ) {

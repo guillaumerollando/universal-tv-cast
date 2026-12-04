@@ -139,7 +139,7 @@ internal fun NowOnList(
                 val guideLabel = stringResource(R.string.epg_schedule)
                 Box(Modifier.animateItem()) {
                     Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.card))
                             .combinedClickable(role = Role.Button, onClick = { onPlay(ch) }, onLongClick = { menu = true })
                             .semantics {
                                 contentDescription = ch.name + ", " + cur.title
@@ -152,7 +152,7 @@ internal fun NowOnList(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         ChannelArt(
-                            name = ch.name, logo = ch.logo, streamUrl = null, pad = ChannelTiles.logoPad,
+                            name = ch.name, logo = ch.logo, streamUrl = null,
                             modifier = Modifier.width(ChannelTiles.width).aspectRatio(16f / 10f).clip(RoundedCornerShape(ChannelTiles.corner)),
                         )
                         Spacer(Modifier.width(14.dp))
@@ -168,7 +168,7 @@ internal fun NowOnList(
                             Icon(Icons.Rounded.CalendarViewDay, guideLabel, tint = c.onSurfaceVariant)
                         }
                     }
-                    DropdownMenu(menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(16.dp)) {
+                    DropdownMenu(menu, onDismissRequest = { menu = false }, shape = MenuShape) {
                         DropdownMenuItem(text = { Text(guideLabel) }, onClick = { menu = false; guideFor = ch })
                         DropdownMenuItem(text = { Text(hideLabel) }, onClick = { menu = false; onHide(ch) })
                     }
@@ -213,12 +213,11 @@ fun ScheduleSheet(key: GuideKey, logo: String?, onDismiss: () -> Unit) {
     val c = MaterialTheme.colorScheme
     val fmt = remember { timeFormat }
     val list = rememberLazyListState()
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        modifier = Modifier.statusBarsPadding()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    AppSheetFrame(onDismiss, full = true) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = Sheet.edge).padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             ChannelArt(
-                name = key.name, logo = logo, streamUrl = null, pad = 6.dp,
-                modifier = Modifier.width(72.dp).aspectRatio(16f / 10f).clip(RoundedCornerShape(10.dp)),
+                name = key.name, logo = logo, streamUrl = null, pad = ChannelTiles.small.pad,
+                modifier = Modifier.width(72.dp).aspectRatio(16f / 10f).clip(RoundedCornerShape(ChannelTiles.small.corner)),
             )
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
@@ -230,8 +229,7 @@ fun ScheduleSheet(key: GuideKey, logo: String?, onDismiss: () -> Unit) {
         val all = progs
         when {
             all == null -> LoadingBlock()
-            all.isEmpty() -> Text(stringResource(R.string.epg_none_channel), color = c.onSurfaceVariant,
-                modifier = Modifier.padding(24.dp).navigationBarsPadding())
+            all.isEmpty() -> EmptyText(stringResource(R.string.epg_none_channel), Modifier.navigationBarsPadding(), inset = Sheet.edge)
             else -> {
                 // Lignes : titre du jour à chaque changement de jour, puis ses programmes.
                 val rows = remember(all) {
@@ -267,7 +265,7 @@ fun ScheduleSheet(key: GuideKey, logo: String?, onDismiss: () -> Unit) {
                                 val live = now >= r.start && now < r.stop
                                 val past = r.stop <= now
                                 Row(
-                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.row))
                                         .background(if (live) c.surfaceContainerHigh else Color.Transparent)
                                         .padding(horizontal = 12.dp, vertical = if (live) 12.dp else 9.dp)
                                         .alpha(if (past) 0.45f else 1f),

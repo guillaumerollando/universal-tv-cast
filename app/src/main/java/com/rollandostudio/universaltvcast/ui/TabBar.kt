@@ -85,7 +85,7 @@ fun PillTabBar(tab: Tab, casting: Boolean, haze: dev.chrisbanes.haze.HazeState, 
         Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
-        val shape = RoundedCornerShape(50)
+        val shape = Radius.pill
         Surface(
             shape = shape,
             // Verre fumé vert : ce qui défile dessous est flouté puis teinté, pour que les onglets restent lisibles.
@@ -94,12 +94,12 @@ fun PillTabBar(tab: Tab, casting: Boolean, haze: dev.chrisbanes.haze.HazeState, 
             modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth()
                 .clip(shape)
                 // Fond plein sur le navigateur (la page passe dessous, sans flou) et en économie d'énergie.
-                .then(if (saving || solid) Modifier.background(if (solid) Color(0xFF12241F).copy(alpha = 0.96f) else c.surfaceContainerHigh.copy(alpha = 0.97f)) else Modifier.hazeEffect(haze, HazeStyle(
+                .then(if (saving || solid) Modifier.background(if (solid) AppColors.tabGlass.copy(alpha = 0.96f) else c.surfaceContainerHigh.copy(alpha = 0.97f)) else Modifier.hazeEffect(haze, HazeStyle(
                     backgroundColor = c.background,
-                    tint = HazeTint(Color(0xFF12241F).copy(alpha = 0.72f)),
+                    tint = HazeTint(AppColors.tabGlass.copy(alpha = 0.72f)),
                     blurRadius = 28.dp,
                     noiseFactor = 0.04f,
-                    fallbackTint = HazeTint(Color(0xFF12241F).copy(alpha = 0.95f)),
+                    fallbackTint = HazeTint(AppColors.tabGlass.copy(alpha = 0.95f)),
                 )))
                 .background(Brush.verticalGradient(
                     listOf(Color.White.copy(alpha = 0.07f), Color.Transparent)), shape),
@@ -113,7 +113,7 @@ fun PillTabBar(tab: Tab, casting: Boolean, haze: dev.chrisbanes.haze.HazeState, 
                         .offset { IntOffset(x.roundToPx(), 0) }
                         .width(slot)
                         .fillMaxHeight()
-                        .clip(RoundedCornerShape(50))
+                        .clip(Radius.pill)
                         .background(c.primary)
                 )
                 Row(Modifier.fillMaxWidth().fillMaxHeight().selectableGroup()) {
@@ -126,7 +126,7 @@ fun PillTabBar(tab: Tab, casting: Boolean, haze: dev.chrisbanes.haze.HazeState, 
                             Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
-                                .clip(RoundedCornerShape(50))
+                                .clip(Radius.pill)
                                 .selectable(selected = selected, role = Role.Tab) { onSelect(t.tab) },
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,

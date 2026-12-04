@@ -330,7 +330,7 @@ fun TvCastApp() {
     )
     // En-tête qui se cache quand on fait défiler vers le bas et revient dès qu'on remonte (comme les grandes applis) :
     // il rend sa hauteur au contenu. Le défilement est d'abord « pris » par l'en-tête tant qu'il bouge.
-    val headerPx = with(LocalDensity.current) { 64.dp.toPx() }
+    val headerPx = with(LocalDensity.current) { Screen.headerHeight.toPx() }
     var headerHidden by remember { mutableFloatStateOf(0f) }
     // Barre d'onglets : comme sur le navigateur, elle s'escamote quand on descend et revient dès qu'on remonte
     // (plus de place pour le contenu), partout. Elle suit le doigt sans prendre le défilement.
@@ -373,7 +373,7 @@ fun TvCastApp() {
                 Box(Modifier.fillMaxWidth().statusBarsPadding().height(headerDp).clipToBounds()
                     .graphicsLayer { alpha = 1f - headerHidden / headerPx }, contentAlignment = Alignment.BottomStart) {
                 Row(
-                    Modifier.fillMaxWidth().requiredHeight(64.dp).padding(start = 16.dp, end = 4.dp),
+                    Modifier.fillMaxWidth().requiredHeight(Screen.headerHeight).padding(start = Screen.edge, end = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(painterResource(CoreR.drawable.ic_logo), null, Modifier.size(30.dp), tint = MaterialTheme.colorScheme.primary)
@@ -384,7 +384,7 @@ fun TvCastApp() {
                             "UNIVERSAL", maxLines = 1, softWrap = false,
                             color = MaterialTheme.colorScheme.primary,
                             style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 10.sp, lineHeight = 11.sp, letterSpacing = 2.2.sp, fontWeight = FontWeight.Bold,
+                                fontSize = 10.sp, lineHeight = 11.sp, letterSpacing = 2.2.sp,
                             ),
                         )
                         Text(
@@ -504,7 +504,7 @@ private fun TvChip(name: String?, searching: Boolean, casting: Boolean, onClick:
     val cd = stringResource(R.string.cd_choose_tv)
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(50),
+        shape = Radius.pill,
         // Vert seulement quand une vidéo passe vraiment sur la télé : choisie ne veut pas dire allumée (une télé en veille répond).
         color = if (name != null && casting) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = if (name != null && casting) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,

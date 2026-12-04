@@ -199,23 +199,19 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
     LaunchedEffect(unlocked) {
         if (!unlocked) (AMBIANCE_IDEAS.firstOrNull { it.matches(Ambiance.theme.value, Ambiance.mood.value, Ambiance.vizSet.value) } ?: AMBIANCE_IDEAS.first()).apply()
     }
-    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, modifier = Modifier.statusBarsPadding()) {
-        val list = rememberLazyListState()
-        LazyColumn(Modifier.sheetScroll(list), state = list, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    AppSheet(onDismiss, full = true) {
             item {
                 // En-tête à la couleur de l'ambiance.
                 Column(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(favBrush(Color(AMBIANCE_COLOR))).padding(18.dp),
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.panel)).background(favBrush(Color(AMBIANCE_COLOR))).padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.AutoAwesome, null, tint = Color.White)
                         Spacer(Modifier.width(10.dp))
-                        Text(stringResource(CoreR.string.amb_title), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = Color.White)
+                        Text(stringResource(CoreR.string.amb_title), style = MaterialTheme.typography.titleLarge, color = Color.White)
                     }
-                    Text(stringResource(R.string.amb_sub), style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.9f))
+                    Text(stringResource(R.string.amb_sub), style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = Alpha.onColorSecondary))
                 }
             }
             // Ambiances : celles gardées (toucher : la lancer ; appui long : la retirer), puis des idées toutes faites
@@ -328,41 +324,31 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
             }
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(
+                    BigButton(stringResource(if (running) R.string.amb_apply else R.string.amb_start), icon = Icons.Rounded.Tv, enabled = !busy,
                         onClick = {
                             // Pas encore de télé choisie : on la choisit d'abord (sinon l'écran de lecture serait vide).
                             if (TvCast.state.value.renderer == null) { onDismiss(); Nav.tvs.value = true }
                             else { if (running) Ambiance.apply() else Ambiance.start(); Nav.tab.value = Tab.PLAYER; onDismiss() }
-                        },
-                        enabled = !busy, modifier = Modifier.fillMaxWidth().height(52.dp),
-                    ) {
-                        Icon(Icons.Rounded.Tv, null)
-                        Spacer(Modifier.width(10.dp))
-                        Text(stringResource(if (running) R.string.amb_apply else R.string.amb_start))
-                    }
-                    if (unlocked) OutlinedButton(onClick = { saving = true }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                        Icon(Icons.Rounded.StarBorder, null, Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.amb_save_preset))
-                    }
+                        })
+                    if (unlocked) BigButton(stringResource(R.string.amb_save_preset), icon = Icons.Rounded.StarBorder, kind = ButtonKind.Outlined,
+                        onClick = { saving = true })
                 }
             }
             if (tv.renderer == null) item { AmbNote(stringResource(CoreR.string.notice_pick_tv)) }
             // Sans le pack : l'invitation à soutenir, sous le bouton (l'ambiance, elle, se lance quand même).
             if (!unlocked) item {
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.primaryContainer.copy(alpha = 0.55f)).padding(16.dp),
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.panel)).background(c.primaryContainer.copy(alpha = Alpha.scrim)).padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.Favorite, null, tint = c.primary)
                         Spacer(Modifier.width(10.dp))
-                        Text(stringResource(R.string.pack_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.pack_title), style = MaterialTheme.typography.titleMedium)
                     }
                     Text(stringResource(R.string.amb_pack_body), style = MaterialTheme.typography.bodyMedium)
-                    Button(onClick = buy) { Text(price?.let { stringResource(R.string.pack_buy, it) } ?: stringResource(R.string.pack_buy_noprice)) }
+                    BigButton(price?.let { stringResource(R.string.pack_buy, it) } ?: stringResource(R.string.pack_buy_noprice), icon = Icons.Rounded.Favorite, onClick = buy)
                 }
             }
             item { AmbNote(stringResource(R.string.amb_credits_note)) }
-        }
     }
 }
 
@@ -375,15 +361,15 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
 private fun AmbCard(icon: ImageVector, title: String, locked: Boolean = false, onLocked: () -> Unit = {},
                     content: @Composable ColumnScope.() -> Unit) {
     val c = MaterialTheme.colorScheme
-    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.surfaceContainerHigh)) {
+    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.panel)).background(c.surfaceContainerHigh)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(32.dp).clip(CircleShape).background(Color(AMBIANCE_COLOR).copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
                     Icon(icon, null, tint = Color(AMBIANCE_COLOR), modifier = Modifier.size(18.dp))
                 }
                 Spacer(Modifier.width(10.dp))
-                Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f))
-                if (locked) Row(Modifier.clip(RoundedCornerShape(50)).background(c.primary.copy(alpha = 0.16f)).padding(horizontal = 10.dp, vertical = 5.dp),
+                Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                if (locked) Row(Modifier.clip(Radius.pill).background(c.primary.copy(alpha = Alpha.tint)).padding(horizontal = 10.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Lock, null, tint = c.primary, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(5.dp))
@@ -443,15 +429,15 @@ private fun themeIcon(t: Ambiance.Theme) = when (t) {
 @Composable
 private fun AmbTile(icon: ImageVector, title: String, sub: String, color: Color = Color(AMBIANCE_COLOR),
                     selected: Boolean = false, enabled: Boolean = true, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
-    Column(Modifier.width(140.dp).height(92.dp).clip(RoundedCornerShape(16.dp)).background(favBrush(color))
-        .then(if (selected) Modifier.border(2.dp, Color.White, RoundedCornerShape(16.dp)) else Modifier)
+    Column(Modifier.width(140.dp).height(92.dp).clip(RoundedCornerShape(Radius.card)).background(favBrush(color))
+        .then(if (selected) Modifier.border(2.dp, Color.White, RoundedCornerShape(Radius.card)) else Modifier)
         .combinedClickable(enabled = enabled, onClick = onClick, onLongClick = onLongClick).padding(12.dp),
         verticalArrangement = Arrangement.SpaceBetween) {
         Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp))
         Column {
-            Text(title, color = Color.White, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+            Text(title, color = Color.White, style = MaterialTheme.typography.labelLarge,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(sub, color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(sub, color = Color.White.copy(alpha = Alpha.onColorSecondary), style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -471,7 +457,7 @@ private fun PresetCard(p: Ambiance.Preset, enabled: Boolean, onClick: () -> Unit
         AmbTile(FolderStyle.icons.firstOrNull { it.first == p.icon }?.second ?: themeIcon(p.theme), p.name, sub,
             color = Color(p.color ?: AMBIANCE_COLOR),
             enabled = enabled, onLongClick = { menu = true }, onClick = onClick)
-        DropdownMenu(menu, onDismissRequest = { menu = false }) {
+        DropdownMenu(menu, onDismissRequest = { menu = false }, shape = MenuShape) {
             DropdownMenuItem(text = { Text(stringResource(R.string.amb_radio_forget)) },
                 leadingIcon = { Icon(Icons.Rounded.Close, null) }, onClick = { menu = false; Ambiance.deletePreset(p) })
         }
@@ -500,7 +486,7 @@ private fun VizPicker(set: List<Visualizer.Style>, needMusic: Boolean) {
         }
     }
     Text(stringResource(last.label) + " · " + stringResource(last.desc), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.tertiaryContainer.copy(alpha = 0.5f)).padding(12.dp),
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.row)).background(c.tertiaryContainer.copy(alpha = 0.5f)).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Rounded.BatteryAlert, null, tint = c.tertiary, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(10.dp))
@@ -525,7 +511,7 @@ fun AmbiancePlayer(state: CastState) {
     val col = ambianceColor(now.theme, now.mood)
     // L'aperçu de ce qui passe sur la télé.
     val previewBox: @Composable (Modifier) -> Unit = { m ->
-        Box(m.aspectRatio(16f / 9f).clip(RoundedCornerShape(28.dp)).background(favBrush(col)), contentAlignment = Alignment.Center) {
+        Box(m.aspectRatio(16f / 9f).clip(RoundedCornerShape(Radius.hero)).background(favBrush(col)), contentAlignment = Alignment.Center) {
             val bmp = preview
             if (bmp != null) Image(bmp.asImageBitmap(), null, Modifier.fillMaxWidth().aspectRatio(16f / 9f), contentScale = ContentScale.Crop)
             else Box(Modifier.size(88.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
@@ -536,7 +522,7 @@ fun AmbiancePlayer(state: CastState) {
             Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.7f))))
             Column(Modifier.align(Alignment.BottomStart).padding(18.dp)) {
                 Text(stringResource(CoreR.string.amb_title) + " · " + stringResource(now.theme.label),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = Color.White)
+                    style = MaterialTheme.typography.titleMedium, color = Color.White)
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     EqualizerBars(active = state.phase == Phase.PLAYING, color = col)
@@ -587,7 +573,7 @@ fun AmbiancePlayer(state: CastState) {
                         else Icon(Icons.Rounded.Radio, null, Modifier.size(16.dp))
                     },
                     label = { Text(stringResource(R.string.amb_pick_radio)) })
-                DropdownMenu(open, onDismissRequest = { open = false }, modifier = Modifier.heightIn(max = 420.dp)) {
+                DropdownMenu(open, onDismissRequest = { open = false }, modifier = Modifier.heightIn(max = 420.dp), shape = MenuShape) {
                     val choices by produceState<List<CastRadio.Station>?>(null, open) {
                         value = if (open) withContext(Dispatchers.IO) { Ambiance.radioChoices() } else null
                     }
@@ -605,18 +591,12 @@ fun AmbiancePlayer(state: CastState) {
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            FilledTonalButton(onClick = { Ambiance.skip() }, modifier = Modifier.weight(1f).height(52.dp)) {
-                Icon(Icons.Rounded.SkipNext, null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(if (now.theme == Ambiance.Theme.VISUALIZER) CoreR.string.viz_next else CoreR.string.amb_next), maxLines = 1)
-            }
+        Row(horizontalArrangement = Arrangement.spacedBy(Gaps.stack)) {
+            BigButton(stringResource(if (now.theme == Ambiance.Theme.VISUALIZER) CoreR.string.viz_next else CoreR.string.amb_next),
+                modifier = Modifier.weight(1f), icon = Icons.Rounded.SkipNext, kind = ButtonKind.Tonal, onClick = { Ambiance.skip() })
             // En préparation : on annule le départ (sinon l’arrêt attendait la fin du départ, puis coupait l’ambiance qui venait de démarrer).
-            OutlinedButton(onClick = { if (state.phase == Phase.SENDING) TvCast.cancel() else TvCast.stop() }, modifier = Modifier.weight(1f).height(52.dp)) {
-                Icon(Icons.Rounded.Stop, null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(CoreR.string.action_stop), maxLines = 1)
-            }
+            BigButton(stringResource(CoreR.string.action_stop), modifier = Modifier.weight(1f), icon = Icons.Rounded.Stop, kind = ButtonKind.Outlined,
+                onClick = { if (state.phase == Phase.SENDING) TvCast.cancel() else TvCast.stop() })
         }
         var settings by remember { mutableStateOf(false) }
         if (settings) AmbianceSheet(onDismiss = { settings = false })
@@ -664,7 +644,7 @@ private fun DurationSlider(@StringRes title: Int) {
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(title), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-            Text(durationLabel(DURATIONS[i]), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold), color = Color(AMBIANCE_COLOR))
+            Text(durationLabel(DURATIONS[i]), style = MaterialTheme.typography.titleMedium, color = Color(AMBIANCE_COLOR))
         }
         Slider(value = i.toFloat(), onValueChange = { i = it.toInt() },
             onValueChangeFinished = { Ambiance.setSeconds(DURATIONS[i]) },
@@ -704,7 +684,7 @@ private fun RadioPickerDialog(onDismiss: () -> Unit) {
                     if (found == null) item { LoadingBlock() }
                     items(list.size) { i ->
                         val st = list[i]
-                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { pick(st) }.padding(horizontal = 8.dp, vertical = 10.dp),
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.row)).clickable { pick(st) }.padding(horizontal = 8.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Rounded.Radio, null, tint = c.onSurfaceVariant, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(10.dp))

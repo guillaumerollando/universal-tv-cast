@@ -232,7 +232,7 @@ fun PhoneVideo(state: CastState, active: Boolean = true, onGlow: ((Color) -> Uni
     val portrait = LocalConfiguration.current.orientation != android.content.res.Configuration.ORIENTATION_LANDSCAPE
     val skip = remember { SkipState() }
     Box(
-        Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(28.dp)).background(Color.Black)
+        Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(Radius.hero)).background(Color.Black)
             .skipGestures(skip, onTap = {}),
     ) {
         VideoSurface(Modifier.fillMaxSize(), active = portrait && active, onColor = onGlow)
@@ -403,7 +403,7 @@ fun MiniPlayer(state: CastState, bottom: Dp, modifier: Modifier = Modifier) {
                     alpha = (1f - out / (w * 1.1f)).coerceIn(0f, 1f)
                 }
                 .androidx_shadow()
-                .clip(RoundedCornerShape(16.dp)).background(Color.Black)
+                .clip(RoundedCornerShape(Radius.card)).background(Color.Black)
                 .pointerInput(maxX, maxY) {
                     val tracker = VelocityTracker()
                     var total = Offset.Zero
@@ -453,7 +453,7 @@ fun MiniPlayer(state: CastState, bottom: Dp, modifier: Modifier = Modifier) {
     }
 }
 
-private fun Modifier.androidx_shadow() = this.shadow(12.dp, RoundedCornerShape(16.dp))
+private fun Modifier.androidx_shadow() = this.shadow(12.dp, RoundedCornerShape(Radius.card))
 
 /** Couleur d'ensemble de l'image, un peu ravivée (une image terne donnerait une lueur grise). */
 private fun dominant(b: android.graphics.Bitmap): Color {

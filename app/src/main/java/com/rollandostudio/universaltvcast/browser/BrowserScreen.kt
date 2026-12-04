@@ -112,13 +112,25 @@ import com.rollandostudio.universaltvcast.R
 import com.rollandostudio.universaltvcast.data.BookmarkEvent
 import com.rollandostudio.universaltvcast.data.Library
 import com.rollandostudio.universaltvcast.data.siteItems
+import com.rollandostudio.universaltvcast.ui.AppSheet
+import com.rollandostudio.universaltvcast.ui.AppSnackbar
+import com.rollandostudio.universaltvcast.ui.BigButton
+import com.rollandostudio.universaltvcast.ui.ButtonKind
+import com.rollandostudio.universaltvcast.ui.EmptyState
 import com.rollandostudio.universaltvcast.ui.FavoritesRow
+import com.rollandostudio.universaltvcast.ui.Gaps
+import com.rollandostudio.universaltvcast.ui.IconBadge
+import com.rollandostudio.universaltvcast.ui.IconSize
 import com.rollandostudio.universaltvcast.ui.Nav
+import com.rollandostudio.universaltvcast.ui.Radius
 import com.rollandostudio.universaltvcast.ui.Report
 import com.rollandostudio.universaltvcast.ui.SectionTitle
 import com.rollandostudio.universaltvcast.ui.SitesGrid
 import com.rollandostudio.universaltvcast.ui.StarterSites
 import com.rollandostudio.universaltvcast.ui.Tab
+import com.rollandostudio.universaltvcast.ui.Tone
+import com.rollandostudio.universaltvcast.ui.pillColor
+import com.rollandostudio.universaltvcast.ui.runtimeLabel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -185,8 +197,10 @@ fun BrowserScreen(b: BrowserController) {
                         Icon(Icons.Rounded.Close, stringResource(R.string.cd_clear))
                     }
                 },
-                shape = RoundedCornerShape(50),
+                // Même pilule que la recherche des autres écrans.
+                shape = Radius.pill,
                 colors = TextFieldDefaults.colors(
+                    focusedContainerColor = pillColor(), unfocusedContainerColor = pillColor(), disabledContainerColor = pillColor(),
                     focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
                     disabledIndicatorColor = Color.Transparent,
                 ),
@@ -260,10 +274,10 @@ fun BrowserScreen(b: BrowserController) {
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 AnimatedVisibility(b.tapToPlay, enter = fadeIn() + scaleIn(),
                     exit = fadeOut() + scaleOut()) {
-                    Surface(shape = RoundedCornerShape(50), color = c.primary, contentColor = c.onPrimary, shadowElevation = 6.dp,
+                    Surface(shape = Radius.pill, color = c.primary, contentColor = c.onPrimary, shadowElevation = 6.dp,
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
                         Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.TouchApp, null, Modifier.size(20.dp))
+                            Icon(Icons.Rounded.TouchApp, null, Modifier.size(IconSize.small))
                             Spacer(Modifier.width(8.dp))
                             Text(stringResource(R.string.browser_tap_to_play), style = MaterialTheme.typography.labelLarge)
                         }
@@ -272,9 +286,9 @@ fun BrowserScreen(b: BrowserController) {
                 val jump = b.blockedJump
                 AnimatedVisibility(jump != null, enter = fadeIn() + scaleIn(),
                     exit = fadeOut() + scaleOut()) {
-                    Surface(shape = RoundedCornerShape(50), color = c.inverseSurface, contentColor = c.inverseOnSurface, shadowElevation = 6.dp) {
+                    Surface(shape = Radius.pill, color = c.inverseSurface, contentColor = c.inverseOnSurface, shadowElevation = 6.dp) {
                         Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.Block, null, Modifier.size(18.dp))
+                            Icon(Icons.Rounded.Block, null, Modifier.size(IconSize.small))
                             Spacer(Modifier.width(8.dp))
                             Text(stringResource(R.string.browser_popup_blocked), style = MaterialTheme.typography.labelLarge)
                             TextButton(onClick = { b.openBlockedJump() }) {
@@ -321,32 +335,30 @@ fun BrowserScreen(b: BrowserController) {
     }
 
     b.longPress?.let { lp ->
-        ModalBottomSheet(onDismissRequest = { b.longPress = null }) {
-            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (lp.link != null) ListItem(
+        AppSheet(onDismiss = { b.longPress = null }, gap = Gaps.chip) {
+                if (lp.link != null) item { ListItem(
                     headlineContent = { Text(stringResource(R.string.browser_lp_link)) },
                     supportingContent = { Text(Uri.parse(lp.link).host?.removePrefix("www.").orEmpty() + Uri.parse(lp.link).path.orEmpty(),
                         maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     leadingContent = { Icon(Icons.Rounded.Cast, null, tint = c.primary) },
                     colors = ListItemDefaults.colors(containerColor = c.surfaceContainerLow),
-                    modifier = Modifier.clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button) {
+                    modifier = Modifier.clip(RoundedCornerShape(Radius.row)).clickable(role = Role.Button) {
                         b.longPress = null
                         // Comme l'épisode suivant : la page s'ouvre en coulisse et sa vidéo part seule.
                         Nav.tab.value = Tab.PLAYER
                         Nav.nextEpisode.value = lp.link
                     },
-                )
-                if (lp.video) ListItem(
+                ) }
+                if (lp.video) item { ListItem(
                     headlineContent = { Text(stringResource(R.string.browser_lp_find)) },
                     supportingContent = { Text(stringResource(R.string.browser_lp_find_sub)) },
                     leadingContent = { Icon(Icons.Rounded.Movie, null, tint = c.primary) },
                     colors = ListItemDefaults.colors(containerColor = c.surfaceContainerLow),
-                    modifier = Modifier.clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button) {
+                    modifier = Modifier.clip(RoundedCornerShape(Radius.row)).clickable(role = Role.Button) {
                         b.longPress = null
                         b.playVideoNow()
                     },
-                )
-            }
+                ) }
         }
     }
     if (b.notFound) {
@@ -372,14 +384,11 @@ fun BrowserScreen(b: BrowserController) {
     }
 
     if (showFound) {
-        ModalBottomSheet(onDismissRequest = { showFound = false }) {
-            Column(Modifier.padding(horizontal = 24.dp)) {
-                Text(stringResource(R.string.browser_sheet_title), style = MaterialTheme.typography.titleLarge)
-                Spacer(Modifier.height(4.dp))
-                Text(stringResource(R.string.browser_sheet_hint), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
-                Spacer(Modifier.height(12.dp))
-            }
-            LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        AppSheet(onDismiss = { showFound = false }, title = stringResource(R.string.browser_sheet_title), gap = Gaps.chip) {
+                item {
+                    Text(stringResource(R.string.browser_sheet_hint), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 6.dp))
+                }
                 itemsIndexed(found, key = { i, f -> "$i|${f.url}" }) { i, f ->
                     ListItem(
                         headlineContent = {
@@ -405,15 +414,10 @@ fun BrowserScreen(b: BrowserController) {
                                 maxLines = 1, overflow = TextOverflow.Ellipsis,
                             )
                         },
-                        leadingContent = {
-                            Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(c.primary.copy(alpha = 0.16f)),
-                                contentAlignment = Alignment.Center) {
-                                Icon(if (f.hls) Icons.Rounded.Stream else Icons.Rounded.Movie, null, tint = c.primary)
-                            }
-                        },
+                        leadingContent = { IconBadge(if (f.hls) Icons.Rounded.Stream else Icons.Rounded.Movie) },
                         trailingContent = { Icon(Icons.Rounded.Cast, null) },
                         colors = ListItemDefaults.colors(containerColor = c.surfaceContainerLow),
-                        modifier = Modifier.clip(RoundedCornerShape(16.dp))
+                        modifier = Modifier.clip(RoundedCornerShape(Radius.row))
                             .clickable(role = Role.Button) {
                             showFound = false
                             b.castFound(f)
@@ -421,7 +425,6 @@ fun BrowserScreen(b: BrowserController) {
                         },
                     )
                 }
-            }
         }
     }
 }
@@ -466,16 +469,8 @@ private fun StartPage(onOpen: (String) -> Unit) {
             }
         }
         item {
-            Spacer(Modifier.height(if (sites.isEmpty() && series.isEmpty()) 24.dp else 8.dp))
-            Box(Modifier.size(96.dp).clip(RoundedCornerShape(32.dp)).background(c.primary.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Search, null, Modifier.size(48.dp), tint = c.primary)
-            }
-            Spacer(Modifier.height(16.dp))
-        }
-        item { Text(stringResource(R.string.browser_start_title), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center) }
-        item {
-            Text(stringResource(R.string.browser_start_body), style = MaterialTheme.typography.bodyLarge,
-                color = c.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 24.dp))
+            EmptyState(Icons.Rounded.Search, stringResource(R.string.browser_start_title), stringResource(R.string.browser_start_body),
+                Modifier.padding(horizontal = 24.dp).padding(top = if (sites.isEmpty() && series.isEmpty()) 24.dp else 8.dp))
         }
     }
 }
@@ -486,8 +481,7 @@ private fun durationText(d: Double?): String? = when {
     d == null -> null
     d == 0.0 -> stringResource(R.string.browser_live)
     d < 60 -> "0:%02d".format(d.toInt())
-    d < 3600 -> "${(d / 60).toInt()} min"
-    else -> "${(d / 3600).toInt()} h %02d".format(((d % 3600) / 60).toInt())
+    else -> runtimeLabel(d)
 }
 
 /** Petit message quand on suit une série ou que son marque-page avance tout seul (4 s, lu par TalkBack). */
@@ -506,24 +500,7 @@ private fun BookmarkNotice(modifier: Modifier) {
         }
     }
     LaunchedEffect(text) { if (text != null) { kotlinx.coroutines.delay(4500); text = null } }
-    AnimatedVisibility(
-        visible = text != null, modifier = modifier,
-        enter = fadeIn() + slideInVertically(),
-        exit = fadeOut() + slideOutVertically(),
-    ) {
-        val c = MaterialTheme.colorScheme
-        Surface(
-            shape = RoundedCornerShape(16.dp), color = c.secondaryContainer, contentColor = c.onSecondaryContainer,
-            shadowElevation = 6.dp,
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        ) {
-            Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Star, null, tint = c.primary, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(10.dp))
-                Text(text.orEmpty(), style = MaterialTheme.typography.bodyMedium)
-            }
-        }
-    }
+    AppSnackbar(text != null, text.orEmpty(), modifier, icon = Icons.Rounded.Star)
 }
 
 /** À la place d'un écran noir : ce qui se passe, en clair, et quoi faire. */
@@ -546,41 +523,21 @@ private fun ProblemPanel(p: WebProblem, b: BrowserController) {
             .semantics { liveRegion = LiveRegionMode.Polite },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(88.dp).clip(RoundedCornerShape(28.dp)).background(c.error.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
-            Icon(
-                when (p.kind) {
-                    WebProblem.Kind.OFFLINE -> Icons.Rounded.WifiOff
-                    WebProblem.Kind.SSL -> Icons.Rounded.GppBad
-                    else -> Icons.Rounded.ErrorOutline
-                }, null, Modifier.size(44.dp), tint = c.error,
-            )
-        }
-        Spacer(Modifier.height(20.dp))
-        Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(8.dp))
-        Text(body, style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
-        if (p.code >= 400) {
-            Spacer(Modifier.height(6.dp))
-            Text(stringResource(R.string.web_err_code, p.code), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
-        }
-        Spacer(Modifier.height(28.dp))
-        Button(onClick = { b.retry() }, modifier = Modifier.fillMaxWidth()) {
-            Icon(Icons.Rounded.Refresh, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.web_retry))
-        }
-        if (p.kind == WebProblem.Kind.BLANK && adBlock) {
-            Spacer(Modifier.height(8.dp))
-            FilledTonalButton(onClick = { b.retry(withoutAds = true) }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.web_retry_noads), textAlign = TextAlign.Center)
-            }
-        }
-        if (p.kind != WebProblem.Kind.OFFLINE) {
-            Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = {
-                runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(p.url))) }
-            }, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.web_open_outside), textAlign = TextAlign.Center)
-            }
+        EmptyState(
+            when (p.kind) {
+                WebProblem.Kind.OFFLINE -> Icons.Rounded.WifiOff
+                WebProblem.Kind.SSL -> Icons.Rounded.GppBad
+                else -> Icons.Rounded.ErrorOutline
+            },
+            title, body + if (p.code >= 400) "\n" + stringResource(R.string.web_err_code, p.code) else "", tone = Tone.Problem,
+        ) {
+            BigButton(stringResource(R.string.web_retry), icon = Icons.Rounded.Refresh, onClick = { b.retry() })
+            if (p.kind == WebProblem.Kind.BLANK && adBlock) BigButton(stringResource(R.string.web_retry_noads), kind = ButtonKind.Tonal,
+                onClick = { b.retry(withoutAds = true) })
+            if (p.kind != WebProblem.Kind.OFFLINE) BigButton(stringResource(R.string.web_open_outside), icon = Icons.AutoMirrored.Rounded.OpenInNew,
+                kind = ButtonKind.Outlined, onClick = {
+                    runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(p.url))) }
+                })
         }
         TextButton(onClick = { b.goHome() }) { Text(stringResource(R.string.web_back_home)) }
     }

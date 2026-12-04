@@ -236,7 +236,7 @@ fun HomeScreen(
         LaunchedEffect(profileNow) { homeList.scrollToItem(0) }
         LazyColumn(
             state = homeList,
-            contentPadding = PaddingValues(top = 2.dp, bottom = 8.dp + LocalBottomInset.current),
+            contentPadding = PaddingValues(top = 2.dp, bottom = 16.dp + LocalBottomInset.current),
             verticalArrangement = Arrangement.spacedBy(Gaps.section),
         ) {
             // Chaque rubrique : son titre collé à son contenu ; l'espace entre rubriques marque la hiérarchie.
@@ -330,7 +330,7 @@ fun HomeScreen(
     LaunchedEffect(showLinkTile) { if (showLinkTile) { kotlinx.coroutines.delay(3200); showLinkTile = false } }
     LazyColumn(
         state = listState,
-        contentPadding = PaddingValues(top = 8.dp, bottom = 8.dp + LocalBottomInset.current),
+        contentPadding = PaddingValues(top = 8.dp, bottom = 16.dp + LocalBottomInset.current),
         verticalArrangement = Arrangement.spacedBy(Gaps.section),
     ) {
         item {

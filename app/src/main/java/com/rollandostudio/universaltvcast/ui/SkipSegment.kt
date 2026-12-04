@@ -64,7 +64,7 @@ fun SkipSegmentButton(s: CastState, modifier: Modifier = Modifier) {
                 if (toNext) Nav.nextEpisode.value = next
                 else TvCast.seekTo(seg.end ?: dur, debounceMs = 0)
             },
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(Radius.row),
             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
         ) {
             Icon(if (toNext) Icons.Rounded.SkipNext else Icons.Rounded.FastForward, null)

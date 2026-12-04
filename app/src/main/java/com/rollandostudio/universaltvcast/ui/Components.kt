@@ -125,12 +125,17 @@ internal fun SectionTitle(
 @Composable
 internal fun ScreenHeader(
     title: String, onBack: () -> Unit, modifier: Modifier = Modifier,
+    /** Sous le titre, en petit (chemin d'un dossier). */
+    below: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Row(modifier.fillMaxWidth().height(Screen.headerHeight).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.cd_back)) }
-        Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f).semantics { heading() })
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.semantics { heading() })
+            below?.invoke()
+        }
         actions()
     }
 }

@@ -71,7 +71,7 @@ fun SlideshowScreen(state: CastState) {
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Box(
-            Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(28.dp)).background(c.surfaceContainerHighest),
+            Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(Radius.hero)).background(c.surfaceContainerHighest),
             contentAlignment = Alignment.Center,
         ) {
             Icon(Icons.Rounded.PhotoLibrary, null, Modifier.size(56.dp), tint = c.onSurfaceVariant)
@@ -121,8 +121,8 @@ fun SlideshowScreen(state: CastState) {
                     val label = stringResource(R.string.photos_counter, i + 1, sl.uris.size) +
                         if (i in sl.videos) ", " + stringResource(R.string.album_video) else ""
                     Box(
-                        Modifier.size(72.dp).clip(RoundedCornerShape(14.dp)).background(c.surfaceContainerHigh)
-                            .then(if (sel) Modifier.border(3.dp, c.primary, RoundedCornerShape(14.dp)) else Modifier)
+                        Modifier.size(72.dp).clip(RoundedCornerShape(Radius.row)).background(c.surfaceContainerHigh)
+                            .then(if (sel) Modifier.border(3.dp, c.primary, RoundedCornerShape(Radius.row)) else Modifier)
                             .clickable(role = Role.Button) { TvCast.photoAt(i) }
                             .semantics { contentDescription = label },
                     ) {

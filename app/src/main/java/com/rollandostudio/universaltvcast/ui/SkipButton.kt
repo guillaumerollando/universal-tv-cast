@@ -81,7 +81,6 @@ private fun SkipFxBox(fx: SkipFx, forward: Boolean, total: Int, accent: Color, c
                 (if (forward) "+" else "−") + total,
                 color = accent,
                 style = MaterialTheme.typography.titleMedium.copy(
-                    fontWeight = FontWeight.ExtraBold,
                     shadow = Shadow(Color.Black.copy(alpha = 0.5f), Offset(0f, 2f), 6f),
                 ),
                 modifier = Modifier

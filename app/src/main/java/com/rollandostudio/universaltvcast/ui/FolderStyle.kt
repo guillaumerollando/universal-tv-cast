@@ -83,9 +83,8 @@ internal object FolderStyle {
         Triple("radio", Icons.Rounded.Radio, CoreR.string.amb_mood_myradio),
     )
 
-    /** Couleurs proposées (la première, nulle, est celle de l'appli). */
-    // Couleurs franches, de la même famille que celles des actions de l'accueil (pas pastel).
-    val colors: List<Long?> = listOf(null, 0xFFE53950, 0xFFF08A24, 0xFFF2C230, 0xFF13A86F, 0xFF16A3B8, 0xFF2F7BF5, 0xFF7C4DFF, 0xFFE0457B, 0xFF4E7396)
+    /** Couleurs proposées (la première, nulle, est celle de l'appli) : la palette commune, celle des actions de l'accueil. */
+    val colors: List<Long?> = listOf<Long?>(null) + Palette.vivid
 
     /** Icône d'origine : un dossier, ou l'appareil entier (serveur multimédia, ordinateur). */
     fun defaultIcon(f: LanStore.Folder): ImageVector = when {
@@ -137,7 +136,7 @@ private fun StyleDialog(
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 // Aperçu de la tuile, comme sur l'accueil.
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(52.dp).clip(RoundedCornerShape(15.dp)).background(tint.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(52.dp).clip(RoundedCornerShape(Radius.card)).background(tint.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
                         Icon(FolderStyle.icons.firstOrNull { it.first == icon }?.second ?: defaultIcon, null,
                             tint = tint, modifier = Modifier.size(28.dp))
                     }
@@ -148,7 +147,7 @@ private fun StyleDialog(
                 // Champ au style des tuiles de l'appli : fond plein arrondi, sans contour.
                 TextField(name, { name = it.take(40) }, Modifier.fillMaxWidth(), singleLine = true,
                     label = { Text(stringResource(R.string.fav_name)) },
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(Radius.row),
                     colors = TextFieldDefaults.colors(
                         focusedContainerColor = c.surfaceContainerHighest, unfocusedContainerColor = c.surfaceContainerHighest,
                         focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent),
@@ -162,7 +161,7 @@ private fun StyleDialog(
                         val on = icon == key || (icon == null && key == defaultKey)
                         val desc = stringResource(label)
                         Box(
-                            Modifier.size(44.dp).clip(RoundedCornerShape(12.dp))
+                            Modifier.size(44.dp).clip(RoundedCornerShape(Radius.tile))
                                 .background(if (on) tint.copy(alpha = 0.22f) else c.surfaceContainerHighest)
                                 .clickable(role = Role.RadioButton) { icon = key }
                                 .semantics { contentDescription = desc; selected = on },
@@ -181,7 +180,7 @@ private fun StyleDialog(
                                 .clickable(role = Role.RadioButton) { color = col }
                                 .semantics { selected = on },
                             contentAlignment = Alignment.Center,
-                        ) { if (on) Icon(Icons.Rounded.Check, null, tint = Color(0xFF1A1A1A), modifier = Modifier.size(18.dp)) }
+                        ) { if (on) Icon(Icons.Rounded.Check, null, tint = AppColors.check, modifier = Modifier.size(IconSize.small)) }
                     }
                 }
                 Spacer(Modifier.height(2.dp))

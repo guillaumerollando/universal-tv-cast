@@ -219,10 +219,10 @@ private fun StarterCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 icon()
                 Spacer(Modifier.width(8.dp))
-                Text(title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                Text(title, style = MaterialTheme.typography.titleSmall,
                     color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Text(desc, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.85f),
+            Text(desc, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = Alpha.onColorSecondary),
                 maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
         CardMenu(open, { open = false }, menu)
@@ -258,7 +258,7 @@ private fun FreeChannelsDialog(onDismiss: () -> Unit, onPasteLink: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.start_tv_sub), style = MaterialTheme.typography.bodyMedium)
                 // Le lien, en entier, sélectionnable : c'est lui qu'on apprend à coller.
-                Surface(shape = RoundedCornerShape(12.dp), color = c.surfaceContainerHighest, modifier = Modifier.fillMaxWidth()) {
+                Surface(shape = RoundedCornerShape(Radius.tile), color = c.surfaceContainerHighest, modifier = Modifier.fillMaxWidth()) {
                     SelectionContainer {
                         Text(FREE_TV_LIST, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp))

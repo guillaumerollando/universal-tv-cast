@@ -267,26 +267,20 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
     Box(Modifier.fillMaxSize()) {
         Ambient(null)
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { back() }) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.cd_back))
+            ScreenHeader(path.lastOrNull()?.title ?: stringResource(R.string.home_network), onBack = { back() }, below = if (path.isEmpty()) null else ({
+                Breadcrumb(path) { i ->
+                    // i = -1 : la racine de l'appareil (quand on est arrivé directement dans un dossier favori).
+                    if (i < 0) { val d = path.first().device; path.clear(); go(Place(d, null, d.name)) }
+                    else { while (path.size > i + 1) path.removeAt(path.lastIndex); open(path.last()) }
                 }
-                Column(Modifier.weight(1f)) {
-                    Text(path.lastOrNull()?.title ?: stringResource(R.string.home_network), style = MaterialTheme.typography.titleLarge,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
-                    if (path.isNotEmpty()) Breadcrumb(path) { i ->
-                        // i = -1 : la racine de l'appareil (quand on est arrivé directement dans un dossier favori).
-                        if (i < 0) { val d = path.first().device; path.clear(); go(Place(d, null, d.name)) }
-                        else { while (path.size > i + 1) path.removeAt(path.lastIndex); open(path.last()) }
-                    }
-                }
+            })) {
                 // ★ : le dossier ouvert ressort dans « Mes favoris » sur l'accueil.
                 // Tri et « masquer les vus », quand le dossier contient des vidéos.
                 if (entries.orEmpty().any { it.kind == LanEntry.Kind.VIDEO }) {
                     var menu by remember { mutableStateOf(false) }
                     Box {
                         IconButton(onClick = { menu = true }) { Icon(Icons.AutoMirrored.Rounded.Sort, stringResource(R.string.lan_sort)) }
-                        DropdownMenu(menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(16.dp)) {
+                        DropdownMenu(menu, onDismissRequest = { menu = false }, shape = MenuShape) {
                             // Comme l'explorateur de Windows : un tri, et sa flèche (↓ croissant, ↑ décroissant) ;
                             // retoucher le tri choisi inverse le sens. Un nouveau tri part dans son sens naturel
                             // (nom de A à Z ; ajout, année et note : les plus récents ou les mieux notés d'abord).
@@ -372,12 +366,10 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
                         var menu by remember { mutableStateOf(false) }
                         val saved = "${d.kind.name}:${d.host}:${d.port}" in savedKeys
                         Box {
-                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.surfaceContainerHigh)
+                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.card)).background(c.surfaceContainerHigh)
                                 .combinedClickable(onLongClick = { if (saved) menu = true }) { go(Place(d, null, d.name)) }
                                 .padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Box(Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)).background(c.primary.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-                                    Icon(if (d.kind == LanDevice.Kind.MEDIA_SERVER) Icons.Rounded.Dns else Icons.Rounded.Computer, null, tint = c.primary)
-                                }
+                                IconBadge(if (d.kind == LanDevice.Kind.MEDIA_SERVER) Icons.Rounded.Dns else Icons.Rounded.Computer)
                                 Spacer(Modifier.width(14.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(d.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -386,7 +378,7 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
                                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                             }
-                            DropdownMenu(menu, onDismissRequest = { menu = false }) {
+                            DropdownMenu(menu, onDismissRequest = { menu = false }, shape = MenuShape) {
                                 DropdownMenuItem(text = { Text(stringResource(R.string.net_forget)) }, onClick = {
                                     menu = false
                                     LanStore.forget("${d.kind.name}:${d.host}:${d.port}")
@@ -492,7 +484,7 @@ private fun Breadcrumb(path: List<Place>, onPick: (Int) -> Unit) {
 @Composable
 internal fun EntryRow(e: LanEntry, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick).padding(8.dp),
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.row)).clickable(onClick = onClick).padding(8.dp),
         verticalAlignment = Alignment.CenterVertically) {
         val icon: ImageVector = when {
             e.folder -> Icons.Rounded.Folder
@@ -500,7 +492,7 @@ internal fun EntryRow(e: LanEntry, onClick: () -> Unit) {
             e.kind == LanEntry.Kind.PHOTO -> Icons.Rounded.Image
             else -> Icons.Rounded.Movie
         }
-        Box(Modifier.size(width = 64.dp, height = 40.dp).clip(RoundedCornerShape(8.dp)).background(c.surfaceContainerHigh),
+        Box(Modifier.size(width = 64.dp, height = 40.dp).clip(RoundedCornerShape(Radius.badge)).background(c.surfaceContainerHigh),
             contentAlignment = Alignment.Center) {
             Icon(icon, null, tint = if (e.folder) c.primary else c.onSurfaceVariant)
             if (e.thumb != null) RemoteImage(e.thumb, Modifier.fillMaxSize(), maxSide = 256)
@@ -519,7 +511,7 @@ internal fun EntryRow(e: LanEntry, onClick: () -> Unit) {
 private fun ShareHelp(startOpen: Boolean) {
     val c = MaterialTheme.colorScheme
     var open by remember(startOpen) { mutableStateOf(startOpen) }
-    Column(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(18.dp)).background(c.surfaceContainer)) {
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(Radius.panel)).background(c.surfaceContainer)) {
         Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.net_help_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null)
@@ -542,7 +534,7 @@ private fun ShareHelp(startOpen: Boolean) {
 private fun HelpBlock(title: String, body: String) {
     val c = MaterialTheme.colorScheme
     var open by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surfaceContainerHigh)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.row)).background(c.surfaceContainerHigh)) {
         Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.labelLarge, color = c.primary, modifier = Modifier.weight(1f))

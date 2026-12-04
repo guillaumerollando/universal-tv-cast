@@ -3,7 +3,8 @@ package com.rollandostudio.universaltvcast.subs
 import android.util.Log
 import org.json.JSONObject
 import com.rollandostudio.universaltvcast.net.Http
-import java.net.URLEncoder
+import com.rollandostudio.universaltvcast.net.Metahub
+import com.rollandostudio.universaltvcast.util.Text
 import java.util.Locale
 
 /**
@@ -47,16 +48,24 @@ object SubtitleFinder {
             "multi|vff|vfq|vf|vostfr|french|truefrench|english|subbed|proper|repack|extended|imax|internal|complete)\\b.*$"
     )
 
+    /** « S01E01 » ou un nombre seul après le dernier point : pas une extension. */
+    private val NOT_EXT = Regex("(?i)^s\\d+e\\d+$|^\\d+$")
+    private val YEAR_IN_BRACKETS = Regex("[(\\[]((?:19|20)\\d\\d)[)\\]]")
+    private val BRACKETS = Regex("\\[[^]]*]|\\([^)]*\\)")
+    private val OLD_YEAR_IN_BRACKETS = Regex("[(\\[](1[89]\\d\\d)[)\\]]")
+    private val SPACES = Regex("\\s+")
+
+    /** Appelée pour chaque fichier de la vidéothèque : ses expressions sont compilées une fois pour toutes. */
     fun parse(fileName: String): Parsed {
         // L'extension seulement si c'en est une (« .mkv ») : un titre sans extension (serveur DLNA :
         // « Mon.Anime.S01E01 ») garderait sinon « S01E01 » pour une extension.
         val name0 = fileName.substringAfterLast('/')
         val ext = name0.substringAfterLast('.', "")
-        val looksExt = ext.length in 2..4 && ext.all { it.isLetterOrDigit() } && !Regex("(?i)^s\\d+e\\d+$|^\\d+$").matches(ext)
+        val looksExt = ext.length in 2..4 && ext.all { it.isLetterOrDigit() } && !NOT_EXT.matches(ext)
         val base = (if (looksExt) name0.substringBeforeLast('.') else name0).let { if (it.length < 3) fileName else it }
         val clean = SEP.replace(base, " ")
-            .replace(Regex("[(\\[]((?:19|20)\\d\\d)[)\\]]"), " $1 ") // « (2017) » : on garde l'année
-            .replace(Regex("\\[[^]]*]|\\([^)]*\\)"), " ").replace(Regex("\\s+"), " ").trim()
+            .replace(YEAR_IN_BRACKETS, " $1 ") // « (2017) » : on garde l'année
+            .replace(BRACKETS, " ").replace(SPACES, " ").trim()
         val ep = EP.find(clean)
         var title = clean
         var season: Int? = null
@@ -77,25 +86,36 @@ object SubtitleFinder {
         }
         var y = YEAR.findAll(title).lastOrNull()
         // Une année écrite entre parenthèses est sûre, même ancienne : « Le Cabinet du docteur Caligari (1919) ».
-        if (y == null) Regex("[(\\[](1[89]\\d\\d)[)\\]]").findAll(base).lastOrNull()?.groupValues?.get(1)?.let { py ->
-            y = Regex("\\b$py\\b").findAll(title).lastOrNull()
+        if (y == null) OLD_YEAR_IN_BRACKETS.findAll(base).lastOrNull()?.groupValues?.get(1)?.let { py ->
+            y = Regex("\\b$py\\b").findAll(title).lastOrNull() // rare : seulement pour une année entre parenthèses
         }
         val year = y?.value?.toIntOrNull()
         y?.let { m -> if (m.range.first > 0) title = title.substring(0, m.range.first) }
-        title = NOISE.replace(title, "").replace(Regex("\\s+"), " ").trim(' ', '-')
+        title = NOISE.replace(title, "").replace(SPACES, " ").trim(' ', '-')
         return Parsed(title.ifEmpty { clean }, year, season, episode)
     }
 
-    private fun enc(s: String) = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
+    private fun enc(s: String) = Http.enc(s, pathSafe = true)
 
     /** Cherche l'identifiant IMDb du film ou de la série. */
     internal class Meta(val id: String, val name: String, val poster: String?, val background: String?)
 
     /** Identifiant IMDb : Cinemeta (le bon type, puis l'autre), puis l'annuaire des animés (Kitsu, titres japonais). */
-    internal fun imdb(p: Parsed): Meta? =
-        cinemeta(p, if (p.isSeries) "series" else "movie")
+    internal fun imdb(p: Parsed): Meta? {
+        // Même vidéo cherchée deux fois à l'ouverture (sous-titres, puis génériques à sauter) : une seule recherche.
+        synchronized(found) { if (p in found) return found[p] }
+        var sure = true // « introuvable » n'est retenu que si aucun annuaire n'a échoué en route
+        val m = cinemeta(p, if (p.isSeries) "series" else "movie")
             ?: cinemeta(p, if (p.isSeries) "movie" else "series")
-            ?: runCatching { kitsu(p) }.getOrNull()
+            ?: runCatching { kitsu(p) }.onFailure { sure = false }.getOrNull()
+        if (m != null || sure) synchronized(found) { found[p] = m }
+        return m
+    }
+
+    /** Dernières recherches d'identifiant (titre, année, saison, épisode), réponse « introuvable » comprise. */
+    private val found = object : LinkedHashMap<Parsed, Meta?>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Parsed, Meta?>?) = size > 32
+    }
 
     private fun kitsu(p: Parsed): Meta? {
         val url = "https://anime-kitsu.strem.fun/catalog/anime/kitsu-anime-list/search=${enc(p.title)}.json"
@@ -110,7 +130,7 @@ object SubtitleFinder {
     }
 
     private val STOP = setOf("the", "les", "des", "and", "une", "with", "from", "dans", "pour", "season", "saison", "part", "partie")
-    private fun words(s: String) = com.rollandostudio.universaltvcast.util.Text.words(s).filter { (it.length >= 4 || it.all(Char::isDigit)) && it !in STOP }.toSet()
+    private fun words(s: String) = Text.words(s).filter { (it.length >= 4 || it.all(Char::isDigit)) && it !in STOP }.toSet()
 
     /**
      * Le titre trouvé ressemble-t-il à celui cherché ? L'annuaire renvoie toujours quelque chose, même sans rapport
@@ -160,10 +180,10 @@ object SubtitleFinder {
             val id = meta.id
             val name = meta.name
             val art = Art(
-                poster = meta.poster?.replace("/poster/small/", "/poster/medium/") ?: "https://images.metahub.space/poster/medium/$id/img",
+                poster = meta.poster?.replace("/poster/small/", "/poster/medium/") ?: Metahub.image("poster", id),
                 backdrop = if (p.isSeries) "https://episodes.metahub.space/$id/${p.season}/${p.episode}/w780.jpg"
-                    else meta.background ?: "https://images.metahub.space/background/medium/$id/img",
-                logo = "https://images.metahub.space/logo/medium/$id/img",
+                    else meta.background ?: Metahub.image("background", id),
+                logo = Metahub.image("logo", id),
             )
             val type = if (p.isSeries) "series" else "movie"
             val fullId = if (p.isSeries) "$id:${p.season}:${p.episode}" else id

@@ -3,9 +3,14 @@ package com.rollandostudio.universaltvcast.proxy
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import com.rollandostudio.universaltvcast.cast.SlideStream
 import com.rollandostudio.universaltvcast.net.Http
+import com.rollandostudio.universaltvcast.net.HttpError
 import com.rollandostudio.universaltvcast.net.Mime
 import com.rollandostudio.universaltvcast.net.Net
+import com.rollandostudio.universaltvcast.net.Probe
+import com.rollandostudio.universaltvcast.net.Streams
+import com.rollandostudio.universaltvcast.util.Io
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.IOException
@@ -79,6 +84,7 @@ class ProxyServer(private val ctx: Context) {
     fun reset() {
         stopLive()
         remotes.clear(); idsByUrl.clear(); locals.clear(); metas.clear(); embedded.clear(); heads.clear()
+        refs.clear(); synchronized(dropped) { dropped.clear() }
         subtitle = null; subtitleUrl = null; mimeOverride = null
     }
 
@@ -90,29 +96,42 @@ class ProxyServer(private val ctx: Context) {
         }
 
     /**
-     * Interroge la source une fois (premier octet seulement) pour connaître taille et type.
-     * La télé pose ces questions (HEAD) pendant le changement de vidéo et attend la réponse :
+     * Ce que chaque liste HLS a référencé à sa dernière réécriture. Un direct ajoute sans cesse des morceaux : ceux
+     * sortis de sa fenêtre (absents de la liste depuis un moment) sont oubliés, sans quoi le relais grossirait sans fin.
+     */
+    private val refs = ConcurrentHashMap<String, Set<String>>()
+    /** Identifiants sortis des listes, gardés encore un temps (une télé en retard peut les demander). */
+    private val dropped = ArrayDeque<String>()
+
+    private fun track(listId: String, ids: Set<String>) {
+        val old = refs.put(listId, ids) ?: return
+        val gone = old - ids
+        if (gone.isEmpty()) return
+        synchronized(dropped) {
+            dropped.addAll(gone)
+            while (dropped.size > DROPPED_KEPT) {
+                val id = dropped.removeFirst()
+                if (refs.values.any { id in it }) continue // revenu dans une liste
+                remotes.remove(id)?.let { r -> idsByUrl.remove("${r.kind}|${r.url}", id) }
+                refs.remove(id)
+            }
+        }
+    }
+
+    /**
+     * Interroge la source une fois (son tout début, partagé avec les autres sondes : [Probe]) pour connaître taille
+     * et type. La télé pose ces questions (HEAD) pendant le changement de vidéo et attend la réponse :
      * avec une source lente (torrent via Stremio…), elle restait bloquée.
      */
     fun prefetchMeta(id: String): Boolean {
         val r = remotes[id] ?: return false
         metas[id]?.let { return true }
         val t0 = System.currentTimeMillis()
-        val conn = runCatching { Http.open(r.url, r.headers, "bytes=0-0", readTimeout = 60_000) }.getOrNull() ?: return false
-        try {
-            val code = conn.responseCode
-            val ct = conn.contentType?.substringBefore(';')?.trim()
-            if (code >= 400 || ct?.contains("mpegurl", true) == true) return false
-            val total = when (code) {
-                206 -> conn.getHeaderField("Content-Range")?.substringAfterLast('/')?.toLongOrNull() ?: -1
-                else -> conn.getHeaderField("Content-Length")?.toLongOrNull() ?: -1
-            }
-            metas[id] = Meta(total, ct, code == 206)
-            Log.i(TAG, "meta $id code=$code total=$total type=$ct en ${System.currentTimeMillis() - t0} ms")
-            return true
-        } finally {
-            conn.disconnect()
-        }
+        val i = runCatching { Probe.info(r.url, r.headers) }.getOrNull() ?: return false
+        if (i.code >= 400 || i.type?.contains("mpegurl", true) == true) return false
+        metas[id] = Meta(i.total, i.type, i.ranges)
+        Log.i(TAG, "meta $id code=${i.code} total=${i.total} type=${i.type} en ${System.currentTimeMillis() - t0} ms")
+        return true
     }
 
     /** Taille de la vidéo si connue (pour la recherche de sous-titres). */
@@ -229,14 +248,14 @@ class ProxyServer(private val ctx: Context) {
     private fun serveRemote(req: Req, out: OutputStream) {
         val id = req.seg.getOrNull(1) ?: ""
         val r = remotes[id] ?: return empty(out, 404, "Not Found")
-        if (com.rollandostudio.universaltvcast.net.Streams.multicast(r.url)) return serveMulticast(r.url, req, out)
+        if (Streams.multicast(r.url)) return serveMulticast(r.url, req, out)
         if (r.kind == Kind.MAIN && req.method == "HEAD") {
             if (metas[id] == null) prefetchMeta(id)
             metas[id]?.let { m ->
                 val type = mimeOverride ?: if (Mime.isMedia(m.type)) m.type!! else Mime.guess(r.url)
                 val h = mutableListOf("Content-Type" to type)
                 if (m.ranges) h += "Accept-Ranges" to "bytes"
-                val start = req.headers["range"]?.let { Regex("bytes=(\\d+)-").find(it)?.groupValues?.get(1)?.toLongOrNull() }
+                val start = req.headers["range"]?.let { RANGE_START.find(it)?.groupValues?.get(1)?.toLongOrNull() }
                 if (start != null && m.ranges && m.total > 0 && start < m.total) {
                     h += "Content-Range" to "bytes $start-${m.total - 1}/${m.total}"
                     h += "Content-Length" to (m.total - start).toString()
@@ -267,14 +286,9 @@ class ProxyServer(private val ctx: Context) {
             ) {
                 val bytes = conn.inputStream.use { it.readBytes() }
                 if (Hls.isPlaylist(bytes)) {
-                    val body = rewritePlaylist(String(bytes, Charsets.UTF_8), conn.url.toString(), r.headers)
+                    val body = rewritePlaylist(id, String(bytes, Charsets.UTF_8), conn.url.toString(), r.headers)
                         .toByteArray(Charsets.UTF_8)
-                    head(out, 200, "OK", listOf(
-                        "Content-Type" to "application/vnd.apple.mpegurl",
-                        "Content-Length" to body.size.toString(),
-                        "Cache-Control" to "no-cache",
-                    ))
-                    if (req.method != "HEAD") out.write(body)
+                    sendBytes(req, out, body, "application/vnd.apple.mpegurl", listOf("Cache-Control" to "no-cache"))
                     return
                 }
                 sendBytes(req, out, bytes, ct ?: Mime.guess(r.url))
@@ -305,7 +319,7 @@ class ProxyServer(private val ctx: Context) {
                     if (code == 206) head(out, 206, "Partial Content", h) else head(out, 200, "OK", h)
                     if (req.method != "HEAD") {
                         val from = if (code == 206) conn.getHeaderField("Content-Range")
-                            ?.let { Regex("bytes (\\d+)-").find(it)?.groupValues?.get(1)?.toLongOrNull() } ?: 0L else 0L
+                            ?.let { CONTENT_RANGE_START.find(it)?.groupValues?.get(1)?.toLongOrNull() } ?: 0L else 0L
                         // La correction (voix, Dolby Vision) porte sur le contenu, avant un éventuel découpage en blocs.
                         if (chunked) {
                             val c = ChunkedOutputStream(out)
@@ -326,21 +340,23 @@ class ProxyServer(private val ctx: Context) {
         }
     }
 
-    private fun sendBytes(req: Req, out: OutputStream, bytes: ByteArray, type: String) {
-        head(out, 200, "OK", listOf("Content-Type" to type, "Content-Length" to bytes.size.toString()) + dlna(true))
+    /** Réponse complète déjà en mémoire (corps omis pour une demande HEAD) ; par défaut, en-têtes DLNA d'une vidéo. */
+    private fun sendBytes(req: Req, out: OutputStream, bytes: ByteArray, type: String, extra: List<Pair<String, String>> = dlna(true)) {
+        head(out, 200, "OK", listOf("Content-Type" to type, "Content-Length" to bytes.size.toString()) + extra)
         if (req.method != "HEAD") out.write(bytes)
     }
 
-    private val uriAttr = Regex("URI=\"([^\"]+)\"")
-
-    private fun rewritePlaylist(text: String, base: String, headers: Map<String, String>): String {
+    private fun rewritePlaylist(listId: String, text: String, base: String, headers: Map<String, String>): String {
         var nextIsPlaylist = false
+        // Adresse du relais cherchée une fois par liste (elle parcourt les interfaces réseau), pas à chaque ligne.
+        val relay = baseUrl()
+        val ids = HashSet<String>()
         return text.lines().joinToString("\n") { raw ->
             val line = raw.trim()
             when {
                 line.isEmpty() -> raw
                 line.startsWith("#EXT-X-MEDIA:") && line.contains("TYPE=AUDIO") && audioChoice != null &&
-                    uriAttr.find(line)?.groupValues?.get(1)?.let { Hls.resolve(base, it) } != audioChoice -> ""
+                    URI_ATTR.find(line)?.groupValues?.get(1)?.let { Http.resolve(base, it) } != audioChoice -> ""
                 line.startsWith("#") -> {
                     if (line.startsWith("#EXT-X-STREAM-INF")) nextIsPlaylist = true
                     val kind = when {
@@ -348,29 +364,30 @@ class ProxyServer(private val ctx: Context) {
                         line.startsWith("#EXT-X-MAP") -> Kind.SEGMENT
                         else -> Kind.PLAYLIST
                     }
-                    uriAttr.replace(raw) { m ->
-                        "URI=\"" + proxied(Hls.resolve(base, m.groupValues[1]), headers, kind) + "\""
+                    URI_ATTR.replace(raw) { m ->
+                        "URI=\"" + proxied(relay, Http.resolve(base, m.groupValues[1]), headers, kind, ids) + "\""
                     }
                 }
                 else -> {
-                    val abs = Hls.resolve(base, line)
+                    val abs = Http.resolve(base, line)
                     val kind = if (nextIsPlaylist || Mime.ext(abs) == "m3u8") Kind.PLAYLIST else Kind.SEGMENT
                     nextIsPlaylist = false
-                    proxied(abs, headers, kind)
+                    proxied(relay, abs, headers, kind, ids)
                 }
             }
-        }
+        }.also { track(listId, ids) }
     }
 
-    private fun proxied(abs: String, headers: Map<String, String>, kind: Kind): String {
+    private fun proxied(relay: String, abs: String, headers: Map<String, String>, kind: Kind, ids: MutableSet<String>): String {
         val id = register(abs, headers, kind)
+        ids += id
         val name = when (kind) {
             Kind.PLAYLIST -> "index.m3u8"
             Kind.KEY -> "key.bin"
-            else -> abs.substringBefore('?').substringAfterLast('/').replace(Regex("[^A-Za-z0-9._-]"), "").take(40)
+            else -> abs.substringBefore('?').substringAfterLast('/').replace(NOT_NAME, "").take(40)
                 .ifEmpty { "seg.ts" }
         }
-        return "${baseUrl()}/r/$id/$name"
+        return "$relay/r/$id/$name"
     }
 
     // ------------------------------------------------------------------ UDP / RTP multicast (box des opérateurs)
@@ -380,7 +397,7 @@ class ProxyServer(private val ctx: Context) {
      * le groupe et renvoie les paquets en HTTP, flux continu que la télé (ou le lecteur du téléphone) lit comme un direct.
      */
     private fun serveMulticast(url: String, req: Req, out0: OutputStream) {
-        val (group, port) = com.rollandostudio.universaltvcast.net.Streams.group(url) ?: return empty(out0, 404, "Not Found")
+        val (group, port) = Streams.group(url) ?: return empty(out0, 404, "Not Found")
         val h = listOf("Content-Type" to "video/mp2t", "Cache-Control" to "no-cache")
         if (req.method == "HEAD") { head(out0, 200, "OK", h + dlna(false)); return }
         val wifi = ctx.applicationContext.getSystemService(android.content.Context.WIFI_SERVICE) as android.net.wifi.WifiManager
@@ -429,7 +446,7 @@ class ProxyServer(private val ctx: Context) {
         }
         val plan0 = try {
             Hls.load(r.url, r.headers)
-        } catch (e: com.rollandostudio.universaltvcast.net.HttpError) {
+        } catch (e: HttpError) {
             // Le site refuse (liens à usage unique, protection) : on le dit à l'appli plutôt qu'un échec muet.
             if (e.code == 401 || e.code == 403) onSourceDenied?.invoke(e.code)
             onSourceError?.invoke(e.code)
@@ -527,22 +544,21 @@ class ProxyServer(private val ctx: Context) {
                 val cut = seg.discontinuity && lastSeq >= 0
                 fun send(bytes: ByteArray) =
                     out.write(if (plan.fmp4) mp4Clock.process(bytes, seg.duration, cut) else tsClock.process(bytes, cut))
-                if (fmerger != null && mergedInit && audioPlan != null) {
+                // Son à part : ses morceaux jusqu'au même moment que l'image, recollés à elle (MP4 une fois son
+                // en-tête commun envoyé, ou MPEG-TS).
+                val merge: ((ByteArray, ByteArray) -> ByteArray)? = when {
+                    fmerger != null && mergedInit -> fmerger::merge
+                    merger != null -> merger::merge
+                    else -> null
+                }
+                if (merge != null && audioPlan != null) {
                     val sound = java.io.ByteArrayOutputStream()
                     while (aIdx < audioPlan.segs.size && aTime < vTime) {
                         val aSeg = audioPlan.segs[aIdx++]
-                        fetchSegment(aSeg, r.headers, keys, false)?.let(sound::write)
+                        fetchSegment(aSeg, r.headers, keys, ts = merger != null)?.let(sound::write)
                         aTime += aSeg.duration
                     }
-                    send(fmerger.merge(data, sound.toByteArray()))
-                } else if (merger != null && audioPlan != null) {
-                    val sound = java.io.ByteArrayOutputStream()
-                    while (aIdx < audioPlan.segs.size && aTime < vTime) {
-                        val aSeg = audioPlan.segs[aIdx++]
-                        fetchSegment(aSeg, r.headers, keys, true)?.let(sound::write)
-                        aTime += aSeg.duration
-                    }
-                    send(merger.merge(data, sound.toByteArray()))
+                    send(merge(data, sound.toByteArray()))
                 } else send(data)
                 out.flush()
                 lastSeq = seg.seq
@@ -628,7 +644,8 @@ class ProxyServer(private val ctx: Context) {
         runCatching {
             cr.openFileDescriptor(uri, "r")!!.use { pfd ->
                 LocalFile(pfd.statSize, type) { off ->
-                    java.io.FileInputStream(cr.openFileDescriptor(uri, "r")!!.fileDescriptor).also { skipFully(it, off) }
+                    // Le descripteur se ferme avec le flux (un FileInputStream sur son fileDescriptor le laissait ouvert).
+                    android.os.ParcelFileDescriptor.AutoCloseInputStream(cr.openFileDescriptor(uri, "r")!!).also { skipFully(it, off) }
                 }
             }
         }.onSuccess { return it }.onFailure { Log.i(TAG, "fichier local (méthode 2) : ${it.message}") }
@@ -679,7 +696,7 @@ class ProxyServer(private val ctx: Context) {
                 "Content-Length" to (b - a + 1).toString(),
             ) + dlna(true))
             if (req.method != "HEAD") f.open(a).use { ins ->
-                patched(req.seg.getOrNull(1) ?: "", type, a, out).let { w -> copyLimited(ins, w, b - a + 1); w.flush() }
+                patched(req.seg.getOrNull(1) ?: "", type, a, out).let { w -> Io.copyUpTo(ins, w, b - a + 1); w.flush() }
             }
         }
     }
@@ -715,7 +732,7 @@ class ProxyServer(private val ctx: Context) {
      */
     fun prepareEmbedded(id: String, srt: ByteArray, lang: String): Boolean = try {
         val (size, read) = sourceReader(id) ?: throw IOException("source sans plages")
-        val plan = Mp4Subtitler(size) { off, len -> read(off, len.toLong()).use { it.readNBytesCompat(len) } }
+        val plan = Mp4Subtitler(size) { off, len -> read(off, len.toLong()).use { Io.readUpTo(it, len) } }
             .build(Mp4Subtitler.parseSrt(srt), lang)
         embedded[id] = Embedded(plan, read)
         Log.i(TAG, "sous-titres intégrés prêts pour $id : ${plan.total} octets")
@@ -723,13 +740,6 @@ class ProxyServer(private val ctx: Context) {
     } catch (e: Exception) {
         Log.i(TAG, "intégration des sous-titres impossible : ${e.message}")
         false
-    }
-
-    private fun InputStream.readNBytesCompat(n: Int): ByteArray {
-        val buf = ByteArray(n)
-        var got = 0
-        while (got < n) { val k = read(buf, got, n - got); if (k < 0) break; got += k }
-        return if (got == n) buf else buf.copyOf(got)
     }
 
     /**
@@ -744,8 +754,17 @@ class ProxyServer(private val ctx: Context) {
         if (!maskDolbyVision) return out
         val head = heads.getOrPut(id) {
             runCatching {
-                val (total, read) = sourceReader(id) ?: return@runCatching ByteArray(0)
-                read(0, minOf(total, MkvProbe.HEAD_BYTES.toLong())).use { it.readNBytesCompat(MkvProbe.HEAD_BYTES) }
+                val r = remotes[id]
+                if (r != null) {
+                    // Début déjà lu à l'ouverture (pistes, chapitres) : rien à redemander à la source.
+                    if (metas[id] == null) prefetchMeta(id)
+                    val m = metas[id]
+                    if (m == null || !m.ranges || m.total <= 0) ByteArray(0)
+                    else Probe.head(r.url, r.headers, MkvProbe.HEAD_BYTES, connectTimeout = 15_000, readTimeout = 120_000)
+                } else {
+                    val (total, read) = sourceReader(id) ?: return@runCatching ByteArray(0)
+                    read(0, minOf(total, MkvProbe.HEAD_BYTES.toLong())).use { Io.readUpTo(it, MkvProbe.HEAD_BYTES) }
+                }
             }.getOrElse { Log.i(TAG, "début du MKV illisible : ${it.message}"); ByteArray(0) }
         }
         val patches = mutableListOf<Pair<Long, ByteArray>>()
@@ -830,18 +849,15 @@ class ProxyServer(private val ctx: Context) {
     private fun serveImage(req: Req, out: OutputStream) {
         val bytes = images[req.seg.getOrNull(1)] ?: return empty(out, 404, "Not Found")
         if (req.method == "GET") req.seg.getOrNull(1)?.let { fetched += it }
-        head(out, 200, "OK", listOf(
-            "Content-Type" to "image/jpeg",
-            "Content-Length" to bytes.size.toString(),
+        sendBytes(req, out, bytes, "image/jpeg", listOf(
             "transferMode.dlna.org" to "Interactive",
             "contentFeatures.dlna.org" to "DLNA.ORG_PN=JPEG_LRG;DLNA.ORG_OP=00;DLNA.ORG_FLAGS=00900000000000000000000000000000",
         ))
-        if (req.method != "HEAD") out.write(bytes)
     }
 
     private fun parseRange(h: String?, total: Long): Pair<Long, Long>? {
         if (h == null || total <= 0) return null
-        val m = Regex("bytes=(\\d*)-(\\d*)").find(h) ?: return null
+        val m = RANGE.find(h) ?: return null
         val a = m.groupValues[1]
         val b = m.groupValues[2]
         return when {
@@ -855,37 +871,22 @@ class ProxyServer(private val ctx: Context) {
         }
     }
 
-    private fun copyLimited(ins: InputStream, out: OutputStream, len: Long) {
-        val buf = ByteArray(64 * 1024)
-        var left = len
-        while (left > 0) {
-            val n = ins.read(buf, 0, minOf(buf.size.toLong(), left).toInt())
-            if (n < 0) break
-            out.write(buf, 0, n)
-            left -= n
-        }
-    }
-
     // ------------------------------------------------------------------ diaporama en flux vidéo
 
     /** Flux du diaporama en cours (une seule vidéo en direct pour tout l'album). */
-    @Volatile var slides: com.rollandostudio.universaltvcast.cast.SlideStream? = null
+    @Volatile var slides: SlideStream? = null
 
     private fun serveSlides(req: Req, out: OutputStream) {
         val st = slides ?: return empty(out, 404, "Not Found")
         val name = req.seg.getOrNull(1) ?: ""
         when {
             name.endsWith(".m3u8") -> {
-                val b = st.playlist().toByteArray()
-                head(out, 200, "OK", listOf("Content-Type" to "application/vnd.apple.mpegurl",
-                    "Cache-Control" to "no-cache", "Content-Length" to b.size.toString()))
-                if (req.method != "HEAD") out.write(b)
+                sendBytes(req, out, st.playlist().toByteArray(), "application/vnd.apple.mpegurl", listOf("Cache-Control" to "no-cache"))
             }
             name.startsWith("seg") -> {
                 val b = name.removePrefix("seg").substringBefore('.').toIntOrNull()?.let(st::segment)
                     ?: return empty(out, 404, "Not Found")
-                head(out, 200, "OK", listOf("Content-Type" to "video/mp2t", "Content-Length" to b.size.toString()))
-                if (req.method != "HEAD") out.write(b)
+                sendBytes(req, out, b, "video/mp2t", emptyList())
             }
             else -> {
                 // Flux MPEG-TS continu (télés DLNA) : envoyé par blocs, sans fin, tant que la télé lit.
@@ -920,11 +921,7 @@ class ProxyServer(private val ctx: Context) {
         val srt = subtitle ?: return empty(out, 404, "Not Found")
         val vtt = Mime.ext(req.seg.lastOrNull() ?: "") == "vtt"
         val bytes = if (vtt) Subtitles.srtToVtt(srt) else srt
-        head(out, 200, "OK", listOf(
-            "Content-Type" to (if (vtt) "text/vtt; charset=utf-8" else "text/srt; charset=utf-8"),
-            "Content-Length" to bytes.size.toString(),
-        ))
-        if (req.method != "HEAD") out.write(bytes)
+        sendBytes(req, out, bytes, if (vtt) "text/vtt; charset=utf-8" else "text/srt; charset=utf-8", emptyList())
     }
 
     /** Encodage HTTP/1.1 « chunked ». */
@@ -940,5 +937,15 @@ class ProxyServer(private val ctx: Context) {
         fun finish() { out.write("0\r\n\r\n".toByteArray(Charsets.ISO_8859_1)); out.flush() }
     }
 
-    companion object { private const val TAG = "TvCastProxy" }
+    companion object {
+        private const val TAG = "TvCastProxy"
+        /** Morceaux de direct sortis des listes encore servis : quelques minutes de direct. */
+        private const val DROPPED_KEPT = 500
+        // Expressions compilées une fois : elles servent à chaque requête de la télé et à chaque ligne de liste.
+        private val RANGE_START = Regex("bytes=(\\d+)-")
+        private val RANGE = Regex("bytes=(\\d*)-(\\d*)")
+        private val CONTENT_RANGE_START = Regex("bytes (\\d+)-")
+        private val URI_ATTR = Regex("URI=\"([^\"]+)\"")
+        private val NOT_NAME = Regex("[^A-Za-z0-9._-]")
+    }
 }

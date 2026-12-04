@@ -1,6 +1,6 @@
 package com.rollandostudio.universaltvcast.data
 
-import java.text.Normalizer
+import com.rollandostudio.universaltvcast.util.Text
 
 /**
  * Chaînes connues, reconnues dans l'adresse ou le titre du flux : leur vrai nom et leur couleur de marque.
@@ -193,12 +193,9 @@ object Channels {
     /** Couleur d'une chaîne inconnue : tirée de son nom, toujours la même. */
     fun colorFor(name: String): Long = PALETTE[(name.hashCode() and 0x7fffffff) % PALETTE.size]
 
-    private fun plain(s: String) =
-        Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").replace("+", "plus")
-
     /** Chaîne reconnue dans [text] (adresse et titre du flux), ou null. « France 2 » comme « france-2 » ou « france2 ». */
     fun find(text: String): Known? {
-        val words = plain(text).split(Regex("[^a-z0-9]+")).filter { it.isNotEmpty() }
+        val words = Text.words(text.replace("+", "plus"))
         // Mots seuls, et mots collés deux ou trois à la suite (« france » « 2 » → « france2 »).
         val tokens = words + words.zipWithNext { a, b -> a + b } + words.windowed(3) { it.joinToString("") }
         for ((kw, known) in WORLD + LIST) if (tokens.any { it == kw || (kw.length >= 4 && it.startsWith(kw)) }) return known

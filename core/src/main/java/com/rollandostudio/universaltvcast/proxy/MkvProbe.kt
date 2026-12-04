@@ -6,7 +6,6 @@ package com.rollandostudio.universaltvcast.proxy
  * ou une liste vide s'il n'y en a pas (ou si l'en-tête n'est pas lisible).
  */
 object MkvProbe {
-    private const val TRACKS = 0x1654AE6BL
     private const val TRACK_ENTRY = 0xAEL
     private const val TRACK_TYPE = 0x83L
     private const val LANGUAGE = 0x22B59CL
@@ -86,8 +85,8 @@ object MkvProbe {
     fun isMatroska(head: ByteArray): Boolean =
         head.size >= 4 && head[0] == 0x1A.toByte() && head[1] == 0x45.toByte() && head[2] == 0xDF.toByte() && head[3] == 0xA3.toByte()
 
-    /** Piste son d'un MKV : numéro, nom (« French VFQ »), langue, par défaut, et place de sa déclaration (début, longueur). */
-    data class Audio(val number: Long, val name: String, val lang: String, val default: Boolean, val entryAt: Int, val entryLen: Int)
+    /** Piste son d'un MKV : numéro, nom (« French VFQ »), langue, par défaut. */
+    data class Audio(val number: Long, val name: String, val lang: String, val default: Boolean)
 
     /** Pistes son d'un MKV, dans l'ordre du fichier (vide si l'en-tête n'est pas lisible). */
     fun audioTracks(head: ByteArray): List<Audio> {
@@ -120,7 +119,7 @@ object MkvProbe {
                                 0x88L -> def = readUInt(head, cf, ct) != 0L
                             }
                         }
-                        if (type == AUDIO && number >= 0) out += Audio(number, name, lang, def, p, et - p)
+                        if (type == AUDIO && number >= 0) out += Audio(number, name, lang, def)
                     }
                     p = et
                 }

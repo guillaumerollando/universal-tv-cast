@@ -15,10 +15,6 @@ import com.rollandostudio.universaltvcast.core.R
  * si TvCast s'endort, le relais s'arrête. On prévient l'utilisateur avant que le problème n'arrive.
  */
 object Background {
-    private val AGGRESSIVE = setOf("xiaomi", "redmi", "poco", "samsung", "huawei", "honor", "oppo", "realme", "oneplus", "vivo", "meizu", "asus")
-
-    val aggressiveBrand: Boolean get() = Build.MANUFACTURER.lowercase() in AGGRESSIVE || Build.BRAND.lowercase() in AGGRESSIVE
-
     /** Vrai si Android a le droit de mettre [pkg] en veille (pas sur la liste blanche de la batterie). */
     fun canSleep(ctx: Context, pkg: String): Boolean = runCatching {
         !ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(pkg)

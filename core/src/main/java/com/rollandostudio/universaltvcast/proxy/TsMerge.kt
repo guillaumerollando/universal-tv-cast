@@ -70,11 +70,11 @@ class TsMerge {
         private val AUDIO_TYPES = setOf(0x03, 0x04, 0x0F, 0x11, 0x81, 0x87)
 
         fun packets(d: ByteArray): List<ByteArray> {
-            val start = (0 until minOf(d.size, 188 * 4)).firstOrNull { d[it] == 0x47.toByte() } ?: return emptyList()
+            val start = Bytes.tsStart(d, 188 * 4) ?: return emptyList()
             val l = ArrayList<ByteArray>(d.size / 188)
             var p = start
             while (p + 188 <= d.size) {
-                if (d[p] == 0x47.toByte()) { l += d.copyOfRange(p, p + 188); p += 188 } else p++
+                if (d[p] == Bytes.TS_SYNC) { l += d.copyOfRange(p, p + 188); p += 188 } else p++
             }
             return l
         }

@@ -13,7 +13,7 @@ object Subtitles {
         text = when {
             head.startsWith("WEBVTT") -> fromVtt(text)
             // TTML / EBU-TT-D / IMSC (sous-titres des diffuseurs européens, du DASH).
-            Regex("<(\\w+:)?tt[\\s>]").containsMatchIn(head.take(4000)) -> fromTtml(text)
+            TTML.containsMatchIn(head.take(4000)) -> fromTtml(text)
             head.startsWith("[Script Info]") || text.contains("\n[Events]") -> fromAss(text)
             else -> text
         }
@@ -30,12 +30,12 @@ object Subtitles {
         val tickRate = a(root, "tickRate")?.toDoubleOrNull() ?: 10_000_000.0
         fun seconds(v: String?): Double? {
             val s = v?.trim() ?: return null
-            Regex("^(\\d+):(\\d{2}):(\\d{2})(?:([.:])(\\d+))?$").find(s)?.let { m ->
+            TTML_CLOCK.find(s)?.let { m ->
                 val (h, mi, se, sep, f) = m.destructured
                 val frac = when { f.isEmpty() -> 0.0; sep == "." -> "0.$f".toDouble(); else -> f.toDouble() / frameRate }
                 return h.toLong() * 3600 + mi.toLong() * 60 + se.toLong() + frac
             }
-            Regex("^([\\d.]+)(h|m|s|ms|f|t)$").find(s)?.let { m ->
+            TTML_OFFSET.find(s)?.let { m ->
                 val n = m.groupValues[1].toDouble()
                 return when (m.groupValues[2]) { "h" -> n * 3600; "m" -> n * 60; "s" -> n; "ms" -> n / 1000; "f" -> n / frameRate; else -> n / tickRate }
             }
@@ -45,7 +45,7 @@ object Subtitles {
             var c = n.firstChild
             while (c != null) {
                 when {
-                    c.nodeType == org.w3c.dom.Node.TEXT_NODE -> append(c.nodeValue.replace(Regex("\\s+"), " "))
+                    c.nodeType == org.w3c.dom.Node.TEXT_NODE -> append(c.nodeValue.replace(SPACES, " "))
                     c is org.w3c.dom.Element && c.tagName.substringAfter(':') == "br" -> append('\n')
                     c is org.w3c.dom.Element -> append(textOf(c))
                 }
@@ -68,6 +68,13 @@ object Subtitles {
         out.toString()
     }.getOrDefault(text)
 
+    // Expressions compilées une fois (un fichier de sous-titres compte des milliers de répliques).
+    private val TTML = Regex("<(\\w+:)?tt[\\s>]")
+    private val TTML_CLOCK = Regex("^(\\d+):(\\d{2}):(\\d{2})(?:([.:])(\\d+))?$")
+    private val TTML_OFFSET = Regex("^([\\d.]+)(h|m|s|ms|f|t)$")
+    private val SPACES = Regex("\\s+")
+    private val BLANK_LINE = Regex("\n\\s*\n")
+    private val ASS_CODES = Regex("\\{[^}]*\\}")
     private val SRT_TIME = Regex("(\\d{1,2}):(\\d{2}):(\\d{2})[,.](\\d{3})\\s*-->\\s*(\\d{1,2}):(\\d{2}):(\\d{2})[,.](\\d{3})")
 
     /**
@@ -79,7 +86,7 @@ object Subtitles {
         val text = String(srt, Charsets.UTF_8).removePrefix("\uFEFF")
         val out = StringBuilder()
         var n = 1
-        for (block in text.split(Regex("\n\\s*\n"))) {
+        for (block in text.split(BLANK_LINE)) {
             val lines = block.trim('\n').lines()
             val t = lines.indexOfFirst { SRT_TIME.containsMatchIn(it) }
             if (t < 0) continue
@@ -120,7 +127,7 @@ object Subtitles {
     private fun fromVtt(text: String): String {
         val out = StringBuilder()
         var n = 1
-        for (block in text.split(Regex("\n\\s*\n"))) {
+        for (block in text.split(BLANK_LINE)) {
             val lines = block.lines()
             val t = lines.indexOfFirst { it.contains("-->") }
             if (t < 0) continue
@@ -157,7 +164,7 @@ object Subtitles {
                 val start = parts[fields.indexOf("Start")]
                 val end = parts[fields.indexOf("End")]
                 val body = parts[fields.indexOf("Text")]
-                    .replace(Regex("\\{[^}]*\\}"), "")
+                    .replace(ASS_CODES, "")
                     .replace("\\N", "\n").replace("\\n", "\n").replace("\\h", " ").trim()
                 if (body.isNotEmpty()) cues += Triple(assTime(start), assTime(end), body)
             }

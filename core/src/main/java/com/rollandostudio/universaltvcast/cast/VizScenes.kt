@@ -19,7 +19,6 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sin
-import kotlin.math.sqrt
 
 /** Ce qu'une scène sait du son à l'instant de l'image : temps (s), basses, battement, niveau, teinte vivante, spectre adouci. */
 internal class Snd(val n: Int) {
@@ -65,12 +64,7 @@ internal const val OUT_H = SlideStream.H.toFloat()
 internal fun rgb(r: Int, g: Int, b: Int, a: Int = 255) = Color.argb(a.coerceIn(0, 255), r.coerceIn(0, 255), g.coerceIn(0, 255), b.coerceIn(0, 255))
 internal fun rgbf(r: Float, g: Float, b: Float, a: Float = 255f) = rgb(r.toInt(), g.toInt(), b.toInt(), a.toInt())
 internal fun withA(c: Int, a: Int) = (c and 0x00FFFFFF) or (a.coerceIn(0, 255) shl 24)
-internal fun mixC(a: Int, b: Int, t: Float): Int {
-    val k = t.coerceIn(0f, 1f)
-    return rgbf(Color.red(a) * (1 - k) + Color.red(b) * k, Color.green(a) * (1 - k) + Color.green(b) * k, Color.blue(a) * (1 - k) + Color.blue(b) * k)
-}
 internal fun scaleC(c: Int, k: Float) = rgbf(Color.red(c) * k, Color.green(c) * k, Color.blue(c) * k, Color.alpha(c).toFloat())
-internal fun hsvC(h: Float, s: Float, v: Float, a: Int = 255) = withA(Color.HSVToColor(floatArrayOf(((h % 360f) + 360f) % 360f, s.coerceIn(0f, 1f), v.coerceIn(0f, 1f))), a)
 
 /** Base : canevas mis à l'échelle des coordonnées de la maquette ([w] × [h]). */
 internal abstract class Drawn(val w: Float, val h: Float) : Scene() {
@@ -522,6 +516,3 @@ private class Jellyfish : Drawn(2560f, 1440f) {
         }
     }
 }
-
-/** Petit utilitaire pour les scènes (racine carrée sûre). */
-internal fun sqrtp(v: Float) = sqrt(max(0f, v))

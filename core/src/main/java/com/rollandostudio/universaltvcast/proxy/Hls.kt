@@ -1,10 +1,11 @@
 package com.rollandostudio.universaltvcast.proxy
 
 import com.rollandostudio.universaltvcast.net.Http
-import java.net.URL
+import com.rollandostudio.universaltvcast.net.Parallel
 
 /** Lecture des listes de lecture HLS (.m3u8). */
 object Hls {
+    private val BLANK_LINE = Regex("\n\\s*\n")
     class Key(val method: String, val uri: String?, val iv: ByteArray?)
     /**
      * Un morceau de la vidéo. [range] : plage d'octets dans un fichier commun (« bytes=1394-243885 », balise
@@ -21,14 +22,7 @@ object Hls {
     }
 
     /** Contenu d'un fichier, ou d'une plage d'octets de ce fichier. */
-    fun bytes(url: String, range: String?, headers: Map<String, String>): ByteArray {
-        if (range == null) return Http.fetch(url, headers).bytes
-        val c = Http.open(url, headers, range, connectTimeout = 15_000, readTimeout = 30_000)
-        try {
-            if (c.responseCode >= 400) throw com.rollandostudio.universaltvcast.net.HttpError(c.responseCode)
-            return c.inputStream.use { it.readBytes() }
-        } finally { c.disconnect() }
-    }
+    fun bytes(url: String, range: String?, headers: Map<String, String>): ByteArray = Http.fetch(url, headers, range = range).bytes
 
     /** « 242492@1394 » (longueur@début ; début absent : à la suite du morceau précédent) → « bytes=1394-243885 ». */
     private fun byteRange(spec: String, next: Long): Pair<String, Long>? {
@@ -56,8 +50,6 @@ object Hls {
 
     fun attrs(s: String): Map<String, String> =
         ATTR.findAll(s).associate { it.groupValues[1] to it.groupValues[2].trim().trim('"') }
-
-    fun resolve(base: String, ref: String): String = URL(URL(base), ref.trim()).toString()
 
     fun isPlaylist(bytes: ByteArray): Boolean =
         String(bytes, 0, minOf(bytes.size, 64), Charsets.UTF_8).trimStart('\uFEFF', ' ', '\n', '\r', '\t')
@@ -97,7 +89,7 @@ object Hls {
         val muxed = compatible.filter { it.audio == null || it.audio !in audioGroupsWithUri }
         val chosen = muxed.ifEmpty { compatible }.maxBy { it.bandwidth }
         val split = muxed.isEmpty()
-        val v = Http.fetch(resolve(f.finalUrl, chosen.uri), headers)
+        val v = Http.fetch(Http.resolve(f.finalUrl, chosen.uri), headers)
         return parseMedia(String(v.bytes, Charsets.UTF_8), v.finalUrl, split)
     }
 
@@ -116,7 +108,7 @@ object Hls {
         if (!text.contains("#EXT-X-STREAM-INF")) return emptyList<Track>() to emptyList()
         val media = text.lines().map { it.trim() }.filter { it.startsWith("#EXT-X-MEDIA:") }.map { attrs(it.substringAfter(':')) }
         fun track(a: Map<String, String>) = a["URI"]?.takeIf { it.isNotBlank() }?.let { u ->
-            Track(a["NAME"] ?: a["LANGUAGE"] ?: "?", a["LANGUAGE"], resolve(f.finalUrl, u), a["DEFAULT"] == "YES")
+            Track(a["NAME"] ?: a["LANGUAGE"] ?: "?", a["LANGUAGE"], Http.resolve(f.finalUrl, u), a["DEFAULT"] == "YES")
         }
         val audio = media.filter { it["TYPE"] == "AUDIO" }.mapNotNull(::track).distinctBy { it.uri }
         val subs = media.filter { it["TYPE"] == "SUBTITLES" && it["FORCED"] != "YES" }.mapNotNull(::track).mapNotNull { t ->
@@ -125,7 +117,7 @@ object Hls {
                 val segs = String(p.bytes, Charsets.UTF_8).lines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }
                 val vtt = { u: String -> u.substringBefore('?').let { s -> s.endsWith(".vtt") || s.endsWith(".webvtt") } }
                 when {
-                    segs.size == 1 -> segs.single().let { resolve(p.finalUrl, it) }.takeIf(vtt)?.let { t.copy(uri = it) }
+                    segs.size == 1 -> segs.single().let { Http.resolve(p.finalUrl, it) }.takeIf(vtt)?.let { t.copy(uri = it) }
                     // WebVTT découpé en morceaux (beaucoup de diffuseurs) : recollé au chargement ([vttJoin]).
                     segs.isNotEmpty() && segs.all(vtt) -> t.copy(uri = VTT_JOIN + p.finalUrl)
                     else -> null
@@ -145,11 +137,9 @@ object Hls {
     fun vttJoin(listUrl: String, headers: Map<String, String>): ByteArray {
         val p = Http.fetch(listUrl, headers)
         val urls = String(p.bytes, Charsets.UTF_8).lines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }
-            .map { resolve(p.finalUrl, it) }.distinct()
-        val pool = java.util.concurrent.Executors.newFixedThreadPool(6)
-        val parts = try {
-            urls.map { u -> pool.submit<String> { runCatching { String(Http.fetch(u, headers).bytes, Charsets.UTF_8) }.getOrDefault("") } }.map { it.get() }
-        } finally { pool.shutdown() }
+            .map { Http.resolve(p.finalUrl, it) }.distinct()
+        // Six morceaux à la fois, sur les fils partagés.
+        val parts = Parallel.map(urls, 6) { u -> runCatching { String(Http.fetch(u, headers).bytes, Charsets.UTF_8) }.getOrDefault("") }
         val map = Regex("X-TIMESTAMP-MAP=.*?MPEGTS:(\\d+).*?LOCAL:([\\d:.]+)|X-TIMESTAMP-MAP=.*?LOCAL:([\\d:.]+).*?MPEGTS:(\\d+)")
         val cueTime = Regex("((?:\\d+:)?\\d{2}:\\d{2}\\.\\d{3})")
         fun secs(t: String): Double { val f = t.split(':').map { it.toDouble() }; return f.fold(0.0) { acc, v -> acc * 60 + v } }
@@ -165,7 +155,7 @@ object Hls {
             val origin = (mpegts?.div(90_000.0) ?: 0.0) - local
             if (base == null) base = origin
             val shift = origin - base!!
-            for (block in text.replace("\r\n", "\n").split(Regex("\n\\s*\n"))) {
+            for (block in text.replace("\r\n", "\n").split(BLANK_LINE)) {
                 val lines = block.trim('\n').lines()
                 val i = lines.indexOfFirst { it.contains("-->") }
                 if (i < 0) continue
@@ -210,11 +200,11 @@ object Hls {
                     val a = attrs(line.substringAfter(':'))
                     val method = a["METHOD"] ?: "NONE"
                     if (method.startsWith("SAMPLE-AES")) sample = true
-                    key = if (method == "NONE") null else Key(method, a["URI"]?.let { resolve(base, it) }, a["IV"]?.let(::hex))
+                    key = if (method == "NONE") null else Key(method, a["URI"]?.let { Http.resolve(base, it) }, a["IV"]?.let(::hex))
                 }
                 line.startsWith("#EXT-X-MAP:") -> {
                     val a = attrs(line.substringAfter(':'))
-                    map = a["URI"]?.let { resolve(base, it) }
+                    map = a["URI"]?.let { Http.resolve(base, it) }
                     mapRange = a["BYTERANGE"]?.let { byteRange(it, 0)?.first }
                     fmp4 = true
                 }
@@ -223,7 +213,7 @@ object Hls {
                 line == "#EXT-X-DISCONTINUITY" -> cut = true
                 line.startsWith("#") -> Unit
                 else -> {
-                    val u = resolve(base, line)
+                    val u = Http.resolve(base, line)
                     range = pendingRange?.let { spec -> byteRange(spec, nextByte[u] ?: 0)?.also { nextByte[u] = it.second }?.first }
                     pendingRange = null
                     segs += Seg(u, dur, seq, key, map, range, mapRange, discontinuity = cut)
@@ -244,13 +234,9 @@ object Hls {
 
     /** Certains serveurs ajoutent des octets avant le flux MPEG-TS : on se recale sur l'octet de synchro 0x47. */
     fun syncTs(data: ByteArray): ByteArray {
-        if (data.isEmpty() || data[0] == 0x47.toByte()) return data
-        val limit = minOf(data.size - 189, 64 * 1024)
-        for (i in 0 until limit.coerceAtLeast(0)) {
-            if (data[i] == 0x47.toByte() && data[i + 188] == 0x47.toByte() &&
-                (i + 376 >= data.size || data[i + 376] == 0x47.toByte())
-            ) return data.copyOfRange(i, data.size)
-        }
-        return data
+        if (data.isEmpty() || data[0] == Bytes.TS_SYNC) return data
+        // Confirmé par les deux paquets suivants (le second seulement s'il est dans le morceau).
+        val i = Bytes.tsStart(data, 64 * 1024, confirm = 2) ?: return data
+        return data.copyOfRange(i, data.size)
     }
 }

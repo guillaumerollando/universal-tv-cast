@@ -2,6 +2,8 @@ package com.rollandostudio.universaltvcast.cast
 
 import android.util.Log
 import com.rollandostudio.universaltvcast.net.Http
+import com.rollandostudio.universaltvcast.net.Parallel
+import com.rollandostudio.universaltvcast.util.Text
 import org.json.JSONArray
 import java.io.InputStream
 import java.net.HttpURLConnection
@@ -13,7 +15,10 @@ import java.net.HttpURLConnection
  */
 object Radio {
     private const val TAG = "TvCastRadio"
-    private const val UA = "UniversalTVCast/1.0 (+https://rollandostudio.com)"
+    private const val UA = Http.APP_UA
+    /** Les « TOP 100 », « # … » : des compilations bruyantes, pas une ambiance. */
+    private val NOISY_NAME = Regex("^[#_\\-\\s*]")
+    private val STREAM_TITLE = Regex("StreamTitle='(.*?)';")
 
     /**
      * Une radio : nom, adresse du flux (et, trouvée par recherche, son pays et son logo). [meta] : identifiant
@@ -28,18 +33,18 @@ object Radio {
     fun search(name: String): List<Station> {
         val q = name.trim()
         val cc = java.util.Locale.getDefault().country.uppercase()
-        val enc = java.net.URLEncoder.encode(q, "UTF-8")
+        val enc = Http.enc(q)
         // Les radios du pays du téléphone d'abord, puis le monde ; seulement celles dont le nom contient vraiment ce
         // qu'on cherche (l'annuaire remonte des « TOP 100 DJ CHARTS » qui glissent tous les mots dans leur nom).
         val local = if (cc.length == 2) query("stations/search?name=$enc&countrycode=$cc&order=clickcount&reverse=true&limit=30&hidebroken=true") else emptyList()
         val world = query("stations/search?name=$enc&order=clickcount&reverse=true&limit=60&hidebroken=true")
         val words = fold(q).split(' ').filter { it.isNotBlank() }
         return (local + world)
-            .filter { st -> val n = fold(st.name); words.all { n.contains(it) } && !Regex("^[#_\\-\\s*]").containsMatchIn(st.name) }
+            .filter { st -> val n = fold(st.name); words.all { n.contains(it) } && !NOISY_NAME.containsMatchIn(st.name) }
             .distinctBy { fold(it.name) }.take(40)
     }
 
-    private fun fold(s: String) = com.rollandostudio.universaltvcast.util.Text.fold(s)
+    private fun fold(s: String) = Text.fold(s)
 
     /**
      * L'annuaire a plusieurs serveurs ; « all » en tire un au hasard, parfois en panne : on essaie les autres avant
@@ -82,7 +87,7 @@ object Radio {
         for (tag in tags) {
             val cached = byTag[tag]?.takeIf { System.currentTimeMillis() - it.first < 6 * 3600_000L }?.second
             val found = cached ?: runCatching {
-                val a = api("stations/bytag/${java.net.URLEncoder.encode(tag, "UTF-8")}?order=clickcount&reverse=true&limit=40&hidebroken=true")
+                val a = api("stations/bytag/${Http.enc(tag)}?order=clickcount&reverse=true&limit=40&hidebroken=true")
                     ?: return@runCatching null
                 val list = ArrayList<Station>()
                 for (i in 0 until a.length()) {
@@ -95,7 +100,7 @@ object Radio {
                     val name = o.optString("name").trim().ifBlank { continue }
                     if (name.contains("christmas", true) || name.contains("xmas", true)) continue
                     // Les « TOP 100 », « # … » : des compilations bruyantes, pas une ambiance.
-                    if (Regex("^[#_\\-\\s*]").containsMatchIn(name)) continue
+                    if (NOISY_NAME.containsMatchIn(name)) continue
                     list += Station(name, url)
                 }
                 list.also { byTag[tag] = System.currentTimeMillis() to it }
@@ -124,7 +129,7 @@ object Radio {
         val winner = java.util.concurrent.atomic.AtomicReference<Feed?>(null)
         val left = java.util.concurrent.atomic.AtomicInteger(candidates.size)
         val done = java.util.concurrent.CountDownLatch(1)
-        val pool = java.util.concurrent.Executors.newFixedThreadPool(3) { r -> Thread(r, "radio-open").apply { isDaemon = true } }
+        val pool = Parallel.executor(3)
         for (st in candidates) pool.execute {
             if (winner.get() == null) {
                 val f = Feed.open(st)?.let { f -> if (accept(f)) f else { f.stop(); null } }
@@ -133,7 +138,6 @@ object Radio {
             if (winner.get() != null || left.decrementAndGet() == 0) done.countDown()
         }
         done.await(90, java.util.concurrent.TimeUnit.SECONDS)
-        pool.shutdown()
         return winner.get()
     }
 
@@ -262,7 +266,7 @@ object Radio {
                 var got = 0
                 while (got < block.size) { val k = src.read(block, got, block.size - got); if (k < 0) break; got += k }
                 val text = String(block, 0, got, Charsets.UTF_8).trimEnd('\u0000')
-                val title = Regex("StreamTitle='(.*?)';").find(text)?.groupValues?.get(1)?.trim().orEmpty()
+                val title = STREAM_TITLE.find(text)?.groupValues?.get(1)?.trim().orEmpty()
                 if (title.isNotEmpty() && title != last) { last = title; box.target?.invoke(title) }
             }
             override fun close() = src.close()

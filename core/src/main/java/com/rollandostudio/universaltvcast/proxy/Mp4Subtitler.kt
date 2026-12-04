@@ -1,5 +1,7 @@
 package com.rollandostudio.universaltvcast.proxy
 
+import com.rollandostudio.universaltvcast.proxy.Bytes.u32
+import com.rollandostudio.universaltvcast.proxy.Bytes.u64
 import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
 import java.io.IOException
@@ -241,16 +243,9 @@ class Mp4Subtitler(private val size: Long, private val read: (offset: Long, leng
 
     // ------------------------------------------------------------------ outils
 
-    private inline fun forEachChild(b: ByteArray, s: Int, e: Int, f: (String, Int, Int) -> Unit) {
-        var p = s
-        while (p + 8 <= e) {
-            var sz = u32(b, p)
-            if (sz == 1L) sz = u64(b, p + 8) else if (sz == 0L) sz = (e - p).toLong()
-            if (sz < 8 || p + sz > e) break
-            f(String(b, p + 4, 4, Charsets.ISO_8859_1), p, (p + sz).toInt())
-            p += sz.toInt()
-        }
-    }
+    /** Boîtes filles : (type, début, fin). */
+    private inline fun forEachChild(b: ByteArray, s: Int, e: Int, f: (String, Int, Int) -> Unit) =
+        Bytes.forEachBox(b, s, e) { f(it.type, it.start, it.end) }
 
     private fun bytes(block: DataOutputStream.() -> Unit): ByteArray {
         val out = ByteArrayOutputStream()
@@ -264,12 +259,6 @@ class Mp4Subtitler(private val size: Long, private val read: (offset: Long, leng
 
     private fun fullBox(type: String, version: Int, flags: Int, payload: ByteArray): ByteArray =
         box(type, bytes { writeInt((version shl 24) or flags); write(payload) })
-
-    private fun u32(b: ByteArray, p: Int): Long =
-        ((b[p].toLong() and 0xFF) shl 24) or ((b[p + 1].toLong() and 0xFF) shl 16) or
-            ((b[p + 2].toLong() and 0xFF) shl 8) or (b[p + 3].toLong() and 0xFF)
-
-    private fun u64(b: ByteArray, p: Int): Long = (u32(b, p) shl 32) or u32(b, p + 4)
 
     private fun putU32(b: ByteArray, p: Int, v: Long) {
         b[p] = (v shr 24).toByte(); b[p + 1] = (v shr 16).toByte(); b[p + 2] = (v shr 8).toByte(); b[p + 3] = v.toByte()

@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.JsonReader
 import android.util.JsonToken
 import com.rollandostudio.universaltvcast.cast.Media
+import com.rollandostudio.universaltvcast.core.R
+import com.rollandostudio.universaltvcast.lan.Tmdb
 import com.rollandostudio.universaltvcast.net.Http
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -42,7 +44,7 @@ object Xtream {
 
     enum class Kind { MOVIES, SERIES }
 
-    private fun enc(s: String) = java.net.URLEncoder.encode(s, "UTF-8")
+    private fun enc(s: String) = Http.enc(s)
 
     fun accountOf(source: String): Account? {
         val u = runCatching { java.net.URI(source) }.getOrNull() ?: return null
@@ -67,16 +69,16 @@ object Xtream {
     fun setFree(on: Boolean) { _freeOn.value = on; prefs?.edit()?.putBoolean("free", on)?.apply() }
     /** Genres du catalogue libre → leur nom dans la langue du téléphone. */
     private val FREE_GENRES = linkedMapOf(
-        "blender" to com.rollandostudio.universaltvcast.core.R.string.free_cat_blender,
-        "classic" to com.rollandostudio.universaltvcast.core.R.string.free_cat_classic,
-        "comedy" to com.rollandostudio.universaltvcast.core.R.string.free_cat_comedy,
-        "noir" to com.rollandostudio.universaltvcast.core.R.string.free_cat_noir,
-        "horror" to com.rollandostudio.universaltvcast.core.R.string.free_cat_horror,
-        "scifi" to com.rollandostudio.universaltvcast.core.R.string.free_cat_scifi,
-        "western" to com.rollandostudio.universaltvcast.core.R.string.free_cat_western,
-        "adventure" to com.rollandostudio.universaltvcast.core.R.string.free_cat_adventure,
-        "drama" to com.rollandostudio.universaltvcast.core.R.string.free_cat_drama,
-        "animation" to com.rollandostudio.universaltvcast.core.R.string.free_cat_animation,
+        "blender" to R.string.free_cat_blender,
+        "classic" to R.string.free_cat_classic,
+        "comedy" to R.string.free_cat_comedy,
+        "noir" to R.string.free_cat_noir,
+        "horror" to R.string.free_cat_horror,
+        "scifi" to R.string.free_cat_scifi,
+        "western" to R.string.free_cat_western,
+        "adventure" to R.string.free_cat_adventure,
+        "drama" to R.string.free_cat_drama,
+        "animation" to R.string.free_cat_animation,
     )
     private var app: Context? = null
 
@@ -116,7 +118,9 @@ object Xtream {
     private fun save() {
         val p = prefs ?: return
         val o = JSONObject()
-        known.values.toList().takeLast(400).forEach { m ->
+        // Copie prise sous le verrou : une autre lecture (fil d'écran, téléchargement) peut l'enrichir en même temps.
+        val list = synchronized(known) { known.values.toList() }
+        list.takeLast(400).forEach { m ->
             o.put(m.url, JSONObject().put("t", m.title).put("p", m.posterUrl ?: "").put("b", m.backdropUrl ?: "")
                 .put("f", m.fileName ?: "").put("s", m.season ?: -1).put("e", m.episode ?: -1).put("n", m.nextUrl ?: ""))
         }
@@ -196,16 +200,16 @@ object Xtream {
      */
     private suspend fun freeLocalized(key: String): List<Movie> {
         val raw = freeMovies()
-        if (!com.rollandostudio.universaltvcast.lan.Tmdb.enabled) return raw.also { memory[key] = it }
-        fun done() = raw.all { com.rollandostudio.universaltvcast.lan.Tmdb.known(freeTitle(it), it.year, false) }
+        if (!Tmdb.enabled) return raw.also { memory[key] = it }
+        fun done() = raw.all { Tmdb.known(freeTitle(it), it.year, false) }
         if (!done()) {
             val job = warming?.takeIf { it.isActive } ?: bg.launch {
-                raw.map { m -> async { runCatching { com.rollandostudio.universaltvcast.lan.Tmdb.find(freeTitle(m), m.year, false) } } }.awaitAll()
+                raw.map { m -> async { runCatching { Tmdb.find(freeTitle(m), m.year, false) } } }.awaitAll()
             }.also { warming = it }
             kotlinx.coroutines.withTimeoutOrNull(4000) { job.join() }
         }
         val out = raw.map { m ->
-            val t = com.rollandostudio.universaltvcast.lan.Tmdb.cached(freeTitle(m), m.year, false)
+            val t = Tmdb.cached(freeTitle(m), m.year, false)
                 ?.takeIf { t -> m.year == null || t.year == null || kotlin.math.abs(t.year - m.year) <= 1 } ?: return@map m
             m.copy(name = t.title + (m.year?.let { " ($it)" } ?: ""), poster = t.poster ?: m.poster, rating = t.rating, plot = t.overview ?: m.plot, backdrop = t.backdrop)
         }
@@ -289,8 +293,11 @@ object Xtream {
 
     // ---- Épisode suivant, « Reprendre » ----
     /** Ce qu'il faut pour rouvrir un film ou un épisode d'après son adresse (épisode suivant, reprise). */
-    private val known = java.util.Collections.synchronizedMap(LinkedHashMap<String, Media>())
-    private fun remember(m: Media) { known.remove(m.url); known[m.url] = m }
+    private val known: MutableMap<String, Media> = java.util.Collections.synchronizedMap(object : LinkedHashMap<String, Media>() {
+        // Les 2 000 derniers en mémoire (de quoi suivre une longue série) ; les 400 derniers sont gardés sur le téléphone.
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Media>?) = size > 2000
+    })
+    private fun remember(m: Media) = synchronized(known) { known.remove(m.url); known[m.url] = m }
     fun mediaFor(url: String): Media? = known[url]
 
     fun movieMedia(a: Account, m: Movie): Media =

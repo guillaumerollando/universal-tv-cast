@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import com.rollandostudio.universaltvcast.core.R
+import com.rollandostudio.universaltvcast.data.Channels
 import com.rollandostudio.universaltvcast.net.Images
 
 /** Garde le relais vidéo en vie quand l'écran est éteint ou l'appli en arrière-plan. */
@@ -159,8 +160,8 @@ class CastService : Service() {
         val key = m.title + "|" + m.url
         if (key == tileKey) return tile
         // Le nom et la couleur d'une chaîne connue : seulement pour un direct (un film peut s'appeler « Histoire »…).
-        val known = if (s.live) com.rollandostudio.universaltvcast.data.Channels.find("${m.url} ${m.pageUrl} ${m.title}") else null
-        val color = (known?.color ?: com.rollandostudio.universaltvcast.data.Channels.colorFor(m.title)).toInt()
+        val known = if (s.live) Channels.find("${m.url} ${m.pageUrl} ${m.title}") else null
+        val color = (known?.color ?: Channels.colorFor(m.title)).toInt()
         val size = 512
         val bmp = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
         val c = android.graphics.Canvas(bmp)

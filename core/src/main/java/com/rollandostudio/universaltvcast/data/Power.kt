@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 object Power {
     private val _saving = MutableStateFlow(false)
     val saving: StateFlow<Boolean> = _saving
-    private var system = false
+    @Volatile private var system = false
 
     fun init(ctx: Context) {
         val app = ctx.applicationContext
@@ -30,9 +30,6 @@ object Power {
 
     /** Le réglage de l'appli a changé, ou celui du téléphone. */
     fun refresh() { _saving.value = Library.powerSaver.value || system }
-
-    /** Le téléphone est en économie d'énergie (l'appli suit, même sans réglage). */
-    val bySystem: Boolean get() = system
 }
 
 /**

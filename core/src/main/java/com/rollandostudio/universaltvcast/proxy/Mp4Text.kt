@@ -1,5 +1,8 @@
 package com.rollandostudio.universaltvcast.proxy
 
+import com.rollandostudio.universaltvcast.proxy.Bytes.Box
+import com.rollandostudio.universaltvcast.proxy.Bytes.boxes
+import com.rollandostudio.universaltvcast.proxy.Bytes.u32
 import java.nio.ByteBuffer
 
 /**
@@ -7,23 +10,6 @@ import java.nio.ByteBuffer
  * un document par échantillon). On lit l'horloge de chaque fragment (`tfdt`, `trun`) et on en tire un SRT.
  */
 object Mp4Text {
-    private class Box(val type: String, val start: Int, val end: Int, val body: Int)
-
-    private fun boxes(b: ByteArray, from: Int, to: Int): List<Box> {
-        val out = mutableListOf<Box>()
-        var p = from
-        while (p + 8 <= to) {
-            var size = ByteBuffer.wrap(b, p, 4).int.toLong() and 0xFFFFFFFFL
-            var h = 8
-            if (size == 1L && p + 16 <= to) { size = ByteBuffer.wrap(b, p + 8, 8).long; h = 16 }
-            if (size == 0L) size = (to - p).toLong()
-            if (size < h || p + size > to) break
-            out += Box(String(b, p + 4, 4, Charsets.ISO_8859_1), p, (p + size).toInt(), p + h)
-            p += size.toInt()
-        }
-        return out
-    }
-    private fun u32(b: ByteArray, at: Int) = ByteBuffer.wrap(b, at, 4).int.toLong() and 0xFFFFFFFFL
     private fun find(b: ByteArray, parent: Box, vararg path: String): Box? {
         var cur: Box? = parent
         for (t in path) cur = cur?.let { c -> boxes(b, c.body, c.end).firstOrNull { it.type == t } }

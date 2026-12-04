@@ -1,5 +1,6 @@
 package com.rollandostudio.universaltvcast.data
 
+import com.rollandostudio.universaltvcast.net.Streams
 import java.util.Locale
 
 /**
@@ -55,7 +56,7 @@ object Iptv {
                     info = null
                     val url = line
                     // HTTP, et aussi UDP / RTP multicast (box), RTSP (lu sur le téléphone).
-                    if (!com.rollandostudio.universaltvcast.net.Streams.supported(url)) continue
+                    if (!Streams.supported(url)) continue
                     val host = runCatching { java.net.URI(url).host?.lowercase() }.getOrNull().orEmpty()
                     if (PAGE_HOSTS.any { host == it || host.endsWith(".$it") }) continue
                     if (!seen.add(url)) continue
@@ -102,6 +103,7 @@ object Iptv {
     private val QUALITY = Regex("""\s*\((?:\d{3,4}p|\d+k|4k|hd|sd|fhd|uhd)\)""", RegexOption.IGNORE_CASE)
     private val BRACKETS = Regex("""\s*\[[^\]]*]""")
     private val MARKS = Regex("""[Ⓐ-ⓩ①-⓿]""") // Ⓢ Ⓖ Ⓨ… (notes de Free-TV)
+    private val SPACES = Regex("\\s+")
 
     /**
      * Guides des programmes déclarés en tête de la liste (« #EXTM3U x-tvg-url="…, …" ») : c'est la liste importée
@@ -132,7 +134,7 @@ object Iptv {
         .replace(QUALITY, "")
         .replace(BRACKETS, "")
         .replace(MARKS, "")
-        .replace(Regex("\\s+"), " ")
+        .replace(SPACES, " ")
         .trim()
 
     /** « fra » (code à trois lettres) comme « fr ». */

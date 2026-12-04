@@ -12,7 +12,11 @@ import android.util.Log
 import androidx.annotation.StringRes
 import com.rollandostudio.universaltvcast.core.R
 import com.rollandostudio.universaltvcast.data.Look
+import com.rollandostudio.universaltvcast.data.Supporter
+import com.rollandostudio.universaltvcast.dlna.Dlna
+import com.rollandostudio.universaltvcast.dlna.Renderer
 import com.rollandostudio.universaltvcast.net.Http
+import com.rollandostudio.universaltvcast.util.Text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -36,7 +40,7 @@ import java.io.File
  */
 object Ambiance {
     private const val TAG = "TvCastAmbiance"
-    private const val UA = "UniversalTVCast/1.0 (+https://rollandostudio.com)"
+    private const val UA = Http.APP_UA
 
     /** Thème des photos : les miennes, ou une catégorie d'images de qualité de Wikimedia Commons. */
     enum class Theme(val category: String?, @param:StringRes val label: Int) {
@@ -203,17 +207,17 @@ object Ambiance {
     fun savePreset(name: String, color: Long? = null) {
         val p = Preset(name.trim().ifEmpty { suggestedName() }.take(40), theme.value, mood.value, myRadio.value.takeIf { mood.value == Mood.MY_RADIO },
             clock.value, seconds.value, viz = vizSet.value.takeIf { theme.value == Theme.VISUALIZER }, color = color)
-        _presets.value = (_presets.value.filter { it.name != p.name } + p).take(12)
+        _presets.update { l -> (l.filter { it.name != p.name } + p).take(12) }
         writePresets()
     }
 
     /** Personnalise une ambiance favorite (nom, icône, couleur), comme les autres favoris. */
     fun customizePreset(id: String, name: String, icon: String?, color: Long?) {
-        _presets.value = _presets.value.map { if (it.id == id) it.copy(name = name.trim().ifEmpty { it.name }.take(40), icon = icon, color = color) else it }
+        _presets.update { l -> l.map { if (it.id == id) it.copy(name = name.trim().ifEmpty { it.name }.take(40), icon = icon, color = color) else it } }
         writePresets()
     }
 
-    fun deletePreset(p: Preset) { _presets.value = _presets.value - p; writePresets() }
+    fun deletePreset(p: Preset) { _presets.update { it - p }; writePresets() }
 
     /** Remet les réglages de [p] (et lance l'ambiance si [start]). */
     fun applyPreset(p: Preset, start: Boolean) {
@@ -237,7 +241,7 @@ object Ambiance {
     private val _hiddenMoods = MutableStateFlow<Set<Mood>>(emptySet())
     val hiddenMoods: StateFlow<Set<Mood>> = _hiddenMoods
     fun setHidden(m: Mood, hidden: Boolean) {
-        _hiddenMoods.value = if (hidden) _hiddenMoods.value + m else _hiddenMoods.value - m
+        _hiddenMoods.update { if (hidden) it + m else it - m }
         prefs.edit().putStringSet("hidden_moods", _hiddenMoods.value.map { it.name }.toSet()).apply()
     }
 
@@ -251,14 +255,14 @@ object Ambiance {
     /** Ajoute une radio à « Mes radios » (en tête, 20 au plus) et la choisit. */
     fun pickRadio(st: Radio.Station) {
         _myRadio.value = st
-        _myRadios.value = (listOf(st) + _myRadios.value.filter { it.url != st.url }).take(20)
+        _myRadios.update { l -> (listOf(st) + l.filter { it.url != st.url }).take(20) }
         val a = org.json.JSONArray(); _myRadios.value.forEach { a.put(org.json.JSONObject().put("n", it.name).put("u", it.url).put("l", it.logo ?: "")) }
         prefs.edit().putString("my_radios", a.toString()).putString("my_radio", st.url).apply()
         setMood(Mood.MY_RADIO)
     }
 
     fun forgetRadio(st: Radio.Station) {
-        _myRadios.value = _myRadios.value.filter { it.url != st.url }
+        _myRadios.update { l -> l.filter { it.url != st.url } }
         if (_myRadio.value?.url == st.url) _myRadio.value = _myRadios.value.firstOrNull()
         val a = org.json.JSONArray(); _myRadios.value.forEach { a.put(org.json.JSONObject().put("n", it.name).put("u", it.url).put("l", it.logo ?: "")) }
         prefs.edit().putString("my_radios", a.toString()).putString("my_radio", _myRadio.value?.url ?: "").apply()
@@ -309,7 +313,7 @@ object Ambiance {
     private var loop: Job? = null
     @Volatile private var credit: String? = null
     @Volatile private var track: String? = null
-    private fun fold(s: String) = com.rollandostudio.universaltvcast.util.Text.fold(s).filter { it.isLetterOrDigit() }
+    private fun fold(s: String) = Text.fold(s).filter { it.isLetterOrDigit() }
 
     // ------------------------------------------------------------------ lancement et arrêt
 
@@ -317,7 +321,7 @@ object Ambiance {
      * Sans le pack soutien, l'ambiance est gratuite mais pas personnalisable : photos, musique, visualiseurs et durée
      * viennent d'une idée toute faite ; l'heure est toujours affichée.
      */
-    private fun packOn() = com.rollandostudio.universaltvcast.data.Supporter.unlocked.value
+    private fun packOn() = Supporter.unlocked.value
     private fun effSeconds() = seconds.value
     private fun effClock() = if (packOn()) clock.value else true
 
@@ -423,7 +427,7 @@ object Ambiance {
             st.spectrum = sp
             viz = Visualizer(sp).also {
                 it.playlist = vizSet.value
-                it.accent = com.rollandostudio.universaltvcast.data.Look.accentNow().argb.toInt()
+                it.accent = Look.accentNow().argb.toInt()
                 it.autoMs = st.slideMs
                 st.visual = it
             }
@@ -453,7 +457,7 @@ object Ambiance {
                 // disparu, par exemple après une mise à jour de l'appli : on l'arrête pour de bon et on réessaie.
                 if (chosen.cast) throw e
                 AmbLog.add("télé refuse le flux (${e.message}) : arrêt puis nouvel essai")
-                runCatching { com.rollandostudio.universaltvcast.dlna.Dlna.stop(chosen) }
+                runCatching { Dlna.stop(chosen) }
                 delay(1500)
                 Album.sendStreamToTv(chosen, st, app.getString(R.string.amb_title))
             }
@@ -533,7 +537,7 @@ object Ambiance {
      * télé se dit à l'arrêt : on relance la lecture. La télé ne répond plus du tout (éteinte) pendant une minute :
      * l'ambiance s'arrête proprement, et l'appli ne se dit plus « en diffusion ».
      */
-    private fun watchTv(st: SlideStream, r: com.rollandostudio.universaltvcast.dlna.Renderer) {
+    private fun watchTv(st: SlideStream, r: Renderer) {
         watch?.cancel()
         if (r.cast) return // Google Cast : le lecteur de la télé lit le direct HLS et se signale lui-même
         watch = TvCast.scope.launch(Dispatchers.IO) {
@@ -544,7 +548,7 @@ object Ambiance {
                 while (waited < 8000 && st.clients == 0 && st.alive && current === st) { delay(500); waited += 500 }
                 if (!st.alive || current !== st || st.clients > 0) break
                 AmbLog.add("la télé n'est pas venue chercher le flux : nouvel envoi ($attempt)")
-                runCatching { com.rollandostudio.universaltvcast.dlna.Dlna.stop(r) }
+                runCatching { Dlna.stop(r) }
                 delay(1500)
                 runCatching { Album.sendStreamToTv(r, st, app.getString(R.string.amb_title)) }
                     .onFailure { AmbLog.add("nouvel envoi refusé : ${it.message}") }
@@ -557,7 +561,7 @@ object Ambiance {
             while (isActive && st.alive && current === st) {
                 delay(10_000)
                 if (st.clients > 0) { stoppedChecks = 0; silentSince = 0L; continue } // la télé lit le flux
-                val state = runCatching { com.rollandostudio.universaltvcast.dlna.Dlna.transportState(r) }.getOrNull()
+                val state = runCatching { Dlna.transportState(r) }.getOrNull()
                 val now = System.currentTimeMillis()
                 when (state) {
                     null -> {
@@ -587,7 +591,7 @@ object Ambiance {
                         lastRelaunch = now
                         AmbLog.add("la télé ne lit plus le flux ($state) : Stop puis relance")
                         Log.i(TAG, "la télé ne lit plus le flux ($state) : relance")
-                        runCatching { com.rollandostudio.universaltvcast.dlna.Dlna.stop(r) }
+                        runCatching { Dlna.stop(r) }
                         delay(1500)
                         runCatching { Album.sendStreamToTv(r, st, app.getString(R.string.amb_title)) }
                             .onFailure { AmbLog.add("relance refusée : ${it.message}") }
@@ -651,13 +655,23 @@ object Ambiance {
      * (« -- ID… », « SomaFM - … ID », une adresse web) : on garde alors le titre d'avant.
      */
     private fun cleanTitle(raw: String): String? {
-        var t = raw.replace(Regex("\\s+"), " ").trim()
-        if (t.startsWith("--") || t.contains("www.", true) || Regex("(?i)^somafm\\b").containsMatchIn(t) || Regex("(?i)\\bID\\s*\\d*$").containsMatchIn(t)) return null
-        t = t.replace(Regex("\\s*\\{[^}]*\\}\\s*$"), "")
-        while (true) { val u = t.replace(Regex("\\s*\\[(?![Ff](?:ea)?t\\.?\\s)[^\\]]{1,24}\\]\\s*$"), ""); if (u == t) break; t = u }
-        Regex("^\"(.+?)\"\\s*-\\s*(.+?)\\s*-?\\s*$").find(t)?.let { m -> t = m.groupValues[2] + " - " + m.groupValues[1] }
+        var t = raw.replace(SPACES, " ").trim()
+        if (t.startsWith("--") || t.contains("www.", true) || SOMAFM.containsMatchIn(t) || STATION_ID.containsMatchIn(t)) return null
+        t = t.replace(TRAILING_BRACES, "")
+        while (true) { val u = t.replace(TRAILING_TAG, ""); if (u == t) break; t = u }
+        QUOTED_TITLE.find(t)?.let { m -> t = m.groupValues[2] + " - " + m.groupValues[1] }
         return t.trim().trimEnd('-', ' ').ifEmpty { null }
     }
+    // Compilées une fois : le titre change à chaque morceau de chaque radio.
+    private val SPACES = Regex("\\s+")
+    private val SOMAFM = Regex("(?i)^somafm\\b")
+    private val STATION_ID = Regex("(?i)\\bID\\s*\\d*$")
+    private val TRAILING_BRACES = Regex("\\s*\\{[^}]*\\}\\s*$")
+    private val TRAILING_TAG = Regex("\\s*\\[(?![Ff](?:ea)?t\\.?\\s)[^\\]]{1,24}\\]\\s*$")
+    private val QUOTED_TITLE = Regex("^\"(.+?)\"\\s*-\\s*(.+?)\\s*-?\\s*$")
+    private val HTML_TAG = Regex("<[^>]+>")
+    private val WIKIDATA_CODES = Regex("\\s*(label|title)\\s+QS:.*$")
+    private val NOT_PHOTO = Regex("map|carte|diagram|panorama|pano|chart|comparison|size")
 
     /** Photo suivante tout de suite. */
     fun skip() {
@@ -726,7 +740,7 @@ object Ambiance {
             val yTitle = (if (artist.isEmpty()) SlideStream.H - 62f else SlideStream.H - 92f) - dy
             val alpha = (a * 255).toInt().coerceIn(0, 255)
             songTitle.alpha = alpha * 0xF2 / 255; songArtist.alpha = alpha * 0xB3 / 255
-            note.color = com.rollandostudio.universaltvcast.data.Look.accentNow().argb.toInt(); note.alpha = alpha
+            note.color = Look.accentNow().argb.toInt(); note.alpha = alpha
             note.textSize = 30f * noteK
             val t = cut(title, 48)
             c.drawText(t, right, yTitle, songTitle)
@@ -849,7 +863,7 @@ object Ambiance {
             // Œuvres : horizontales et grandes (recadrées légèrement pour remplir l'écran), pas de monnaies ni de cartes.
             Theme.MUSEUM -> (l.endsWith(".jpg") || l.endsWith(".jpeg")) && w >= 2400 && w >= h * 1.4 && w <= h * 2.1 && !NOT_ART.containsMatchIn(title)
             else -> (l.endsWith(".jpg") || l.endsWith(".jpeg")) && w >= 2400 && w >= h * 1.4 && w <= h * 2.2 &&
-                !Regex("map|carte|diagram|panorama|pano|chart|comparison|size").containsMatchIn(l)
+                !NOT_PHOTO.containsMatchIn(l)
         }
     }
 
@@ -877,7 +891,7 @@ object Ambiance {
     }
 
     private fun subcats(category: String): List<String> = runCatching {
-        val a = api("action=query&list=categorymembers&cmtype=subcat&cmlimit=500&cmtitle=" + java.net.URLEncoder.encode("Category:$category", "UTF-8"))
+        val a = api("action=query&list=categorymembers&cmtype=subcat&cmlimit=500&cmtitle=" + Http.enc("Category:$category"))
             .getJSONObject("query").getJSONArray("categorymembers")
         (0 until a.length()).map { a.getJSONObject(it).getString("title").removePrefix("Category:") }
     }.getOrDefault(emptyList())
@@ -888,7 +902,7 @@ object Ambiance {
         var cont = ""
         do {
             val o = api("action=query&generator=categorymembers&gcmtype=file&gcmlimit=50&prop=imageinfo&iiprop=size&gcmtitle=" +
-                java.net.URLEncoder.encode("Category:$category", "UTF-8") + cont)
+                Http.enc("Category:$category") + cont)
             o.optJSONObject("query")?.optJSONObject("pages")?.let { pages ->
                 for (k in pages.keys()) {
                     val pg = pages.getJSONObject(k)
@@ -898,7 +912,7 @@ object Ambiance {
                 }
             }
             val c = o.optJSONObject("continue")
-            cont = if (c != null) c.keys().asSequence().joinToString("") { k -> "&" + k + "=" + java.net.URLEncoder.encode(c.getString(k), "UTF-8") } else ""
+            cont = if (c != null) c.keys().asSequence().joinToString("") { k -> "&" + k + "=" + Http.enc(c.getString(k)) } else ""
             if (cont.isNotEmpty()) Thread.sleep(120)
         } while (cont.isNotEmpty() && out.size < 800)
         out
@@ -906,18 +920,18 @@ object Ambiance {
 
     /** Une image de Commons en 1920 px de large, avec son crédit (et le titre de l'œuvre pour l'art). */
     private fun commons(title: String, theme: Theme): Image? = runCatching {
-        val o = api("action=query&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1920&titles=" + java.net.URLEncoder.encode(title, "UTF-8"))
+        val o = api("action=query&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1920&titles=" + Http.enc(title))
         val pages = o.getJSONObject("query").getJSONObject("pages")
         val info = pages.getJSONObject(pages.keys().next()).getJSONArray("imageinfo").getJSONObject(0)
         if (!keep(theme, title, info.optInt("width"), info.optInt("height"))) return@runCatching null
         val thumb = info.optString("thumburl").ifBlank { return@runCatching null }
         val meta = info.optJSONObject("extmetadata")
         fun field(k: String) = meta?.optJSONObject(k)?.optString("value").orEmpty()
-            .replace(Regex("<[^>]+>"), " ").replace(Regex("\\s+"), " ").trim()
+            .replace(HTML_TAG, " ").replace(SPACES, " ").trim()
         val artist = field("Artist").take(60)
         val license = field("LicenseShortName")
         // Titre de l'œuvre, sans les codes Wikidata qui le suivent parfois (« label QS:Lfr,"…" », « title QS:P1476,… »).
-        val work = if (theme == Theme.MUSEUM) field("ObjectName").replace(Regex("\\s*(label|title)\\s+QS:.*$"), "").trim().take(70) else ""
+        val work = if (theme == Theme.MUSEUM) field("ObjectName").replace(WIKIDATA_CODES, "").trim().take(70) else ""
         val ic = Http.open(thumb, mapOf("User-Agent" to UA), connectTimeout = 8000, readTimeout = 20_000)
         val bytes = try { ic.inputStream.use { it.readBytes() } } finally { ic.disconnect() }
         val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return@runCatching null

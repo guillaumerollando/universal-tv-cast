@@ -1,6 +1,9 @@
 package com.rollandostudio.universaltvcast.data
 
 import android.content.Context
+import com.rollandostudio.universaltvcast.cast.Media
+import com.rollandostudio.universaltvcast.lan.Lan
+import com.rollandostudio.universaltvcast.lan.LanEntry
 import com.rollandostudio.universaltvcast.util.DelayedWrite
 import com.rollandostudio.universaltvcast.util.Disk
 import com.rollandostudio.universaltvcast.util.objects
@@ -74,7 +77,7 @@ object Downloads {
         else _list.value.firstOrNull { it.url == url }?.source
 
     /** Une vidéo lue depuis sa copie, vue comme son original (historique, « Reprendre », épisode suivant). */
-    fun original(m: com.rollandostudio.universaltvcast.cast.Media): com.rollandostudio.universaltvcast.cast.Media {
+    fun original(m: Media): Media {
         val src = sourceOf(m.url) ?: return m
         return m.copy(url = src, nextUrl = m.nextUrl?.let { sourceOf(it) ?: it })
     }
@@ -106,7 +109,7 @@ object Downloads {
     /** Fichiers d'un nom tiré de la vidéo, sans caractère gênant, unique dans le dossier. */
     fun fileFor(name: String, light: Boolean, mime: String? = null): File {
         // Nom sans extension (serveurs multimédias : « Interstellar.2014.1080p.BluRay.x264 ») : d'après le type annoncé.
-        val video = com.rollandostudio.universaltvcast.lan.Lan.kindOf(null, name) == com.rollandostudio.universaltvcast.lan.LanEntry.Kind.VIDEO
+        val video = Lan.kindOf(null, name) == LanEntry.Kind.VIDEO
         val base = (if (video) name.substringBeforeLast('.') else name).replace(Regex("[^\\p{L}\\p{N} ._()-]"), "_").take(120)
         val ext = when {
             light -> "mp4"

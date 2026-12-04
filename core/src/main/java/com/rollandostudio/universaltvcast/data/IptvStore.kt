@@ -3,6 +3,9 @@ package com.rollandostudio.universaltvcast.data
 import android.content.Context
 import android.content.SharedPreferences
 import android.net.Uri
+import com.rollandostudio.universaltvcast.net.Http
+import com.rollandostudio.universaltvcast.util.Text
+import com.rollandostudio.universaltvcast.util.objects
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -11,8 +14,6 @@ import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
-import com.rollandostudio.universaltvcast.net.Http
-import com.rollandostudio.universaltvcast.util.objects
 import java.io.File
 
 /**
@@ -121,7 +122,7 @@ object IptvStore {
 
     @Volatile private var logoIndex: Pair<Map<String, String>, Map<String, String>>? = null // (adresse → logo, nom → logo)
 
-    private fun fold(s: String) = com.rollandostudio.universaltvcast.util.Text.key(s)
+    private fun fold(s: String) = Text.key(s)
 
     /**
      * Le logo d'une chaîne, s'il est dans une des listes importées : même adresse de flux, sinon même nom

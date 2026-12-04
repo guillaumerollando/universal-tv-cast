@@ -2,6 +2,10 @@ package com.rollandostudio.universaltvcast.lan
 
 import android.content.Context
 import android.util.Log
+import com.rollandostudio.universaltvcast.cast.Media
+import com.rollandostudio.universaltvcast.data.Downloads
+import com.rollandostudio.universaltvcast.data.Profiles
+import com.rollandostudio.universaltvcast.util.Text
 import com.rollandostudio.universaltvcast.util.objects
 import com.rollandostudio.universaltvcast.util.strings
 import kotlinx.coroutines.CoroutineScope
@@ -113,7 +117,7 @@ object Videotheque {
     fun visible(all: List<Item>, roots: List<Root>): List<Item> {
         val on = roots.filter { it.on }.map { it.key }.toSet()
         // Profil enfant : seulement ce dont l'âge conseillé est connu et de son âge.
-        return all.filter { it.root in on && com.rollandostudio.universaltvcast.data.Profiles.allows(it.age) }
+        return all.filter { it.root in on && Profiles.allows(it.age) }
     }
 
     /**
@@ -121,7 +125,7 @@ object Videotheque {
      * enfant). Une demande à TMDB par titre, gardée ensuite.
      */
     suspend fun ensureAges() {
-        if (!::app.isInitialized || !Tmdb.enabled || com.rollandostudio.universaltvcast.data.Profiles.all.value.none { it.kid }) return
+        if (!::app.isInitialized || !Tmdb.enabled || Profiles.all.value.none { it.kid }) return
         val todo = _items.value.filter { it.age == null && it.known }
         if (todo.isEmpty()) return
         val ages = HashMap<String, Int>()
@@ -136,7 +140,7 @@ object Videotheque {
             // Le plus strict de la classification du pays et de celle des États-Unis (la française met presque tout en
             // « tous publics ») ; aucune des deux : inconnu (caché au profil enfant).
             val age = if (meta == null) continue else runCatching { Tmdb.certs(meta.id, series) }.getOrNull()?.let { (here, us) ->
-                listOfNotNull(com.rollandostudio.universaltvcast.data.Profiles.ageOf(here), com.rollandostudio.universaltvcast.data.Profiles.ageOf(us)).maxOrNull() ?: -1
+                listOfNotNull(Profiles.ageOf(here), Profiles.ageOf(us)).maxOrNull() ?: -1
             } ?: continue
             g.forEach { ages[it.url] = age }
             if (ages.size % 40 == 0) _items.update { l -> l.map { i -> ages[i.url]?.let { i.copy(age = it) } ?: i } }
@@ -380,7 +384,7 @@ object Videotheque {
         return movies to shows
     }
 
-    private fun fold(s: String) = com.rollandostudio.universaltvcast.util.Text.fold(s)
+    private fun fold(s: String) = Text.fold(s)
 
     /** Recherche dans la vidéothèque (instantanée, sans réseau) : titre du film ou de la série, ou nom du fichier. */
     fun search(query: String, all: List<Item>, roots: List<Root>): List<Tile> {
@@ -419,12 +423,12 @@ object Videotheque {
     }
 
     /** De quoi lire un film de la vidéothèque (reprise où on en était), et l'appareil qui le sert. */
-    fun play(i: Item): Pair<com.rollandostudio.universaltvcast.cast.Media, LanDevice>? {
+    fun play(i: Item): Pair<Media, LanDevice>? {
         val root = _roots.value.firstOrNull { it.key == i.root } ?: return null
         val w = LanStore.watched.value[i.url]
         // Téléchargé : la copie du téléphone (plus rapide, et sans réseau).
-        val dl = com.rollandostudio.universaltvcast.data.Downloads.local(i.url)
-        return com.rollandostudio.universaltvcast.cast.Media(url = dl?.url ?: i.url, title = i.title,
+        val dl = Downloads.local(i.url)
+        return Media(url = dl?.url ?: i.url, title = i.title,
             mime = if (dl != null) Lan.mimeOf(java.io.File(dl.file).name) else i.mime ?: Lan.mimeOf(i.name), fileName = dl?.let { java.io.File(it.file).name } ?: i.name,
             posterUrl = i.poster, backdropUrl = i.backdrop, logoUrl = i.logo,
             startSec = if (w != null && w.progress != null) w.pos - 5 else 0.0) to root.device()
@@ -459,17 +463,17 @@ object Videotheque {
     }
 
     /** De quoi lire [from] et enchaîner les suivants (« Épisode suivant ») : toutes les vidéos de la série, et l'appareil. */
-    fun playEpisodes(t: Tile, from: Item): Triple<List<com.rollandostudio.universaltvcast.cast.Media>, Int, LanDevice>? {
+    fun playEpisodes(t: Tile, from: Item): Triple<List<Media>, Int, LanDevice>? {
         val root = _roots.value.firstOrNull { it.key == from.root } ?: return null
         val eps = episodes(t)
         val watched = LanStore.watched.value
         val medias = eps.mapIndexed { n, e ->
             val p = Catalog.parse(e.name)
             val w = watched[e.url]
-            val dl = com.rollandostudio.universaltvcast.data.Downloads.local(e.url)
-            com.rollandostudio.universaltvcast.cast.Media(url = dl?.url ?: e.url, title = "${t.title} S%02dE%02d".format(p.season ?: 1, p.episode ?: n + 1),
+            val dl = Downloads.local(e.url)
+            Media(url = dl?.url ?: e.url, title = "${t.title} S%02dE%02d".format(p.season ?: 1, p.episode ?: n + 1),
                 mime = if (dl != null) Lan.mimeOf(java.io.File(dl.file).name) else e.mime ?: Lan.mimeOf(e.name), fileName = dl?.let { java.io.File(it.file).name } ?: e.name, posterUrl = e.poster, backdropUrl = e.backdrop, logoUrl = e.logo,
-                season = p.season, episode = p.episode, nextUrl = eps.getOrNull(n + 1)?.let { com.rollandostudio.universaltvcast.data.Downloads.local(it.url)?.url ?: it.url },
+                season = p.season, episode = p.episode, nextUrl = eps.getOrNull(n + 1)?.let { Downloads.local(it.url)?.url ?: it.url },
                 startSec = if (w != null && w.progress != null) w.pos - 5 else 0.0)
         }
         return Triple(medias, eps.indexOf(from).coerceAtLeast(0), root.device())

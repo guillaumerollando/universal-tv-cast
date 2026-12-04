@@ -2,16 +2,20 @@ package com.rollandostudio.universaltvcast.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.rollandostudio.universaltvcast.browser.Episodes
+import com.rollandostudio.universaltvcast.browser.PageTitle
+import com.rollandostudio.universaltvcast.cast.Media
+import com.rollandostudio.universaltvcast.lan.LanStore
+import com.rollandostudio.universaltvcast.subs.SubtitleFinder
+import com.rollandostudio.universaltvcast.util.DelayedWrite
+import com.rollandostudio.universaltvcast.util.objects
+import com.rollandostudio.universaltvcast.util.strings
+import com.rollandostudio.universaltvcast.util.toStringMap
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import org.json.JSONArray
 import org.json.JSONObject
-import com.rollandostudio.universaltvcast.cast.Media
-import com.rollandostudio.universaltvcast.util.DelayedWrite
-import com.rollandostudio.universaltvcast.util.objects
-import com.rollandostudio.universaltvcast.util.strings
-import com.rollandostudio.universaltvcast.util.toStringMap
 
 data class Recent(
     val title: String, val url: String, val mime: String?, val headers: Map<String, String>, val pageUrl: String?, val time: Long,
@@ -50,18 +54,18 @@ data class Recent(
         live -> "live:" + (pageUrl?.takeIf { web } ?: url.substringBefore('?'))
         // L'adresse ne dit pas l'épisode (site qui donne un identifiant par vidéo) : la série, d'après le titre.
         web && urlEpisode == null && titleEpisode != null ->
-            "t:" + Library.hostOf(pageUrl!!) + "|" + com.rollandostudio.universaltvcast.browser.PageTitle.series(title).lowercase()
-        web -> com.rollandostudio.universaltvcast.browser.Episodes.seriesKey(pageUrl!!)
+            "t:" + Library.hostOf(pageUrl!!) + "|" + PageTitle.series(title).lowercase()
+        web -> Episodes.seriesKey(pageUrl!!)
         season != null && fileName != null ->
-            "f:" + com.rollandostudio.universaltvcast.subs.SubtitleFinder.parse(fileName).title.lowercase() + "#" + season
+            "f:" + SubtitleFinder.parse(fileName).title.lowercase() + "#" + season
         else -> url
     }
 
     /** Épisode où l'on en est (pour la pastille), s'il est connu. */
     val episodeNumber: Int? get() = episode ?: urlEpisode ?: titleEpisode
 
-    private val urlEpisode: Int? get() = pageUrl?.takeIf { web }?.let { com.rollandostudio.universaltvcast.browser.Episodes.find(it)?.number }
-    private val titleEpisode: Int? get() = if (web) com.rollandostudio.universaltvcast.browser.PageTitle.episode(title) else null
+    private val urlEpisode: Int? get() = pageUrl?.takeIf { web }?.let { Episodes.find(it)?.number }
+    private val titleEpisode: Int? get() = if (web) PageTitle.episode(title) else null
 
     /** Page d'accueil d'un site (une vidéo d'aperçu, pas quelque chose qu'on reprend). */
     val isHomePage: Boolean get() = web && runCatching {
@@ -76,8 +80,8 @@ data class Recent(
 
     /** Titre de la série seule (« Jujutsu Kaisen » plutôt que « Jujutsu Kaisen – Épisode 5 »). */
     val seriesTitle: String get() = when {
-        season != null && fileName != null -> com.rollandostudio.universaltvcast.subs.SubtitleFinder.parse(fileName).title
-        episodeNumber != null -> com.rollandostudio.universaltvcast.browser.PageTitle.series(title)
+        season != null && fileName != null -> SubtitleFinder.parse(fileName).title
+        episodeNumber != null -> PageTitle.series(title)
         else -> title
     }
 }
@@ -94,7 +98,7 @@ data class Bookmark(
     val name: String? = null,
 ) {
     val host: String get() = runCatching { android.net.Uri.parse(url).host?.removePrefix("www.") }.getOrNull().orEmpty()
-    val key: String get() = com.rollandostudio.universaltvcast.browser.Episodes.seriesKey(url)
+    val key: String get() = Episodes.seriesKey(url)
     /** Favori d'un site (sa page d'accueil) : il ne bouge jamais. Sinon, une série ou un film. */
     val isSite: Boolean get() =
         key == (runCatching { android.net.Uri.parse(url).authority }.getOrNull() ?: host).removePrefix("www.").lowercase()
@@ -102,9 +106,9 @@ data class Bookmark(
     val isSeries: Boolean get() = !isSite && (episode != null || titleEpisode != null || !isHomePage)
 
     /** Épisode lu dans le titre, pour les sites dont l'adresse n'a pas de numéro (« /watch/a8Kz93 »). */
-    val titleEpisode: Int? get() = com.rollandostudio.universaltvcast.browser.PageTitle.episode(title)
+    val titleEpisode: Int? get() = PageTitle.episode(title)
     /** Nom de la série seule (« Frieren – Épisode 8 » → « Frieren »). */
-    val seriesTitle: String get() = com.rollandostudio.universaltvcast.browser.PageTitle.series(title)
+    val seriesTitle: String get() = PageTitle.series(title)
 
     /** Accueil d'un site (« /home », « /accueil »…) : rangé avec les sites. */
     private val isHomePage: Boolean get() = runCatching {
@@ -271,7 +275,7 @@ object Library {
         // Lu depuis sa copie téléchargée : c'est l'original qu'on retient (« Reprendre » marche aussi sans le NAS).
         val m = Downloads.original(m0)
         // Fichiers du téléphone : pas dans « Reprendre » ; ceux du réseau (NAS, ordinateur) : oui.
-        if (m.isLocal && !com.rollandostudio.universaltvcast.lan.LanStore.isLan(m.url)) return
+        if (m.isLocal && !LanStore.isLan(m.url)) return
         val r00 = Recent(m.title, m.url, m.mime, m.headers, m.pageUrl, System.currentTimeMillis(),
             m.backdropUrl ?: m.posterUrl, m.fileName, m.season, m.episode, live = live, nextUrl = m.nextUrl) // image large : elle remplit la carte
         val image = bookmarkFor(m.pageUrl ?: "")?.image
@@ -309,7 +313,7 @@ object Library {
     fun setProgress(url0: String, pos: Double, dur: Double) {
         val url = Downloads.sourceOf(url0) ?: url0
         ReviewPrompt.watched(url, pos, dur)
-        com.rollandostudio.universaltvcast.lan.LanStore.progress(url, pos, dur)
+        LanStore.progress(url, pos, dur)
         if (_recents.value.none { it.url == url }) return
         _recents.update { l -> l.map { if (it.url == url) it.copy(pos = pos, dur = dur) else it } }
         // Pendant la lecture : en mémoire tout de suite, sur le disque au plus 30 s après (pas toutes les 15 s).
@@ -324,7 +328,7 @@ object Library {
 
     fun markFinished(url: String) {
         _recents.value.firstOrNull { it.url == url }?.let { ReviewPrompt.watched(url, it.pos, it.dur, finished = true) }
-        com.rollandostudio.universaltvcast.lan.LanStore.finished(url)
+        LanStore.finished(url)
         if (_recents.value.none { it.url == url }) return
         _recents.update { l -> l.map { if (it.url == url) it.copy(done = true) else it } }
         saveRecents()
@@ -381,7 +385,7 @@ object Library {
 
     /** La page appartient-elle à une série (ou un site) déjà en favori ? */
     fun bookmarkFor(url: String): Bookmark? {
-        val k = com.rollandostudio.universaltvcast.browser.Episodes.seriesKey(url)
+        val k = Episodes.seriesKey(url)
         return _bookmarks.value.firstOrNull { it.url == url || it.key == k }
     }
 
@@ -396,8 +400,8 @@ object Library {
     fun advanceBookmark(url: String, onlyForward: Boolean = false, image: String? = null) {
         val b = bookmarkFor(url) ?: return
         // Un favori de site ne bouge jamais ; une série n'avance que vers un épisode de la même série.
-        if (b.isSite || b.key != com.rollandostudio.universaltvcast.browser.Episodes.seriesKey(url)) return
-        val ep = com.rollandostudio.universaltvcast.browser.Episodes.find(url)?.number ?: return
+        if (b.isSite || b.key != Episodes.seriesKey(url)) return
+        val ep = Episodes.find(url)?.number ?: return
         if (b.url == url) { if (!onlyForward) touchBookmark(b); return }
         if (onlyForward && (b.episode == null || ep <= b.episode)) return
         _bookmarks.update { l -> listOf(b.copy(url = url, episode = ep, time = System.currentTimeMillis(), image = image ?: b.image)) + (l - b) }
@@ -448,8 +452,8 @@ object Library {
         if (existing != null) {
             _bookmarks.update { l -> l - existing }
         } else {
-            val ep = com.rollandostudio.universaltvcast.browser.Episodes.find(url)
-            val b = Bookmark(title.ifBlank { url }, url, ep?.number ?: com.rollandostudio.universaltvcast.browser.PageTitle.episode(title),
+            val ep = Episodes.find(url)
+            val b = Bookmark(title.ifBlank { url }, url, ep?.number ?: PageTitle.episode(title),
                 System.currentTimeMillis(), image)
             _bookmarks.update { l -> listOf(b) + l }
             _events.tryEmit(BookmarkEvent.Followed(b.title, series = !b.isSite && b.episode != null))

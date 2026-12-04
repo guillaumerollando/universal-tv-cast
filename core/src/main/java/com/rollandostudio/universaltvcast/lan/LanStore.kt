@@ -4,6 +4,10 @@ import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import com.rollandostudio.universaltvcast.cast.Media
+import com.rollandostudio.universaltvcast.data.Downloads
+import com.rollandostudio.universaltvcast.data.Profiles
+import com.rollandostudio.universaltvcast.data.Xtream
 import com.rollandostudio.universaltvcast.util.DelayedWrite
 import com.rollandostudio.universaltvcast.util.JsonFileCache
 import com.rollandostudio.universaltvcast.util.entryList
@@ -40,7 +44,7 @@ object LanStore {
     fun init(ctx: Context) {
         app = ctx.applicationContext
         // Autre profil : ses « vu » à lui.
-        if (!switchHooked) { switchHooked = true; com.rollandostudio.universaltvcast.data.Profiles.onSwitch { watchWrite.flush(); watchLoaded = false; watched } }
+        if (!switchHooked) { switchHooked = true; Profiles.onSwitch { watchWrite.flush(); watchLoaded = false; watched } }
     }
     @Volatile private var switchHooked = false
 
@@ -113,7 +117,7 @@ object LanStore {
         // Lu sous verrou, et marqué lu seulement après : un autre fil ne voit jamais un relevé vide (qu'il écrirait).
         if (!watchLoaded) synchronized(this) {
             if (!watchLoaded) {
-                _watched.value = parseWatched(prefs.getString(com.rollandostudio.universaltvcast.data.Profiles.key("watched"), "{}")!!)
+                _watched.value = parseWatched(prefs.getString(Profiles.key("watched"), "{}")!!)
                 watchLoaded = true
             }
         }
@@ -143,8 +147,8 @@ object LanStore {
 
     /** Retient une vidéo du réseau (et la suivante du dossier, pour « Épisode suivant »). */
     @Synchronized
-    fun remember(m0: com.rollandostudio.universaltvcast.cast.Media, device: LanDevice? = null) {
-        val m = com.rollandostudio.universaltvcast.data.Downloads.original(m0)
+    fun remember(m0: Media, device: LanDevice? = null) {
+        val m = Downloads.original(m0)
         val prev = known[m.url]
         known[m.url] = JSONObject().put("title", m.title)
             .put("device", device?.name ?: prev?.optString("device").orEmpty())
@@ -158,12 +162,12 @@ object LanStore {
 
     fun isLan(url: String): Boolean = known.contains(url)
 
-    fun mediaFor(url: String): com.rollandostudio.universaltvcast.cast.Media? {
+    fun mediaFor(url: String): Media? {
         val o = known[url] ?: return null
         fun s(k: String) = o.optString(k).ifEmpty { null }
         // Téléchargée : la copie du téléphone (marche aussi loin du NAS).
-        return com.rollandostudio.universaltvcast.cast.Media(
-            url = com.rollandostudio.universaltvcast.data.Downloads.local(url)?.url ?: url, title = o.optString("title"), mime = s("mime"), fileName = s("file"),
+        return Media(
+            url = Downloads.local(url)?.url ?: url, title = o.optString("title"), mime = s("mime"), fileName = s("file"),
             posterUrl = s("poster"), backdropUrl = s("backdrop"), logoUrl = s("logo"),
             season = o.optInt("season", -1).takeIf { it >= 0 }, episode = o.optInt("episode", -1).takeIf { it >= 0 },
             nextUrl = s("next"),
@@ -180,7 +184,7 @@ object LanStore {
      * « le port répond » (certains réseaux répondent à sa place). 6 s au plus ; à appeler hors du fil principal.
      */
     fun reachable(url: String): Boolean = runCatching {
-        if (com.rollandostudio.universaltvcast.data.Downloads.local(url) != null) true
+        if (Downloads.local(url) != null) true
         else if (url.startsWith("content:")) Smb.open(android.net.Uri.parse(url)).exists()
         else {
             val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
@@ -194,11 +198,11 @@ object LanStore {
     @Synchronized
     fun progress(url0: String, pos: Double, dur: Double, done: Boolean = false, force: Boolean = false) {
         // Lu depuis sa copie sur le téléphone : noté pour l'original (même reprise, même « vu »).
-        val url = com.rollandostudio.universaltvcast.data.Downloads.sourceOf(url0) ?: url0
+        val url = Downloads.sourceOf(url0) ?: url0
         // Ce qu'on suit : les vidéos du réseau, les films et épisodes des services et des films libres, et ce qu'on
         // a marqué « vu » à la main ; pas chaque vidéo d'un site.
         val tracked = isLan(url) || url != url0 || force || watched.value.containsKey(url) ||
-            com.rollandostudio.universaltvcast.data.Xtream.mediaFor(url) != null
+            Xtream.mediaFor(url) != null
         if (!tracked) return
         val cur = watched.value
         val w = Watch(pos, dur, done || cur[url]?.done == true && pos < 1, System.currentTimeMillis())
@@ -216,7 +220,7 @@ object LanStore {
         val kept = if (next.size > MAX_WATCH) next.entries.sortedBy { it.value.at }.drop(next.size - MAX_WATCH).associate { it.key to it.value } else next
         _watched.value = kept
         // Clé prise maintenant : un changement de profil d'ici l'écriture ne la change pas.
-        val key = com.rollandostudio.universaltvcast.data.Profiles.key("watched")
+        val key = Profiles.key("watched")
         val write = { prefs.edit().putString(key, watchedJson(kept)).apply() }
         if (later) watchWrite.later(write) else watchWrite.now(write)
     }
@@ -253,13 +257,13 @@ object LanStore {
     fun allWatchedJson(): JSONObject = JSONObject().apply {
         flush()
         prefs.all.forEach { (k, v) -> if ((k == "watched" || k.startsWith("watched:")) && v is String) put(k, v) }
-        put(com.rollandostudio.universaltvcast.data.Profiles.key("watched"), watchedJson())
+        put(Profiles.key("watched"), watchedJson())
     }
 
     /** Téléphone : les relevés de chaque profil venus de la télé rejoignent ceux du téléphone. */
     @Synchronized
     fun mergeAllWatched(o: JSONObject) {
-        val mine = com.rollandostudio.universaltvcast.data.Profiles.key("watched")
+        val mine = Profiles.key("watched")
         val e = prefs.edit()
         o.keys().forEach { k ->
             if (k != "watched" && !k.startsWith("watched:")) return@forEach

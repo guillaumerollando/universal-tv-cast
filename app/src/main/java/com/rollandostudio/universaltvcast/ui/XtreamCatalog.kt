@@ -179,33 +179,6 @@ internal fun VodTile(v: VodItem, onClick: () -> Unit) {
         icon = if (v.movie != null) Icons.Rounded.Movie else Icons.Rounded.VideoLibrary, onClick = onClick)
 }
 
-/** Une rangée de l'accueil : son titre, ce qu'elle ouvre avec « Tout voir » (sorte et catégorie), ses affiches. */
-internal data class VodRow(val title: String?, val kind: Xtream.Kind, val category: String?, val items: List<VodItem>)
-
-/**
- * Les rangées de l'accueil pour les abonnements Xtream, comme Netflix : les films (les plus récents d'abord), les
- * séries, puis chaque catégorie du fournisseur (au moins 4 titres), comme les rangées « pour ce soir » de Netflix. [title] null : « Films » / « Séries ».
- */
-internal suspend fun xtreamHomeRows(accounts: List<Xtream.Account>, perRow: Int, maxCategories: Int = Int.MAX_VALUE): List<VodRow> {
-    val movies = ArrayList<VodItem>(); val series = ArrayList<VodItem>()
-    val names = HashMap<String, String>()
-    for (a in accounts) runCatching {
-        Xtream.categories(a, Xtream.Kind.MOVIES).forEach { names[a.key + "|m" + it.id] = it.name }
-        Xtream.categories(a, Xtream.Kind.SERIES).forEach { names[a.key + "|s" + it.id] = it.name }
-        Xtream.movies(a).forEach { movies += VodItem(a, it, null) }
-        Xtream.series(a).forEach { series += VodItem(a, null, it) }
-    }
-    movies.sortByDescending { it.movie?.added ?: 0L }
-    val rows = ArrayList<VodRow>()
-    if (movies.isNotEmpty()) rows += VodRow(null, Xtream.Kind.MOVIES, null, movies.take(perRow + 1))
-    if (series.isNotEmpty()) rows += VodRow(null, Xtream.Kind.SERIES, null, series.take(perRow + 1))
-    // Catégories : celles d'au moins 4 titres, films puis séries (celles qui ont les nouveautés d'abord).
-    fun cats(items: List<VodItem>, kind: Xtream.Kind, tag: String) = items.groupBy { names[it.account.key + "|" + tag + it.category] }
-        .filterKeys { it != null }.filterValues { it.size >= 4 }.map { (name, list) -> VodRow(name, kind, name, list.take(perRow + 1)) }
-    rows += (cats(movies, Xtream.Kind.MOVIES, "m") + cats(series, Xtream.Kind.SERIES, "s")).take(maxCategories)
-    return rows
-}
-
 /** Une série : son affiche, son résumé, ses saisons (puces) et leurs épisodes ; toucher un épisode le lance. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

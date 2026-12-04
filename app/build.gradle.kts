@@ -17,9 +17,6 @@ android {
         // pour savoir sur le téléphone quelle version on essaie.
         versionName = "1.0.0" + if (project.findProperty("testUnlock") == "true")
             "-test-" + String.format("%1\$td.%1\$tm-%1\$tHh%1\$tM", System.currentTimeMillis()) else ""
-        // Achat d'essai du pack soutien (un clic, sans boutique) : seulement pour une version construite avec
-        // -PtestUnlock (téléphone de test de Guillaume). Jamais dans une version publiée.
-        buildConfigField("boolean", "TEST_UNLOCK", (project.findProperty("testUnlock") == "true").toString())
     }
 
     packaging {

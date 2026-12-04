@@ -406,9 +406,7 @@
     <string name="xtream_empty">Nimic aici deocamdată.</string>
     <string name="xtream_search">Caută un titlu</string>
     <string name="free_sub">Clasice din domeniul public și filme deschise, gratuite și legale.</string>
-    <string name="vod_title">Filme și seriale</string>
     <string name="search_empty">Caută în videoclipurile din rețeaua ta și în sursele pe care le adaugi.</string>
-    <string name="search_yours">Filmele și serialele tale</string>
     <string name="search_lan">În rețeaua ta</string>
     <string name="search_unavailable">Acest video nu este disponibil acum.</string>
     <string name="sources_title">Surse</string>
@@ -419,12 +417,10 @@
     <string name="sources_iptv">Serviciu de canale</string>
     <string name="sources_iptv_sub">Conectează-te cu adresa și datele de acces ale serviciului tău.</string>
     <string name="sources_lan_sub">NAS-ul și computerele tale: căutate și ele.</string>
-    <string name="sources_add">Adaugă o sursă</string>
     <string name="sources_settings_sub">Filme libere, PeerTube, Internet Archive</string>
     <string name="sources_card">Videoclipuri libere</string>
     <string name="sources_card_sub">Filme din domeniul public, PeerTube, Internet Archive: gratuite și legale.</string>
     <string name="search_tv">La TV</string>
-    <string name="open_blender_studio">Blender Studio · PeerTube</string>
     <string name="iptv_my_sources">Sursele mele</string>
     <string name="sources_free_manage">Surse libere</string>
     <string name="sources_change">Schimbă sursele mele</string>
@@ -458,8 +454,6 @@
     <string name="amb_preview">Ascultă</string>
     <string name="amb_preview_stop">Oprește</string>
     <string name="amb_viz_battery">Telefonul desenează imaginea în direct: consumă mai multă baterie. Pune-l la încărcat pentru sesiuni lungi.</string>
-    <string name="cd_volume_down">Volumul televizorului mai încet</string>
-    <string name="cd_volume_up">Volumul televizorului mai tare</string>
     <string name="amb_preview_style">Ascultă %1$s</string>
     <string name="amb_preview_failed">Acest radio nu răspunde acum. Încearcă altul.</string>
     <string name="amb_display">Afișare</string>

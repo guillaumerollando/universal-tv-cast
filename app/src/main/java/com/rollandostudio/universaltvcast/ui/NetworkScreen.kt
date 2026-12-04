@@ -485,10 +485,7 @@ private fun Breadcrumb(path: List<Place>, onPick: (Int) -> Unit) {
 }
 
 @Composable
-internal fun EntryRowPublic(e: LanEntry, onClick: () -> Unit) = EntryRow(e, onClick)
-
-@Composable
-private fun EntryRow(e: LanEntry, onClick: () -> Unit) {
+internal fun EntryRow(e: LanEntry, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick).padding(8.dp),
         verticalAlignment = Alignment.CenterVertically) {

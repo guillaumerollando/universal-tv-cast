@@ -406,9 +406,7 @@
     <string name="xtream_empty">まだ何もありません。</string>
     <string name="xtream_search">タイトルを検索</string>
     <string name="free_sub">パブリックドメインの名作とオープン映画。無料・合法。</string>
-    <string name="vod_title">映画・シリーズ</string>
     <string name="search_empty">ネットワーク内の動画と追加したソースを検索します。</string>
-    <string name="search_yours">あなたの映画・シリーズ</string>
     <string name="search_lan">ネットワーク上</string>
     <string name="search_unavailable">この動画は現在再生できません。</string>
     <string name="sources_title">ソース</string>
@@ -419,12 +417,10 @@
     <string name="sources_iptv">チャンネルサービス</string>
     <string name="sources_iptv_sub">サービスのアドレスとログイン情報でサインインします。</string>
     <string name="sources_lan_sub">NASやパソコンも検索します。</string>
-    <string name="sources_add">ソースを追加</string>
     <string name="sources_settings_sub">フリー映画、PeerTube、Internet Archive</string>
     <string name="sources_card">フリー動画</string>
     <string name="sources_card_sub">パブリックドメイン映画、PeerTube、Internet Archive：無料で合法。</string>
     <string name="search_tv">テレビで</string>
-    <string name="open_blender_studio">Blender Studio · PeerTube</string>
     <string name="iptv_my_sources">マイソース</string>
     <string name="sources_free_manage">フリーソース</string>
     <string name="sources_change">ソースを変更</string>
@@ -458,8 +454,6 @@
     <string name="amb_preview">試聴</string>
     <string name="amb_preview_stop">停止</string>
     <string name="amb_viz_battery">スマホが映像をリアルタイムで描くため電池を多く使います。長く使うときは充電を。</string>
-    <string name="cd_volume_down">テレビの音量を下げる</string>
-    <string name="cd_volume_up">テレビの音量を上げる</string>
     <string name="amb_preview_style">%1$sを試聴</string>
     <string name="amb_preview_failed">このラジオは今応答しません。別のラジオをお試しください。</string>
     <string name="amb_display">表示</string>

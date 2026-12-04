@@ -128,9 +128,7 @@
     <string name="xtream_empty">Nada aqui por enquanto.</string>
     <string name="xtream_search">Buscar um título</string>
     <string name="free_sub">Clássicos em domínio público e filmes abertos, grátis e legais.</string>
-    <string name="vod_title">Filmes e séries</string>
     <string name="search_empty">Busque nos vídeos da sua rede e nas fontes que você adicionar.</string>
-    <string name="search_yours">Seus filmes e séries</string>
     <string name="search_lan">Na sua rede</string>
     <string name="search_unavailable">Este vídeo não está disponível agora.</string>
     <string name="sources_title">Fontes</string>
@@ -141,12 +139,10 @@
     <string name="sources_iptv">Serviço de canais</string>
     <string name="sources_iptv_sub">Entre com o endereço e os dados de acesso do seu serviço.</string>
     <string name="sources_lan_sub">Seu NAS e seus computadores: também pesquisados.</string>
-    <string name="sources_add">Adicionar uma fonte</string>
     <string name="sources_settings_sub">Filmes livres, PeerTube, Internet Archive</string>
     <string name="sources_card">Vídeos livres</string>
     <string name="sources_card_sub">Filmes em domínio público, PeerTube, Internet Archive: grátis e legais.</string>
     <string name="search_tv">Na TV</string>
-    <string name="open_blender_studio">Blender Studio · PeerTube</string>
     <string name="iptv_my_sources">Minhas fontes</string>
     <string name="sources_free_manage">Fontes livres</string>
     <string name="sources_change">Mudar minhas fontes</string>
@@ -180,8 +176,6 @@
     <string name="amb_preview">Ouvir</string>
     <string name="amb_preview_stop">Parar</string>
     <string name="amb_viz_battery">O celular desenha a imagem ao vivo: gasta mais bateria. Deixe carregando em sessões longas.</string>
-    <string name="cd_volume_down">Diminuir o volume da TV</string>
-    <string name="cd_volume_up">Aumentar o volume da TV</string>
     <string name="amb_preview_style">Ouvir %1$s</string>
     <string name="amb_preview_failed">Esta rádio não está respondendo agora. Tente outra.</string>
     <string name="action_dont_show">Não mostrar de novo</string>

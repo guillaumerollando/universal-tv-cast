@@ -279,7 +279,7 @@ internal fun LanFolderView(
                 Text(stringResource(R.string.lan_other_files), style = MaterialTheme.typography.titleSmall, color = c.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp))
             }
-            items(others, key = { "o" + it.ref }, span = { GridItemSpan(maxLineSpan) }) { e -> EntryRowPublic(e) { onPlayOther(e, others, onPlay) } }
+            items(others, key = { "o" + it.ref }, span = { GridItemSpan(maxLineSpan) }) { e -> EntryRow(e) { onPlayOther(e, others, onPlay) } }
         }
     }
 }

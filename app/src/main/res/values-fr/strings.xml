@@ -128,9 +128,7 @@
     <string name="xtream_empty">Rien ici pour l’instant.</string>
     <string name="xtream_search">Chercher un titre</string>
     <string name="free_sub">Classiques du domaine public et films ouverts, gratuits et légaux.</string>
-    <string name="vod_title">Films et séries</string>
     <string name="search_empty">Cherche dans les vidéos de ton réseau et dans les sources que tu ajoutes.</string>
-    <string name="search_yours">Tes films et séries</string>
     <string name="search_lan">Sur ton réseau</string>
     <string name="search_unavailable">Cette vidéo n’est pas disponible pour le moment.</string>
     <string name="sources_title">Sources</string>
@@ -141,12 +139,10 @@
     <string name="sources_iptv">Service de chaînes</string>
     <string name="sources_iptv_sub">Connecte-toi avec l’adresse et les identifiants de ton service.</string>
     <string name="sources_lan_sub">Ton NAS et tes ordinateurs : cherchés aussi.</string>
-    <string name="sources_add">Ajouter une source</string>
     <string name="sources_settings_sub">Films libres, PeerTube, Internet Archive</string>
     <string name="sources_card">Vidéos libres</string>
     <string name="sources_card_sub">Films du domaine public, PeerTube, Internet Archive : gratuits et légaux.</string>
     <string name="search_tv">À la télé</string>
-    <string name="open_blender_studio">Blender Studio · PeerTube</string>
     <string name="iptv_my_sources">Mes sources</string>
     <string name="sources_free_manage">Sources libres</string>
     <string name="sources_change">Changer mes sources</string>
@@ -180,8 +176,6 @@
     <string name="amb_preview">Écouter</string>
     <string name="amb_preview_stop">Arrêter</string>
     <string name="amb_viz_battery">Le téléphone dessine l’image en direct : il consomme plus de batterie. Branche-le pour une longue écoute.</string>
-    <string name="cd_volume_down">Baisser le son de la télé</string>
-    <string name="cd_volume_up">Monter le son de la télé</string>
     <string name="amb_preview_style">Écouter %1$s</string>
     <string name="amb_preview_failed">Cette radio ne répond pas pour le moment. Essaie-en une autre.</string>
     <string name="action_dont_show">Ne plus afficher</string>

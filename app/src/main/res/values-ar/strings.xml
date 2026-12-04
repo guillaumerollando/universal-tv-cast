@@ -406,9 +406,7 @@
     <string name="xtream_empty">لا شيء هنا حاليًا.</string>
     <string name="xtream_search">ابحث عن عنوان</string>
     <string name="free_sub">كلاسيكيات من الملك العام وأفلام مفتوحة، مجانية وقانونية.</string>
-    <string name="vod_title">أفلام ومسلسلات</string>
     <string name="search_empty">ابحث في فيديوهات شبكتك وفي المصادر التي تضيفها.</string>
-    <string name="search_yours">أفلامك ومسلسلاتك</string>
     <string name="search_lan">على شبكتك</string>
     <string name="search_unavailable">هذا الفيديو غير متاح حاليًا.</string>
     <string name="sources_title">المصادر</string>
@@ -419,12 +417,10 @@
     <string name="sources_iptv">خدمة القنوات</string>
     <string name="sources_iptv_sub">سجّل الدخول بعنوان خدمتك وبيانات الدخول.</string>
     <string name="sources_lan_sub">جهاز NAS وحواسيبك: يُبحث فيها أيضًا.</string>
-    <string name="sources_add">أضف مصدرًا</string>
     <string name="sources_settings_sub">أفلام حرة، PeerTube، Internet Archive</string>
     <string name="sources_card">فيديوهات حرة</string>
     <string name="sources_card_sub">أفلام من الملك العام وPeerTube وInternet Archive: مجانية وقانونية.</string>
     <string name="search_tv">على التلفاز</string>
-    <string name="open_blender_studio">Blender Studio · PeerTube</string>
     <string name="iptv_my_sources">مصادري</string>
     <string name="sources_free_manage">مصادر حرة</string>
     <string name="sources_change">غيّر مصادري</string>
@@ -458,8 +454,6 @@
     <string name="amb_preview">استمع</string>
     <string name="amb_preview_stop">إيقاف</string>
     <string name="amb_viz_battery">الهاتف يرسم الصورة مباشرةً: يستهلك بطارية أكثر. اشحنه للجلسات الطويلة.</string>
-    <string name="cd_volume_down">خفض صوت التلفاز</string>
-    <string name="cd_volume_up">رفع صوت التلفاز</string>
     <string name="amb_preview_style">استمع إلى %1$s</string>
     <string name="amb_preview_failed">هذا الراديو لا يستجيب الآن. جرّب غيره.</string>
     <string name="amb_display">العرض</string>

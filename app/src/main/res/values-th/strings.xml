@@ -406,9 +406,7 @@
     <string name="xtream_empty">ยังไม่มีอะไรที่นี่</string>
     <string name="xtream_search">ค้นหาชื่อเรื่อง</string>
     <string name="free_sub">ภาพยนตร์คลาสสิกสาธารณสมบัติและภาพยนตร์เปิด ฟรีและถูกกฎหมาย</string>
-    <string name="vod_title">ภาพยนตร์และซีรีส์</string>
     <string name="search_empty">ค้นหาในวิดีโอบนเครือข่ายของคุณและแหล่งที่คุณเพิ่ม</string>
-    <string name="search_yours">ภาพยนตร์และซีรีส์ของคุณ</string>
     <string name="search_lan">บนเครือข่ายของคุณ</string>
     <string name="search_unavailable">วิดีโอนี้ไม่พร้อมใช้งานในขณะนี้</string>
     <string name="sources_title">แหล่งที่มา</string>
@@ -419,12 +417,10 @@
     <string name="sources_iptv">บริการช่อง</string>
     <string name="sources_iptv_sub">ลงชื่อเข้าใช้ด้วยที่อยู่และข้อมูลเข้าสู่ระบบของบริการของคุณ</string>
     <string name="sources_lan_sub">NAS และคอมพิวเตอร์ของคุณ: ค้นหาด้วย</string>
-    <string name="sources_add">เพิ่มแหล่งที่มา</string>
     <string name="sources_settings_sub">ภาพยนตร์เสรี, PeerTube, Internet Archive</string>
     <string name="sources_card">วิดีโอเสรี</string>
     <string name="sources_card_sub">ภาพยนตร์สาธารณสมบัติ, PeerTube, Internet Archive: ฟรีและถูกกฎหมาย</string>
     <string name="search_tv">ทางทีวี</string>
-    <string name="open_blender_studio">Blender Studio · PeerTube</string>
     <string name="iptv_my_sources">แหล่งของฉัน</string>
     <string name="sources_free_manage">แหล่งเสรี</string>
     <string name="sources_change">เปลี่ยนแหล่งของฉัน</string>
@@ -458,8 +454,6 @@
     <string name="amb_preview">ฟัง</string>
     <string name="amb_preview_stop">หยุด</string>
     <string name="amb_viz_battery">โทรศัพท์วาดภาพแบบสด ใช้แบตเตอรี่มากขึ้น เสียบชาร์จไว้หากฟังนาน</string>
-    <string name="cd_volume_down">ลดเสียงทีวี</string>
-    <string name="cd_volume_up">เพิ่มเสียงทีวี</string>
     <string name="amb_preview_style">ฟัง %1$s</string>
     <string name="amb_preview_failed">วิทยุนี้ไม่ตอบสนองในขณะนี้ ลองสถานีอื่น</string>
     <string name="amb_display">การแสดงผล</string>

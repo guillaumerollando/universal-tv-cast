@@ -128,9 +128,7 @@
     <string name="xtream_empty">Nothing here for now.</string>
     <string name="xtream_search">Search a title</string>
     <string name="free_sub">Public domain classics and open films, free and legal.</string>
-    <string name="vod_title">Films &amp; series</string>
     <string name="search_empty">Search your network’s videos and the sources you add.</string>
-    <string name="search_yours">Your films and series</string>
     <string name="search_lan">On your network</string>
     <string name="search_unavailable">This video can’t be played right now.</string>
     <string name="sources_title">Sources</string>
@@ -141,12 +139,10 @@
     <string name="sources_iptv">Channel service</string>
     <string name="sources_iptv_sub">Sign in with the address and login of your service.</string>
     <string name="sources_lan_sub">Your NAS and computers: searched too.</string>
-    <string name="sources_add">Add a source</string>
     <string name="sources_settings_sub">Free films, PeerTube, Internet Archive</string>
     <string name="sources_card">Free videos</string>
     <string name="sources_card_sub">Public domain films, PeerTube, Internet Archive: free and legal.</string>
     <string name="search_tv">On TV</string>
-    <string name="open_blender_studio">Blender Studio · PeerTube</string>
     <string name="iptv_my_sources">My sources</string>
     <string name="sources_free_manage">Free sources</string>
     <string name="sources_change">Change my sources</string>
@@ -180,8 +176,6 @@
     <string name="amb_preview">Listen</string>
     <string name="amb_preview_stop">Stop</string>
     <string name="amb_viz_battery">The phone draws the image live: it uses more battery. Plug it in for long sessions.</string>
-    <string name="cd_volume_down">TV volume down</string>
-    <string name="cd_volume_up">TV volume up</string>
     <string name="amb_preview_style">Listen to %1$s</string>
     <string name="amb_preview_failed">This radio isn’t responding right now. Try another one.</string>
     <string name="action_dont_show">Don’t show again</string>

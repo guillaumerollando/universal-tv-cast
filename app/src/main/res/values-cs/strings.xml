@@ -406,9 +406,7 @@
     <string name="xtream_empty">Zatím tu nic není.</string>
     <string name="xtream_search">Hledat titul</string>
     <string name="free_sub">Klasika z volného díla a otevřené filmy, zdarma a legálně.</string>
-    <string name="vod_title">Filmy a seriály</string>
     <string name="search_empty">Hledejte ve videích ve své síti a ve zdrojích, které přidáte.</string>
-    <string name="search_yours">Vaše filmy a seriály</string>
     <string name="search_lan">Ve vaší síti</string>
     <string name="search_unavailable">Toto video teď není dostupné.</string>
     <string name="sources_title">Zdroje</string>
@@ -419,12 +417,10 @@
     <string name="sources_iptv">Služba kanálů</string>
     <string name="sources_iptv_sub">Přihlas se adresou a přihlašovacími údaji své služby.</string>
     <string name="sources_lan_sub">Váš NAS a počítače: prohledávají se také.</string>
-    <string name="sources_add">Přidat zdroj</string>
     <string name="sources_settings_sub">Volné filmy, PeerTube, Internet Archive</string>
     <string name="sources_card">Volná videa</string>
     <string name="sources_card_sub">Filmy z volného díla, PeerTube, Internet Archive: zdarma a legálně.</string>
     <string name="search_tv">V televizi</string>
-    <string name="open_blender_studio">Blender Studio · PeerTube</string>
     <string name="iptv_my_sources">Moje zdroje</string>
     <string name="sources_free_manage">Volné zdroje</string>
     <string name="sources_change">Změnit mé zdroje</string>
@@ -458,8 +454,6 @@
     <string name="amb_preview">Poslechnout</string>
     <string name="amb_preview_stop">Zastavit</string>
     <string name="amb_viz_battery">Telefon kreslí obraz živě: spotřebuje víc baterie. Na dlouhý poslech ho připojte k nabíječce.</string>
-    <string name="cd_volume_down">Ztlumit televizi</string>
-    <string name="cd_volume_up">Zesílit televizi</string>
     <string name="amb_preview_style">Poslechnout %1$s</string>
     <string name="amb_preview_failed">Toto rádio teď neodpovídá. Zkuste jiné.</string>
     <string name="amb_display">Zobrazení</string>

@@ -118,6 +118,7 @@ fun HomeScreen() {
         orderedFavorites(folders, favChannels, emptyList(), if (packOn) presetsAll else emptyList(), order)
     }
     val feed = feedRows()
+    LaunchedEffect(feed) { prefetchHeroes(feed) }
 
     var hero by remember { mutableStateOf(TvNav.homeHero) }
     LaunchedEffect(hero) { TvNav.homeHero = hero }
@@ -247,8 +248,9 @@ internal fun Cinema(hero: Hero?) {
     LaunchedEffect(hero?.lookup) {
         val l = hero?.lookup ?: return@LaunchedEffect
         if (l in extras) return@LaunchedEffect
-        kotlinx.coroutines.delay(300)
-        runCatching { Catalog.overview(l.first, l.second, l.third) }.getOrNull()?.let { extras[l] = it }
+        // Déjà dans l'annuaire du téléphone (sans réseau) : tout de suite ; sinon après un court arrêt sur la vignette.
+        if (!com.rollandostudio.universaltvcast.lan.Tmdb.known(l.first, l.second, l.third)) kotlinx.coroutines.delay(300)
+        lookupHero(l)
     }
     fun more(h: Hero?) = h?.lookup?.let { extras[it] }
     Banner(hero?.let { it.backdrop ?: more(it)?.backdrop })
@@ -272,6 +274,16 @@ internal fun Cinema(hero: Hero?) {
 }
 
 private val heroExtras = androidx.compose.runtime.mutableStateMapOf<Triple<String, Int?, Boolean>, Catalog.Overview>()
+
+private suspend fun lookupHero(l: Triple<String, Int?, Boolean>) {
+    if (l in heroExtras) return
+    runCatching { Catalog.overview(l.first, l.second, l.third) }.getOrNull()?.let { heroExtras[l] = it }
+}
+
+/** Les infos de l'annuaire des premières vignettes de chaque rangée, demandées une à une en arrière-plan. */
+private suspend fun prefetchHeroes(rows: List<HomeFeed.Row>) {
+    rows.flatMap { it.items.take(12) }.mapNotNull { it.hero().lookup }.distinct().take(120).forEach { lookupHero(it) }
+}
 
 /** L'image que le bandeau a déjà trouvée dans l'annuaire pour ce titre : la fiche l'affiche dès son ouverture. */
 internal fun bannerBackdrop(title: String, year: Int?, series: Boolean): String? = heroExtras[Triple(title, year, series)]?.backdrop
@@ -307,17 +319,16 @@ private fun HeroFacts(h: Hero, more: Catalog.Overview?) {
     val genres = h.genres.ifEmpty { more?.genres.orEmpty() }.take(2).map { genreName(ctx, it) }
     val line = listOfNotNull((h.year ?: more?.year)?.toString(), seasons?.let { pluralStringResource(R.plurals.lan_seasons, it, it) },
         duration, genres.joinToString(", ").ifEmpty { null }).joinToString("   ·   ")
-    // Ce qui arrive de l'annuaire apparaît en fondu, sans faire sauter le titre.
-    AnimatedContent(rating to line, transitionSpec = { fadeIn(tween(300)) togetherWith fadeOut(tween(120)) }, label = "facts") { (r, l) ->
-        if (r != null || l.isNotEmpty()) Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (r != null) Row(Modifier.padding(end = 14.dp).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.14f))
-                .padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Star, null, tint = Color(0xFFFFC94D), modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(5.dp))
-                Text(String.format(java.util.Locale.getDefault(), "%.1f", r), style = MaterialTheme.typography.titleSmall, color = Color.White)
-            }
-            Text(l, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    // Sans animation (Guillaume : moins d'animations, les télés sont peu puissantes) ; les infos de l'annuaire sont
+    // demandées à l'avance (prefetchHeroes), elles sont presque toujours là dès l'arrivée sur la vignette.
+    if (rating != null || line.isNotEmpty()) Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (rating != null) Row(Modifier.padding(end = 14.dp).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.14f))
+            .padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Star, null, tint = Color(0xFFFFC94D), modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(5.dp))
+            Text(String.format(java.util.Locale.getDefault(), "%.1f", rating), style = MaterialTheme.typography.titleSmall, color = Color.White)
         }
+        Text(line, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

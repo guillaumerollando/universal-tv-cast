@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import org.json.JSONArray
 import org.json.JSONObject
 import com.rollandostudio.universaltvcast.cast.Media
@@ -169,18 +170,18 @@ object Library {
     val favChannels: StateFlow<List<FavChannel>> = _favChannels
     fun isFavChannel(url: String) = _favChannels.value.any { it.url == url }
     fun toggleFavChannel(f: FavChannel) {
-        _favChannels.value = if (isFavChannel(f.url)) _favChannels.value.filter { it.url != f.url } else (_favChannels.value + f).takeLast(40)
+        _favChannels.update { l -> if (l.any { it.url == f.url }) l.filter { it.url != f.url } else (l + f).takeLast(40) }
         saveFavChannels()
     }
 
     fun renameFavChannel(url: String, name: String) {
         if (name.isBlank()) return
-        _favChannels.value = _favChannels.value.map { if (it.url == url) it.copy(name = name.trim()) else it }
+        _favChannels.update { l -> l.map { if (it.url == url) it.copy(name = name.trim()) else it } }
         saveFavChannels()
     }
 
     fun renameBookmark(b: Bookmark, name: String) {
-        _bookmarks.value = _bookmarks.value.map { if (it.url == b.url) it.copy(name = name.trim().takeIf { n -> n.isNotEmpty() }) else it }
+        _bookmarks.update { l -> l.map { if (it.url == b.url) it.copy(name = name.trim().takeIf { n -> n.isNotEmpty() }) else it } }
         saveBookmarks()
     }
 
@@ -249,7 +250,7 @@ object Library {
     private val _dismissedStarters = MutableStateFlow<Set<String>>(emptySet())
     val dismissedStarters: StateFlow<Set<String>> = _dismissedStarters
     fun dismissStarter(id: String) {
-        _dismissedStarters.value = _dismissedStarters.value + id
+        _dismissedStarters.update { l -> l + id }
         prefs.edit().putStringSet("starters_dismissed", _dismissedStarters.value).apply()
     }
 
@@ -258,7 +259,7 @@ object Library {
     val dismissedTips: StateFlow<Set<String>> = _dismissedTips
 
     fun dismissTip(key: String) {
-        _dismissedTips.value = _dismissedTips.value + key
+        _dismissedTips.update { l -> l + key }
         prefs.edit().putStringSet("tips_dismissed", _dismissedTips.value).apply()
     }
 
@@ -271,29 +272,32 @@ object Library {
         if (m.isLocal && !com.rollandostudio.universaltvcast.lan.LanStore.isLan(m.url)) return
         val r00 = Recent(m.title, m.url, m.mime, m.headers, m.pageUrl, System.currentTimeMillis(),
             m.backdropUrl ?: m.posterUrl, m.fileName, m.season, m.episode, live = live, nextUrl = m.nextUrl) // image large : elle remplit la carte
-        // Une chaîne garde le nom qu'on lui a donné.
-        val r0 = r00.copy(channel = _recents.value.firstOrNull { it.key == r00.key || it.url == r00.url }?.channel ?: m.channel)
-        // Même série : le nouvel épisode remplace l'ancien (et garde son image si celui-ci n'en a pas). Même clé,
-        // même vidéo, ou même nom de série sur le même site (adresses qui changent d'un épisode à l'autre).
-        val old = _recents.value.filter { it.key == r0.key || it.url == r0.url || it.sameSeriesAs(r0) }
-        val r1 = if (r0.poster == null) r0.copy(poster = old.firstNotNullOfOrNull { it.poster } ?: bookmarkFor(m.pageUrl ?: "")?.image) else r0
-        // Reprise (même vidéo, ou même page avec une adresse renouvelée) : on garde où l'on en était tant que la
-        // lecture n'a pas avancé ; sinon une reprise qui échoue effaçait l'endroit où l'on s'était arrêté.
-        val prev = old.firstOrNull { it.url == r1.url } ?: old.firstOrNull { it.key == r1.key && it.season == r1.season && it.episode == r1.episode }
-        val r = if (m.startSec > 0 && prev != null) r1.copy(pos = m.startSec, dur = prev.dur) else r1
-        _recents.value = (listOf(r) + (_recents.value - old.toSet())).take(60)
+        val image = bookmarkFor(m.pageUrl ?: "")?.image
+        _recents.update { cur ->
+            // Une chaîne garde le nom qu'on lui a donné.
+            val r0 = r00.copy(channel = cur.firstOrNull { it.key == r00.key || it.url == r00.url }?.channel ?: m.channel)
+            // Même série : le nouvel épisode remplace l'ancien (et garde son image si celui-ci n'en a pas). Même clé,
+            // même vidéo, ou même nom de série sur le même site (adresses qui changent d'un épisode à l'autre).
+            val old = cur.filter { it.key == r0.key || it.url == r0.url || it.sameSeriesAs(r0) }
+            val r1 = if (r0.poster == null) r0.copy(poster = old.firstNotNullOfOrNull { it.poster } ?: image) else r0
+            // Reprise (même vidéo, ou même page avec une adresse renouvelée) : on garde où l'on en était tant que la
+            // lecture n'a pas avancé ; sinon une reprise qui échoue effaçait l'endroit où l'on s'était arrêté.
+            val prev = old.firstOrNull { it.url == r1.url } ?: old.firstOrNull { it.key == r1.key && it.season == r1.season && it.episode == r1.episode }
+            val r = if (m.startSec > 0 && prev != null) r1.copy(pos = m.startSec, dur = prev.dur) else r1
+            (listOf(r) + (cur - old.toSet())).take(60)
+        }
         saveRecents()
     }
 
     fun renameChannel(key: String, name: String) {
-        _recents.value = _recents.value.map { if (it.key == key) it.copy(channel = name.trim().ifBlank { null }) else it }
+        _recents.update { l -> l.map { if (it.key == key) it.copy(channel = name.trim().ifBlank { null }) else it } }
         saveRecents()
     }
 
     /** Retire de « Reprendre » toute la série (et son favori, s'il y en a un, sinon elle y reviendrait). */
     fun removeRecent(key: String) {
         val gone = _recents.value.filter { it.key == key }
-        _recents.value = _recents.value - gone.toSet()
+        _recents.update { l -> l.filter { it.key != key } }
         saveRecents()
         _bookmarks.value.filter { b -> b.isSeries && (b.key == key || gone.any { b.sameSeries(it) }) }.forEach { removeBookmark(it) }
     }
@@ -305,7 +309,7 @@ object Library {
         ReviewPrompt.watched(url, pos, dur)
         com.rollandostudio.universaltvcast.lan.LanStore.progress(url, pos, dur)
         if (_recents.value.none { it.url == url }) return
-        _recents.value = _recents.value.map { if (it.url == url) it.copy(pos = pos, dur = dur) else it }
+        _recents.update { l -> l.map { if (it.url == url) it.copy(pos = pos, dur = dur) else it } }
         // Pendant la lecture : en mémoire tout de suite, sur le disque au plus 30 s après (pas toutes les 15 s).
         saveRecents(later = true)
     }
@@ -320,7 +324,7 @@ object Library {
         _recents.value.firstOrNull { it.url == url }?.let { ReviewPrompt.watched(url, it.pos, it.dur, finished = true) }
         com.rollandostudio.universaltvcast.lan.LanStore.finished(url)
         if (_recents.value.none { it.url == url }) return
-        _recents.value = _recents.value.map { if (it.url == url) it.copy(done = true) else it }
+        _recents.update { l -> l.map { if (it.url == url) it.copy(done = true) else it } }
         saveRecents()
     }
 
@@ -366,7 +370,7 @@ object Library {
     fun mergeRecents(json: String) {
         val other = runCatching { readRecents(JSONArray(json)) }.getOrDefault(emptyList())
         if (other.isEmpty()) return
-        _recents.value = mergeRecentLists(_recents.value, other)
+        _recents.update { l -> mergeRecentLists(l, other) }
         saveRecents()
     }
 
@@ -382,7 +386,7 @@ object Library {
 
     fun isBookmarked(url: String) = bookmarkFor(url) != null
 
-    fun removeBookmark(b: Bookmark) { _bookmarks.value = _bookmarks.value - b; saveBookmarks() }
+    fun removeBookmark(b: Bookmark) { _bookmarks.update { l -> l - b }; saveBookmarks() }
 
     /**
      * Le marque-page avance : on caste (ou on ouvre un épisode plus loin de) une série suivie. Le favori pointe
@@ -395,15 +399,14 @@ object Library {
         val ep = com.rollandostudio.universaltvcast.browser.Episodes.find(url)?.number ?: return
         if (b.url == url) { if (!onlyForward) touchBookmark(b); return }
         if (onlyForward && (b.episode == null || ep <= b.episode)) return
-        _bookmarks.value = listOf(b.copy(url = url, episode = ep, time = System.currentTimeMillis(), image = image ?: b.image)) +
-            (_bookmarks.value - b)
+        _bookmarks.update { l -> listOf(b.copy(url = url, episode = ep, time = System.currentTimeMillis(), image = image ?: b.image)) + (l - b) }
         saveBookmarks()
         _events.tryEmit(BookmarkEvent.Advanced(b.title, ep))
     }
 
     fun setRecentImage(page: String, image: String) {
         if (_recents.value.none { it.pageUrl == page && it.poster == null }) return
-        _recents.value = _recents.value.map { if (it.pageUrl == page && it.poster == null) it.copy(poster = image) else it }
+        _recents.update { l -> l.map { if (it.pageUrl == page && it.poster == null) it.copy(poster = image) else it } }
         saveRecents()
     }
 
@@ -411,16 +414,16 @@ object Library {
     fun setBookmarkImage(url: String, image: String) {
         // La carte « Reprendre » de cette page en profite aussi.
         if (_recents.value.any { it.pageUrl == url && it.poster == null }) {
-            _recents.value = _recents.value.map { if (it.pageUrl == url && it.poster == null) it.copy(poster = image) else it }
+            _recents.update { l -> l.map { if (it.pageUrl == url && it.poster == null) it.copy(poster = image) else it } }
             saveRecents()
         }
         val b = _bookmarks.value.firstOrNull { it.url == url && it.image == null } ?: return
-        _bookmarks.value = _bookmarks.value.map { if (it === b) it.copy(image = image) else it }
+        _bookmarks.update { l -> l.map { if (it === b) it.copy(image = image) else it } }
         saveBookmarks()
     }
 
     private fun touchBookmark(b: Bookmark) {
-        _bookmarks.value = listOf(b.copy(time = System.currentTimeMillis())) + (_bookmarks.value - b)
+        _bookmarks.update { l -> listOf(b.copy(time = System.currentTimeMillis())) + (l - b) }
         saveBookmarks()
     }
 
@@ -442,12 +445,12 @@ object Library {
     fun toggleBookmark(title: String, url: String, image: String? = null) {
         val existing = bookmarkFor(url)
         if (existing != null) {
-            _bookmarks.value = _bookmarks.value - existing
+            _bookmarks.update { l -> l - existing }
         } else {
             val ep = com.rollandostudio.universaltvcast.browser.Episodes.find(url)
             val b = Bookmark(title.ifBlank { url }, url, ep?.number ?: com.rollandostudio.universaltvcast.browser.PageTitle.episode(title),
                 System.currentTimeMillis(), image)
-            _bookmarks.value = listOf(b) + _bookmarks.value
+            _bookmarks.update { l -> listOf(b) + l }
             _events.tryEmit(BookmarkEvent.Followed(b.title, series = !b.isSite && b.episode != null))
         }
         saveBookmarks()

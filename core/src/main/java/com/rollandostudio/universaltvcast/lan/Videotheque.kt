@@ -10,6 +10,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
@@ -103,7 +104,7 @@ object Videotheque {
     @Synchronized
     fun remove(key: String) {
         saveRoots(_roots.value.filter { it.key != key })
-        _items.value = _items.value.filter { it.root != key }; writeItems(_items.value)
+        _items.update { l -> l.filter { it.root != key } }; writeItems(_items.value)
     }
 
     /** Ce que montre l'accueil : les vidéos des dossiers allumés. */
@@ -136,9 +137,9 @@ object Videotheque {
                 listOfNotNull(com.rollandostudio.universaltvcast.data.Profiles.ageOf(here), com.rollandostudio.universaltvcast.data.Profiles.ageOf(us)).maxOrNull() ?: -1
             } ?: continue
             g.forEach { ages[it.url] = age }
-            if (ages.size % 40 == 0) { _items.value = _items.value.map { i -> ages[i.url]?.let { i.copy(age = it) } ?: i } }
+            if (ages.size % 40 == 0) _items.update { l -> l.map { i -> ages[i.url]?.let { i.copy(age = it) } ?: i } }
         }
-        _items.value = _items.value.map { i -> ages[i.url]?.let { i.copy(age = it) } ?: i }
+        _items.update { l -> l.map { i -> ages[i.url]?.let { i.copy(age = it) } ?: i } }
         writeItems(_items.value)
     }
 
@@ -286,7 +287,7 @@ object Videotheque {
         val patch = HashMap<String, Item>()
         fun publish() {
             if (patch.isEmpty()) return
-            _items.value = _items.value.map { patch[it.url] ?: it }
+            _items.update { l -> l.map { patch[it.url] ?: it } }
             patch.clear()
         }
         // Par lots de 4 en parallèle (le réseau en laisse passer 4 à la fois) ; les réponses sont appliquées dans l'ordre.

@@ -74,16 +74,11 @@ object LanStore {
 
     @Synchronized
     fun save(s: Saved, password: String? = null) {
-        val list = (listOf(s.copy(usedAt = System.currentTimeMillis())) + all().filter { it.key != s.key }).take(MAX)
-        val dropped = all().map { it.key }.toSet() - list.map { it.key }.toSet()
-        val a = JSONArray()
-        list.forEach { d ->
-            a.put(JSONObject().put("kind", d.kind.name).put("name", d.name).put("host", d.host).put("port", d.port)
-                .put("user", d.user.orEmpty()).put("domain", d.domain.orEmpty()).put("location", d.location.orEmpty())
-                .put("usedAt", d.usedAt).put("share", d.share.orEmpty()))
-        }
+        val before = all()
+        val list = (listOf(s.copy(usedAt = System.currentTimeMillis())) + before.filter { it.key != s.key }).take(MAX)
+        val dropped = before.map { it.key }.toSet() - list.map { it.key }.toSet()
         prefs.edit().apply {
-            putString("devices", a.toString())
+            putString("devices", devicesJson(list))
             dropped.forEach { remove("pw:$it") }
             if (password != null) putString("pw:${s.key}", encrypt(password)) else if (s.user == null) remove("pw:${s.key}")
         }.apply()
@@ -91,14 +86,16 @@ object LanStore {
 
     @Synchronized
     fun forget(key: String) {
-        val a = JSONArray()
-        all().filter { it.key != key }.forEach { d ->
-            a.put(JSONObject().put("kind", d.kind.name).put("name", d.name).put("host", d.host).put("port", d.port)
+        prefs.edit().putString("devices", devicesJson(all().filter { it.key != key })).remove("pw:$key").apply()
+    }
+
+    private fun devicesJson(list: List<Saved>): String = JSONArray().apply {
+        list.forEach { d ->
+            put(JSONObject().put("kind", d.kind.name).put("name", d.name).put("host", d.host).put("port", d.port)
                 .put("user", d.user.orEmpty()).put("domain", d.domain.orEmpty()).put("location", d.location.orEmpty())
                 .put("usedAt", d.usedAt).put("share", d.share.orEmpty()))
         }
-        prefs.edit().putString("devices", a.toString()).remove("pw:$key").apply()
-    }
+    }.toString()
 
     // ------------------------------------------------------------------ vu, commencé, et vidéos lancées
 
@@ -278,6 +275,7 @@ object LanStore {
         storeWatched(parseWatched(mergeWatchedJson(watchedJson(), json)))
     }
 
+    @Synchronized
     fun finished(url: String) { val w = watched.value[url]; progress(url, w?.pos ?: 0.0, w?.dur ?: 0.0, done = true, force = true) }
 
     /**
@@ -285,6 +283,7 @@ object LanStore {
      * position 0 (une lecture qui démarre ne doit pas l'effacer) ; daté de maintenant, pour l'emporter à la fusion
      * avec l'autre appareil.
      */
+    @Synchronized
     fun unmark(url: String) {
         val cur = watched.value
         val w = cur[url] ?: return

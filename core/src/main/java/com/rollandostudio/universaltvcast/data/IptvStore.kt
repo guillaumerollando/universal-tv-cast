@@ -6,6 +6,8 @@ import android.net.Uri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -80,7 +82,7 @@ object IptvStore {
         File(dir, "$id.m3u").writeText(text)
         synchronized(cache) { cache[id] = channels }
         val p = Playlist(id, old?.name ?: name ?: Iptv.nameFor(source), source, channels.size, System.currentTimeMillis(), old?.guide)
-        _lists.value = listOf(p) + _lists.value.filter { it.id != id }
+        _lists.update { l -> listOf(p) + l.filter { it.id != id } }
         save()
         logoIndex = null; allCache = null; guidesCache = null
         p
@@ -141,9 +143,10 @@ object IptvStore {
     /** Adresses des chaînes masquées par l'utilisateur, dans toutes les listes. Réversible. */
     val hidden: StateFlow<Set<String>> = _hidden
 
-    fun hide(url: String) { _hidden.value = _hidden.value + url; prefs.edit().putStringSet("hidden", _hidden.value).apply() }
-    fun unhide(url: String) { _hidden.value = _hidden.value - url; prefs.edit().putStringSet("hidden", _hidden.value).apply() }
-    fun unhideAll(urls: Collection<String>) { _hidden.value = _hidden.value - urls.toSet(); prefs.edit().putStringSet("hidden", _hidden.value).apply() }
+    fun hide(url: String) = saveHidden(_hidden.updateAndGet { it + url })
+    fun unhide(url: String) = saveHidden(_hidden.updateAndGet { it - url })
+    fun unhideAll(urls: Collection<String>) = saveHidden(_hidden.updateAndGet { it - urls.toSet() })
+    private fun saveHidden(s: Set<String>) = prefs.edit().putStringSet("hidden", s).apply()
 
     /** Un guide des programmes, et s'il fait partie d'une collection découpée par pays (à ne lire que pour ce pays). */
     data class Guide(val url: String, val byCountry: Boolean)
@@ -190,19 +193,19 @@ object IptvStore {
 
     /** Adresse du guide des programmes donnée par l'utilisateur pour cette liste (vide : aucune). */
     fun setGuide(id: String, url: String?) {
-        _lists.value = _lists.value.map { if (it.id == id) it.copy(guide = url?.trim()?.takeIf { u -> u.startsWith("http") }) else it }
+        _lists.update { l -> l.map { if (it.id == id) it.copy(guide = url?.trim()?.takeIf { u -> u.startsWith("http") }) else it } }
         save()
         guidesCache = null
     }
 
     fun rename(id: String, name: String) {
         if (name.isBlank()) return
-        _lists.value = _lists.value.map { if (it.id == id) it.copy(name = name.trim()) else it }
+        _lists.update { l -> l.map { if (it.id == id) it.copy(name = name.trim()) else it } }
         save()
     }
 
     fun remove(id: String) {
-        _lists.value = _lists.value.filter { it.id != id }
+        _lists.update { l -> l.filter { it.id != id } }
         synchronized(cache) { cache.remove(id) }
         runCatching { File(dir, "$id.m3u").delete() }
         save()

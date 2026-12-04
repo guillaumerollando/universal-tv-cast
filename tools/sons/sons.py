@@ -181,16 +181,15 @@ def feutre(kind):
 
 
 def accord(kind):
-    """Pas de mélodie : OK fait éclore un accord doux (deux notes ensemble) ; Retour, le même, plus bas et plus court."""
+    """Choix de Guillaume (2026-12-04). Pas de mélodie : OK fait éclore un accord doux (deux notes ensemble) ; Retour,
+    le même, plus bas et plus court. Sans voile d'air (il faisait bruit parasite) : les notes et leur écho seulement."""
     if kind == "move":
         x = tone(hz("F#5"), 0.5, SOFT, 0.015, 0.07)
-        mix(x, air(0.4, 0.02, 0.07, 1100), 0.0, 0.08)
         return finish(reverb(x, 1.4, 0.55, 0.55), 0.18)
     root = hz("D5") if kind == "select" else hz("A4")
     x = silence(0.0)
     for ratio, g in ((1, 1.0), (1.5, 0.7), (2, 0.18)):
         mix(x, tone(root * ratio, 1.8, SOFT, 0.06, 0.45 if kind == "select" else 0.3), 0.0, g)
-    mix(x, air(1.2, 0.1, 0.3, 1000), 0.0, 0.08)
     return finish(reverb(x, 1.8, 0.6, 0.55), 0.4 if kind == "select" else 0.3)
 
 
@@ -208,7 +207,7 @@ def brise(kind):
     return finish(reverb(x, 1.3, 0.5, 0.5), 0.38 if kind == "select" else 0.28)
 
 
-# Choix de Guillaume (2026-12-04) : le souffle ; variantes autour de lui (verre et goutte écartés, laissés pour mémoire).
+# Choix de Guillaume (2026-12-04) : accord (dans l'appli) ; variantes autour du souffle (verre et goutte écartés, laissés pour mémoire).
 STYLES = {"souffle": souffle, "feutre": feutre, "accord": accord, "brise": brise}
 
 

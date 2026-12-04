@@ -11,7 +11,7 @@ import androidx.compose.runtime.setValue
 /**
  * Les petits sons de l'interface, comme sur Netflix : un son très discret quand la sélection passe d'un élément à
  * l'autre, deux notes qui montent pour OK, deux qui descendent pour Retour. Doux et « éthérés », comme les dégradés de
- * l'appli ; fabriqués par `tools/sons/sons.py`, ambiance « souffle » choisie par Guillaume (res/raw/ui_*.ogg). Coupables dans les réglages.
+ * l'appli ; fabriqués par `tools/sons/sons.py`, ambiance « accord » choisie par Guillaume (res/raw/ui_*.ogg). Coupables dans les réglages.
  *
  * Le son de déplacement ne joue que juste après une flèche de la télécommande : pas quand l'appli place elle-même la
  * sélection (arrivée sur un écran, retour sur la vignette quittée).

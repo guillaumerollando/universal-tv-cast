@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.rollandostudio.universaltvcast.cast.Media
 import com.rollandostudio.universaltvcast.data.Downloads
+import com.rollandostudio.universaltvcast.data.Available
 import com.rollandostudio.universaltvcast.data.Profiles
 import com.rollandostudio.universaltvcast.util.Text
 import com.rollandostudio.universaltvcast.util.objects
@@ -57,6 +58,8 @@ object Videotheque {
         val nfo: String? = null, val lp: String? = null, val lb: String? = null, val ll: String? = null,
         /** Âge conseillé (demandé seulement s'il y a un profil enfant) ; -1 : demandé, inconnu. */
         val age: Int? = null,
+        /** Identifiant TMDB (film, ou la série entière pour un épisode), quand TMDB ou la fiche « .nfo » le donne. */
+        val tmdb: Int? = null,
     ) {
         val local: List<String?> get() = listOf(nfo, lp, lb, ll)
     }
@@ -78,6 +81,7 @@ object Videotheque {
         _roots.value = readRoots()
         scope.launch {
             _items.value = readItems()
+            Available.onLan(_items.value, _roots.value)
             // Titres pas encore traduits dans la langue du téléphone (inventaire d'avant, langue changée) : tout de suite.
             if (_items.value.any { it.lang != Localized.tag } && !_scanning.value) {
                 _scanning.value = true
@@ -104,7 +108,7 @@ object Videotheque {
     @Synchronized
     fun setOn(key: String, on: Boolean) {
         saveRoots(_roots.value.map { if (it.key == key) it.copy(on = on) else it })
-        if (on) refresh(force = true)
+        if (on) refresh(force = true) else Available.onLan(_items.value, _roots.value)
     }
 
     @Synchronized
@@ -332,6 +336,7 @@ object Videotheque {
         return i.copy(title = nfo?.title ?: local ?: info.title, year = nfo?.year ?: info.year,
             poster = i.lp ?: info.poster, backdrop = i.lb ?: info.backdrop, logo = i.ll ?: info.logo,
             genres = info.genres, rating = info.rating, known = info.poster != null || i.lp != null || !Catalog.online, imdb = info.imdb ?: nfo?.imdb,
+            tmdb = nfo?.tmdb ?: info.tmdb ?: i.tmdb,
             // Pas trouvé (ou réseau coupé) : sans marque, il sera réessayé à la prochaine ouverture.
             lang = Localized.tag.takeIf { info.poster != null })
     }
@@ -353,7 +358,8 @@ object Videotheque {
         val local = runCatching { Localized.title(info?.imdb) }.getOrNull()
         return eps.map { e -> e.copy(seriesTitle = nfo?.title ?: local ?: info?.title ?: folder,
             poster = e.lp ?: info?.poster, backdrop = e.lb ?: info?.backdrop, logo = e.ll ?: info?.logo,
-            known = info?.poster != null || e.lp != null || !Catalog.online, imdb = info?.imdb ?: nfo?.imdb, lang = Localized.tag.takeIf { info?.poster != null }) }
+            known = info?.poster != null || e.lp != null || !Catalog.online, imdb = info?.imdb ?: nfo?.imdb, lang = Localized.tag.takeIf { info?.poster != null },
+            tmdb = nfo?.tmdb ?: info?.tmdb ?: e.tmdb) }
     }
 
     // ------------------------------------------------------------------ rangées de l'accueil (téléphone et télé)
@@ -494,7 +500,7 @@ object Videotheque {
                 s("s"), s("sr"), s("st"), o.getString("t"), o.optInt("y").takeIf { it > 0 }, s("p"), s("b"), s("l"),
                 o.optJSONArray("g").strings(),
                 o.optDouble("ra").takeIf { !it.isNaN() }, o.optBoolean("k"), s("im"), s("lg"), o.optDouble("du").takeIf { !it.isNaN() },
-                s("nf"), s("lp"), s("lb"), s("ll"), o.optInt("ag2", -2).takeIf { it >= -1 })
+                s("nf"), s("lp"), s("lb"), s("ll"), o.optInt("ag2", -2).takeIf { it >= -1 }, o.optInt("tm").takeIf { it > 0 })
         }.also { list -> list.filter { it.known || it.poster != null }.forEach { asked += it.url } }
     }.getOrDefault(emptyList())
 
@@ -510,9 +516,11 @@ object Videotheque {
             if (i.genres.isNotEmpty()) o.put("g", JSONArray(i.genres)); i.rating?.let { o.put("ra", it) }
             i.imdb?.let { o.put("im", it) }; i.lang?.let { o.put("lg", it) }; i.dur?.let { o.put("du", it) }
             i.nfo?.let { o.put("nf", it) }; i.lp?.let { o.put("lp", it) }; i.lb?.let { o.put("lb", it) }; i.ll?.let { o.put("ll", it) }
-            i.age?.let { o.put("ag2", it) }
+            i.age?.let { o.put("ag2", it) }; i.tmdb?.let { o.put("tm", it) }
             a.put(o)
         }
         runCatching { val tmp = File(file.path + ".tmp"); tmp.writeText(a.toString()); tmp.renameTo(file) }
+        // Liste des titres disponibles (Contrechamp) : recomptée à chaque passage, jamais vidée par un NAS éteint.
+        Available.onLan(list, _roots.value)
     }
 }

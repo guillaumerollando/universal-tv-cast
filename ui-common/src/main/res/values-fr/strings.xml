@@ -22,6 +22,7 @@
     <string name="tv_trailer">Bande-annonce</string>
     <string name="tv_director">Réalisation</string>
     <string name="tv_creator">Création</string>
+    <string name="tv_finding">Je retrouve la vidéo sur %1$s…</string>
     <string name="tv_link_phone">Relier mon téléphone</string>
     <string name="tv_content">Contenu</string>
     <string name="tv_free_films">Voir les films libres</string>

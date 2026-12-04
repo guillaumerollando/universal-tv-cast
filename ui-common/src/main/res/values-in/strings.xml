@@ -86,6 +86,7 @@
     <string name="tv_trailer">Trailer</string>
     <string name="tv_director">Sutradara</string>
     <string name="tv_creator">Kreator</string>
+    <string name="tv_finding">Mencari video di %1$s…</string>
     <string name="tv_link_phone">Hubungkan ponsel saya</string>
     <string name="tv_content">Konten</string>
     <string name="tv_free_films">Lihat film bebas</string>

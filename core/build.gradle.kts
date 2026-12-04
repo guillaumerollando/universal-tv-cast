@@ -44,6 +44,7 @@ dependencies {
     api("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     api("androidx.annotation:annotation:1.9.1")
     // Lecture (aperçu des radios, analyse du son, lecteur) : le lecteur standard d'Android.
+    implementation("androidx.webkit:webkit:1.13.0")
     api("androidx.media3:media3-exoplayer:1.6.1")
     api("androidx.media3:media3-exoplayer-hls:1.6.1")
     api("androidx.media3:media3-exoplayer-dash:1.6.1")

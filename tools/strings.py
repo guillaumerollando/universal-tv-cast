@@ -145,6 +145,7 @@ S = {
 "tv_trailer": ["Trailer", "Bande-annonce", "Tráiler", "Trailer", "Trailer", "Trailer", "Trailer"],
 "tv_director": ["Director", "Réalisation", "Dirección", "Regie", "Regia", "Regie", "Direção"],
 "tv_creator": ["Creator", "Création", "Creación", "Idee", "Ideatore", "Bedenker", "Criação"],
+"tv_finding": ["Finding the video on %1$s…", "Je retrouve la vidéo sur %1$s…", "Buscando el vídeo en %1$s…", "Ich suche das Video auf %1$s…", "Ritrovo il video su %1$s…", "Ik zoek de video op %1$s…", "Procurando o vídeo em %1$s…"],
 "tv_link_phone": ["Link my phone", "Relier mon téléphone", "Vincular mi móvil", "Mein Handy verbinden", "Collega il mio telefono", "Mijn telefoon koppelen", "Conectar meu celular"],
 "tv_content": ["Content", "Contenu", "Contenido", "Inhalte", "Contenuti", "Inhoud", "Conteúdo"],
 "tv_free_films": ["See free films", "Voir les films libres", "Ver películas libres", "Freie Filme ansehen", "Guarda i film liberi", "Vrije films bekijken", "Ver filmes livres"],

@@ -86,6 +86,7 @@
     <string name="tv_trailer">Trailer</string>
     <string name="tv_director">Regie</string>
     <string name="tv_creator">Creator</string>
+    <string name="tv_finding">Caut videoclipul pe %1$s…</string>
     <string name="tv_link_phone">Conectează telefonul meu</string>
     <string name="tv_content">Conținut</string>
     <string name="tv_free_films">Vezi filmele libere</string>

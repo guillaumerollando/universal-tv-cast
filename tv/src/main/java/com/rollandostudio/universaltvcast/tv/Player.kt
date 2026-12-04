@@ -96,8 +96,12 @@ fun PlayerScreen() {
     // 10 s après l'ouverture, si la vidéo n'a jamais démarré.
     var stuck by remember(s.media?.url) { mutableStateOf(false) }
     var started by remember(s.media?.url) { mutableStateOf(false) }
-    if (s.phase == Phase.PLAYING || s.position > 0.5) started = true
-    LaunchedEffect(s.media?.url) { stuck = false; delay(10_000); if (!started) stuck = true }
+    // Démarrée : elle joue vraiment (la position, elle, vaut déjà l'endroit de la reprise avant toute lecture).
+    if (s.phase == Phase.PLAYING) started = true
+    // Le message fermé (Réessayer), la télécommande revient au lecteur (le bouton qui avait le focus a disparu).
+    LaunchedEffect(stuck) { if (!stuck) runCatching { rootFocus.requestFocus() } }
+    val finding = SiteResume.finding
+    LaunchedEffect(s.media?.url, finding) { stuck = false; if (finding != null) return@LaunchedEffect; delay(10_000); if (!started) stuck = true }
 
     Box(
         Modifier.fillMaxSize().background(Color.Black)
@@ -121,7 +125,11 @@ fun PlayerScreen() {
             PlayerView(ctx).apply { useController = false; resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT; setKeepContentOnPlayerReset(true) }
         }, update = { it.player = player }, modifier = Modifier.fillMaxSize())
 
-        if (s.phase == Phase.LOADING || s.phase == Phase.BUFFERING || s.phase == Phase.SENDING)
+        if (finding != null) Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+            CircularProgressIndicator(Modifier.size(48.dp), color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.tv_finding, finding), style = MaterialTheme.typography.titleMedium, color = Color.White,
+                modifier = Modifier.padding(top = 20.dp))
+        } else if (s.phase == Phase.LOADING || s.phase == Phase.BUFFERING || s.phase == Phase.SENDING)
             CircularProgressIndicator(Modifier.align(Alignment.Center).size(48.dp), color = MaterialTheme.colorScheme.primary)
 
         AnimatedVisibility(shown, enter = fadeIn(tween(250)), exit = fadeOut(tween(400)), modifier = Modifier.fillMaxSize()) {
@@ -166,7 +174,13 @@ fun PlayerScreen() {
             }
         }
 
-        if (stuck) Stuck(onRetry = { s.media?.let { TvCast.open(it) }; stuck = false }, onBack = { TvCast.stop(); TvNav.back() })
+        val activity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
+        if (stuck) Stuck(onRetry = {
+            val m = s.media
+            // Vidéo de site : on la recherche de nouveau dans sa page (son adresse a pu expirer) ; sinon on la relance.
+            if (m != null && activity != null && m.pageUrl?.startsWith("http") == true) SiteResume.retry(activity, m) else m?.let { TvCast.open(it) }
+            stuck = false
+        }, onBack = { SiteResume.cancel(); TvCast.stop(); TvNav.back() })
     }
 }
 

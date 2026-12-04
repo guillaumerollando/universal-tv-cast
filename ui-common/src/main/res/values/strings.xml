@@ -22,6 +22,7 @@
     <string name="tv_trailer">Trailer</string>
     <string name="tv_director">Director</string>
     <string name="tv_creator">Creator</string>
+    <string name="tv_finding">Finding the video on %1$s…</string>
     <string name="tv_link_phone">Link my phone</string>
     <string name="tv_content">Content</string>
     <string name="tv_free_films">See free films</string>

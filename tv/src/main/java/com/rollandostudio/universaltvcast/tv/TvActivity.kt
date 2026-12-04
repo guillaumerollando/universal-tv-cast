@@ -78,7 +78,7 @@ fun TvApp() {
     val screen = TvNav.current
     BackHandler(enabled = TvNav.stack.size > 1) {
         UiSounds.back()
-        if (screen == Screen.Player) com.rollandostudio.universaltvcast.cast.TvCast.stop()
+        if (screen == Screen.Player) { SiteResume.cancel(); com.rollandostudio.universaltvcast.cast.TvCast.stop() }
         TvNav.back()
     }
     LinkEvents()

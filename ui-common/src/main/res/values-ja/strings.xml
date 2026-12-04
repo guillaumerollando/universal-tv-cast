@@ -86,6 +86,7 @@
     <string name="tv_trailer">予告編</string>
     <string name="tv_director">監督</string>
     <string name="tv_creator">制作</string>
+    <string name="tv_finding">%1$s で動画を探しています…</string>
     <string name="tv_link_phone">スマホとつなぐ</string>
     <string name="tv_content">コンテンツ</string>
     <string name="tv_free_films">フリー映画を見る</string>

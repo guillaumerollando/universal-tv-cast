@@ -86,6 +86,7 @@
     <string name="tv_trailer">Trailer</string>
     <string name="tv_director">Regi</string>
     <string name="tv_creator">Skapare</string>
+    <string name="tv_finding">Letar efter videon på %1$s…</string>
     <string name="tv_link_phone">Koppla min telefon</string>
     <string name="tv_content">Innehåll</string>
     <string name="tv_free_films">Visa fria filmer</string>

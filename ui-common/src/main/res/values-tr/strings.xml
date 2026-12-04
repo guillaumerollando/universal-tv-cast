@@ -86,6 +86,7 @@
     <string name="tv_trailer">Fragman</string>
     <string name="tv_director">Yönetmen</string>
     <string name="tv_creator">Yaratıcı</string>
+    <string name="tv_finding">Video %1$s üzerinde aranıyor…</string>
     <string name="tv_link_phone">Telefonumu bağla</string>
     <string name="tv_content">İçerik</string>
     <string name="tv_free_films">Serbest filmleri gör</string>

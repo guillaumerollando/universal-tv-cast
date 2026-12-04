@@ -32,17 +32,6 @@ data class WebProblem(val kind: Kind, val url: String, val code: Int = 0) {
     val host: String get() = Uri.parse(url).host?.removePrefix("www.") ?: url
 }
 
-/**
- * Lance la lecture dans la page, son coupé : vidéos déjà là, sinon le bouton de lecture du lecteur (vidéo.js, JW Player,
- * Plyr, boutons « Lecture / Play »). Dans la page et dans les cadres du même site.
- */
-private const val NUDGE_PLAY = """(function(){if(window.__tvcastNudge){window.__tvcastNudge();return}function go(d){try{
-var vs=d.querySelectorAll('video');vs.forEach(function(v){try{v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){})}catch(e){}});
-var b=d.querySelector('.vjs-big-play-button,.jw-display-icon-container,.plyr__control--overlaid,[data-plyr="play"],button[aria-label*="play" i],button[aria-label*="lecture" i],button[title*="play" i],button[title*="lecture" i],.play-button,.playButton,.btn-play');
-if(b&&!vs.length)b.click();
-d.querySelectorAll('iframe').forEach(function(f){try{go(f.contentDocument)}catch(e){}});
-}catch(e){}}go(document)})()"""
-
 class BrowserController(context: Context) {
     val sniffer = VideoSniffer()
 
@@ -85,24 +74,7 @@ class BrowserController(context: Context) {
     fun castFound(f: Found) {
         // On retient la page (l'épisode) : l'accueil proposera d'y revenir.
         Library.advanceBookmark(f.pageUrl, image = sniffer.pageImage)
-        TvCast.open(
-            Media(
-                url = f.url,
-                title = f.pageTitle.takeIf { it.isNotBlank() }?.let { PageTitle.display(it, Uri.parse(f.pageUrl).host.orEmpty()) } ?: f.label,
-                mime = if (f.hls) "application/vnd.apple.mpegurl" else null,
-                headers = f.headers,
-                pageUrl = f.pageUrl,
-                nextUrl = sniffer.nextEpisode ?: Episodes.find(f.pageUrl)?.next?.takeIf { it.isNotEmpty() },
-                audioUrl = f.audio,
-                // Sous-titres que le lecteur du site propose (choisis ensuite dans « Sous-titres »).
-                subs = sniffer.tracks,
-                // Même épisode déjà commencé : on reprend là où on s'était arrêté.
-                startSec = Library.resumeAt(f.pageUrl),
-                // L'image de la page (celle du favori) : en-tête du lecteur, fond, « Reprendre », notification.
-                posterUrl = (sniffer.pageImage ?: Library.bookmarkFor(f.pageUrl)?.image),
-                backdropUrl = (sniffer.pageImage ?: Library.bookmarkFor(f.pageUrl)?.image),
-            )
-        )
+        TvCast.open(f.toMedia(sniffer))
     }
 
     /**
@@ -214,7 +186,7 @@ class BrowserController(context: Context) {
         if (autoUntil == 0L || !autoBackground || sniffer.found.value.any { !it.short }) return
         runCatching {
             webView.settings.mediaPlaybackRequiresUserGesture = false
-            webView.evaluateJavascript(NUDGE_PLAY, null)
+            webView.evaluateJavascript(VideoSniffer.NUDGE, null)
         }
     }
 
@@ -241,9 +213,9 @@ class BrowserController(context: Context) {
     fun findVideoNow() {
         notFound = false
         manualSearch = true
-        runCatching { webView.settings.mediaPlaybackRequiresUserGesture = false; webView.evaluateJavascript(NUDGE_PLAY, null) }
+        runCatching { webView.settings.mediaPlaybackRequiresUserGesture = false; webView.evaluateJavascript(VideoSniffer.NUDGE, null) }
         arm(background = false, waitMs = 12_000)
-        for (d in listOf(2500L, 5000L)) mainHandler.postDelayed({ if (autoUntil != 0L) runCatching { webView.evaluateJavascript(NUDGE_PLAY, null) } }, d)
+        for (d in listOf(2500L, 5000L)) mainHandler.postDelayed({ if (autoUntil != 0L) runCatching { webView.evaluateJavascript(VideoSniffer.NUDGE, null) } }, d)
     }
 
     private fun restoreGesture() { runCatching { webView.settings.mediaPlaybackRequiresUserGesture = true } }

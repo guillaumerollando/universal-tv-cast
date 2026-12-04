@@ -86,6 +86,7 @@
     <string name="tv_trailer">Trailer</string>
     <string name="tv_director">Đạo diễn</string>
     <string name="tv_creator">Sáng tạo</string>
+    <string name="tv_finding">Đang tìm video trên %1$s…</string>
     <string name="tv_link_phone">Kết nối điện thoại của tôi</string>
     <string name="tv_content">Nội dung</string>
     <string name="tv_free_films">Xem phim tự do</string>

@@ -86,6 +86,7 @@
     <string name="tv_trailer">预告片</string>
     <string name="tv_director">导演</string>
     <string name="tv_creator">创作者</string>
+    <string name="tv_finding">正在 %1$s 上查找视频…</string>
     <string name="tv_link_phone">连接我的手机</string>
     <string name="tv_content">内容</string>
     <string name="tv_free_films">查看自由电影</string>

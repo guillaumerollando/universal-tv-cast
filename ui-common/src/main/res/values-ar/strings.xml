@@ -86,6 +86,7 @@
     <string name="tv_trailer">الإعلان</string>
     <string name="tv_director">الإخراج</string>
     <string name="tv_creator">الفكرة</string>
+    <string name="tv_finding">أبحث عن الفيديو على %1$s…</string>
     <string name="tv_link_phone">ربط هاتفي</string>
     <string name="tv_content">المحتوى</string>
     <string name="tv_free_films">مشاهدة الأفلام الحرة</string>

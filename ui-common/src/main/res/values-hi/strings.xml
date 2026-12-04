@@ -86,6 +86,7 @@
     <string name="tv_trailer">ट्रेलर</string>
     <string name="tv_director">निर्देशन</string>
     <string name="tv_creator">निर्माता</string>
+    <string name="tv_finding">%1$s पर वीडियो ढूँढ रहा हूँ…</string>
     <string name="tv_link_phone">मेरा फ़ोन जोड़ें</string>
     <string name="tv_content">सामग्री</string>
     <string name="tv_free_films">मुफ़्त फ़िल्में देखें</string>

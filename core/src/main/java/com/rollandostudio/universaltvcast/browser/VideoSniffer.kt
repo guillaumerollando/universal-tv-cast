@@ -487,6 +487,17 @@ class VideoSniffer {
     }
 
     companion object {
+        /**
+         * Lance la lecture dans la page, son coupé : vidéos déjà là, sinon le bouton de lecture du lecteur (vidéo.js, JW Player,
+         * Plyr, boutons « Lecture / Play »). Dans la page et dans les cadres du même site.
+         */
+        const val NUDGE = """(function(){if(window.__tvcastNudge){window.__tvcastNudge();return}function go(d){try{
+var vs=d.querySelectorAll('video');vs.forEach(function(v){try{v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){})}catch(e){}});
+var b=d.querySelector('.vjs-big-play-button,.jw-display-icon-container,.plyr__control--overlaid,[data-plyr="play"],button[aria-label*="play" i],button[aria-label*="lecture" i],button[title*="play" i],button[title*="lecture" i],.play-button,.playButton,.btn-play');
+if(b&&!vs.length)b.click();
+d.querySelectorAll('iframe').forEach(function(f){try{go(f.contentDocument)}catch(e){}});
+}catch(e){}}go(document)})()"""
+
         const val SCRIPT = """
 (function(){
   if (window.__tvcast) return; window.__tvcast = true;
@@ -758,3 +769,21 @@ object HlsKind {
         return null
     }
 }
+
+/** La vidéo repérée, prête pour le lecteur de l'appli : titre de la page, en-têtes, son à part, sous-titres, reprise. */
+fun Found.toMedia(s: VideoSniffer) = com.rollandostudio.universaltvcast.cast.Media(
+    url = url,
+    title = pageTitle.takeIf { it.isNotBlank() }?.let { PageTitle.display(it, Uri.parse(pageUrl).host.orEmpty()) } ?: label,
+    mime = if (hls) "application/vnd.apple.mpegurl" else null,
+    headers = headers,
+    pageUrl = pageUrl,
+    nextUrl = s.nextEpisode ?: Episodes.find(pageUrl)?.next?.takeIf { it.isNotEmpty() },
+    audioUrl = audio,
+    // Sous-titres que le lecteur du site propose (choisis ensuite dans « Sous-titres »).
+    subs = s.tracks,
+    // Même épisode déjà commencé : on reprend là où on s'était arrêté.
+    startSec = com.rollandostudio.universaltvcast.data.Library.resumeAt(pageUrl),
+    // L'image de la page (celle du favori) : en-tête du lecteur, fond, « Reprendre », notification.
+    posterUrl = s.pageImage ?: com.rollandostudio.universaltvcast.data.Library.bookmarkFor(pageUrl)?.image,
+    backdropUrl = s.pageImage ?: com.rollandostudio.universaltvcast.data.Library.bookmarkFor(pageUrl)?.image,
+)

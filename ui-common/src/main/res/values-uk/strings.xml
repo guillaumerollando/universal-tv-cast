@@ -86,6 +86,7 @@
     <string name="tv_trailer">Трейлер</string>
     <string name="tv_director">Режисер</string>
     <string name="tv_creator">Творець</string>
+    <string name="tv_finding">Шукаю відео на %1$s…</string>
     <string name="tv_link_phone">Під’єднати мій телефон</string>
     <string name="tv_content">Вміст</string>
     <string name="tv_free_films">Дивитися вільні фільми</string>

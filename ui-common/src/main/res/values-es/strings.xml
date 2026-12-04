@@ -22,6 +22,7 @@
     <string name="tv_trailer">Tráiler</string>
     <string name="tv_director">Dirección</string>
     <string name="tv_creator">Creación</string>
+    <string name="tv_finding">Buscando el vídeo en %1$s…</string>
     <string name="tv_link_phone">Vincular mi móvil</string>
     <string name="tv_content">Contenido</string>
     <string name="tv_free_films">Ver películas libres</string>

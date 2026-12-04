@@ -124,6 +124,7 @@ fun HomeScreen() {
         orderedFavorites(folders, favChannels, emptyList(), if (packOn) presetsAll else emptyList(), order)
     }
     val feed = feedRows()
+    val activity = LocalContext.current as? android.app.Activity
     LaunchedEffect(feed) { prefetchHeroes(feed) }
 
     var hero by remember { mutableStateOf(TvNav.homeHero) }
@@ -163,17 +164,18 @@ fun HomeScreen() {
                 .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
                 .drawWithContent {
                     drawContent()
-                    drawRect(Brush.verticalGradient(0f to Color.Transparent, 16.dp.toPx() / size.height to Color.Transparent,
-                        32.dp.toPx() / size.height to Color.Black),
+                    drawRect(Brush.verticalGradient(0f to Color.Transparent, 14.dp.toPx() / size.height to Color.Transparent, 28.dp.toPx() / size.height to Color.Black),
                         blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
                 },
-            contentPadding = PaddingValues(top = 6.dp, bottom = 300.dp),
+            // En haut, la place où se cale le titre de la rangée sélectionnée (34 dp) : la première rangée y est déjà ; au-dessus, le
+            // fondu efface ce qui reste de la rangée d'avant.
+            contentPadding = PaddingValues(top = 34.dp, bottom = 300.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             var idx = 0
             if (resume.isNotEmpty()) { val i = idx++; item(key = "resume") {
                 TvRow(stringResource(R.string.home_resume), Modifier.onFocusChanged { if (it.hasFocus) rowFocused(i) }, startAt(i)) {
-                    items(resume.take(ROW_MAX).size) { k -> val r = resume[k]; ResumeCard(r, f(i, k), onFocus = { hero = it }) { openResume(r) } }
+                    items(resume.take(ROW_MAX).size) { k -> val r = resume[k]; ResumeCard(r, f(i, k), onFocus = { hero = it }) { openResume(r, activity) } }
                 }
             } }
             if (favs.isNotEmpty()) { val i = idx++; item(key = "favs") {
@@ -569,10 +571,12 @@ internal fun HomeFeed.Item.hero(): Hero = when (this) {
 
 fun play(m: Media) { TvCast.open(m); TvNav.go(Screen.Player) }
 
-/** Reprendre : la vidéo là où on s'est arrêté (une vidéo de site peut ne plus répondre : le lecteur le dira). */
-private fun openResume(r: ResumeItem) {
+/** Reprendre : la vidéo là où on s'est arrêté ; une vidéo de site est d'abord retrouvée dans sa page (SiteResume). */
+private fun openResume(r: ResumeItem, activity: android.app.Activity?) {
     val rec = r.recent ?: return
-    play(rec.toMedia().copy(startSec = if (rec.finished) 0.0 else rec.pos))
+    val start = if (rec.finished) 0.0 else rec.pos
+    if (activity != null && rec.pageUrl?.startsWith("http") == true) SiteResume.start(activity, rec, start)
+    else play(rec.toMedia().copy(startSec = start))
 }
 
 /** Un film ou une série : sa fiche (résumé, durée, note ; « Lire », « Reprendre », l'épisode suivant). */

@@ -86,6 +86,7 @@
     <string name="tv_trailer">Zwiastun</string>
     <string name="tv_director">Reżyseria</string>
     <string name="tv_creator">Twórca</string>
+    <string name="tv_finding">Szukam filmu na %1$s…</string>
     <string name="tv_link_phone">Połącz mój telefon</string>
     <string name="tv_content">Treści</string>
     <string name="tv_free_films">Zobacz wolne filmy</string>

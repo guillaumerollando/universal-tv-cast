@@ -2324,3 +2324,22 @@ même identifiant d'appli). Remis aussitôt en version téléphone (`adb install
 - Essai sur une vraie télé (perf. des petits boîtiers, liaison téléphone ↔ télé sur un vrai Wi-Fi, bande-annonce).
 - Play Console : facteur de forme Android TV, captures télé, examen manuel de Google pour les applis télé.
 - Achat du pack directement sur la télé ; reprise des vidéos de sites qui retrouve la vidéo de la page.
+
+## 2026-12-04 (après-midi) — Appli télé : reprise des sites, Continuer à regarder, À propos, pack, publication (session dev-6c)
+**Fait** (commité, pas poussé)
+- **Reprise des vidéos de sites sur la télé** : la vidéo est retrouvée dans sa page (WebView invisible, son coupé,
+  `core/browser/PageResolver.kt`), reprise à la bonne position ; sinon l'adresse gardée puis « Réessayer » qui relance
+  la recherche. Détecteur de vidéos (`VideoSniffer`) déplacé de app vers core (relu par la session TVcast).
+- **Continuer à regarder** de l'accueil Android TV (Watch Next) ; l'accueil Google TV ne l'affiche pas aux applis
+  non partenaires (programme Engage : 100 000 utilisateurs/jour, lecteurs exclus).
+- Réglages : **À propos** (partager, noter, signaler un problème par QR code ; signature ; TMDB), **pack soutien**
+  (merci, ou achat sur la télé). Chaînes : favorites et déjà regardées, écran vide qui explique.
+- Bugs corrigés : une reprise ratée effaçait la position (téléphone aussi) ; le lecteur ne signalait jamais l'échec
+  d'une reprise ; le pack n'était jamais ouvert sur la télé ; un dossier de NAS reçu n'était lu qu'au lancement
+  suivant ; titre de la première rangée à moitié effacé.
+- Publication préparée (`store/tv/`) : bannière 1280 × 720, 4 captures fr/en (films libres), Wi-Fi facultatif.
+
+**Pas fait / bloquant**
+- **`librtmp-jni.so` n'est pas aligné sur 16 Ko** : Google refuse la mise en ligne (téléphone et télé). Décision de
+  Guillaume : retirer la lecture RTMP ou recompiler la bibliothèque.
+- Pas d'essai sur une vraie télé ; bande-annonce (YouTube) non testée.

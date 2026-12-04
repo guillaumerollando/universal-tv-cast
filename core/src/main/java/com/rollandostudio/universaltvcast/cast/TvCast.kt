@@ -86,9 +86,34 @@ object TvCast {
 
     /**
      * Télé reliée qui a l'appli, choisie comme destination (téléphone) : une vidéo ouverte lui est envoyée directement
-     * (elle la lit elle-même). Rend false si elle n'a pas pu la prendre (pas joignable…) : l'envoi habituel suit.
+     * (elle la lit elle-même) et l'écran de lecture du téléphone la pilote. Pas joignable : l'envoi habituel suit.
      */
-    @Volatile var appRoute: (suspend (Media) -> Boolean)? = null
+    @Volatile var appRemote: AppRemote? = null
+    /** Une vidéo passe sur la télé reliée ([appRemote]) : les commandes partent vers elle. */
+    @Volatile private var remoteOn: AppRemote? = null
+    private var remoteJob: kotlinx.coroutines.Job? = null
+
+    /** Suit la télé reliée chaque seconde ; elle ne lit plus rien ou ne répond plus (3 fois) : fin. */
+    private fun followRemote(r: AppRemote) {
+        remoteJob?.cancel()
+        remoteJob = scope.launch {
+            var misses = 0
+            var seen = false
+            while (remoteOn === r) {
+                delay(1000)
+                val st = r.status()
+                if (st == null) { if (++misses >= 3) break else continue }
+                misses = 0
+                if (st.active) seen = true
+                else if (seen || System.currentTimeMillis() - remoteSince > 15_000) break else continue
+                val hold = System.currentTimeMillis() < holdPositionUntil
+                _state.update { it.copy(phase = if (st.playing) Phase.PLAYING else Phase.PAUSED, live = st.live,
+                    position = if (hold) it.position else st.position, duration = st.duration.takeIf { d -> d > 0 } ?: it.duration) }
+            }
+            if (remoteOn === r) { remoteOn = null; _state.update { it.copy(phase = Phase.STOPPED) } }
+        }
+    }
+    @Volatile private var remoteSince = 0L
 
     fun init(ctx: Context) {
         if (::app.isInitialized) return
@@ -412,13 +437,17 @@ object TvCast {
     fun open(media: Media, autoCast: Boolean = true, toTv: Boolean = false) = exec {
         // Télé avec l'appli choisie : elle lit la vidéo elle-même. Les fichiers du téléphone restent ici (la télé
         // ne les voit pas) ; ceux du réseau (NAS) passent, la télé reliée en a les accès.
-        val route = appRoute
-        if (route != null && autoCast && (!media.isLocal || media.url.startsWith("content://" + app.packageName + ".smb")) && route(media)) {
+        val remote = appRemote
+        if (remote != null && autoCast && (!media.isLocal || media.url.startsWith("content://" + app.packageName + ".smb")) && remote.play(media)) {
             if (_state.value.onPhone) PhoneEngine.stop()
-            _state.update { it.copy(media = media, onPhone = false, phase = Phase.IDLE, notice = Notice(R.string.notice_sent_tv_app)) }
+            _state.update { it.copy(media = media, onPhone = false, phase = Phase.SENDING, position = media.startSec, duration = 0.0,
+                notice = Notice(R.string.notice_sent_tv_app)) }
             Library.addRecent(media, live = false)
+            remoteOn = remote; remoteSince = System.currentTimeMillis()
+            followRemote(remote)
             return@exec
         }
+        remoteOn = null
         if (toTv) { playOnTv = true; if (_state.value.onPhone) { PhoneEngine.stop(); _state.update { it.copy(onPhone = false) } } }
         pollJob?.cancel()
         Album.slideJob?.cancel()
@@ -1180,6 +1209,11 @@ object TvCast {
     }
 
     fun togglePlay() {
+        remoteOn?.let { r ->
+            _state.update { it.copy(phase = if (it.phase == Phase.PLAYING) Phase.PAUSED else Phase.PLAYING) }
+            scope.launch { r.control("toggle") }
+            return
+        }
         pausedForPanel = false
         if (!sending()) exec { togglePlayNow() }
     }
@@ -1279,6 +1313,12 @@ object TvCast {
     fun seekTo(seconds: Double, debounceMs: Long = 350) {
         val s = _state.value
         val target = seconds.coerceIn(0.0, if (s.duration > 0) s.duration - 1 else Double.MAX_VALUE)
+        remoteOn?.let { r ->
+            _state.update { it.copy(position = target) }
+            holdPositionUntil = System.currentTimeMillis() + 2500
+            scope.launch { r.control("seek", target) }
+            return
+        }
         _state.update { it.copy(position = target) }
         seekTarget = target
         holdPositionUntil = System.currentTimeMillis() + debounceMs + 6000
@@ -1291,6 +1331,7 @@ object TvCast {
 
     fun skip(delta: Double) {
         val s = _state.value
+        if (remoteOn != null) { seekTo(s.position + delta); return }
         if (!s.live) { seekTo(s.position + delta, debounceMs = 700); return }
         // Direct : on remonte (ou redescend) dans ce que garde le flux ; le flux est renvoyé avec ce retard.
         if (!s.active || !s.continuous) return
@@ -1405,6 +1446,12 @@ object TvCast {
      * « Stop » renvoie beaucoup de télés sur leur dernière source, HDMI…). « Se déconnecter » libère la télé.
      */
     fun stop(keepRecording: Boolean = false) = exec {
+        remoteOn?.let { r ->
+            remoteOn = null; remoteJob?.cancel()
+            r.control("stop")
+            _state.update { it.copy(phase = Phase.STOPPED) }
+            return@exec
+        }
         // Passage télé → téléphone : l'enregistrement du direct continue (on garde de quoi revenir en arrière).
         if (!keepRecording) proxy.stopLive()
         if (_state.value.onPhone) {

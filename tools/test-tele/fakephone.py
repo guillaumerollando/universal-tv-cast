@@ -4,6 +4,8 @@ Faux téléphone pour essayer l'appli de la télé sans téléphone : même prot
   python3 tools/test-tele/fakephone.py pair <hôte> <port> <code>      relie (garde la clé dans fakephone.key)
   python3 tools/test-tele/fakephone.py play <hôte> <port> <url> [titre]  envoie une vidéo à lire
   python3 tools/test-tele/fakephone.py sync <hôte> <port> <snap.json>   envoie des réglages (format Snapshot)
+  python3 tools/test-tele/fakephone.py status <hôte> <port>             où en est la lecture sur la télé
+  python3 tools/test-tele/fakephone.py ctl <hôte> <port> toggle|seek|stop [secondes]   pilote la lecture
 Émulateur : `adb forward tcp:9555 tcp:<port>` (port lu dans `adb logcat -s TvCastLink`), puis hôte 127.0.0.1, port 9555.
 Demande le paquet python « cryptography ».
 """
@@ -64,3 +66,5 @@ if __name__ == "__main__":
     elif cmd == "play":
         message(host, port, {"t": "play", "media": {"url": sys.argv[4], "title": sys.argv[5] if len(sys.argv) > 5 else "Essai", "headers": {}, "subs": []}})
     elif cmd == "sync": message(host, port, {"t": "sync", "snap": json.load(open(sys.argv[4]))})
+    elif cmd == "status": message(host, port, {"t": "status"})
+    elif cmd == "ctl": message(host, port, {"t": "ctl", "a": sys.argv[4], "v": float(sys.argv[5]) if len(sys.argv) > 5 else 0})

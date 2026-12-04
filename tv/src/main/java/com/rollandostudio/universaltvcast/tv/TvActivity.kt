@@ -44,6 +44,7 @@ private fun LinkEvents() {
             when (e) {
                 is TvLink.Event.Play -> play(e.media)
                 is TvLink.Event.Paired -> if (TvNav.current == Screen.Link) TvNav.back()
+                TvLink.Event.Stopped -> if (TvNav.current == Screen.Player) TvNav.back()
                 TvLink.Event.Synced -> if (TvNav.current == Screen.Player) restartAfterPlayer = true else restart(ctx)
             }
         }

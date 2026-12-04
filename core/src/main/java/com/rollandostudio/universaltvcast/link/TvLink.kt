@@ -6,6 +6,8 @@ import android.net.nsd.NsdServiceInfo
 import android.provider.Settings
 import android.util.Log
 import com.rollandostudio.universaltvcast.cast.Media
+import com.rollandostudio.universaltvcast.cast.Phase
+import com.rollandostudio.universaltvcast.cast.TvCast
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -34,6 +36,8 @@ object TvLink {
         data class Play(val media: Media) : Event()
         /** Réglages reçus : à appliquer (redémarrage de l'appli si on ne regarde rien). */
         data object Synced : Event()
+        /** Le téléphone a arrêté la lecture : on quitte le lecteur. */
+        data object Stopped : Event()
     }
 
     private lateinit var app: Context
@@ -132,8 +136,19 @@ object TvLink {
                 }
             }
             "play" -> _events.tryEmit(Event.Play(MediaJson.read(m.getJSONObject("media"))))
+            // Le téléphone pilote la lecture (son écran de lecture, comme pour une télé ordinaire).
+            "ctl" -> when (m.optString("a")) {
+                "toggle" -> TvCast.togglePlay()
+                "seek" -> TvCast.seekTo(m.optDouble("v", 0.0), 0)
+                "stop" -> { TvCast.stop(); _events.tryEmit(Event.Stopped) }
+            }
         }
-        Wire.write(out, Wire.seal(peer.key, JSONObject().put("ok", true).put("name", name())))
+        val reply = JSONObject().put("ok", true).put("name", name())
+        if (m.optString("t") == "status") TvCast.state.value.let { st ->
+            reply.put("active", st.media != null && st.phase in setOf(Phase.LOADING, Phase.SENDING, Phase.BUFFERING, Phase.PLAYING, Phase.PAUSED))
+                .put("playing", st.phase == Phase.PLAYING).put("pos", st.position).put("dur", st.duration).put("live", st.live)
+        }
+        Wire.write(out, Wire.seal(peer.key, reply))
     }
 
     private fun loadPeers(): List<Peer> = runCatching {

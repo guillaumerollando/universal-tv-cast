@@ -126,25 +126,40 @@ object PhoneLink {
     fun select(id: String?) {
         _selected.value = id
         prefs.edit().putString("selected", id).apply()
-        com.rollandostudio.universaltvcast.cast.TvCast.appRoute = if (id == null) null else { m ->
-            val tv = _found.value.firstOrNull { it.id == id }
-            tv != null && play(tv, m)
+        com.rollandostudio.universaltvcast.cast.TvCast.appRemote = if (id == null) null else Remote(id)
+    }
+
+    /** La télé reliée choisie, pilotée par l'écran de lecture du téléphone (voir cast/AppRemote). */
+    private class Remote(val id: String) : com.rollandostudio.universaltvcast.cast.AppRemote {
+        private fun tv() = _found.value.firstOrNull { it.id == id }
+        override val name: String get() = tv()?.name ?: _linked.value.firstOrNull { it.id == id }?.name ?: ""
+        override suspend fun play(m: Media): Boolean = tv()?.let { play(it, m) } == true
+        override suspend fun status(): com.rollandostudio.universaltvcast.cast.RemoteStatus? {
+            val o = tv()?.let { request(it, JSONObject().put("t", "status")) } ?: return null
+            return com.rollandostudio.universaltvcast.cast.RemoteStatus(o.optBoolean("active"), o.optBoolean("playing"),
+                o.optDouble("pos", 0.0), o.optDouble("dur", 0.0), o.optBoolean("live"))
+        }
+        override suspend fun control(action: String, value: Double) {
+            tv()?.let { request(it, JSONObject().put("t", "ctl").put("a", action).put("v", value)) }
         }
     }
 
     suspend fun sync(tv: Tv): Boolean = send(tv, JSONObject().put("t", "sync").put("snap", Snapshot.export(app)))
     suspend fun play(tv: Tv, m: Media): Boolean = send(tv, JSONObject().put("t", "play").put("media", MediaJson.write(m)))
 
-    private suspend fun send(tv: Tv, msg: JSONObject): Boolean = withContext(Dispatchers.IO) {
-        val l = _linked.value.firstOrNull { it.id == tv.id } ?: return@withContext false
+    private suspend fun send(tv: Tv, msg: JSONObject): Boolean = request(tv, msg)?.optBoolean("ok") == true
+
+    /** Un message chiffré à la télé reliée, et sa réponse (null : pas de réponse). */
+    private suspend fun request(tv: Tv, msg: JSONObject): JSONObject? = withContext(Dispatchers.IO) {
+        val l = _linked.value.firstOrNull { it.id == tv.id } ?: return@withContext null
         runCatching {
             Socket().use { s ->
-                s.connect(InetSocketAddress(tv.host, tv.port), 5000); s.soTimeout = 15_000
+                s.connect(InetSocketAddress(tv.host, tv.port), 4000); s.soTimeout = 15_000
                 val out = DataOutputStream(s.getOutputStream().buffered())
                 Wire.write(out, Wire.seal(l.key, msg).put("t", "msg").put("id", id))
-                Wire.open(l.key, Wire.read(DataInputStream(s.getInputStream().buffered()))).optBoolean("ok")
+                Wire.open(l.key, Wire.read(DataInputStream(s.getInputStream().buffered())))
             }
-        }.getOrElse { Log.w(TAG, "envoi impossible : ${it.message}"); false }
+        }.getOrElse { Log.w(TAG, "envoi impossible : ${it.message}"); null }
     }
 
     private fun save(l: List<Linked>) {

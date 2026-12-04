@@ -545,6 +545,8 @@
     <string name="link_tv_unreachable">टीवी जवाब नहीं दे रहा। जाँचें कि वह उसी Wi-Fi पर है।</string>
     <string name="link_tv_linked">जुड़े हुए टीवी</string>
     <string name="link_tv_sub">आपके Android TV या Google TV के ऐप के लिए</string>
+    <string name="tv_type_app">टीवी पर Universal TV Cast ऐप</string>
+    <string name="search_sort_source">स्रोत के अनुसार</string>
     <plurals name="browser_found">
         <item quantity="one">%d वीडियो</item>
         <item quantity="other">%d वीडियो</item>

@@ -711,7 +711,10 @@
   "link_tv_wrong": "यह सही कोड नहीं है। टीवी वाला देखें।",
   "link_tv_unreachable": "टीवी जवाब नहीं दे रहा। जाँचें कि वह उसी Wi-Fi पर है।",
   "link_tv_linked": "जुड़े हुए टीवी",
-  "link_tv_sub": "आपके Android TV या Google TV के ऐप के लिए"
+  "link_tv_sub": "आपके Android TV या Google TV के ऐप के लिए",
+  "notice_sent_tv_app": "टीवी पर भेजा गया: वहाँ चल रहा है।",
+  "tv_type_app": "टीवी पर Universal TV Cast ऐप",
+  "search_sort_source": "स्रोत के अनुसार"
  },
  "plurals": {
   "browser_found": {

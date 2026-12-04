@@ -711,7 +711,10 @@
   "link_tv_wrong": "코드가 맞지 않아요. TV의 코드를 확인하세요.",
   "link_tv_unreachable": "TV가 응답하지 않아요. 같은 Wi-Fi인지 확인하세요.",
   "link_tv_linked": "연결된 TV",
-  "link_tv_sub": "Android TV 또는 Google TV 앱용"
+  "link_tv_sub": "Android TV 또는 Google TV 앱용",
+  "notice_sent_tv_app": "TV로 보냈어요: TV에서 재생 중이에요.",
+  "tv_type_app": "TV의 Universal TV Cast 앱",
+  "search_sort_source": "소스별"
  },
  "plurals": {
   "browser_found": {

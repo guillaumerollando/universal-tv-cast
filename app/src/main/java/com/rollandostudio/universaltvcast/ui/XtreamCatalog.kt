@@ -24,6 +24,11 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Casino
+import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.ArrowDownward
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.automirrored.rounded.Sort
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.collectAsState
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
@@ -320,8 +325,47 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
         }
         val avail = choices.map { it.first }.toSet()
         if (picked.any { it !in avail }) picked = picked.filter { it in avail }
+        // Parcourir (avant de taper) : trier, un genre, masquer les vus, au hasard — comme dans un dossier du réseau.
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        val prefs = remember { ctx.getSharedPreferences("search", android.content.Context.MODE_PRIVATE) }
+        var sort by remember { mutableStateOf(prefs.getString("sort", "source") ?: "source") }
+        var desc by remember { mutableStateOf(prefs.getBoolean("desc", true)) }
+        var hideWatched by remember { mutableStateOf(prefs.getBoolean("hide_watched", false)) }
+        val browsing = settled.length < 2 && (accounts.isNotEmpty() || libOn)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { SearchPill(query, { query = it }, R.string.search_hint) }
+            // Trier, comme dans un dossier du réseau : par source (sections), ajout, nom, année, note ; retoucher le tri
+            // choisi en inverse le sens. Et « Masquer les vus ». Seulement quand on parcourt (pas pendant une recherche).
+            if (browsing) Box {
+                var menu by remember { mutableStateOf(false) }
+                androidx.compose.material3.IconButton(onClick = { menu = true },
+                    colors = if (sort != "source" || hideWatched) androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors() else androidx.compose.material3.IconButtonDefaults.iconButtonColors()) {
+                    Icon(Icons.AutoMirrored.Rounded.Sort, stringResource(R.string.lan_sort), tint = if (sort != "source" || hideWatched) c.primary else c.onSurface)
+                }
+                androidx.compose.material3.DropdownMenu(menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(16.dp)) {
+                    Text(stringResource(R.string.lan_sort), style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+                    listOf("source" to R.string.search_sort_source, "recent" to R.string.lan_sort_recent, "name" to R.string.lan_sort_name,
+                        "year" to R.string.lan_sort_year, "rating" to R.string.lan_sort_rating).forEach { (key, label) ->
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text(stringResource(label)) },
+                            leadingIcon = { if (sort == key) Icon(Icons.Rounded.Check, null) else Spacer(Modifier.size(24.dp)) },
+                            trailingIcon = {
+                                if (sort == key && key != "source") Icon(if (desc) Icons.Rounded.ArrowUpward else Icons.Rounded.ArrowDownward,
+                                    stringResource(if (desc) R.string.lan_sort_desc else R.string.lan_sort_asc), tint = c.primary)
+                            },
+                            onClick = {
+                                if (sort == key) desc = !desc else { sort = key; desc = key != "name" }
+                                prefs.edit().putString("sort", sort).putBoolean("desc", desc).apply()
+                            })
+                    }
+                    androidx.compose.material3.HorizontalDivider()
+                    androidx.compose.material3.DropdownMenuItem(
+                        text = { Text(stringResource(R.string.lan_hide_watched)) },
+                        leadingIcon = { androidx.compose.material3.Checkbox(hideWatched, null) },
+                        onClick = { hideWatched = !hideWatched; prefs.edit().putBoolean("hide_watched", hideWatched).apply() })
+                }
+            }
             if (choices.size > 2) Box(Modifier.padding(end = 8.dp)) {
                 var menu by remember { mutableStateOf(false) }
                 val active = picked.isNotEmpty()
@@ -351,29 +395,71 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
         }
         if (settled.length >= 2) {
             MixedResults(settled, accounts, open, picked.toSet())
-        } else if (accounts.isNotEmpty() || libOn) {
-            // Avant de taper : ce que contiennent les sources cochées (toutes si aucune). La vidéothèque seule, ou mêlée
-            // à d'autres sources, a sa grille à sections ; films libres et services seuls gardent leurs catégories.
+        } else if (browsing) {
             fun on(k: String) = picked.isEmpty() || k in picked
             val browseLib = libOn && on("videos")
             val vodAccs = accounts.filter { if (it == Xtream.FREE) on("free") else on("services") }
-            val hasSeries = vodAccs.any { it != Xtream.FREE } || (browseLib && com.rollandostudio.universaltvcast.lan.Videotheque.items.collectAsState().value.any { it.series != null })
+            val libItems by com.rollandostudio.universaltvcast.lan.Videotheque.items.collectAsState()
+            val libRoots by com.rollandostudio.universaltvcast.lan.Videotheque.roots.collectAsState()
+            val lib = remember(libItems, libRoots, browseLib) {
+                if (!browseLib) emptyList()
+                else com.rollandostudio.universaltvcast.lan.Videotheque.browse(libItems, libRoots).map { com.rollandostudio.universaltvcast.data.HomeFeed.Lib(it) }
+            }
+            val vod by produceState(com.rollandostudio.universaltvcast.data.HomeFeed.VodData.EMPTY, vodAccs) {
+                value = if (vodAccs.isEmpty()) com.rollandostudio.universaltvcast.data.HomeFeed.VodData.EMPTY else com.rollandostudio.universaltvcast.data.HomeFeed.vod(vodAccs)
+            }
+            val watched by com.rollandostudio.universaltvcast.lan.LanStore.watched.collectAsState()
+            fun isSeries(i: com.rollandostudio.universaltvcast.data.HomeFeed.Item) =
+                (i as? com.rollandostudio.universaltvcast.data.HomeFeed.Lib)?.tile?.episodes != null || (i as? com.rollandostudio.universaltvcast.data.HomeFeed.Vod)?.series != null
+            val everything = remember(lib, vod) { lib + vod.movies + vod.series }
+            val all = remember(everything, k) {
+                everything.filter { when (k) { Xtream.Kind.MOVIES -> !isSeries(it); Xtream.Kind.SERIES -> isSeries(it); else -> true } }
+            }
+            // Nom d'un genre dans la langue de l'appli (« Comedy » → « Comédie »), pour le mêler aux catégories des services.
+            val gName: (String) -> String = remember(ctx) { { code: String ->
+                val id = ctx.resources.getIdentifier("genre_" + code.replace("-", "").replace(" ", "").lowercase(), "string", ctx.packageName)
+                if (id != 0) ctx.getString(id) else code
+            } }
+            val genres = remember(all) { com.rollandostudio.universaltvcast.data.HomeFeed.genreList(all, gName) }
+            var genre by androidx.compose.runtime.saveable.rememberSaveable(kind) { mutableStateOf<String?>(null) }
+            val shown = remember(all, genre, sort, desc, hideWatched, watched) {
+                all.filter { i -> genre.let { g -> g == null || com.rollandostudio.universaltvcast.data.HomeFeed.hasGenre(i, g, gName) } }
+                    .filter { !hideWatched || !com.rollandostudio.universaltvcast.data.HomeFeed.seen(it, watched) }
+                    .let { if (sort == "source") it else com.rollandostudio.universaltvcast.data.HomeFeed.sorted(it, sort, desc) }
+            }
+            var detail by remember { mutableStateOf<Detail?>(null) }
+            var series by remember { mutableStateOf<VodItem?>(null) }
+            detail?.let { d -> DetailSheet(d) { detail = null } }
+            series?.series?.let { sr -> SeriesSheet(series!!.account, sr, onDismiss = { series = null }, onPlayed = { series = null }) }
+            val openItem = { i: com.rollandostudio.universaltvcast.data.HomeFeed.Item ->
+                detail = detailOf(i) { v -> series = VodItem(v.account, null, v.series) }
+            }
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 10.dp)) {
+                // Au hasard : un titre pas encore vu parmi ceux affichés, sa fiche s'ouvre.
+                if (shown.size >= 2) item {
+                    Pill(stringResource(R.string.lan_random), false, icon = Icons.Rounded.Casino) {
+                        val pool = shown.filter { !com.rollandostudio.universaltvcast.data.HomeFeed.seen(it, watched) }.ifEmpty { shown }
+                        pool.randomOrNull()?.let(openItem)
+                    }
+                }
                 item { Pill(stringResource(R.string.xtream_all), kind == null) { kind = null } }
                 item { Pill(stringResource(R.string.fav_icon_movie), kind == "MOVIES", icon = Icons.Rounded.Movie) { kind = "MOVIES" } }
-                if (hasSeries) item { Pill(stringResource(R.string.fav_icon_series), kind == "SERIES", icon = Icons.Rounded.VideoLibrary) { kind = "SERIES" } }
-                if (!browseLib && cats.size > 1) {
+                if (everything.any(::isSeries)) item {
+                    Pill(stringResource(R.string.fav_icon_series), kind == "SERIES", icon = Icons.Rounded.VideoLibrary) { kind = "SERIES" }
+                }
+                if (genres.size >= 2) {
                     item { Box(Modifier.padding(horizontal = 4.dp).width(1.dp).height(20.dp).background(c.outlineVariant)) }
-                    items(cats) { g -> Pill(g, cat == g) { cat = if (cat == g) null else g } }
+                    items(genres) { g -> Pill(g, genre == g) { genre = if (genre == g) null else g } }
                 }
             }
-            if (browseLib) BrowseGrid(k, vodAccs, grid)
-            else if (vodAccs.isNotEmpty()) XtreamCatalog(
-                kind = k, accounts = vodAccs, query = "", category = cat, onCategories = { cats = it }, state = grid,
-                contentPadding = PaddingValues(top = 0.dp, bottom = 16.dp + LocalBottomInset.current),
-                onClose = {},
-            )
+            // Sur l'affiche : ce qui sert au tri (l'année, la note), comme dans un dossier du réseau.
+            val badge: (com.rollandostudio.universaltvcast.data.HomeFeed.Item) -> String? = when (sort) {
+                "year" -> { i -> com.rollandostudio.universaltvcast.data.HomeFeed.year(i)?.toString() }
+                "rating" -> { i -> i.rating?.let { r -> "★ " + String.format(java.util.Locale.getDefault(), "%.1f", if (r > 10) r / 10 else r) } }
+                else -> { _ -> null }
+            }
+            BrowseGrid(shown, sections = sort == "source", badge = badge, state = grid, open = openItem)
         } else {
             // Rien à découvrir sans catalogue : on dit où l'on cherche, et comment ajouter une source.
             Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -386,41 +472,37 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
 }
 
 /**
- * La page « Rechercher » avant qu'on tape, quand la vidéothèque est cochée : ses films et séries (par titre), puis ceux
- * des autres sources cochées (films libres, services), une section chacune. Toucher ouvre la fiche.
+ * La page « Rechercher » avant qu'on tape : les films et séries des sources cochées, triés ([sections] : par source,
+ * « Mes vidéos », « Films libres », « Mes services », sinon tout mêlé dans l'ordre du tri). Toucher ouvre la fiche.
  */
 @Composable
-private fun BrowseGrid(kind: Xtream.Kind?, vodAccs: List<Xtream.Account>, state: androidx.compose.foundation.lazy.grid.LazyGridState) {
-    val libItems by com.rollandostudio.universaltvcast.lan.Videotheque.items.collectAsState()
-    val libRoots by com.rollandostudio.universaltvcast.lan.Videotheque.roots.collectAsState()
-    val lib = remember(libItems, libRoots, kind) {
-        com.rollandostudio.universaltvcast.lan.Videotheque.browse(libItems, libRoots).filter {
-            when (kind) { Xtream.Kind.MOVIES -> it.movie != null; Xtream.Kind.SERIES -> it.episodes != null; else -> true }
-        }.map { com.rollandostudio.universaltvcast.data.HomeFeed.Lib(it) }
-    }
-    val vod by produceState(com.rollandostudio.universaltvcast.data.HomeFeed.VodData.EMPTY, vodAccs) {
-        value = if (vodAccs.isEmpty()) com.rollandostudio.universaltvcast.data.HomeFeed.VodData.EMPTY else com.rollandostudio.universaltvcast.data.HomeFeed.vod(vodAccs)
-    }
-    fun pick(free: Boolean) = (if (kind == Xtream.Kind.SERIES) emptyList() else vod.movies) .plus(if (kind == Xtream.Kind.MOVIES) emptyList() else vod.series)
-        .filter { (it.account == Xtream.FREE) == free }
-    val free = remember(vod, kind) { pick(true) }; val serv = remember(vod, kind) { pick(false) }
-    var detail by remember { mutableStateOf<Detail?>(null) }
-    var series by remember { mutableStateOf<VodItem?>(null) }
-    detail?.let { d -> DetailSheet(d) { detail = null } }
-    series?.series?.let { sr -> SeriesSheet(series!!.account, sr, onDismiss = { series = null }, onPlayed = { series = null }) }
-    val onVodSeries = { v: com.rollandostudio.universaltvcast.data.HomeFeed.Vod -> series = VodItem(v.account, null, v.series) }
+private fun BrowseGrid(items: List<com.rollandostudio.universaltvcast.data.HomeFeed.Item>, sections: Boolean,
+                       badge: (com.rollandostudio.universaltvcast.data.HomeFeed.Item) -> String?,
+                       state: androidx.compose.foundation.lazy.grid.LazyGridState, open: (com.rollandostudio.universaltvcast.data.HomeFeed.Item) -> Unit) {
     val full: androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> androidx.compose.foundation.lazy.grid.GridItemSpan =
         { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }
     val tLib = stringResource(R.string.sources_videos); val tFree = stringResource(R.string.free_title); val tServ = stringResource(R.string.search_src_services)
+    val c = MaterialTheme.colorScheme
     LazyVerticalGrid(state = state, columns = GridCells.Adaptive(104.dp),
         contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 16.dp + LocalBottomInset.current),
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        fun section(title: String, list: List<com.rollandostudio.universaltvcast.data.HomeFeed.Item>) {
-            if (list.isEmpty()) return
-            item(span = full) { Text(title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.padding(start = 4.dp, top = 6.dp, bottom = 2.dp)) }
-            items(list, key = { it.key }) { i -> FeedCard(i) { detail = detailOf(i, onVodSeries) } }
+        if (sections) {
+            val groups = items.groupBy { i ->
+                when { i is com.rollandostudio.universaltvcast.data.HomeFeed.Lib -> 0
+                    (i as com.rollandostudio.universaltvcast.data.HomeFeed.Vod).account == Xtream.FREE -> 1; else -> 2 }
+            }
+            listOf(0 to tLib, 1 to tFree, 2 to tServ).forEach { (g, title) ->
+                val list = groups[g].orEmpty()
+                if (list.isEmpty()) return@forEach
+                item(span = full, key = "h$g") {
+                    Text(title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.padding(start = 4.dp, top = 6.dp, bottom = 2.dp))
+                }
+                items(list, key = { it.key }) { i -> FeedCard(i, badge(i)) { open(i) } }
+            }
+        } else items(items, key = { it.key }) { i -> FeedCard(i, badge(i)) { open(i) } }
+        if (items.isEmpty()) item(span = full) {
+            Text(stringResource(R.string.search_none), color = c.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(24.dp))
         }
-        section(tLib, lib); section(tFree, free); section(tServ, serv)
     }
 }
 

@@ -132,4 +132,5 @@
     <string name="viz_dance">Dans eden ışıklar</string>
     <string name="viz_dance_desc">Orta: tüm ekranda akan renkli ışık perdeleri.</string>
     <string name="amb_mood_reggae">Reggae</string>
+    <string name="notice_sent_tv_app">TV\'ye gönderildi: orada oynatılıyor.</string>
 </resources>

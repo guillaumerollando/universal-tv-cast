@@ -711,7 +711,10 @@
   "link_tv_wrong": "コードが違います。テレビのコードを確認してください。",
   "link_tv_unreachable": "テレビが応答しません。同じWi-Fiか確認してください。",
   "link_tv_linked": "つないだテレビ",
-  "link_tv_sub": "Android TV・Google TV のアプリ用"
+  "link_tv_sub": "Android TV・Google TV のアプリ用",
+  "notice_sent_tv_app": "テレビに送りました：テレビで再生中です。",
+  "tv_type_app": "テレビの Universal TV Cast アプリ",
+  "search_sort_source": "ソース別"
  },
  "plurals": {
   "browser_found": {

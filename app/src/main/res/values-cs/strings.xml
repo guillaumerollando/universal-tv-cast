@@ -545,6 +545,8 @@
     <string name="link_tv_unreachable">Televize neodpovídá. Zkontroluj, že je na stejné Wi-Fi.</string>
     <string name="link_tv_linked">Propojené televize</string>
     <string name="link_tv_sub">Pro aplikaci v televizi s Android TV nebo Google TV</string>
+    <string name="tv_type_app">Aplikace Universal TV Cast v televizi</string>
+    <string name="search_sort_source">Podle zdroje</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="few">%d videa</item>

@@ -545,6 +545,8 @@
     <string name="link_tv_unreachable">TV가 응답하지 않아요. 같은 Wi-Fi인지 확인하세요.</string>
     <string name="link_tv_linked">연결된 TV</string>
     <string name="link_tv_sub">Android TV 또는 Google TV 앱용</string>
+    <string name="tv_type_app">TV의 Universal TV Cast 앱</string>
+    <string name="search_sort_source">소스별</string>
     <plurals name="browser_found">
         <item quantity="other">동영상 %d개</item>
     </plurals>

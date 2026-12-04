@@ -711,7 +711,10 @@
   "link_tv_wrong": "Kod yanlış. TV'deki koda bakın.",
   "link_tv_unreachable": "TV yanıt vermiyor. Aynı Wi-Fi'da olduğundan emin olun.",
   "link_tv_linked": "Bağlı TV'ler",
-  "link_tv_sub": "Android TV veya Google TV'deki uygulama için"
+  "link_tv_sub": "Android TV veya Google TV'deki uygulama için",
+  "notice_sent_tv_app": "TV'ye gönderildi: orada oynatılıyor.",
+  "tv_type_app": "TV'deki Universal TV Cast uygulaması",
+  "search_sort_source": "Kaynağa göre"
  },
  "plurals": {
   "browser_found": {

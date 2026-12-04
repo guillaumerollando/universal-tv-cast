@@ -545,6 +545,8 @@
     <string name="link_tv_unreachable">Televizorul nu răspunde. Verifică dacă e în aceeași rețea Wi-Fi.</string>
     <string name="link_tv_linked">Televizoare conectate</string>
     <string name="link_tv_sub">Pentru aplicația de pe Android TV sau Google TV</string>
+    <string name="tv_type_app">Aplicația Universal TV Cast pe televizor</string>
+    <string name="search_sort_source">După sursă</string>
     <plurals name="browser_found">
         <item quantity="one">%d videoclip</item>
         <item quantity="few">%d videoclipuri</item>

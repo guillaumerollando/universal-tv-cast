@@ -711,7 +711,10 @@
   "link_tv_wrong": "Неправильний код. Подивись код на телевізорі.",
   "link_tv_unreachable": "Телевізор не відповідає. Перевір, що він у тій самій мережі Wi-Fi.",
   "link_tv_linked": "Під’єднані телевізори",
-  "link_tv_sub": "Для застосунку на Android TV або Google TV"
+  "link_tv_sub": "Для застосунку на Android TV або Google TV",
+  "notice_sent_tv_app": "Надіслано на телевізор: відтворюється там.",
+  "tv_type_app": "Застосунок Universal TV Cast на телевізорі",
+  "search_sort_source": "За джерелом"
  },
  "plurals": {
   "browser_found": {

@@ -545,6 +545,8 @@
     <string name="link_tv_unreachable">Tv:n svarar inte. Kontrollera att den är på samma wifi.</string>
     <string name="link_tv_linked">Kopplade tv-apparater</string>
     <string name="link_tv_sub">För appen på din Android TV eller Google TV</string>
+    <string name="tv_type_app">Universal TV Cast-appen på tv:n</string>
+    <string name="search_sort_source">Efter källa</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d videor</item>

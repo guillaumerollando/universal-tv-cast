@@ -2119,6 +2119,14 @@
   "link_tv_sub": {
    "en": "For the app on your Android TV or Google TV",
    "fr": "Pour l’appli de ta télé Android ou Google TV"
+  },
+  "notice_sent_tv_app": {
+   "en": "Sent to the TV: it’s playing there.",
+   "fr": "Envoyée à la télé : elle la lit."
+  },
+  "tv_type_app": {
+   "en": "Universal TV Cast app on the TV",
+   "fr": "Appli Universal TV Cast sur la télé"
   }
  },
  "plurals": {

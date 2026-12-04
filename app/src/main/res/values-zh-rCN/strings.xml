@@ -545,6 +545,8 @@
     <string name="link_tv_unreachable">电视没有响应。请确认它在同一 Wi-Fi 上。</string>
     <string name="link_tv_linked">已连接的电视</string>
     <string name="link_tv_sub">用于 Android TV 或 Google TV 上的应用</string>
+    <string name="tv_type_app">电视上的 Universal TV Cast 应用</string>
+    <string name="search_sort_source">按来源</string>
     <plurals name="browser_found">
         <item quantity="other">%d 个视频</item>
     </plurals>

@@ -107,6 +107,7 @@
     <string name="link_tv_unreachable">La TV non risponde. Controlla che sia sulla stessa Wi-Fi.</string>
     <string name="link_tv_linked">TV collegate</string>
     <string name="link_tv_sub">Per l’app della tua TV Android o Google TV</string>
+    <string name="tv_type_app">App Universal TV Cast sulla TV</string>
     <string name="tab_browser">Browser</string>
     <string name="tab_player">Riproduzione</string>
     <string name="tv_choose">Scegli una TV</string>
@@ -429,6 +430,7 @@
     <string name="channel_name">Nome del canale</string>
     <string name="action_ok">OK</string>
     <string name="live_back">Torna alla diretta</string>
+    <string name="search_sort_source">Per fonte</string>
     <string name="search_filter">Cerca in</string>
     <string name="search_all">Ovunque</string>
     <string name="search_src_videos">I miei video (NAS, computer)</string>

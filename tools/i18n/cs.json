@@ -711,7 +711,10 @@
   "link_tv_wrong": "To není správný kód. Podívej se na ten v televizi.",
   "link_tv_unreachable": "Televize neodpovídá. Zkontroluj, že je na stejné Wi-Fi.",
   "link_tv_linked": "Propojené televize",
-  "link_tv_sub": "Pro aplikaci v televizi s Android TV nebo Google TV"
+  "link_tv_sub": "Pro aplikaci v televizi s Android TV nebo Google TV",
+  "notice_sent_tv_app": "Odesláno do televize: přehrává se tam.",
+  "tv_type_app": "Aplikace Universal TV Cast v televizi",
+  "search_sort_source": "Podle zdroje"
  },
  "plurals": {
   "browser_found": {

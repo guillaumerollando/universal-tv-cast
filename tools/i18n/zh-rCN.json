@@ -711,7 +711,10 @@
   "link_tv_wrong": "代码不对。请查看电视上的代码。",
   "link_tv_unreachable": "电视没有响应。请确认它在同一 Wi-Fi 上。",
   "link_tv_linked": "已连接的电视",
-  "link_tv_sub": "用于 Android TV 或 Google TV 上的应用"
+  "link_tv_sub": "用于 Android TV 或 Google TV 上的应用",
+  "notice_sent_tv_app": "已发送到电视：正在电视上播放。",
+  "tv_type_app": "电视上的 Universal TV Cast 应用",
+  "search_sort_source": "按来源"
  },
  "plurals": {
   "browser_found": {

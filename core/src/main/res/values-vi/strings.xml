@@ -132,4 +132,5 @@
     <string name="viz_dance">Ánh sáng nhảy múa</string>
     <string name="viz_dance_desc">Vừa phải: những màn ánh sáng màu trôi khắp màn hình.</string>
     <string name="amb_mood_reggae">Reggae</string>
+    <string name="notice_sent_tv_app">Đã gửi tới TV: đang phát trên TV.</string>
 </resources>

@@ -132,4 +132,5 @@
     <string name="viz_dance">舞动光影</string>
     <string name="viz_dance_desc">适中：彩色光幕在整个画面流动。</string>
     <string name="amb_mood_reggae">雷鬼</string>
+    <string name="notice_sent_tv_app">已发送到电视：正在电视上播放。</string>
 </resources>

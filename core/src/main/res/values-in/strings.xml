@@ -132,4 +132,5 @@
     <string name="viz_dance">Cahaya menari</string>
     <string name="viz_dance_desc">Sedang: tirai cahaya berwarna mengalir di seluruh layar.</string>
     <string name="amb_mood_reggae">Reggae</string>
+    <string name="notice_sent_tv_app">Dikirim ke TV: sedang diputar di sana.</string>
 </resources>

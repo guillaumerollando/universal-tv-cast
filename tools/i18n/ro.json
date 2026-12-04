@@ -711,7 +711,10 @@
   "link_tv_wrong": "Nu e codul corect. Uită-te la cel de pe televizor.",
   "link_tv_unreachable": "Televizorul nu răspunde. Verifică dacă e în aceeași rețea Wi-Fi.",
   "link_tv_linked": "Televizoare conectate",
-  "link_tv_sub": "Pentru aplicația de pe Android TV sau Google TV"
+  "link_tv_sub": "Pentru aplicația de pe Android TV sau Google TV",
+  "notice_sent_tv_app": "Trimis la televizor: se redă acolo.",
+  "tv_type_app": "Aplicația Universal TV Cast pe televizor",
+  "search_sort_source": "După sursă"
  },
  "plurals": {
   "browser_found": {

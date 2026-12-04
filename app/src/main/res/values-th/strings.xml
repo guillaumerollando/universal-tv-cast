@@ -545,6 +545,8 @@
     <string name="link_tv_unreachable">ทีวีไม่ตอบสนอง ตรวจสอบว่าอยู่ใน Wi-Fi เดียวกัน</string>
     <string name="link_tv_linked">ทีวีที่เชื่อมต่อ</string>
     <string name="link_tv_sub">สำหรับแอปบน Android TV หรือ Google TV</string>
+    <string name="tv_type_app">แอป Universal TV Cast บนทีวี</string>
+    <string name="search_sort_source">ตามแหล่งที่มา</string>
     <plurals name="browser_found">
         <item quantity="other">%d วิดีโอ</item>
     </plurals>

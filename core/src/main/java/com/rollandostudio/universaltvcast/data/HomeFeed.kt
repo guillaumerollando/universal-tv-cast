@@ -106,6 +106,51 @@ object HomeFeed {
         return out
     }
 
+    // --- Parcourir (onglet « Rechercher » avant de taper) : trier, choisir un genre, comme dans un dossier du réseau. ---
+
+    /** Année d'un film ou d'une série. */
+    fun year(i: Item): Int? = when (i) {
+        is Lib -> i.tile.movie?.year ?: i.tile.episodes?.firstNotNullOfOrNull { it.year }
+        is Vod -> i.movie?.year ?: i.series?.year?.take(4)?.toIntOrNull()
+    }
+
+    /** Genres d'une tuile, dans la langue de l'écran : ceux de l'annuaire (vidéothèque), la catégorie (services, films libres). */
+    fun genres(i: Item, genreName: (String) -> String): List<String> = when (i) {
+        is Lib -> (i.tile.movie?.genres ?: i.tile.episodes?.firstOrNull()?.genres).orEmpty().map(genreName)
+        is Vod -> listOfNotNull(i.categoryName?.trim()?.takeIf { it.isNotEmpty() })
+    }
+
+    /** Les genres présents (deux titres au moins), les plus fournis d'abord ; « Comédie » de deux sources n'en fait qu'un. */
+    fun genreList(items: List<Item>, genreName: (String) -> String): List<String> =
+        items.flatMap { i -> genres(i, genreName).distinctBy(::fold) }.groupBy(::fold).values
+            .filter { it.size >= 2 }.sortedByDescending { it.size }.map { it.first() }
+
+    fun hasGenre(i: Item, genre: String, genreName: (String) -> String): Boolean = genres(i, genreName).any { fold(it) == fold(genre) }
+
+    /**
+     * Trié par [sort] : « recent » (ajout), « name », « year », « rating » ; [desc] inverse (les plus récents, les mieux
+     * notés d'abord par défaut). Ce qui n'a pas la valeur (pas d'année, pas de note) va à la fin, dans les deux sens.
+     */
+    fun sorted(items: List<Item>, sort: String, desc: Boolean): List<Item> {
+        val byTitle = compareBy<Item> { fold(it.title) }
+        fun by(v: (Item) -> Double?): Comparator<Item> = Comparator { a, b ->
+            val x = v(a); val y = v(b)
+            when {
+                x == null && y == null -> byTitle.compare(a, b)
+                x == null -> 1
+                y == null -> -1
+                x == y -> byTitle.compare(a, b)
+                else -> if (desc) y.compareTo(x) else x.compareTo(y)
+            }
+        }
+        return when (sort) {
+            "recent" -> items.sortedWith(by { it.date.takeIf { d -> d > 0 }?.toDouble() })
+            "year" -> items.sortedWith(by { year(it)?.toDouble() })
+            "rating" -> items.sortedWith(by { it.rating?.let { r -> if (r > 10) r / 10 else r } })
+            else -> items.sortedWith(if (desc) byTitle.reversed() else byTitle)
+        }
+    }
+
     /** Une série de la vidéothèque est vue quand tous ses épisodes le sont (pour l'écran : coche, rangée des récents). */
     fun seen(i: Item, watched: Map<String, LanStore.Watch>): Boolean = (i as? Lib)?.tile?.let { t ->
         t.movie?.let { watched[it.url]?.finished == true } ?: t.episodes.orEmpty().all { watched[it.url]?.finished == true }

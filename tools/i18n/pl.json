@@ -711,7 +711,10 @@
   "link_tv_wrong": "To nie ten kod. Sprawdź kod na telewizorze.",
   "link_tv_unreachable": "Telewizor nie odpowiada. Sprawdź, czy jest w tej samej sieci Wi-Fi.",
   "link_tv_linked": "Połączone telewizory",
-  "link_tv_sub": "Dla aplikacji na Android TV lub Google TV"
+  "link_tv_sub": "Dla aplikacji na Android TV lub Google TV",
+  "notice_sent_tv_app": "Wysłano do telewizora: tam jest odtwarzane.",
+  "tv_type_app": "Aplikacja Universal TV Cast na telewizorze",
+  "search_sort_source": "Według źródła"
  },
  "plurals": {
   "browser_found": {

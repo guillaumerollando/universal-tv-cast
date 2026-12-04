@@ -132,4 +132,5 @@
     <string name="viz_dance">أضواء راقصة</string>
     <string name="viz_dance_desc">متوسط: ستائر من الضوء الملون تتموج على الشاشة كلها.</string>
     <string name="amb_mood_reggae">ريغي</string>
+    <string name="notice_sent_tv_app">أُرسل إلى التلفاز: يُعرض هناك.</string>
 </resources>

@@ -545,6 +545,8 @@
     <string name="link_tv_unreachable">Телевизор не отвечает. Проверь, что он в той же сети Wi-Fi.</string>
     <string name="link_tv_linked">Подключённые телевизоры</string>
     <string name="link_tv_sub">Для приложения на Android TV или Google TV</string>
+    <string name="tv_type_app">Приложение Universal TV Cast на телевизоре</string>
+    <string name="search_sort_source">По источнику</string>
     <plurals name="browser_found">
         <item quantity="one">%d видео</item>
         <item quantity="few">%d видео</item>

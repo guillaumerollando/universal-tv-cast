@@ -711,7 +711,10 @@
   "link_tv_wrong": "Sai mã. Hãy xem mã trên TV.",
   "link_tv_unreachable": "TV không phản hồi. Kiểm tra xem TV có cùng Wi-Fi không.",
   "link_tv_linked": "TV đã kết nối",
-  "link_tv_sub": "Cho ứng dụng trên Android TV hoặc Google TV"
+  "link_tv_sub": "Cho ứng dụng trên Android TV hoặc Google TV",
+  "notice_sent_tv_app": "Đã gửi tới TV: đang phát trên TV.",
+  "tv_type_app": "Ứng dụng Universal TV Cast trên TV",
+  "search_sort_source": "Theo nguồn"
  },
  "plurals": {
   "browser_found": {

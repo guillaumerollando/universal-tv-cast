@@ -711,7 +711,10 @@
   "link_tv_wrong": "هذا ليس الرمز الصحيح. انظر إلى رمز التلفاز.",
   "link_tv_unreachable": "التلفاز لا يستجيب. تأكّد أنه على شبكة Wi-Fi نفسها.",
   "link_tv_linked": "أجهزة التلفاز المرتبطة",
-  "link_tv_sub": "لتطبيق تلفاز Android أو Google TV"
+  "link_tv_sub": "لتطبيق تلفاز Android أو Google TV",
+  "notice_sent_tv_app": "أُرسل إلى التلفاز: يُعرض هناك.",
+  "tv_type_app": "تطبيق Universal TV Cast على التلفاز",
+  "search_sort_source": "حسب المصدر"
  },
  "plurals": {
   "browser_found": {

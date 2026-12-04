@@ -545,6 +545,8 @@
     <string name="link_tv_unreachable">TV không phản hồi. Kiểm tra xem TV có cùng Wi-Fi không.</string>
     <string name="link_tv_linked">TV đã kết nối</string>
     <string name="link_tv_sub">Cho ứng dụng trên Android TV hoặc Google TV</string>
+    <string name="tv_type_app">Ứng dụng Universal TV Cast trên TV</string>
+    <string name="search_sort_source">Theo nguồn</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>

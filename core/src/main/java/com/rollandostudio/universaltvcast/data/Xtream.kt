@@ -7,6 +7,9 @@ import com.rollandostudio.universaltvcast.cast.Media
 import com.rollandostudio.universaltvcast.net.Http
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.io.File
 import java.io.InputStreamReader
@@ -152,7 +155,7 @@ object Xtream {
     suspend fun movies(a: Account, fresh: Boolean = false): List<Movie> = withContext(Dispatchers.IO) {
         val key = "${a.key}-movies"
         if (!fresh) (memory[key] as? List<Movie>)?.let { return@withContext it }
-        if (a == FREE) return@withContext freeMovies().also { memory[key] = it }
+        if (a == FREE) return@withContext freeLocalized(key)
         val out = ArrayList<Movie>()
         readArray(cached("$key.json", a.api("get_vod_streams"), fresh)) { o ->
             val id = o["stream_id"] ?: return@readArray
@@ -178,6 +181,34 @@ object Xtream {
         }
         memory[key] = out
         out
+    }
+
+    private val bg = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
+    @Volatile private var warming: kotlinx.coroutines.Job? = null
+    private fun freeTitle(m: Movie) = m.name.replace(Regex("\\s*\\(\\d{4}\\)$"), "")
+
+    /**
+     * Les films libres avec leur titre, leur affiche, leur note et leur résumé de TMDB, dans la langue du téléphone
+     * (« La Nuit des morts-vivants »). Ce qui n'est pas encore connu est demandé en tâche de fond (on attend 4 s au plus) ;
+     * la liste n'est gardée en mémoire qu'une fois tout connu. Un film trouvé d'une autre année (±1) n'est pas pris.
+     */
+    private suspend fun freeLocalized(key: String): List<Movie> {
+        val raw = freeMovies()
+        if (!com.rollandostudio.universaltvcast.lan.Tmdb.enabled) return raw.also { memory[key] = it }
+        fun done() = raw.all { com.rollandostudio.universaltvcast.lan.Tmdb.known(freeTitle(it), it.year, false) }
+        if (!done()) {
+            val job = warming?.takeIf { it.isActive } ?: bg.launch {
+                raw.map { m -> async { runCatching { com.rollandostudio.universaltvcast.lan.Tmdb.find(freeTitle(m), m.year, false) } } }.awaitAll()
+            }.also { warming = it }
+            kotlinx.coroutines.withTimeoutOrNull(4000) { job.join() }
+        }
+        val out = raw.map { m ->
+            val t = com.rollandostudio.universaltvcast.lan.Tmdb.cached(freeTitle(m), m.year, false)
+                ?.takeIf { t -> m.year == null || t.year == null || kotlin.math.abs(t.year - m.year) <= 1 } ?: return@map m
+            m.copy(name = t.title + (m.year?.let { " ($it)" } ?: ""), poster = t.poster ?: m.poster, rating = t.rating, plot = t.overview ?: m.plot)
+        }
+        if (done()) memory[key] = out
+        return out
     }
 
     /** Les films du catalogue libre, dans l'ordre du fichier (Blender d'abord, puis les plus regardés). */

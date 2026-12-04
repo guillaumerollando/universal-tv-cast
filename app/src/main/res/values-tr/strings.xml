@@ -545,6 +545,8 @@
     <string name="link_tv_unreachable">TV yanıt vermiyor. Aynı Wi-Fi\'da olduğundan emin olun.</string>
     <string name="link_tv_linked">Bağlı TV\'ler</string>
     <string name="link_tv_sub">Android TV veya Google TV\'deki uygulama için</string>
+    <string name="tv_type_app">TV\'deki Universal TV Cast uygulaması</string>
+    <string name="search_sort_source">Kaynağa göre</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d video</item>

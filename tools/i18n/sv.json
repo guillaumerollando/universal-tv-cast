@@ -711,7 +711,10 @@
   "link_tv_wrong": "Fel kod. Titta på den på tv:n.",
   "link_tv_unreachable": "Tv:n svarar inte. Kontrollera att den är på samma wifi.",
   "link_tv_linked": "Kopplade tv-apparater",
-  "link_tv_sub": "För appen på din Android TV eller Google TV"
+  "link_tv_sub": "För appen på din Android TV eller Google TV",
+  "notice_sent_tv_app": "Skickat till tv:n: den spelas där.",
+  "tv_type_app": "Universal TV Cast-appen på tv:n",
+  "search_sort_source": "Efter källa"
  },
  "plurals": {
   "browser_found": {

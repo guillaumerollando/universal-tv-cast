@@ -84,10 +84,16 @@ object Tmdb {
      * Le film ou la série [title] ([year] si connue) : cherché, puis sa fiche complète. Gardé (même « rien trouvé »,
      * pour ne pas redemander) ; une erreur de réseau n'est pas gardée.
      */
+    private fun keyOf(title: String, year: Int?, series: Boolean) = "${if (series) "s" else "m"}|${title.lowercase()}|${year ?: ""}"
+
+    /** Déjà demandé (trouvé ou non) : [cached] répond sans réseau. */
+    fun known(title: String, year: Int?, series: Boolean): Boolean { load(); return cache.containsKey(keyOf(title, year, series)) }
+    fun cached(title: String, year: Int?, series: Boolean): Meta? { load(); return cache[keyOf(title, year, series)]?.toMeta() }
+
     suspend fun find(title: String, year: Int?, series: Boolean): Meta? {
         if (!enabled || title.length < 2) return null
         load()
-        val key = "${if (series) "s" else "m"}|${title.lowercase()}|${year ?: ""}"
+        val key = keyOf(title, year, series)
         cache[key]?.let { return it.toMeta() }
         return withContext(Dispatchers.IO) {
             gate.withPermit {

@@ -711,7 +711,10 @@
   "link_tv_wrong": "รหัสไม่ถูกต้อง ดูรหัสบนทีวี",
   "link_tv_unreachable": "ทีวีไม่ตอบสนอง ตรวจสอบว่าอยู่ใน Wi-Fi เดียวกัน",
   "link_tv_linked": "ทีวีที่เชื่อมต่อ",
-  "link_tv_sub": "สำหรับแอปบน Android TV หรือ Google TV"
+  "link_tv_sub": "สำหรับแอปบน Android TV หรือ Google TV",
+  "notice_sent_tv_app": "ส่งไปที่ทีวีแล้ว: กำลังเล่นบนทีวี",
+  "tv_type_app": "แอป Universal TV Cast บนทีวี",
+  "search_sort_source": "ตามแหล่งที่มา"
  },
  "plurals": {
   "browser_found": {

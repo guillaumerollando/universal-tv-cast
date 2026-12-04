@@ -23,6 +23,7 @@
     <string name="amb_next">Nächstes Foto</string>
     <string name="amb_failed">Das Ambiente konnte nicht starten. Prüf deine Verbindung und versuch es erneut.</string>
     <string name="amb_no_photos">Wähl zuerst deine Fotos in der Personalisierung.</string>
+    <string name="notice_sent_tv_app">An den Fernseher gesendet: er spielt es ab.</string>
     <string name="err_ip_not_found">Kein kompatibler Fernseher unter %1$s gefunden.</string>
     <string name="err_tv_busy">Der Fernseher antwortet nicht. Warte ein paar Sekunden und versuch es dann erneut.</string>
     <string name="notice_source_asleep">Der Fernseher wartet auf das Video, aber %1$s sendet es nicht: Android hat die App vermutlich im Hintergrund pausiert. Wähle in ihren Akku-Einstellungen „Keine Einschränkungen“ und versuch es erneut.</string>

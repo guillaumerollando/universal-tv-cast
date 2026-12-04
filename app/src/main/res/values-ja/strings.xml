@@ -545,6 +545,8 @@
     <string name="link_tv_unreachable">テレビが応答しません。同じWi-Fiか確認してください。</string>
     <string name="link_tv_linked">つないだテレビ</string>
     <string name="link_tv_sub">Android TV・Google TV のアプリ用</string>
+    <string name="tv_type_app">テレビの Universal TV Cast アプリ</string>
+    <string name="search_sort_source">ソース別</string>
     <plurals name="browser_found">
         <item quantity="other">%d 本の動画</item>
     </plurals>

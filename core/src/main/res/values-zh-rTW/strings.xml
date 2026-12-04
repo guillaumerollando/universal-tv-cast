@@ -132,4 +132,5 @@
     <string name="viz_dance">舞動光影</string>
     <string name="viz_dance_desc">適中：彩色光幕在整個畫面流動。</string>
     <string name="amb_mood_reggae">雷鬼</string>
+    <string name="notice_sent_tv_app">已傳送到電視：正在電視上播放。</string>
 </resources>

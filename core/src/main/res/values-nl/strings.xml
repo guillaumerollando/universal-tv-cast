@@ -23,6 +23,7 @@
     <string name="amb_next">Volgende foto</string>
     <string name="amb_failed">De sfeer kon niet starten. Controleer je verbinding en probeer opnieuw.</string>
     <string name="amb_no_photos">Kies eerst je foto’s bij Personalisatie.</string>
+    <string name="notice_sent_tv_app">Naar de tv gestuurd: hij speelt het af.</string>
     <string name="err_ip_not_found">Geen compatibele tv gevonden op %1$s.</string>
     <string name="err_tv_busy">De tv reageert niet. Wacht een paar seconden en probeer het opnieuw.</string>
     <string name="notice_source_asleep">De tv wacht op de video, maar %1$s stuurt hem niet: Android heeft de app waarschijnlijk op de achtergrond gepauzeerd. Kies in de batterij-instellingen ‘Geen beperkingen’ en probeer het opnieuw.</string>

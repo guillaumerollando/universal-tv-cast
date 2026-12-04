@@ -107,6 +107,7 @@
     <string name="link_tv_unreachable">Der Fernseher antwortet nicht. Prüfe, ob er im selben WLAN ist.</string>
     <string name="link_tv_linked">Verbundene Fernseher</string>
     <string name="link_tv_sub">Für die App auf deinem Android TV oder Google TV</string>
+    <string name="tv_type_app">Universal-TV-Cast-App auf dem Fernseher</string>
     <string name="tab_browser">Browser</string>
     <string name="tab_player">Wiedergabe</string>
     <string name="tv_choose">Fernseher wählen</string>
@@ -429,6 +430,7 @@
     <string name="channel_name">Name des Senders</string>
     <string name="action_ok">OK</string>
     <string name="live_back">Zurück zum Live</string>
+    <string name="search_sort_source">Nach Quelle</string>
     <string name="search_filter">Suchen in</string>
     <string name="search_all">Überall</string>
     <string name="search_src_videos">Meine Videos (NAS, Computer)</string>

@@ -23,6 +23,7 @@
     <string name="amb_next">Photo suivante</string>
     <string name="amb_failed">L’ambiance n’a pas pu démarrer. Vérifie ta connexion et réessaie.</string>
     <string name="amb_no_photos">Choisis d’abord tes photos dans la Personnalisation.</string>
+    <string name="notice_sent_tv_app">Envoyée à la télé : elle la lit.</string>
     <string name="err_ip_not_found">Aucune télé compatible trouvée à l’adresse %1$s.</string>
     <string name="err_tv_busy">La télé ne répond pas. Attends quelques secondes avant de réessayer.</string>
     <string name="notice_source_asleep">La télé attend la vidéo, mais %1$s ne l’envoie plus : Android l’a sans doute mis en veille en arrière-plan. Dans ses réglages de batterie, choisis « Aucune restriction », puis réessaie.</string>

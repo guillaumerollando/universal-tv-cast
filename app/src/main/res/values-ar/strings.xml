@@ -545,6 +545,8 @@
     <string name="link_tv_unreachable">التلفاز لا يستجيب. تأكّد أنه على شبكة Wi-Fi نفسها.</string>
     <string name="link_tv_linked">أجهزة التلفاز المرتبطة</string>
     <string name="link_tv_sub">لتطبيق تلفاز Android أو Google TV</string>
+    <string name="tv_type_app">تطبيق Universal TV Cast على التلفاز</string>
+    <string name="search_sort_source">حسب المصدر</string>
     <plurals name="browser_found">
         <item quantity="zero">%d فيديو</item>
         <item quantity="one">%d فيديو</item>

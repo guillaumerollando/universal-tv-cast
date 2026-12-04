@@ -132,4 +132,5 @@
     <string name="viz_dance">Танцующие огни</string>
     <string name="viz_dance_desc">Посередине: цветные вуали света плывут по всему экрану.</string>
     <string name="amb_mood_reggae">Регги</string>
+    <string name="notice_sent_tv_app">Отправлено на телевизор: воспроизводится там.</string>
 </resources>

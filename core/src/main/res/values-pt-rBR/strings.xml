@@ -23,6 +23,7 @@
     <string name="amb_next">Próxima foto</string>
     <string name="amb_failed">Não foi possível iniciar o ambiente. Verifique a conexão e tente de novo.</string>
     <string name="amb_no_photos">Escolha primeiro suas fotos em Personalização.</string>
+    <string name="notice_sent_tv_app">Enviado para a TV: está passando lá.</string>
     <string name="err_ip_not_found">Nenhuma TV compatível encontrada em %1$s.</string>
     <string name="err_tv_busy">A TV não está respondendo. Aguarde alguns segundos e tente de novo.</string>
     <string name="notice_source_asleep">A TV está esperando o vídeo, mas o %1$s não está enviando: o Android provavelmente o suspendeu em segundo plano. Nas configurações de bateria dele, escolha “Sem restrições” e tente de novo.</string>

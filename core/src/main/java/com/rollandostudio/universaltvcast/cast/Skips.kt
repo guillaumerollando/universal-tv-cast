@@ -3,6 +3,7 @@ package com.rollandostudio.universaltvcast.cast
 import android.net.Uri
 import android.util.Log
 import com.rollandostudio.universaltvcast.net.Http
+import com.rollandostudio.universaltvcast.net.Probe
 import com.rollandostudio.universaltvcast.proxy.MkvProbe
 import com.rollandostudio.universaltvcast.subs.SubtitleFinder
 import org.json.JSONObject
@@ -46,12 +47,11 @@ object Skips {
         // Le nom affiché a pu perdre son extension : on regarde aussi l'adresse du fichier.
         val exts = listOfNotNull(m.fileName, m.title, m.url.substringBefore('?')).map { com.rollandostudio.universaltvcast.net.Mime.ext(it) }
         if (exts.none { it in setOf("mkv", "webm", "mka") } && m.mime?.contains("matroska") != true) return emptyList()
-        val max = 2_097_152
+        // Début du fichier, déjà lu à l'ouverture pour ses pistes (voir MediaProbe) : pas de nouvelle demande.
+        // Serveur qui coupe avant la taille annoncée : on garde ce qui est arrivé (les chapitres sont au début).
         val head = runCatching {
-            if (m.isLocal) app.contentResolver.openInputStream(Uri.parse(m.url))?.use { read(it, max) }
-            else Http.open(m.url, m.headers, "bytes=0-${max - 1}", connectTimeout = 5000, readTimeout = 8000).let { c ->
-                try { c.inputStream.use { read(it, max) } } finally { c.disconnect() }
-            }
+            if (m.isLocal) Probe.localHead(app, Uri.parse(m.url), Probe.HEAD_MAX)
+            else Probe.head(m.url, m.headers, Probe.HEAD_MAX)
         }.getOrNull() ?: return emptyList()
         val ch = MkvProbe.chapters(head)
         Log.i(TAG, "chapitres du fichier (${head.size} octets lus) : ${ch.map { it.name }}")
@@ -64,16 +64,6 @@ object Skips {
             }
             Segment(kind, c.start, c.end ?: ch.getOrNull(i + 1)?.start)
         }
-    }
-
-    private fun read(ins: java.io.InputStream, max: Int): ByteArray {
-        val out = java.io.ByteArrayOutputStream(256 * 1024)
-        val buf = ByteArray(64 * 1024)
-        // Serveur qui coupe avant la taille annoncée : on garde ce qui est arrivé (les chapitres sont au début).
-        try {
-            while (out.size() < max) { val n = ins.read(buf, 0, minOf(buf.size, max - out.size())); if (n < 0) break; out.write(buf, 0, n) }
-        } catch (e: java.io.IOException) { if (out.size() == 0) throw e }
-        return out.toByteArray()
     }
 
     // ------------------------------------------------------------------ quel épisode ?

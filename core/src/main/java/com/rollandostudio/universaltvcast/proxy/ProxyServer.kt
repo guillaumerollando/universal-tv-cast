@@ -6,6 +6,7 @@ import android.util.Log
 import com.rollandostudio.universaltvcast.net.Http
 import com.rollandostudio.universaltvcast.net.Mime
 import com.rollandostudio.universaltvcast.net.Net
+import com.rollandostudio.universaltvcast.net.Probe
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.IOException
@@ -114,29 +115,19 @@ class ProxyServer(private val ctx: Context) {
     }
 
     /**
-     * Interroge la source une fois (premier octet seulement) pour connaître taille et type.
-     * La télé pose ces questions (HEAD) pendant le changement de vidéo et attend la réponse :
+     * Interroge la source une fois (son tout début, partagé avec les autres sondes : [Probe]) pour connaître taille
+     * et type. La télé pose ces questions (HEAD) pendant le changement de vidéo et attend la réponse :
      * avec une source lente (torrent via Stremio…), elle restait bloquée.
      */
     fun prefetchMeta(id: String): Boolean {
         val r = remotes[id] ?: return false
         metas[id]?.let { return true }
         val t0 = System.currentTimeMillis()
-        val conn = runCatching { Http.open(r.url, r.headers, "bytes=0-0", readTimeout = 60_000) }.getOrNull() ?: return false
-        try {
-            val code = conn.responseCode
-            val ct = conn.contentType?.substringBefore(';')?.trim()
-            if (code >= 400 || ct?.contains("mpegurl", true) == true) return false
-            val total = when (code) {
-                206 -> conn.getHeaderField("Content-Range")?.substringAfterLast('/')?.toLongOrNull() ?: -1
-                else -> conn.getHeaderField("Content-Length")?.toLongOrNull() ?: -1
-            }
-            metas[id] = Meta(total, ct, code == 206)
-            Log.i(TAG, "meta $id code=$code total=$total type=$ct en ${System.currentTimeMillis() - t0} ms")
-            return true
-        } finally {
-            conn.disconnect()
-        }
+        val i = runCatching { Probe.info(r.url, r.headers) }.getOrNull() ?: return false
+        if (i.code >= 400 || i.type?.contains("mpegurl", true) == true) return false
+        metas[id] = Meta(i.total, i.type, i.ranges)
+        Log.i(TAG, "meta $id code=${i.code} total=${i.total} type=${i.type} en ${System.currentTimeMillis() - t0} ms")
+        return true
     }
 
     /** Taille de la vidéo si connue (pour la recherche de sous-titres). */
@@ -771,8 +762,17 @@ class ProxyServer(private val ctx: Context) {
         if (!maskDolbyVision) return out
         val head = heads.getOrPut(id) {
             runCatching {
-                val (total, read) = sourceReader(id) ?: return@runCatching ByteArray(0)
-                read(0, minOf(total, MkvProbe.HEAD_BYTES.toLong())).use { it.readNBytesCompat(MkvProbe.HEAD_BYTES) }
+                val r = remotes[id]
+                if (r != null) {
+                    // Début déjà lu à l'ouverture (pistes, chapitres) : rien à redemander à la source.
+                    if (metas[id] == null) prefetchMeta(id)
+                    val m = metas[id]
+                    if (m == null || !m.ranges || m.total <= 0) ByteArray(0)
+                    else Probe.head(r.url, r.headers, MkvProbe.HEAD_BYTES, connectTimeout = 15_000, readTimeout = 120_000)
+                } else {
+                    val (total, read) = sourceReader(id) ?: return@runCatching ByteArray(0)
+                    read(0, minOf(total, MkvProbe.HEAD_BYTES.toLong())).use { it.readNBytesCompat(MkvProbe.HEAD_BYTES) }
+                }
             }.getOrElse { Log.i(TAG, "début du MKV illisible : ${it.message}"); ByteArray(0) }
         }
         val patches = mutableListOf<Pair<Long, ByteArray>>()

@@ -4,6 +4,8 @@ import android.content.Context
 import android.net.Uri
 import com.rollandostudio.universaltvcast.net.Http
 import com.rollandostudio.universaltvcast.net.Mime
+import com.rollandostudio.universaltvcast.net.Probe
+import com.rollandostudio.universaltvcast.util.Io
 import com.rollandostudio.universaltvcast.proxy.Hls
 
 /** Petites lectures du début d'une source : est-ce une liste HLS, a-t-elle des sous-titres intégrés ? */
@@ -50,55 +52,35 @@ internal object MediaProbe {
                 app.contentResolver.openInputStream(uri)?.use { ins ->
                     var left = off
                     while (left > 0) { val k = ins.skip(left); if (k <= 0) break; left -= k }
-                    readUpTo(ins, len)
+                    Io.readUpTo(ins, len)
                 } ?: ByteArray(0)
             }
         }
-        val c = Http.open(m.url, m.headers, "bytes=0-0", connectTimeout = 5000, readTimeout = 5000)
-        val size = try {
-            c.getHeaderField("Content-Range")?.substringAfter('/')?.toLongOrNull() ?: -1L
-        } finally { c.disconnect() }
+        // Taille connue par la première réponse de la source (partagée avec le relais), si elle accepte les plages.
+        val info = Probe.info(m.url, m.headers, waitMs = 10_000)
+        val size = if (info.ranges) info.total else -1L
         if (size <= 0) return null
         return size to { off, len ->
-            val h = Http.open(m.url, m.headers, "bytes=$off-${off + len - 1}", connectTimeout = 5000, readTimeout = 8000)
-            try { if (h.responseCode == 206 || off == 0L) h.inputStream.use { readUpTo(it, len) } else ByteArray(0) } finally { h.disconnect() }
+            // Début du fichier déjà lu (en-tête MP4, début d'un TS) : servi sans redemander.
+            Probe.cached(m.url, off, len) ?: if (off == 0L && len <= Probe.HEAD_MAX) Probe.head(m.url, m.headers, len) else {
+                val h = Http.open(m.url, m.headers, "bytes=$off-${off + len - 1}", connectTimeout = 5000, readTimeout = 8000)
+                try { if (h.responseCode == 206 || off == 0L) h.inputStream.use { Io.readUpTo(it, len) } else ByteArray(0) } finally { h.disconnect() }
+            }
         }
     }
 
-    private fun mkvHead(app: Context, m: Media): ByteArray? {
-        val max = 1_572_864
-        val head = if (m.isLocal) {
-            app.contentResolver.openInputStream(Uri.parse(m.url))?.use { readUpTo(it, max) } ?: return null
-        } else {
-            val c = Http.open(m.url, m.headers, "bytes=0-${max - 1}", connectTimeout = 5000, readTimeout = 5000)
-            try { c.inputStream.use { readUpTo(it, max) } } finally { c.disconnect() }
-        }
-        return head
-    }
-
-    /** Lit au plus [max] octets (`readNBytes` n'existe qu'à partir d'Android 13). */
-    private fun readUpTo(ins: java.io.InputStream, max: Int): ByteArray {
-        val out = java.io.ByteArrayOutputStream(64 * 1024)
-        val buf = ByteArray(64 * 1024)
-        while (out.size() < max) {
-            val n = ins.read(buf, 0, minOf(buf.size, max - out.size()))
-            if (n < 0) break
-            out.write(buf, 0, n)
-        }
-        return out.toByteArray()
-    }
+    /** Début d'un MKV : de quoi lire ses pistes, et ses chapitres ensuite ([Skips]) sans relire la source. */
+    private fun mkvHead(app: Context, m: Media): ByteArray? =
+        if (m.isLocal) Probe.localHead(app, Uri.parse(m.url), Probe.HEAD_MAX)
+        else Probe.head(m.url, m.headers, Probe.HEAD_MAX)
 
     fun sniffHls(m: Media): Boolean = runCatching {
-        val c = Http.open(m.url, m.headers, "bytes=0-63", connectTimeout = 8000)
-        try {
-            if (c.responseCode >= 400) return@runCatching false
-            if (c.contentType?.contains("mpegurl", true) == true || c.contentType?.contains("dash+xml", true) == true) return@runCatching true
-            val buf = ByteArray(512)
-            val n = c.inputStream.use { it.read(buf) }
-            // Liste HLS, ou manifeste DASH (traité de la même façon).
-            n > 0 && (Hls.isPlaylist(buf.copyOf(n)) || com.rollandostudio.universaltvcast.proxy.Dash.isDash("", buf.copyOf(n)))
-        } finally {
-            c.disconnect()
-        }
+        // Première réponse de la source, partagée avec le relais (qui la demande au même moment).
+        val i = Probe.info(m.url, m.headers, waitMs = 38_000)
+        if (i.code >= 400) return@runCatching false
+        if (i.type?.contains("mpegurl", true) == true || i.type?.contains("dash+xml", true) == true) return@runCatching true
+        val b = i.first.copyOf(minOf(i.first.size, 512))
+        // Liste HLS, ou manifeste DASH (traité de la même façon).
+        b.isNotEmpty() && (Hls.isPlaylist(b) || com.rollandostudio.universaltvcast.proxy.Dash.isDash("", b))
     }.getOrDefault(false)
 }

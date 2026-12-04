@@ -100,10 +100,21 @@ object SubtitleFinder {
     internal class Meta(val id: String, val name: String, val poster: String?, val background: String?)
 
     /** Identifiant IMDb : Cinemeta (le bon type, puis l'autre), puis l'annuaire des animés (Kitsu, titres japonais). */
-    internal fun imdb(p: Parsed): Meta? =
-        cinemeta(p, if (p.isSeries) "series" else "movie")
+    internal fun imdb(p: Parsed): Meta? {
+        // Même vidéo cherchée deux fois à l'ouverture (sous-titres, puis génériques à sauter) : une seule recherche.
+        synchronized(found) { if (p in found) return found[p] }
+        var sure = true // « introuvable » n'est retenu que si aucun annuaire n'a échoué en route
+        val m = cinemeta(p, if (p.isSeries) "series" else "movie")
             ?: cinemeta(p, if (p.isSeries) "movie" else "series")
-            ?: runCatching { kitsu(p) }.getOrNull()
+            ?: runCatching { kitsu(p) }.onFailure { sure = false }.getOrNull()
+        if (m != null || sure) synchronized(found) { found[p] = m }
+        return m
+    }
+
+    /** Dernières recherches d'identifiant (titre, année, saison, épisode), réponse « introuvable » comprise. */
+    private val found = object : LinkedHashMap<Parsed, Meta?>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Parsed, Meta?>?) = size > 32
+    }
 
     private fun kitsu(p: Parsed): Meta? {
         val url = "https://anime-kitsu.strem.fun/catalog/anime/kitsu-anime-list/search=${enc(p.title)}.json"

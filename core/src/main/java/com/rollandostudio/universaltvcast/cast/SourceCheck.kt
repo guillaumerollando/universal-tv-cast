@@ -6,6 +6,7 @@ import kotlinx.coroutines.withContext
 import com.rollandostudio.universaltvcast.net.Http
 import com.rollandostudio.universaltvcast.net.HttpError
 import com.rollandostudio.universaltvcast.net.Net
+import com.rollandostudio.universaltvcast.net.Probe
 import com.rollandostudio.universaltvcast.proxy.Hls
 import java.net.ConnectException
 import java.net.SocketTimeoutException
@@ -34,6 +35,10 @@ internal object SourceCheck {
         // UDP / RTP / RTSP : pas de vérification HTTP possible.
         if (!m.url.startsWith("http", true)) return@withContext
         verified?.let { (u, t) -> if (u == m.url && System.currentTimeMillis() - t < 60_000) return@withContext }
+        // Vidéo directe dont la source vient de répondre sans erreur à l'ouverture ([Probe]) : rien à redemander.
+        if (!isHls) Probe.recentInfo(m.url)?.let { i ->
+            if (i.code in 200..399 && System.currentTimeMillis() - i.at < 60_000) { verified = m.url to i.at; return@withContext }
+        }
         val probe = if (isHls) {
             val plan = try { Hls.load(m.url, m.headers) } catch (e: HttpError) {
                 if (e.code in DEFINITE) throw e else null

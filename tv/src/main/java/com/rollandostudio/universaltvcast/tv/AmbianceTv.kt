@@ -1,5 +1,7 @@
 package com.rollandostudio.universaltvcast.tv
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import android.view.KeyEvent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -30,11 +32,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -50,7 +50,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.rollandostudio.universaltvcast.cast.AMBIANCE_IDEAS
-import com.rollandostudio.universaltvcast.cast.AmbianceIdea
 import com.rollandostudio.universaltvcast.cast.Ambiance
 import com.rollandostudio.universaltvcast.cast.PhoneEngine
 import com.rollandostudio.universaltvcast.cast.TvCast
@@ -68,12 +67,12 @@ fun AmbianceScreen() {
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { delay(150); runCatching { first.requestFocus() } }
     fun go(start: () -> Unit) { start(); TvNav.go(Screen.AmbiancePlay) }
-    Column(Modifier.fillMaxSize().padding(top = 54.dp)) {
-        Text(stringResource(R.string.amb_title), style = MaterialTheme.typography.displaySmall, modifier = Modifier.padding(start = 40.dp))
+    Column(Modifier.fillMaxSize().padding(top = TvDims.top)) {
+        PageTitle(stringResource(R.string.amb_title))
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(190.dp),
-            contentPadding = PaddingValues(start = 40.dp, end = 40.dp, top = 28.dp, bottom = 60.dp),
-            horizontalArrangement = Arrangement.spacedBy(22.dp), verticalArrangement = Arrangement.spacedBy(22.dp),
+            columns = GridCells.FixedSize(TvDims.ideaW),
+            contentPadding = PaddingValues(start = TvDims.edge, end = TvDims.edge, top = 28.dp, bottom = TvDims.bottom),
+            horizontalArrangement = Arrangement.spacedBy(TvDims.gap), verticalArrangement = Arrangement.spacedBy(TvDims.gridRowGap),
         ) {
             if (pack) items(presets.size) { i -> val p = presets[i]
                 IdeaTile(Icons.Rounded.AutoAwesome, p.name, stringResource(p.mood.label), p.color ?: com.rollandostudio.universaltvcast.cast.AMBIANCE_COLOR,
@@ -91,7 +90,7 @@ fun AmbianceScreen() {
 @Composable
 private fun IdeaTile(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, sub: String, color: Long, modifier: Modifier, onClick: () -> Unit) {
     val c = Color(color)
-    TvCard(190.dp, 110.dp, 16.dp, modifier, onClick = onClick) {
+    TvCard(TvDims.ideaW, TvDims.ideaH, TvDims.cardCorner, modifier, onClick = onClick) {
         Column(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(c, c.copy(red = c.red * 0.55f, green = c.green * 0.55f, blue = c.blue * 0.55f))))
             .padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
             androidx.compose.material3.Icon(icon, null, tint = Color.White, modifier = Modifier.size(26.dp))

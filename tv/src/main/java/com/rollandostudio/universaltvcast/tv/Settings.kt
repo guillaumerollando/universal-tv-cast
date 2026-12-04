@@ -1,5 +1,7 @@
 package com.rollandostudio.universaltvcast.tv
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,20 +15,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.fillMaxSize
@@ -44,7 +38,7 @@ fun SettingsScreen() {
     val c = MaterialTheme.colorScheme
     var qr by remember { mutableStateOf<Qr?>(null) }
     Box(Modifier.fillMaxSize()) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 40.dp, top = 54.dp, end = 200.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = TvDims.edge, top = TvDims.top, end = TvDims.textEnd), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.displaySmall)
         Text(stringResource(R.string.tv_linked_phones), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 18.dp))
         if (peers.isEmpty()) Text(stringResource(R.string.tv_no_phone), style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant)
@@ -110,27 +104,13 @@ private fun ProfileSection() {
         return
     }
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-        ProfilePill(stringResource(R.string.profile_main), null, now == com.rollandostudio.universaltvcast.data.Profiles.MAIN) {
+        Pill(null, stringResource(R.string.profile_main), on = now == com.rollandostudio.universaltvcast.data.Profiles.MAIN, big = true) {
             com.rollandostudio.universaltvcast.data.Profiles.switchTo(com.rollandostudio.universaltvcast.data.Profiles.MAIN)
         }
         list.forEach { p ->
-            ProfilePill(p.name, p.maxAge?.let { stringResource(R.string.profile_kid_until, it) }, now == p.id, Color(p.color)) {
+            Pill(null, p.name, sub = p.maxAge?.let { stringResource(R.string.profile_kid_until, it) }, on = now == p.id, big = true, dot = Color(p.color)) {
                 com.rollandostudio.universaltvcast.data.Profiles.switchTo(p.id)
             }
-        }
-    }
-}
-
-/** Un profil : son nom (et « Enfant · jusqu'à 10 ans »), plein à la couleur de l'appli quand c'est celui de la télé. */
-@Composable
-private fun ProfilePill(name: String, sub: String?, on: Boolean, dot: Color? = null, onClick: () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    Row(Modifier.height(52.dp).tvSelectable(corner = 26.dp, scale = 1.06f, onClick = onClick).clip(RoundedCornerShape(26.dp))
-        .background(if (on) c.primary else Color.White.copy(alpha = 0.16f)).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-        dot?.let { androidx.compose.foundation.layout.Box(Modifier.size(12.dp).clip(androidx.compose.foundation.shape.CircleShape).background(it)); androidx.compose.foundation.layout.Spacer(Modifier.width(10.dp)) }
-        Column {
-            Text(name, color = if (on) c.onPrimary else Color.White, style = MaterialTheme.typography.titleSmall, maxLines = 1)
-            sub?.let { Text(it, color = (if (on) c.onPrimary else Color.White).copy(alpha = 0.75f), style = MaterialTheme.typography.labelSmall, maxLines = 1) }
         }
     }
 }

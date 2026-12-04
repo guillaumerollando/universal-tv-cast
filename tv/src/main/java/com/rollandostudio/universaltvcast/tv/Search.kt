@@ -1,5 +1,6 @@
 package com.rollandostudio.universaltvcast.tv
 
+import androidx.compose.runtime.setValue
 import android.content.Intent
 import android.speech.RecognizerIntent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -50,15 +50,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
@@ -68,7 +65,8 @@ import com.rollandostudio.universaltvcast.data.HomeFeed
 import com.rollandostudio.universaltvcast.data.Xtream
 import com.rollandostudio.universaltvcast.lan.LanStore
 import com.rollandostudio.universaltvcast.lan.Videotheque
-import java.text.Normalizer
+import com.rollandostudio.universaltvcast.ui.Labels
+import com.rollandostudio.universaltvcast.util.Text as TextUtil
 
 /**
  * Rechercher, sur la télé : les films et séries de toutes les sources (vidéothèque du réseau, films libres, services),
@@ -97,21 +95,18 @@ fun SearchScreen() {
     val libItems by Videotheque.items.collectAsState()
     val libRoots by Videotheque.roots.collectAsState()
     val watched by LanStore.watched.collectAsState()
-    val q = remember(query) { fold(query.trim()) }
+    val q = remember(query) { TextUtil.fold(query.trim()) }
     val lib = remember(libItems, libRoots, q, profile) {
         (if (q.length >= 2) Videotheque.search(query, libItems, libRoots) else Videotheque.browse(libItems, libRoots)).map { HomeFeed.Lib(it) }
     }
     val everything = remember(lib, vod, q) {
-        lib + (vod.movies + vod.series).filter { q.length < 2 || fold(it.title).contains(q) }
+        lib + (vod.movies + vod.series).filter { q.length < 2 || TextUtil.fold(it.title).contains(q) }
     }
     fun isSeries(i: HomeFeed.Item) = (i as? HomeFeed.Lib)?.tile?.episodes != null || (i as? HomeFeed.Vod)?.series != null
     val all = remember(everything, kind) {
         everything.filter { when (kind) { "MOVIES" -> !isSeries(it); "SERIES" -> isSeries(it); else -> true } }
     }
-    val gName: (String) -> String = remember(ctx) { { code: String ->
-        val id = ctx.resources.getIdentifier("genre_" + code.replace("-", "").replace(" ", "").lowercase(), "string", ctx.packageName)
-        if (id != 0) ctx.getString(id) else code
-    } }
+    val gName: (String) -> String = remember(ctx) { { code: String -> Labels.genre(ctx, code) } }
     val genres = remember(all) { HomeFeed.genreList(all, gName) }
     val shown = remember(all, genre, sort, desc, hideWatched, watched) {
         all.filter { i -> genre.let { g -> g == null || HomeFeed.hasGenre(i, g, gName) } }
@@ -135,8 +130,8 @@ fun SearchScreen() {
     val listen = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let { query = it }
     }
-    Column(Modifier.fillMaxSize().padding(top = 40.dp)) {
-        Row(Modifier.padding(start = 40.dp, end = 40.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(Modifier.fillMaxSize().padding(top = TvDims.top)) {
+        Row(Modifier.padding(start = TvDims.edge, end = TvDims.edge), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(stringResource(R.string.tab_search), style = MaterialTheme.typography.displaySmall)
             // Le champ est un bouton : passer dessus n'ouvre pas le clavier, OK l'ouvre ; « Rechercher » ou Retour le referme.
             var editing by remember { mutableStateOf(false) }
@@ -153,7 +148,7 @@ fun SearchScreen() {
                     keyboardActions = KeyboardActions(onSearch = { keyboard?.hide(); had = false; refocus = true; editing = false }))
             } else {
                 LaunchedEffect(Unit) { if (refocus) { refocus = false; runCatching { box.requestFocus() } } }
-                Row(Modifier.width(460.dp).height(56.dp).focusRequester(box).tvSelectable(corner = 28.dp, scale = 1.03f) { editing = true }
+                Row(Modifier.width(460.dp).height(56.dp).focusRequester(box).tvSelectable(corner = 28.dp, scale = TvDims.scaleWide) { editing = true }
                     .clip(RoundedCornerShape(28.dp)).border(1.dp, c.outline, RoundedCornerShape(28.dp)).padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Icon(Icons.Rounded.Search, null, tint = c.onSurfaceVariant)
@@ -161,18 +156,18 @@ fun SearchScreen() {
                         style = MaterialTheme.typography.bodyLarge, maxLines = 1)
                 }
             }
-            if (canSpeak) Chip(Icons.Rounded.Mic, stringResource(R.string.tv_voice), false) { runCatching { listen.launch(speech) } }
+            if (canSpeak) Pill(Icons.Rounded.Mic, stringResource(R.string.tv_voice)) { runCatching { listen.launch(speech) } }
         }
         // Les réglages, en une rangée (flèches comme dans un dossier du téléphone : ↓ croissant, ↑ décroissant) : trier, masquer les vus, au hasard, films ou séries, puis les genres.
-        LazyRow(contentPadding = PaddingValues(start = 40.dp, end = 40.dp, top = 20.dp, bottom = 8.dp),
+        LazyRow(contentPadding = PaddingValues(start = TvDims.edge, end = TvDims.edge, top = 20.dp, bottom = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             item {
                 Box {
                     var menu by remember { mutableStateOf(false) }
                     val labels = mapOf("source" to R.string.search_sort_source, "recent" to R.string.lan_sort_recent, "name" to R.string.lan_sort_name,
                         "year" to R.string.lan_sort_year, "rating" to R.string.lan_sort_rating)
-                    Chip(Icons.AutoMirrored.Rounded.Sort, stringResource(R.string.lan_sort) + " : " + stringResource(labels.getValue(sort)) +
-                        if (sort == "source") "" else if (desc) " ↑" else " ↓", sort != "source", Modifier.focusRequester(first)) { menu = true }
+                    Pill(Icons.AutoMirrored.Rounded.Sort, stringResource(R.string.lan_sort) + " : " + stringResource(labels.getValue(sort)) +
+                        (if (sort == "source") "" else if (desc) " ↑" else " ↓"), Modifier.focusRequester(first), on = sort != "source") { menu = true }
                     DropdownMenu(menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(16.dp)) {
                         labels.forEach { (key, label) ->
                             DropdownMenuItem(
@@ -189,35 +184,35 @@ fun SearchScreen() {
                 }
             }
             item {
-                Chip(if (hideWatched) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, stringResource(R.string.lan_hide_watched), hideWatched) {
+                Pill(if (hideWatched) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, stringResource(R.string.lan_hide_watched), on = hideWatched) {
                     hideWatched = !hideWatched; prefs.edit().putBoolean("hide_watched", hideWatched).apply()
                 }
             }
             if (shown.size >= 2) item {
-                Chip(Icons.Rounded.Casino, stringResource(R.string.lan_random), false) {
+                Pill(Icons.Rounded.Casino, stringResource(R.string.lan_random)) {
                     shown.filter { !HomeFeed.seen(it, watched) }.ifEmpty { shown }.randomOrNull()?.let(open)
                 }
             }
             item { Divider() }
-            item { Chip(null, stringResource(R.string.xtream_all), kind == null) { kind = null } }
-            item { Chip(Icons.Rounded.Movie, stringResource(R.string.fav_icon_movie), kind == "MOVIES") { kind = if (kind == "MOVIES") null else "MOVIES" } }
+            item { Pill(null, stringResource(R.string.xtream_all), on = kind == null) { kind = null } }
+            item { Pill(Icons.Rounded.Movie, stringResource(R.string.fav_icon_movie), on = kind == "MOVIES") { kind = if (kind == "MOVIES") null else "MOVIES" } }
             if (everything.any(::isSeries)) item {
-                Chip(Icons.Rounded.VideoLibrary, stringResource(R.string.fav_icon_series), kind == "SERIES") { kind = if (kind == "SERIES") null else "SERIES" }
+                Pill(Icons.Rounded.VideoLibrary, stringResource(R.string.fav_icon_series), on = kind == "SERIES") { kind = if (kind == "SERIES") null else "SERIES" }
             }
             if (genres.size >= 2) {
                 item { Divider() }
-                items(genres) { g -> Chip(null, g, genre == g) { genre = if (genre == g) null else g } }
+                items(genres) { g -> Pill(null, g, on = genre == g) { genre = if (genre == g) null else g } }
             }
         }
         if (shown.isEmpty()) {
             Text(stringResource(if (everything.isEmpty() && q.length < 2) R.string.tv_empty_body else R.string.search_none),
-                style = MaterialTheme.typography.titleMedium, color = c.onSurfaceVariant, modifier = Modifier.padding(start = 40.dp, top = 24.dp, end = 300.dp))
+                style = MaterialTheme.typography.titleMedium, color = c.onSurfaceVariant, modifier = Modifier.padding(start = TvDims.edge, top = 24.dp, end = TvDims.textEnd))
             return@Column
         }
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(120.dp),
-            contentPadding = PaddingValues(start = 40.dp, end = 40.dp, top = 16.dp, bottom = 60.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(20.dp),
+            columns = GridCells.FixedSize(TvDims.posterW),
+            contentPadding = PaddingValues(start = TvDims.edge, end = TvDims.edge, top = 16.dp, bottom = TvDims.bottom),
+            horizontalArrangement = Arrangement.spacedBy(TvDims.gap), verticalArrangement = Arrangement.spacedBy(TvDims.gridRowGap),
         ) {
             fun cards(list: List<HomeFeed.Item>) = items(list.size, key = { list[it].key }) { k ->
                 val it0 = list[k]
@@ -239,19 +234,6 @@ fun SearchScreen() {
     }
 }
 
-/** Une puce de réglage : allumée (couleur de l'appli) quand elle est choisie. */
-@Composable
-private fun Chip(icon: ImageVector?, label: String, on: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    Row(modifier.height(42.dp).tvSelectable(corner = 21.dp, scale = 1.06f, onClick = onClick).clip(RoundedCornerShape(21.dp))
-        .background(if (on) c.primary else Color.White.copy(alpha = 0.12f)).padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-        val tint = if (on) c.onPrimary else Color.White
-        icon?.let { Icon(it, null, tint = tint, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)) }
-        Text(label, color = tint, style = MaterialTheme.typography.titleSmall, maxLines = 1)
-    }
-}
-
 @Composable
 private fun Divider() = Box(Modifier.width(1.dp).height(24.dp).background(MaterialTheme.colorScheme.outlineVariant))
 
-private fun fold(s: String) = Normalizer.normalize(s, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase()

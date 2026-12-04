@@ -1,5 +1,6 @@
 package com.rollandostudio.universaltvcast.tv
 
+import androidx.compose.runtime.getValue
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -27,7 +28,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,7 +35,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.rollandostudio.universaltvcast.link.TvLink
@@ -48,7 +47,7 @@ fun PairScreen() {
     val later = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { later.requestFocus() } }
     val c = MaterialTheme.colorScheme
-    Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color(0xFF164944), c.background), radius = 1400f, center = androidx.compose.ui.geometry.Offset(500f, 200f)))) {
+    Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(TvColors.teal, c.background), radius = 1400f, center = androidx.compose.ui.geometry.Offset(500f, 200f)))) {
         Column(Modifier.padding(start = 76.dp, top = 110.dp).width(440.dp)) {
             Text(stringResource(R.string.tv_empty_title), style = MaterialTheme.typography.displayMedium)
             Text(stringResource(R.string.tv_empty_body), style = MaterialTheme.typography.titleMedium, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 14.dp))

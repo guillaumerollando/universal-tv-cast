@@ -1,5 +1,6 @@
 package com.rollandostudio.universaltvcast.tv
 
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,7 +16,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -56,11 +56,11 @@ fun ChannelsScreen() {
     }
     val first = remember { FocusRequester() }
     LaunchedEffect(shown?.size) { if (shown != null) { kotlinx.coroutines.delay(150); runCatching { first.requestFocus() } } }
-    Column(Modifier.fillMaxSize().padding(top = 54.dp)) {
-        Text(stringResource(R.string.home_channels), style = MaterialTheme.typography.displaySmall, modifier = Modifier.padding(start = 40.dp))
+    Column(Modifier.fillMaxSize().padding(top = TvDims.top)) {
+        PageTitle(stringResource(R.string.home_channels))
         when {
             shown == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = MaterialTheme.colorScheme.primary) }
-            shown.isEmpty() -> Column(Modifier.padding(start = 40.dp, top = 14.dp, end = 300.dp)) {
+            shown.isEmpty() -> Column(Modifier.padding(start = TvDims.edge, top = 14.dp, end = TvDims.textEnd)) {
                 Text(stringResource(if (kid) R.string.profile_kid_sub else R.string.tv_channels_empty), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 // Un bouton qui reçoit la sélection (sinon le menu restait ouvert sur un écran vide).
                 if (peers.isEmpty() && !kid) Box(Modifier.padding(top = 24.dp)) {
@@ -68,19 +68,19 @@ fun ChannelsScreen() {
                 }
             }
             else -> LazyVerticalGrid(
-                columns = GridCells.Adaptive(132.dp),
-                contentPadding = PaddingValues(start = 40.dp, end = 40.dp, top = 26.dp, bottom = 60.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(20.dp),
+                columns = GridCells.FixedSize(TvDims.tileW),
+                contentPadding = PaddingValues(start = TvDims.edge, end = TvDims.edge, top = 26.dp, bottom = TvDims.bottom),
+                horizontalArrangement = Arrangement.spacedBy(TvDims.gap), verticalArrangement = Arrangement.spacedBy(TvDims.gridRowGap),
             ) {
                 items(shown.size) { i ->
                     val c = shown[i]
-                    Column(Modifier.width(132.dp)) {
+                    Column(Modifier.width(TvDims.tileW)) {
                         ChannelTileFor(c.name, c.logo, if (i == 0) Modifier.focusRequester(first) else Modifier) {
                             play(Media(url = c.url, title = c.name, headers = c.headers, posterUrl = c.logo, channel = c.name, pageUrl = c.page))
                         }
                         // Le nom sous le logo (sans logo, il est déjà écrit dans la vignette).
                         if (c.logo != null) Text(c.name, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = TvDims.nameGap))
                     }
                 }
             }

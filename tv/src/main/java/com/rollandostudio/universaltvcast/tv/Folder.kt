@@ -1,18 +1,16 @@
 package com.rollandostudio.universaltvcast.tv
 
-import androidx.compose.foundation.background
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Movie
@@ -21,11 +19,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -60,18 +56,18 @@ fun FolderScreen(s: Screen.Folder) {
             }.getOrDefault(emptyList())
         }.filter { (it.folder && !com.rollandostudio.universaltvcast.lan.Videotheque.technicalFolder(it.name)) || it.kind == LanEntry.Kind.VIDEO }
     }
-    Column(Modifier.fillMaxSize().padding(top = 40.dp)) {
-        Text(title, style = MaterialTheme.typography.displaySmall, modifier = Modifier.padding(start = 40.dp))
+    Column(Modifier.fillMaxSize().padding(top = TvDims.top)) {
+        PageTitle(title)
         Text((listOf(f.name) + s.path.map { it.first }).dropLast(1).joinToString(" › ").ifEmpty { f.deviceName },
-            style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 40.dp, top = 4.dp))
+            style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = TvDims.edge, top = 4.dp))
         val list = entries
         val first = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
         androidx.compose.runtime.LaunchedEffect(list?.isNotEmpty()) { if (list?.isNotEmpty() == true) { kotlinx.coroutines.delay(100); runCatching { first.requestFocus() } } }
         if (list == null) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = MaterialTheme.colorScheme.primary) }
         else LazyVerticalGrid(
-            columns = GridCells.Adaptive(118.dp),
-            contentPadding = PaddingValues(start = 40.dp, end = 40.dp, top = 24.dp, bottom = 60.dp),
-            horizontalArrangement = Arrangement.spacedBy(18.dp), verticalArrangement = Arrangement.spacedBy(22.dp),
+            columns = GridCells.FixedSize(TvDims.posterW),
+            contentPadding = PaddingValues(start = TvDims.edge, end = TvDims.edge, top = 24.dp, bottom = TvDims.bottom),
+            horizontalArrangement = Arrangement.spacedBy(TvDims.gap), verticalArrangement = Arrangement.spacedBy(TvDims.gridRowGap),
         ) {
             items(list.size) { i ->
                 val e = list[i]
@@ -93,11 +89,11 @@ fun FolderScreen(s: Screen.Folder) {
 @Composable
 private fun Entry(e: LanEntry, modifier: Modifier, onClick: () -> Unit) {
     Column {
-        Box(modifier.width(118.dp).height(if (e.folder) 76.dp else 170.dp).tvSelectable(onClick = onClick).clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
-            Icon(if (e.folder) Icons.Rounded.Folder else Icons.Rounded.Movie, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
+        TvCard(TvDims.posterW, if (e.folder) TvDims.tileH else TvDims.posterH, TvDims.posterCorner, modifier, onClick = onClick) {
+            Icon(if (e.folder) Icons.Rounded.Folder else Icons.Rounded.Movie, null, tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.align(Alignment.Center).size(28.dp))
             if (!e.folder) NetImage(e.thumb, Modifier.fillMaxSize())
         }
-        Text(e.name, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 10.dp).width(118.dp))
+        Text(e.name, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = TvDims.nameGap).width(TvDims.posterW))
     }
 }

@@ -1,5 +1,7 @@
 package com.rollandostudio.universaltvcast.tv
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import android.view.KeyEvent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -22,7 +24,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ClosedCaption
@@ -39,11 +40,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,7 +50,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
@@ -188,37 +186,15 @@ fun PlayerScreen() {
 private fun Progress(pos: Double, dur: Double, live: Boolean) {
     val c = MaterialTheme.colorScheme
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(time(pos), color = Color.White, style = MaterialTheme.typography.titleSmall)
+        Text(com.rollandostudio.universaltvcast.util.Text.clock(pos), color = Color.White, style = MaterialTheme.typography.titleSmall)
         Box(Modifier.weight(1f).padding(horizontal = 16.dp).height(5.dp).clip(RoundedCornerShape(3.dp)).background(Color.White.copy(alpha = 0.25f))) {
             val f = if (live) 1f else if (dur <= 0) 0f else (pos / dur).toFloat().coerceIn(0f, 1f)
             Box(Modifier.fillMaxWidth(f).fillMaxHeight().background(c.primary))
         }
-        Text(if (live) "LIVE" else if (dur > 0) time(dur) else "", color = Color.White, style = MaterialTheme.typography.titleSmall)
+        Text(if (live) "LIVE" else if (dur > 0) com.rollandostudio.universaltvcast.util.Text.clock(dur) else "", color = Color.White, style = MaterialTheme.typography.titleSmall)
     }
 }
 
-private fun time(s: Double): String {
-    val t = s.toLong().coerceAtLeast(0); val h = t / 3600; val m = t % 3600 / 60; val x = t % 60
-    return if (h > 0) "%d:%02d:%02d".format(h, m, x) else "%d:%02d".format(m, x)
-}
-
-@Composable
-private fun Round(icon: ImageVector, modifier: Modifier = Modifier, big: Boolean = false, onClick: () -> Unit) {
-    val d = if (big) 58.dp else 46.dp
-    Box(modifier.size(d).tvSelectable(corner = d / 2, scale = 1.12f, onClick = onClick).clip(CircleShape)
-        .background(Color.White.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-        Icon(icon, null, tint = Color.White, modifier = Modifier.size(if (big) 30.dp else 24.dp))
-    }
-}
-
-@Composable
-fun Pill(icon: ImageVector?, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Row(modifier.height(44.dp).tvSelectable(corner = 22.dp, scale = 1.06f, onClick = onClick).clip(RoundedCornerShape(22.dp))
-        .background(Color.White.copy(alpha = 0.16f)).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-        icon?.let { Icon(it, null, tint = Color.White, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(10.dp)) }
-        Text(label, color = Color.White, style = MaterialTheme.typography.titleSmall, maxLines = 1)
-    }
-}
 
 /** La vidéo ne démarre pas : message clair, « Réessayer » ou « Retour ». */
 @Composable

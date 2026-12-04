@@ -1,5 +1,7 @@
 package com.rollandostudio.universaltvcast.tv
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -45,12 +47,10 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -80,7 +80,9 @@ import com.rollandostudio.universaltvcast.data.resumeItems
 import com.rollandostudio.universaltvcast.lan.LanStore
 import com.rollandostudio.universaltvcast.lan.Catalog
 import com.rollandostudio.universaltvcast.lan.Videotheque
-import kotlinx.coroutines.launch
+import com.rollandostudio.universaltvcast.ui.Labels
+import com.rollandostudio.universaltvcast.ui.genreLabel
+import com.rollandostudio.universaltvcast.ui.runtimeLabel
 
 /**
  * Le bandeau du haut de l'écran : l'élément sélectionné, comme l'en-tête de sa fiche sur le téléphone, en plus court
@@ -268,7 +270,7 @@ internal fun Cinema(hero: Hero?) {
     Box(Modifier.fillMaxWidth().height(330.dp)) {
         AnimatedContent(hero, transitionSpec = {
             (fadeIn(tween(380, delayMillis = 120)) + slideInVertically(tween(380, delayMillis = 120)) { it / 6 }) togetherWith fadeOut(tween(160))
-        }, label = "heroText", modifier = Modifier.padding(start = 40.dp, top = 54.dp, end = 400.dp)) { h ->
+        }, label = "heroText", modifier = Modifier.padding(start = TvDims.edge, top = TvDims.top, end = TvDims.heroTextEnd)) { h ->
             Column {
                 if (h == null) {
                     Text("UNIVERSAL", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium.copy(letterSpacing = MaterialTheme.typography.labelMedium.fontSize * 0.35f))
@@ -322,7 +324,7 @@ internal fun bannerBackdrop(title: String, year: Int?, series: Boolean): String?
 @Composable
 internal fun Banner(backdrop: String?) {
     val bg = MaterialTheme.colorScheme.background
-    Box(Modifier.fillMaxWidth().height(330.dp).background(Brush.verticalGradient(0f to Color(0xFF123B37), 1f to bg)))
+    Box(Modifier.fillMaxWidth().height(330.dp).background(Brush.verticalGradient(0f to TvColors.teal, 1f to bg)))
     androidx.compose.animation.Crossfade(backdrop, animationSpec = tween(450), label = "backdrop") { b ->
         if (b != null) Box(Modifier.fillMaxWidth().height(400.dp)) {
             NetImage(b, Modifier.align(Alignment.TopEnd).fillMaxHeight().aspectRatio(16f / 9f), maxSide = 1280)
@@ -339,10 +341,8 @@ internal fun HeroFacts(h: Hero, more: Catalog.Overview?) {
     val rating = (h.rating ?: more?.rating)?.let { if (it > 10) it / 10 else it }?.takeIf { it > 0 }
     val series = h.lookup?.third == true || h.seasons != null
     val seasons = h.seasons?.let { have -> more?.seasons?.takeIf { it > have } ?: have } ?: more?.seasons?.takeIf { series }
-    val duration = if (series) null else h.durSec?.takeIf { it > 60 }?.let { sec ->
-        val m = (sec / 60).toInt(); if (m >= 60) stringResource(R.string.detail_hm, m / 60, m % 60) else stringResource(R.string.detail_m, m)
-    } ?: more?.runtime?.takeIf { !series }
-    val genres = h.genres.ifEmpty { more?.genres.orEmpty() }.take(2).map { genreName(ctx, it) }
+    val duration = if (series) null else runtimeLabel(h.durSec) ?: more?.runtime?.takeIf { !series }
+    val genres = h.genres.ifEmpty { more?.genres.orEmpty() }.take(2).map { Labels.genre(ctx, it) }
     val line = listOfNotNull((h.year ?: more?.year)?.toString(), seasons?.let { pluralStringResource(R.plurals.lan_seasons, it, it) },
         duration, genres.joinToString(", ").ifEmpty { null }).joinToString("   ·   ")
     // Sans animation (Guillaume : moins d'animations, les télés sont peu puissantes) ; les infos de l'annuaire sont
@@ -350,7 +350,7 @@ internal fun HeroFacts(h: Hero, more: Catalog.Overview?) {
     if (rating != null || line.isNotEmpty()) Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         if (rating != null) Row(Modifier.padding(end = 14.dp).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.14f))
             .padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.Star, null, tint = Color(0xFFFFC94D), modifier = Modifier.size(18.dp))
+            Icon(Icons.Rounded.Star, null, tint = TvColors.star, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(5.dp))
             Text(String.format(java.util.Locale.getDefault(), "%.1f", rating), style = MaterialTheme.typography.titleSmall, color = Color.White)
         }
@@ -358,18 +358,13 @@ internal fun HeroFacts(h: Hero, more: Catalog.Overview?) {
     }
 }
 
-/** Code de genre de l'annuaire (« Drama ») → son nom dans la langue de la télé. */
-internal fun genreName(ctx: android.content.Context, code: String): String {
-    val id = ctx.resources.getIdentifier("genre_" + code.replace("-", "").replace(" ", "").lowercase(), "string", ctx.packageName)
-    return if (id != 0) ctx.getString(id) else code
-}
 
 /** Rien encore sur la télé : relier le téléphone, ou commencer tout de suite avec les films libres. */
 @Composable
 private fun Welcome() {
     val first = remember { androidx.compose.ui.focus.FocusRequester() }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
-    Column(Modifier.padding(start = 40.dp, top = 200.dp, end = 300.dp)) {
+    Column(Modifier.padding(start = TvDims.edge, top = 200.dp, end = TvDims.textEnd)) {
         Text(stringResource(R.string.tv_empty_title), style = MaterialTheme.typography.headlineMedium)
         Text(stringResource(R.string.tv_empty_body), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 12.dp))
@@ -388,9 +383,9 @@ private fun Welcome() {
 fun TvRow(title: String, modifier: Modifier = Modifier, startAt: Int = 0, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
     val state = rememberLazyListState(initialFirstVisibleItemIndex = startAt)
     Column(modifier) {
-        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 40.dp, bottom = 12.dp))
+        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = TvDims.edge, bottom = 12.dp))
         androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides PinStart(40f)) {
-            LazyRow(state = state, contentPadding = PaddingValues(horizontal = 40.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), content = content)
+            LazyRow(state = state, contentPadding = PaddingValues(horizontal = TvDims.edge), horizontalArrangement = Arrangement.spacedBy(TvDims.gap), content = content)
         }
     }
 }
@@ -402,17 +397,13 @@ private fun ResumeCard(r: ResumeItem, modifier: Modifier, onFocus: (Hero) -> Uni
     val left = r.recent?.takeIf { !it.done && it.dur > 60 && it.pos > 0 }?.let { ((it.dur - it.pos) / 60).toInt().coerceAtLeast(1) }
         ?.let { stringResource(R.string.tv_left, it) }
     val hero = Hero(cleanTitle(r.title), listOfNotNull(where, left).joinToString("   ·   ").ifEmpty { null }, r.image)
-    Column(Modifier.width(220.dp)) {
-        TvCard(220.dp, 124.dp, 14.dp, modifier, onFocus = { onFocus(hero) }, onClick = onClick) {
+    Column(Modifier.width(TvDims.wideW)) {
+        TvCard(TvDims.wideW, TvDims.wideH, TvDims.cardCorner, modifier, onFocus = { onFocus(hero) }, onClick = onClick) {
             NetImage(r.image, Modifier.fillMaxSize())
-            r.progress?.let { p ->
-                Box(Modifier.align(Alignment.BottomStart).padding(10.dp).fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.3f))) {
-                    Box(Modifier.fillMaxWidth(p.coerceIn(0f, 1f)).fillMaxHeight().background(MaterialTheme.colorScheme.primary))
-                }
-            }
+            r.progress?.let { ProgressBar(it, Modifier.align(Alignment.BottomStart)) }
         }
         // Le titre garde ses distances avec la vignette, même agrandie par la sélection.
-        Text(cleanTitle(r.title), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 16.dp))
+        Text(cleanTitle(r.title), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = TvDims.nameGap))
         resumeSub(r)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
     }
 }
@@ -431,13 +422,10 @@ private fun resumeSub(r: ResumeItem): String? {
 /** « Big Buck Bunny (2008) » → « Big Buck Bunny » (l'année n'a rien à faire dans un titre affiché en grand). */
 fun cleanTitle(t: String): String = com.rollandostudio.universaltvcast.lan.Catalog.parse(t).title.ifBlank { t }
 
-private val TILE_W = 132.dp
-private val TILE_H = 82.dp
-
 @Composable
 private fun ColorTile(icon: ImageVector, label: String, color: Long, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
     val c = Color(color)
-    TvCard(TILE_W, TILE_H, 14.dp, modifier, onFocus = onFocus, onClick = onClick) {
+    TvCard(TvDims.tileW, TvDims.tileH, TvDims.cardCorner, modifier, onFocus = onFocus, onClick = onClick) {
         Column(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(c, c.copy(red = c.red * 0.6f, green = c.green * 0.6f, blue = c.blue * 0.6f)))),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Icon(icon, null, tint = Color.White, modifier = Modifier.size(24.dp))
@@ -478,18 +466,18 @@ fun ChannelTileFor(name: String, logo: String?, modifier: Modifier, onClick: () 
 /** Une chaîne : son logo sur fond sombre, sinon son nom. */
 @Composable
 private fun ChannelLike(name: String, logo: String?, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
-    Box(modifier.width(TILE_W).height(TILE_H).tvSelectable(onFocus = onFocus, onClick = onClick).clip(RoundedCornerShape(14.dp))
-        .background(Brush.linearGradient(listOf(Color(0xFF22262D), Color(0xFF15181D)))), contentAlignment = Alignment.Center) {
-        if (logo != null) NetImage(logo, Modifier.fillMaxSize().padding(14.dp), maxSide = 300, scale = ContentScale.Fit)
-        else Text(name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(8.dp))
+    TvCard(TvDims.tileW, TvDims.tileH, TvDims.cardCorner, modifier, onFocus = onFocus, onClick = onClick) {
+        Box(Modifier.fillMaxSize().background(TvColors.emptyCard), contentAlignment = Alignment.Center) {
+            if (logo != null) NetImage(logo, Modifier.fillMaxSize().padding(14.dp), maxSide = 300, scale = ContentScale.Fit)
+            else Text(name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(8.dp))
+        }
     }
 }
 
 @Composable
 private fun SeeAllTile(label: String, onClick: () -> Unit) {
-    Box(Modifier.width(TILE_W).height(TILE_H).tvSelectable(onClick = onClick).clip(RoundedCornerShape(14.dp))
-        .background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
-        Row2(Icons.Rounded.LiveTv, label)
+    TvCard(TvDims.tileW, TvDims.tileH, TvDims.cardCorner, onClick = onClick) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Row2(Icons.Rounded.LiveTv, label) }
     }
 }
 
@@ -504,7 +492,7 @@ private fun Row2(icon: ImageVector, label: String) {
 @Composable
 fun PosterCard(poster: String?, title: String, modifier: Modifier = Modifier, badge: String? = null,
                onFocus: () -> Unit, onClick: () -> Unit) {
-    TvCard(104.dp, 156.dp, 12.dp, modifier, onFocus = onFocus, onClick = onClick) {
+    TvCard(TvDims.posterW, TvDims.posterH, TvDims.posterCorner, modifier, onFocus = onFocus, onClick = onClick) {
         Text(title, style = MaterialTheme.typography.labelLarge, maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.align(Alignment.Center).padding(10.dp))
         NetImage(poster, Modifier.fillMaxSize(), maxSide = 480)
         // Ce qui sert au tri (l'année, la note), en haut à droite (recherche).
@@ -528,10 +516,7 @@ private fun feedRows(kid: Boolean): List<HomeFeed.Row> {
     val ctx = LocalContext.current
     val profile by com.rollandostudio.universaltvcast.data.Profiles.current.collectAsState()
     return remember(all, roots, watched, vod, profile) {
-        val name = { code: String ->
-            val id = ctx.resources.getIdentifier("genre_" + code.replace("-", "").replace(" ", "").lowercase(), "string", ctx.packageName)
-            if (id != 0) ctx.getString(id) else code
-        }
+        val name = { code: String -> Labels.genre(ctx, code) }
         HomeFeed.rows(Videotheque.homeRows(all, roots, watched), vod, name)
     }
 }
@@ -541,18 +526,12 @@ private fun rowTitle(r: HomeFeed.Row): String = when (r.kind) {
     HomeFeed.Kind.RECENT -> stringResource(R.string.home_lib_recent)
     HomeFeed.Kind.MOVIES -> stringResource(R.string.fav_icon_movie)
     HomeFeed.Kind.SERIES -> stringResource(R.string.fav_icon_series)
-    HomeFeed.Kind.GENRE -> genreName(r.genre.orEmpty())
+    HomeFeed.Kind.GENRE -> genreLabel(r.genre.orEmpty())
     HomeFeed.Kind.CATEGORY -> r.label.orEmpty()
     HomeFeed.Kind.RANDOM -> stringResource(R.string.lan_random)
     HomeFeed.Kind.OTHER -> stringResource(R.string.home_lib_other)
 }
 
-@Composable
-private fun genreName(code: String): String {
-    val ctx = LocalContext.current
-    val id = ctx.resources.getIdentifier("genre_" + code.replace("-", "").replace(" ", "").lowercase(), "string", ctx.packageName)
-    return if (id != 0) stringResource(id) else code
-}
 
 internal fun HomeFeed.Item.hero(): Hero = when (this) {
     is HomeFeed.Lib -> {

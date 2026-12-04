@@ -1,13 +1,13 @@
 package com.rollandostudio.universaltvcast.tv
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -16,35 +16,26 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
-import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.VideoLibrary
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import kotlinx.coroutines.launch
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -189,7 +180,7 @@ fun DetailScreen(s: Screen.Detail) {
         val scroll = androidx.compose.foundation.rememberScrollState()
         val scope = androidx.compose.runtime.rememberCoroutineScope()
         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
-        Column(Modifier.padding(start = 40.dp, top = 54.dp).width(500.dp)) {
+        Column(Modifier.padding(start = TvDims.edge, top = TvDims.top).width(500.dp)) {
             TitleArt(title, (movie ?: firstEp)?.logo ?: extra?.logo)
             // La ligne d'infos du bandeau de l'accueil, telle quelle (rien ne bouge en ouvrant la fiche), puis une ligne
             // de plus : l'âge conseillé et, pour une série, ses épisodes et leur durée.
@@ -206,7 +197,7 @@ fun DetailScreen(s: Screen.Detail) {
             // Revenir sur les boutons remonte la fiche tout en haut (titre et infos de nouveau visibles).
             Row(Modifier.padding(top = 30.dp).onFocusChanged { if (it.hasFocus && scroll.value > 0) scope.launch { scroll.animateScrollTo(0) } },
                 horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (canPlay) MainButton(Icons.Rounded.PlayArrow, playLabel, Modifier.focusRequester(first), onClick = onPlay)
+                if (canPlay) Pill(Icons.Rounded.PlayArrow, playLabel, Modifier.focusRequester(first), on = true, big = true, onClick = onPlay)
                 // Série du réseau sans épisodes reconnus : le dossier de ses saisons (sinon, la rangée des épisodes dessous).
                 if (lib != null && movie == null && cards.isEmpty()) Videotheque.seriesFolder(lib.tile)?.let { f ->
                     Pill(Icons.Rounded.VideoLibrary, stringResource(R.string.detail_ep_list), if (canPlay) Modifier else Modifier.focusRequester(first)) {
@@ -227,7 +218,7 @@ fun DetailScreen(s: Screen.Detail) {
             if (cards.isNotEmpty()) SeriesEpisodes(cards, nextCard, Modifier.padding(top = 34.dp))
             // Distribution : réalisation ou création d'abord, puis les premiers rôles (sans sélection : rien à ouvrir).
             more?.cast?.takeIf { it.isNotEmpty() }?.let { cast ->
-                Row(Modifier.padding(start = 40.dp, top = 28.dp, bottom = 40.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) { cast.take(7).forEach { CastFace(it) } }
+                Row(Modifier.padding(start = TvDims.edge, top = 28.dp, bottom = 40.dp), horizontalArrangement = Arrangement.spacedBy(TvDims.gap)) { cast.take(7).forEach { CastFace(it) } }
             }
         }
         }
@@ -288,15 +279,3 @@ private fun trailerIntent(ctx: android.content.Context, key: String): android.co
 
 private fun canOpenTrailer(ctx: android.content.Context, key: String) = trailerIntent(ctx, key) != null
 private fun openTrailer(ctx: android.content.Context, key: String) { trailerIntent(ctx, key)?.let { runCatching { ctx.startActivity(it) } } }
-
-/** Le grand bouton de la fiche, à la couleur de l'appli (« Lire »). */
-@Composable
-private fun MainButton(icon: ImageVector, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    Row(modifier.height(52.dp).tvSelectable(corner = 26.dp, scale = 1.06f, onClick = onClick).clip(RoundedCornerShape(26.dp))
-        .background(c.primary).padding(horizontal = 26.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, tint = c.onPrimary, modifier = Modifier.size(26.dp))
-        Spacer(Modifier.width(10.dp))
-        Text(label, color = c.onPrimary, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-    }
-}

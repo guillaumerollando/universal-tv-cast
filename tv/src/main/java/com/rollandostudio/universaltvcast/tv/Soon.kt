@@ -16,7 +16,7 @@ fun SoonScreen(s: Screen) {
         Screen.Search -> R.string.tab_search; Screen.Channels -> R.string.home_channels
         Screen.Ambiance -> R.string.amb_title; else -> R.string.settings_title
     }
-    Column(Modifier.padding(start = 40.dp, top = 54.dp, end = 300.dp)) {
+    Column(Modifier.padding(start = TvDims.edge, top = TvDims.top, end = TvDims.textEnd)) {
         Text(stringResource(title), style = MaterialTheme.typography.displaySmall)
         Text(stringResource(R.string.tv_soon_body), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 12.dp))

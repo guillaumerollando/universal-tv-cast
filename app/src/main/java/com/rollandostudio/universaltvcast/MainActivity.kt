@@ -55,6 +55,11 @@ class MainActivity : ComponentActivity(), SensorEventListener {
             navigationBarStyle = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
         TvCast.init(this)
+        // Essais (version de débogage) : une télé avec l'appli donnée par son adresse (l'émulateur ne voit pas le mDNS).
+        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0)
+            intent?.getStringExtra("linktv")?.split(':', limit = 4)?.takeIf { it.size == 4 }?.let { (h, p, id, n) ->
+                com.rollandostudio.universaltvcast.link.PhoneLink.addByAddress(h, p.toInt(), id, n)
+            }
         if (savedInstanceState == null) handle(intent)
         setContent { TvCastTheme { TvCastApp() } }
         if (TvCast.state.value.renderers.isEmpty()) TvCast.discover()

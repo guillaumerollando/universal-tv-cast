@@ -348,7 +348,11 @@ fun TvCastApp() {
                     }
                     Spacer(Modifier.width(12.dp))
                     Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                        TvChip(state.renderer?.name, state.searching, casting = state.active && !state.onPhone) { showTvs = true }
+                        // Télé reliée choisie (appli sur la télé) : son nom, comme une télé ordinaire.
+                        val appTv by com.rollandostudio.universaltvcast.link.PhoneLink.selected.collectAsState()
+                        val linkedTvs by com.rollandostudio.universaltvcast.link.PhoneLink.linked.collectAsState()
+                        val appName = appTv?.let { id -> linkedTvs.firstOrNull { it.id == id }?.name }
+                        TvChip(appName ?: state.renderer?.name, state.searching && appName == null, casting = state.active && !state.onPhone) { showTvs = true }
                     }
                     IconButton(onClick = { Nav.help.value = true }) {
                         Icon(Icons.AutoMirrored.Rounded.HelpOutline, stringResource(R.string.cd_help))

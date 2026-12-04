@@ -110,7 +110,7 @@ object TvCast {
                 _state.update { it.copy(phase = if (st.playing) Phase.PLAYING else Phase.PAUSED, live = st.live,
                     position = if (hold) it.position else st.position, duration = st.duration.takeIf { d -> d > 0 } ?: it.duration) }
             }
-            if (remoteOn === r) { remoteOn = null; _state.update { it.copy(phase = Phase.STOPPED) } }
+            if (remoteOn === r) { remoteOn = null; _state.update { it.copy(phase = Phase.STOPPED, remote = null) } }
         }
     }
     @Volatile private var remoteSince = 0L
@@ -441,13 +441,13 @@ object TvCast {
         if (remote != null && autoCast && (!media.isLocal || media.url.startsWith("content://" + app.packageName + ".smb")) && remote.play(media)) {
             if (_state.value.onPhone) PhoneEngine.stop()
             _state.update { it.copy(media = media, onPhone = false, phase = Phase.SENDING, position = media.startSec, duration = 0.0,
-                notice = Notice(R.string.notice_sent_tv_app)) }
+                notice = Notice(R.string.notice_sent_tv_app), remote = remote.name) }
             Library.addRecent(media, live = false)
             remoteOn = remote; remoteSince = System.currentTimeMillis()
             followRemote(remote)
             return@exec
         }
-        remoteOn = null
+        if (remoteOn != null) { remoteOn = null; _state.update { it.copy(remote = null) } }
         if (toTv) { playOnTv = true; if (_state.value.onPhone) { PhoneEngine.stop(); _state.update { it.copy(onPhone = false) } } }
         pollJob?.cancel()
         Album.slideJob?.cancel()
@@ -598,6 +598,14 @@ object TvCast {
     fun toPhone() {
         val s = _state.value
         val m = s.media ?: return
+        // Lecture sur la télé reliée : elle s'arrête, le téléphone reprend au même endroit.
+        remoteOn?.let { r ->
+            remoteOn = null; remoteJob?.cancel()
+            scope.launch { r.control("stop") }
+            playOnTv = false
+            exec { _state.update { it.copy(onPhone = true, notice = null, remote = null) }; castAt(s.position) }
+            return
+        }
         if (s.slides != null || s.onPhone) return
         playOnTv = false
         val at = if (s.live) currentBehind() else if (s.active || s.position > 1) s.position else m.startSec
@@ -1432,6 +1440,7 @@ object TvCast {
 
     /** Annule le chargement ou l'envoi en cours, et revient à l'arrêt. */
     fun cancel() {
+        if (remoteOn != null) { stop(); return }
         pendingCast = false
         running?.cancel()
         // Tout de suite à l'écran, même si la télé ou la source met du temps à répondre à la demande annulée
@@ -1449,7 +1458,7 @@ object TvCast {
         remoteOn?.let { r ->
             remoteOn = null; remoteJob?.cancel()
             r.control("stop")
-            _state.update { it.copy(phase = Phase.STOPPED) }
+            _state.update { it.copy(phase = Phase.STOPPED, remote = null) }
             return@exec
         }
         // Passage télé → téléphone : l'enregistrement du direct continue (on garde de quoi revenir en arrière).

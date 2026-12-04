@@ -537,7 +537,7 @@ internal fun Controls(s: CastState) {
         }
         return
     }
-    val enabled = (s.renderer != null || s.onPhone) && s.phase != Phase.LOADING
+    val enabled = (s.renderer != null || s.onPhone || s.remote != null) && s.phase != Phase.LOADING
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
         AnimatedSkip(forward = false, onSkip = { TvCast.skip(-10.0) }) { iconMod, click ->
             FilledTonalIconButton(onClick = click, enabled = enabled && s.active && (!s.live || s.continuous), modifier = Modifier.size(56.dp)) {

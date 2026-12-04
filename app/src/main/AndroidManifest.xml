@@ -4,6 +4,11 @@
     <!-- Téléchargement d'un film du NAS pour le regarder sans réseau (lancé par l'utilisateur, notification visible). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
+    <!-- Contrechamp (autre appli du studio) : lire sa signature (seul lui lit la liste des titres) et savoir s'il est installé. -->
+    <queries>
+        <package android:name="com.rollandostudio.contrechamp" />
+    </queries>
+
 
     <application
         android:name=".TvCastApplication"
@@ -178,6 +183,12 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_photos_info" />
         </receiver>
+        <!-- Films et séries disponibles, par identifiant TMDB, pour Contrechamp seul (data/TitlesProvider, lecture seule). -->
+        <provider
+            android:name="com.rollandostudio.universaltvcast.data.TitlesProvider"
+            android:authorities="com.rollandostudio.universaltvcast.titles"
+            android:exported="true"
+            android:grantUriPermissions="false" />
         <service
             android:name=".download.DownloadService"
             android:exported="false"

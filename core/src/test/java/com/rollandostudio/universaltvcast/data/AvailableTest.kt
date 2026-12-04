@@ -42,10 +42,11 @@ class AvailableTest {
 
     @Test fun reluDepuisLeFichier() {
         val f = tmp.root.resolve("available.json")
-        val s = Available.Store({ f }, now = { 7L })
+        val m = tmp.root.resolve("match.json")
+        val s = Available.Store({ f }, { m }, now = { 7L })
         s.put("lan", Source(setOf(27205), setOf(1399), stamp = 5L))
         s.putMatches(mapOf("m|inception|2010" to 27205, "m|rien|1999" to 0))
-        val again = Available.Store({ f })
+        val again = Available.Store({ f }, { m })
         assertArrayEquals(intArrayOf(27205), again.snapshot().movies)
         assertArrayEquals(intArrayOf(1399), again.snapshot().shows)
         assertEquals(7L, again.snapshot().updatedAt)

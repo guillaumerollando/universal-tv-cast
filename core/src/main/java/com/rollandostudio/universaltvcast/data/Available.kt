@@ -52,15 +52,18 @@ object Available {
     data class Source(val movies: Set<Int>, val shows: Set<Int>, val stamp: Long = 0L)
 
     /**
-     * Le registre des sources et des correspondances déjà cherchées, gardé dans un fichier JSON. Sans Android
-     * (testé sur la JVM) ; [file] null : en mémoire seulement. Lu au premier usage.
+     * Le registre des sources et des correspondances déjà cherchées, gardés dans deux fichiers JSON (les
+     * correspondances à part : le fournisseur n'a pas à les lire). Sans Android (testé sur la JVM) ; fichier null :
+     * en mémoire seulement. Lus au premier usage.
      */
-    class Store(private val file: () -> File?, private val now: () -> Long = System::currentTimeMillis) {
+    class Store(private val file: () -> File?, private val matchFile: () -> File? = { null },
+                private val now: () -> Long = System::currentTimeMillis) {
         private val sources = HashMap<String, Source>()
         /** « m|titre|année » → identifiant TMDB (0 : cherché, rien trouvé). */
         private val matches = HashMap<String, Int>()
         private var updatedAt = 0L
         private var loaded = false
+        private var matchesLoaded = false
         @Volatile private var snap: Snapshot? = null
 
         /** La liste à servir, tout de suite (calculée une fois par changement). */
@@ -68,7 +71,7 @@ object Available {
 
         @Synchronized fun source(key: String): Source? { load(); return sources[key] }
         @Synchronized fun keys(): Set<String> { load(); return sources.keys.toSet() }
-        @Synchronized fun match(key: String): Int? { load(); return matches[key] }
+        @Synchronized fun match(key: String): Int? { loadMatches(); return matches[key] }
 
         /** Remplace une source (son calcul vient d'être refait). */
         @Synchronized fun put(key: String, s: Source) {
@@ -83,7 +86,17 @@ object Available {
 
         @Synchronized fun putMatches(m: Map<String, Int>) {
             if (m.isEmpty()) return
-            load(); matches.putAll(m); write()
+            loadMatches(); matches.putAll(m)
+            val f = matchFile() ?: return
+            val text = JSONObject(matches as Map<*, *>).toString()
+            runCatching { Disk.writeAtomic(f, text) }.onFailure { Log.w(TAG, "correspondances non écrites : ${it.message}") }
+        }
+
+        private fun loadMatches() {
+            if (matchesLoaded) return
+            matchesLoaded = true
+            val f = matchFile()?.takeIf { it.exists() } ?: return
+            runCatching { JSONObject(f.readText()).let { all -> all.keys().forEach { k -> matches[k] = all.getInt(k) } } }
         }
 
         private fun changed() { snap = null; write() }
@@ -108,7 +121,6 @@ object Available {
                         sources[k] = Source(ints(x.optJSONArray("m")), ints(x.optJSONArray("s")), x.optLong("stamp"))
                     }
                 }
-                o.optJSONObject("match")?.let { all -> all.keys().forEach { k -> matches[k] = all.getInt(k) } }
             }.onFailure { Log.w(TAG, "liste illisible : ${it.message}") }
         }
 
@@ -120,8 +132,7 @@ object Available {
             sources.forEach { (k, s) ->
                 all.put(k, JSONObject().put("stamp", s.stamp).put("m", JSONArray(s.movies.sorted())).put("s", JSONArray(s.shows.sorted())))
             }
-            val text = JSONObject().put("v", 1).put("updated", updatedAt).put("sources", all)
-                .put("match", JSONObject(matches as Map<*, *>)).toString()
+            val text = JSONObject().put("v", 1).put("updated", updatedAt).put("sources", all).toString()
             runCatching { Disk.writeAtomic(f, text) }.onFailure { Log.w(TAG, "liste non écrite : ${it.message}") }
         }
     }
@@ -167,7 +178,7 @@ object Available {
     // ------------------------------------------------------------------ l'appli
 
     private var app: Context? = null
-    private val store = Store({ app?.let { File(it.filesDir, "available.json") } })
+    private val store = Store({ app?.let { File(it.filesDir, "available.json") } }, { app?.let { File(it.filesDir, "available-match.json") } })
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     /** Une seule recherche en ligne à la fois, pour toutes les sources. */
     private val asking = Mutex()

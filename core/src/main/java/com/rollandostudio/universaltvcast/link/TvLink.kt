@@ -121,7 +121,16 @@ object TvLink {
         }
         val m = Wire.open(peer.key, first)
         when (m.optString("t")) {
-            "sync" -> { Snapshot.keep(app, m.getJSONObject("snap")); _events.tryEmit(Event.Synced) }
+            "sync" -> {
+                // Même recopie que la dernière (le téléphone en renvoie une à chaque ouverture) : rien à faire.
+                val snap = m.getJSONObject("snap")
+                val sum = Wire.b64(MessageDigest.getInstance("SHA-256").digest(snap.toString().toByteArray()))
+                if (sum != prefs.getString("last_snap", null)) {
+                    Snapshot.keep(app, snap)
+                    prefs.edit().putString("last_snap", sum).apply()
+                    _events.tryEmit(Event.Synced)
+                }
+            }
             "play" -> _events.tryEmit(Event.Play(MediaJson.read(m.getJSONObject("media"))))
         }
         Wire.write(out, Wire.seal(peer.key, JSONObject().put("ok", true).put("name", name())))

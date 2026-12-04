@@ -30,6 +30,16 @@ class TvActivity : ComponentActivity() {
         setContent { TvCastTheme { TvApp() } }
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Vidéothèque du réseau (films et séries du NAS) : la télé fait son propre inventaire, comme le téléphone (au
+        // plus toutes les 6 heures). La recopie apporte les dossiers et la date du dernier inventaire du téléphone, pas
+        // l'inventaire lui-même : un dossier encore jamais lu ici est donc lu tout de suite.
+        val v = com.rollandostudio.universaltvcast.lan.Videotheque
+        val items = v.items.value
+        v.refresh(force = v.roots.value.any { r -> r.on && items.none { it.root == r.key } })
+    }
+
     // Une flèche de la télécommande : le déplacement de la sélection qui suit fera son petit son (voir UiSounds).
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
         if (event.action == android.view.KeyEvent.ACTION_DOWN && event.keyCode in android.view.KeyEvent.KEYCODE_DPAD_UP..android.view.KeyEvent.KEYCODE_DPAD_RIGHT)

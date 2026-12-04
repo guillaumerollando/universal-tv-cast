@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.Parcelable
 import android.provider.OpenableColumns
 import android.util.Log
+import com.rollandostudio.universaltvcast.browser.Episodes
 import com.rollandostudio.universaltvcast.net.Mime
 import com.rollandostudio.universaltvcast.net.Streams
 
@@ -46,6 +47,15 @@ data class Media(
         ?.let { it == "127.0.0.1" || it == "localhost" || it == "::1" } == true
     val isLocal: Boolean get() = url.startsWith("content:") || url.startsWith("file:")
     val host: String? get() = if (isLocal) null else runCatching { Uri.parse(pageUrl ?: url).host?.removePrefix("www.") }.getOrNull()
+
+    /**
+     * L'épisode suivant, s'il est connu : fichier suivant du dossier, épisode suivant d'un service, lien repéré sur le
+     * site, sinon déduit de l'adresse de la page. Jamais pour une chaîne.
+     */
+    fun nextEpisodeUrl(): String? {
+        if (channel != null) return null
+        return nextUrl ?: pageUrl?.let { Episodes.find(it)?.next?.takeIf { n -> n.isNotEmpty() } }
+    }
 }
 
 /** Lit ce qu'une autre appli nous envoie : « Ouvrir avec / Lecteur externe » ou « Partager ». */

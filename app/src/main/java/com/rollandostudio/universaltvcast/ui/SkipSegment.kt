@@ -26,13 +26,6 @@ import com.rollandostudio.universaltvcast.cast.CastState
 import com.rollandostudio.universaltvcast.cast.Skips
 import com.rollandostudio.universaltvcast.cast.TvCast
 
-/** Épisode suivant connu (lien repéré sur le site, déduit de l'adresse, ou fichier suivant du dossier). */
-internal fun nextEpisodeOf(s: CastState): String? {
-    val m = s.media ?: return null
-    if (s.live || m.channel != null) return null
-    return m.nextUrl ?: m.pageUrl?.let { Episodes.find(it)?.next?.takeIf { n -> n.isNotEmpty() } }
-}
-
 /**
  * « Passer l'intro », « Passer le récap », « Passer le générique » (ou « Épisode suivant » pendant le générique de
  * fin, quand on le connaît) : visible seulement pendant le passage, comme sur les plateformes. Sur le téléphone comme
@@ -40,19 +33,15 @@ internal fun nextEpisodeOf(s: CastState): String? {
  */
 @Composable
 fun SkipSegmentButton(s: CastState, modifier: Modifier = Modifier) {
-    val pos = s.position
-    val dur = s.duration
-    val seg = s.skips.firstOrNull { g ->
-        val end = g.end ?: dur
-        pos >= g.start - 0.5 && end > 0 && pos < end - 1.5
-    }
     // L'épisode suivant ne dépend que de la vidéo : pas recherché à chaque seconde de lecture.
-    val next = remember(s.media, s.live) { nextEpisodeOf(s) }
-    // Générique de fin d'un film (rien après) : pas de bouton, il n'y a rien à sauter vers.
-    val show = seg != null && !(seg.kind == Skips.Kind.CREDITS && next == null && (seg.end.let { e -> e == null || e >= dur - 5 }))
-    AnimatedVisibility(show && !s.live, modifier = modifier, enter = fadeIn() + slideInHorizontally { it / 3 }, exit = fadeOut()) {
-        if (seg == null) return@AnimatedVisibility
-        val toNext = seg.kind == Skips.Kind.CREDITS && next != null
+    val next = remember(s.media, s.live) { s.nextEpisodeUrl() }
+    // Le passage en cours, la règle commune ([Skips.current]) ; générique de fin d'un film : rien.
+    val offer = Skips.current(s, next)
+    val dur = s.duration
+    AnimatedVisibility(offer != null, modifier = modifier, enter = fadeIn() + slideInHorizontally { it / 3 }, exit = fadeOut()) {
+        if (offer == null) return@AnimatedVisibility
+        val seg = offer.segment
+        val toNext = offer.next != null
         val label = when {
             toNext -> R.string.next_episode
             seg.kind == Skips.Kind.INTRO -> R.string.skip_intro
@@ -61,7 +50,7 @@ fun SkipSegmentButton(s: CastState, modifier: Modifier = Modifier) {
         }
         Button(
             onClick = {
-                if (toNext) Nav.nextEpisode.value = next
+                if (toNext) Nav.nextEpisode.value = offer.next
                 else TvCast.seekTo(seg.end ?: dur, debounceMs = 0)
             },
             shape = RoundedCornerShape(Radius.row),

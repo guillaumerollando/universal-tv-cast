@@ -234,13 +234,9 @@ object Hls {
 
     /** Certains serveurs ajoutent des octets avant le flux MPEG-TS : on se recale sur l'octet de synchro 0x47. */
     fun syncTs(data: ByteArray): ByteArray {
-        if (data.isEmpty() || data[0] == 0x47.toByte()) return data
-        val limit = minOf(data.size - 189, 64 * 1024)
-        for (i in 0 until limit.coerceAtLeast(0)) {
-            if (data[i] == 0x47.toByte() && data[i + 188] == 0x47.toByte() &&
-                (i + 376 >= data.size || data[i + 376] == 0x47.toByte())
-            ) return data.copyOfRange(i, data.size)
-        }
-        return data
+        if (data.isEmpty() || data[0] == Bytes.TS_SYNC) return data
+        // Confirmé par les deux paquets suivants (le second seulement s'il est dans le morceau).
+        val i = Bytes.tsStart(data, 64 * 1024, confirm = 2) ?: return data
+        return data.copyOfRange(i, data.size)
     }
 }

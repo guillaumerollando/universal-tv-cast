@@ -7,6 +7,8 @@ import android.webkit.WebResourceRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import com.rollandostudio.universaltvcast.net.Http
+import com.rollandostudio.universaltvcast.proxy.Bytes
+import com.rollandostudio.universaltvcast.util.Io
 import com.rollandostudio.universaltvcast.net.Mime
 import com.rollandostudio.universaltvcast.net.Parallel
 
@@ -695,8 +697,7 @@ object Mp4Duration {
         val p = i + 4
         if (p + 32 > b.size) return null
         val version = b[p].toInt()
-        fun u32(o: Int) = ((b[o].toLong() and 0xFF) shl 24) or ((b[o + 1].toLong() and 0xFF) shl 16) or
-            ((b[o + 2].toLong() and 0xFF) shl 8) or (b[o + 3].toLong() and 0xFF)
+        fun u32(o: Int) = Bytes.u32(b, o)
         return if (version == 1) {
             val ts = u32(p + 20); val d = (u32(p + 24) shl 32) or u32(p + 28)
             if (ts > 0) d.toDouble() / ts else null
@@ -729,9 +730,7 @@ object HlsKind {
         val seg = Http.resolve(base, segLine)
         val c = com.rollandostudio.universaltvcast.net.Http.open(seg, headers, null, connectTimeout = 6000, readTimeout = 8000)
         var data = try {
-            c.inputStream.use { ins -> val b = ByteArray(32 * 1024); var n = 0
-                while (n < b.size) { val r = ins.read(b, n, b.size - n); if (r < 0) break; n += r }
-                b.copyOf(n) }
+            c.inputStream.use { Io.readUpTo(it, 32 * 1024) }
         } finally { c.disconnect() }
         if (keyLine != null && keyLine.contains("AES-128")) {
             val keyUri = URI_ATTR.find(keyLine)?.groupValues?.get(1) ?: return null
@@ -748,9 +747,7 @@ object HlsKind {
 
     /** Types de pistes de la table PMT d'un début de MPEG-TS. */
     fun fromTs(d: ByteArray): Kind? {
-        val start = (0 until minOf(d.size, 188 * 4)).firstOrNull { i ->
-            d[i] == 0x47.toByte() && i + 188 < d.size && d[i + 188] == 0x47.toByte()
-        } ?: return null
+        val start = Bytes.tsStart(d, 188 * 4, confirm = 1) ?: return null
         var pmtPid = -1
         var p = start
         while (p + 188 <= d.size) {

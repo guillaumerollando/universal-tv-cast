@@ -7,6 +7,7 @@ import com.rollandostudio.universaltvcast.net.Http
 import com.rollandostudio.universaltvcast.net.Mime
 import com.rollandostudio.universaltvcast.net.Net
 import com.rollandostudio.universaltvcast.net.Probe
+import com.rollandostudio.universaltvcast.util.Io
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.IOException
@@ -697,7 +698,7 @@ class ProxyServer(private val ctx: Context) {
                 "Content-Length" to (b - a + 1).toString(),
             ) + dlna(true))
             if (req.method != "HEAD") f.open(a).use { ins ->
-                patched(req.seg.getOrNull(1) ?: "", type, a, out).let { w -> copyLimited(ins, w, b - a + 1); w.flush() }
+                patched(req.seg.getOrNull(1) ?: "", type, a, out).let { w -> Io.copyUpTo(ins, w, b - a + 1); w.flush() }
             }
         }
     }
@@ -733,7 +734,7 @@ class ProxyServer(private val ctx: Context) {
      */
     fun prepareEmbedded(id: String, srt: ByteArray, lang: String): Boolean = try {
         val (size, read) = sourceReader(id) ?: throw IOException("source sans plages")
-        val plan = Mp4Subtitler(size) { off, len -> read(off, len.toLong()).use { it.readNBytesCompat(len) } }
+        val plan = Mp4Subtitler(size) { off, len -> read(off, len.toLong()).use { Io.readUpTo(it, len) } }
             .build(Mp4Subtitler.parseSrt(srt), lang)
         embedded[id] = Embedded(plan, read)
         Log.i(TAG, "sous-titres intégrés prêts pour $id : ${plan.total} octets")
@@ -741,13 +742,6 @@ class ProxyServer(private val ctx: Context) {
     } catch (e: Exception) {
         Log.i(TAG, "intégration des sous-titres impossible : ${e.message}")
         false
-    }
-
-    private fun InputStream.readNBytesCompat(n: Int): ByteArray {
-        val buf = ByteArray(n)
-        var got = 0
-        while (got < n) { val k = read(buf, got, n - got); if (k < 0) break; got += k }
-        return if (got == n) buf else buf.copyOf(got)
     }
 
     /**
@@ -771,7 +765,7 @@ class ProxyServer(private val ctx: Context) {
                     else Probe.head(r.url, r.headers, MkvProbe.HEAD_BYTES, connectTimeout = 15_000, readTimeout = 120_000)
                 } else {
                     val (total, read) = sourceReader(id) ?: return@runCatching ByteArray(0)
-                    read(0, minOf(total, MkvProbe.HEAD_BYTES.toLong())).use { it.readNBytesCompat(MkvProbe.HEAD_BYTES) }
+                    read(0, minOf(total, MkvProbe.HEAD_BYTES.toLong())).use { Io.readUpTo(it, MkvProbe.HEAD_BYTES) }
                 }
             }.getOrElse { Log.i(TAG, "début du MKV illisible : ${it.message}"); ByteArray(0) }
         }
@@ -879,17 +873,6 @@ class ProxyServer(private val ctx: Context) {
                 s to (b.toLongOrNull() ?: (total - 1)).coerceAtMost(total - 1)
             }
             else -> null
-        }
-    }
-
-    private fun copyLimited(ins: InputStream, out: OutputStream, len: Long) {
-        val buf = ByteArray(64 * 1024)
-        var left = len
-        while (left > 0) {
-            val n = ins.read(buf, 0, minOf(buf.size.toLong(), left).toInt())
-            if (n < 0) break
-            out.write(buf, 0, n)
-            left -= n
         }
     }
 

@@ -1,5 +1,7 @@
 package com.rollandostudio.universaltvcast.proxy
 
+import com.rollandostudio.universaltvcast.proxy.Bytes.u32
+import com.rollandostudio.universaltvcast.proxy.Bytes.u64
 import java.util.Locale
 
 /**
@@ -90,21 +92,9 @@ object Voices {
 
     fun mp4Voices(tracks: List<Mp4Track>): List<Voice> = named(tracks.mapIndexed { i, t -> Triple("mp4:$i", t.lang, t.label) })
 
-    private inline fun children(b: ByteArray, from: Int, to: Int, f: (String, Int, Int) -> Unit) {
-        var p = from
-        while (p + 8 <= to) {
-            var sz = u32(b, p)
-            if (sz == 1L && p + 16 <= to) sz = u64(b, p + 8)
-            if (sz == 0L) sz = (to - p).toLong()
-            if (sz < 8 || p + sz > to) return
-            f(String(b, p + 4, 4, Charsets.ISO_8859_1), p, (p + sz).toInt())
-            p += sz.toInt()
-        }
-    }
-
-    private fun u32(b: ByteArray, p: Int): Long =
-        ((b[p].toLong() and 0xFF) shl 24) or ((b[p + 1].toLong() and 0xFF) shl 16) or ((b[p + 2].toLong() and 0xFF) shl 8) or (b[p + 3].toLong() and 0xFF)
-    private fun u64(b: ByteArray, p: Int): Long = (u32(b, p) shl 32) or u32(b, p + 4)
+    /** Boîtes filles : (type, début, fin). */
+    private inline fun children(b: ByteArray, from: Int, to: Int, f: (String, Int, Int) -> Unit) =
+        Bytes.forEachBox(b, from, to) { f(it.type, it.start, it.end) }
 
     // ------------------------------------------------------------------ MPEG-TS
 

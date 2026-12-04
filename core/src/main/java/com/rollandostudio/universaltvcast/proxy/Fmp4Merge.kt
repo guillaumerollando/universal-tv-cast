@@ -1,5 +1,9 @@
 package com.rollandostudio.universaltvcast.proxy
 
+import com.rollandostudio.universaltvcast.proxy.Bytes.Box
+import com.rollandostudio.universaltvcast.proxy.Bytes.boxes
+import com.rollandostudio.universaltvcast.proxy.Bytes.u32
+import com.rollandostudio.universaltvcast.proxy.Bytes.u64
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 
@@ -15,28 +19,6 @@ class Fmp4Merge {
     private var audioId = 2
     private var seq = 1
 
-    private class Box(val type: String, val start: Int, val size: Int, val header: Int) {
-        val end: Int get() = start + size
-        val body: Int get() = start + header
-    }
-
-    /** Boîtes de premier niveau de [b] entre [from] et [to]. */
-    private fun boxes(b: ByteArray, from: Int = 0, to: Int = b.size): List<Box> {
-        val out = mutableListOf<Box>()
-        var p = from
-        while (p + 8 <= to) {
-            val bb = ByteBuffer.wrap(b, p, 8)
-            var size = bb.int.toLong() and 0xFFFFFFFFL
-            val type = String(b, p + 4, 4, Charsets.ISO_8859_1)
-            var header = 8
-            if (size == 1L && p + 16 <= to) { size = ByteBuffer.wrap(b, p + 8, 8).long; header = 16 }
-            if (size == 0L) size = (to - p).toLong()
-            if (size < header || p + size > to) break
-            out += Box(type, p, size.toInt(), header)
-            p += size.toInt()
-        }
-        return out
-    }
 
     private fun putInt(b: ByteArray, at: Int, v: Int) { ByteBuffer.wrap(b, at, 4).putInt(v) }
     private fun getInt(b: ByteArray, at: Int) = ByteBuffer.wrap(b, at, 4).int
@@ -142,49 +124,31 @@ class Fmp4Clock {
     private val offset = HashMap<Int, Long>()
     private val nextStart = HashMap<Int, Long>()
 
-    private fun u32(b: ByteArray, at: Int) = java.nio.ByteBuffer.wrap(b, at, 4).int.toLong() and 0xFFFFFFFFL
-    private fun u64(b: ByteArray, at: Int) = java.nio.ByteBuffer.wrap(b, at, 8).long
-
-    /** Boîtes filles de [from, to) : (type, début, fin, début du contenu). */
-    private fun kids(b: ByteArray, from: Int, to: Int): List<IntArray> {
-        val out = mutableListOf<IntArray>()
-        var p = from
-        while (p + 8 <= to) {
-            var size = u32(b, p)
-            var h = 8
-            if (size == 1L && p + 16 <= to) { size = u64(b, p + 8); h = 16 }
-            if (size == 0L) size = (to - p).toLong()
-            if (size < h || p + size > to) break
-            out += intArrayOf(type(b, p), p, (p + size).toInt(), p + h)
-            p += size.toInt()
-        }
-        return out
-    }
-    private fun type(b: ByteArray, p: Int) = java.nio.ByteBuffer.wrap(b, p + 4, 4).int
-    private fun t(s: String) = java.nio.ByteBuffer.wrap(s.toByteArray(Charsets.ISO_8859_1)).int
+    /** Boîtes filles de [from, to). */
+    private fun kids(b: ByteArray, from: Int, to: Int) = boxes(b, from, to)
 
     /** Lit l'échelle de temps de chaque piste dans un en-tête (moov → trak → tkhd + mdia/mdhd). */
     fun init(b: ByteArray) {
-        for (top in kids(b, 0, b.size).filter { it[0] == t("moov") }) for (trak in kids(b, top[3], top[2]).filter { it[0] == t("trak") }) {
-            val k = kids(b, trak[3], trak[2])
-            val tkhd = k.firstOrNull { it[0] == t("tkhd") } ?: continue
-            val id = u32(b, tkhd[3] + 4 + if (b[tkhd[3]].toInt() == 1) 16 else 8).toInt()
-            val mdia = k.firstOrNull { it[0] == t("mdia") } ?: continue
-            val mdhd = kids(b, mdia[3], mdia[2]).firstOrNull { it[0] == t("mdhd") } ?: continue
-            timescale[id] = u32(b, mdhd[3] + 4 + if (b[mdhd[3]].toInt() == 1) 16 else 8)
+        for (top in kids(b, 0, b.size).filter { it.type == "moov" }) for (trak in kids(b, top.body, top.end).filter { it.type == "trak" }) {
+            val k = kids(b, trak.body, trak.end)
+            val tkhd = k.firstOrNull { it.type == "tkhd" } ?: continue
+            val id = u32(b, tkhd.body + 4 + if (b[tkhd.body].toInt() == 1) 16 else 8).toInt()
+            val mdia = k.firstOrNull { it.type == "mdia" } ?: continue
+            val mdhd = kids(b, mdia.body, mdia.end).firstOrNull { it.type == "mdhd" } ?: continue
+            timescale[id] = u32(b, mdhd.body + 4 + if (b[mdhd.body].toInt() == 1) 16 else 8)
         }
     }
 
     /** Morceau suivant ([seconds] : sa durée) ; [discontinuity] : il suit une coupure. Modifie [data] sur place. */
     fun process(data: ByteArray, seconds: Double, discontinuity: Boolean): ByteArray {
         val seen = HashSet<Int>()
-        for (moof in kids(data, 0, data.size).filter { it[0] == t("moof") }) for (traf in kids(data, moof[3], moof[2]).filter { it[0] == t("traf") }) {
-            val k = kids(data, traf[3], traf[2])
-            val tfhd = k.firstOrNull { it[0] == t("tfhd") } ?: continue
-            val tfdt = k.firstOrNull { it[0] == t("tfdt") } ?: continue
-            val id = u32(data, tfhd[3] + 4).toInt()
-            val v1 = data[tfdt[3]].toInt() == 1
-            val at = tfdt[3] + 4
+        for (moof in kids(data, 0, data.size).filter { it.type == "moof" }) for (traf in kids(data, moof.body, moof.end).filter { it.type == "traf" }) {
+            val k = kids(data, traf.body, traf.end)
+            val tfhd = k.firstOrNull { it.type == "tfhd" } ?: continue
+            val tfdt = k.firstOrNull { it.type == "tfdt" } ?: continue
+            val id = u32(data, tfhd.body + 4).toInt()
+            val v1 = data[tfdt.body].toInt() == 1
+            val at = tfdt.body + 4
             val base = if (v1) u64(data, at) else u32(data, at)
             if (discontinuity && id !in seen) nextStart[id]?.let { offset[id] = it - base }
             val moved = base + (offset[id] ?: 0L)

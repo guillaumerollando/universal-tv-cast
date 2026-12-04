@@ -1,6 +1,12 @@
 # Universal TV Cast sur la télé (Android TV / Google TV) — fiche de conception
 
-État : **à valider par Guillaume**. Aucun code tant que cette fiche n'est pas validée.
+État (2026-12-04) : **validée, en construction**. Fait : modules `ui-common` et `tv`, accueil (Reprendre, favoris,
+chaînes + Tout voir, films et séries de toutes sources, effet cinéma, animations), lecteur (Passer le générique
+sélectionné d'office, message si rien ne démarre), dossiers du NAS depuis les favoris, toutes les chaînes, liaison par
+code, recopie des réglages, envoi d'une vidéo du téléphone, réglages ; recherche et fiche (session TVcast).
+À faire : Ambiance dessinée par la télé, rangée « Reprendre » des sites qui retrouve la vidéo de la page, commandes du
+téléphone pendant que la télé lit (pause, avance), recopie dans l'autre sens (où on en est), micro pour la recherche,
+reçu d'achat signé pour le pack.
 Date : 2026-12-03.
 
 ## 1. Principe

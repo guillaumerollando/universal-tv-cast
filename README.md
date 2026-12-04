@@ -68,12 +68,14 @@ RenderingControl (`dlna/Dlna.kt`).
 
 ## Où est quoi
 
-Deux modules (et bientôt un troisième pour la télé, voir `docs/appli-tele.md`) :
+Quatre modules (conception de la télé : `docs/appli-tele.md`) :
 
 | Module | Contenu | Dépend de |
 |---|---|---|
-| `core/` | **Le moteur, sans aucun écran** : sources, réseau, envoi vers la télé, relais, sous-titres, Ambiance (dessin des visualiseurs compris), pack soutien | rien d'autre du projet |
-| `app/` | **L'appli du téléphone** : écrans Compose, navigateur, widgets | `core/` |
+| `core/` | **Le moteur, sans aucun écran** : sources, réseau, envoi vers la télé, relais, sous-titres, Ambiance (dessin des visualiseurs compris), pack soutien, liaison téléphone ↔ télé (`link/`) | rien d'autre du projet |
+| `ui-common/` | **Identité commune** : thème (`Theme.kt` : couleurs, polices, accent du pack), textes utilisés par la télé | `core/` |
+| `app/` | **L'appli du téléphone** : écrans Compose, navigateur, widgets | `core/`, `ui-common/` |
+| `tv/` | **L'appli de la télé** (Android TV / Google TV, même identifiant, numéros de version à part) : écrans pour la télécommande | `core/`, `ui-common/` |
 
 Règles qui gardent la séparation (à suivre pour tout ajout) :
 - Le moteur ne connaît aucun écran : jamais d'import de `ui/`, `browser/` (sauf les utilitaires de titres
@@ -81,8 +83,15 @@ Règles qui gardent la séparation (à suivre pour tout ajout) :
   du paquet, ce qui marchera aussi pour la télé.
 - Tout ce qu'un futur écran télé devra aussi utiliser (logique, données, couleurs d'ambiance…) va dans `core/`,
   hors des `@Composable` ; l'écran ne fait qu'afficher.
-- Le moteur a ses propres ressources (`core/src/main/res` : textes, polices Inter, icônes de notification). Dans
-  `app/`, on y accède par `import com.rollandostudio.universaltvcast.core.R as CoreR`.
+- Le moteur a ses propres ressources (`core/src/main/res` : textes, polices Inter, icônes de notification ;
+  `core/src/main/assets` : catalogue des films libres). Les ressources d'un module sont visibles des modules qui en
+  dépendent (`android.nonTransitiveRClass=false`) : `R.string.x` marche partout (l'ancien `CoreR` reste valable).
+- Télé : tout élément sélectionnable passe par `Modifier.tvSelectable` (`tv/Focus.kt` : agrandi + lueur, en
+  douceur) ; un écran ouvert donne la sélection à son premier élément ; le menu de gauche a cinq entrées, pas plus.
+- Liaison (`core/link/`) : la télé s'annonce en mDNS (`_tvcastlink._tcp`), se relie par un code à 4 chiffres (clé
+  ECDH + preuve HMAC du code), puis tout passe chiffré (AES-GCM) : recopie des réglages du téléphone (`Snapshot`,
+  appliquée au démarrage de la télé), vidéo à lire (`MediaJson`). Côté téléphone, la télé reliée choisie reçoit les
+  vidéos ouvertes (`TvCast.appRoute`). Essais sans téléphone : `tools/test-tele/fakephone.py`.
 - Versions `play` / `libre` dans les deux modules : `core/src/play` (Google Cast, achat du pack), `app/src/play`
   (avis sur le Play Store).
 

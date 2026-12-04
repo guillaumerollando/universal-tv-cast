@@ -536,6 +536,15 @@
     <string name="search_src_videos">Videoclipurile mele (NAS, computer)</string>
     <string name="search_src_services">Serviciile mele de canale</string>
     <string name="search_src_tv">Canale TV (acum)</string>
+    <string name="link_tv_title">Conectează un televizor</string>
+    <string name="link_tv_hint">Deschide Universal TV Cast pe televizorul Android, alege „Conectează telefonul meu”, apoi introdu aici codul afișat.</string>
+    <string name="link_tv_searching">Se caută televizoare cu aplicația…</string>
+    <string name="link_tv_code">Codul afișat pe televizor</string>
+    <string name="link_tv_ok">Televizor conectat: %1$s</string>
+    <string name="link_tv_wrong">Nu e codul corect. Uită-te la cel de pe televizor.</string>
+    <string name="link_tv_unreachable">Televizorul nu răspunde. Verifică dacă e în aceeași rețea Wi-Fi.</string>
+    <string name="link_tv_linked">Televizoare conectate</string>
+    <string name="link_tv_sub">Pentru aplicația de pe Android TV sau Google TV</string>
     <plurals name="browser_found">
         <item quantity="one">%d videoclip</item>
         <item quantity="few">%d videoclipuri</item>
@@ -565,5 +574,10 @@
         <item quantity="one">%d sezon</item>
         <item quantity="few">%d sezoane</item>
         <item quantity="other">%d de sezoane</item>
+    </plurals>
+    <plurals name="detail_available">
+        <item quantity="one">%d disponibil</item>
+        <item quantity="few">%d disponibile</item>
+        <item quantity="other">%d disponibile</item>
     </plurals>
 </resources>

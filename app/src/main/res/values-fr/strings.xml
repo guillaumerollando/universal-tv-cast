@@ -98,6 +98,15 @@
     <string name="settings_share_sub">L’envoyer à un proche</string>
     <string name="share_text">Regarde les vidéos du web et les chaînes de télé sur ton grand écran, gratuitement : %1$s</string>
     <string name="intent_cast_label">Caster sur la télé</string>
+    <string name="link_tv_title">Relier une télé</string>
+    <string name="link_tv_hint">Ouvre Universal TV Cast sur ta télé Android, choisis « Relier mon téléphone », puis tape ici le code affiché.</string>
+    <string name="link_tv_searching">Recherche des télés avec l’appli…</string>
+    <string name="link_tv_code">Code affiché sur la télé</string>
+    <string name="link_tv_ok">Télé reliée : %1$s</string>
+    <string name="link_tv_wrong">Ce n’est pas le bon code. Regarde celui de la télé.</string>
+    <string name="link_tv_unreachable">La télé ne répond pas. Vérifie qu’elle est sur le même Wi-Fi.</string>
+    <string name="link_tv_linked">Télés reliées</string>
+    <string name="link_tv_sub">Pour l’appli de ta télé Android ou Google TV</string>
     <string name="tab_browser">Navigateur</string>
     <string name="tab_player">Lecture</string>
     <string name="tv_choose">Choisir une télé</string>
@@ -560,6 +569,11 @@
         <item quantity="one">%d vidéo</item>
         <item quantity="many">%d vidéos</item>
         <item quantity="other">%d vidéos</item>
+    </plurals>
+    <plurals name="detail_available">
+        <item quantity="one">%d disponible</item>
+        <item quantity="many">%d disponibles</item>
+        <item quantity="other">%d disponibles</item>
     </plurals>
     <plurals name="iptv_count">
         <item quantity="one">%d chaîne</item>

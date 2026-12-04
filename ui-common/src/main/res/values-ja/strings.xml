@@ -26,4 +26,16 @@
     <string name="tv_stuck_body">今回はテレビから応答がありません。スマホからお試しください。</string>
     <string name="tv_retry">再試行</string>
     <string name="tv_soon_body">この画面はまもなくテレビに登場します。それまではスマホのアプリで設定できます。</string>
+    <string name="tv_pair_step1">同じWi-Fiにつないだスマホで Universal TV Cast を開く</string>
+    <string name="tv_pair_step2">設定で「テレビとつなぐ」をタップ</string>
+    <string name="tv_pair_step3">このコードを入力</string>
+    <string name="tv_pair_later">あとで</string>
+    <string name="tv_pair_secure">暗号化された接続、アカウントもサーバーも不要</string>
+    <string name="tv_linked_phones">つないだスマホ</string>
+    <string name="tv_no_phone">まだありません。</string>
+    <string name="tv_forget">削除</string>
+    <string name="tv_link_phone">スマホとつなぐ</string>
+    <string name="tv_content">コンテンツ</string>
+    <string name="tv_free_films">フリー映画を見る</string>
+    <string name="tv_free_films_on">フリー映画：オン</string>
 </resources>

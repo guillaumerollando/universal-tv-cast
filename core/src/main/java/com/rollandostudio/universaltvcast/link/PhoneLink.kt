@@ -1,0 +1,140 @@
+package com.rollandostudio.universaltvcast.link
+
+import android.content.Context
+import android.net.nsd.NsdManager
+import android.net.nsd.NsdServiceInfo
+import android.os.Build
+import android.util.Log
+import com.rollandostudio.universaltvcast.cast.Media
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.DataInputStream
+import java.io.DataOutputStream
+import java.net.InetSocketAddress
+import java.net.Socket
+import java.util.concurrent.ConcurrentLinkedQueue
+
+/**
+ * Côté téléphone : trouve les télés qui ont l'appli (mDNS, [Wire.SERVICE]), s'y relie par le code affiché, puis leur
+ * recopie les réglages ([sync]) et leur envoie des vidéos ([play]). Rien ne passe par Internet.
+ */
+object PhoneLink {
+    private const val TAG = "TvCastLink"
+    /** Une télé avec l'appli, vue sur le Wi-Fi. */
+    data class Tv(val id: String, val name: String, val host: String, val port: Int)
+    /** Une télé reliée (clé gardée). */
+    data class Linked(val id: String, val name: String, val key: ByteArray)
+    enum class PairResult { OK, WRONG_CODE, CLOSED, UNREACHABLE }
+
+    private lateinit var app: Context
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val prefs get() = app.getSharedPreferences("link_phone", Context.MODE_PRIVATE)
+    private val _found = MutableStateFlow<List<Tv>>(emptyList())
+    val found: StateFlow<List<Tv>> = _found
+    private val _linked = MutableStateFlow<List<Linked>>(emptyList())
+    val linked: StateFlow<List<Linked>> = _linked
+    private var listener: NsdManager.DiscoveryListener? = null
+    private val toResolve = ConcurrentLinkedQueue<NsdServiceInfo>()
+    @Volatile private var resolving = false
+
+    val id: String get() = prefs.getString("id", null) ?: Wire.randomId().also { prefs.edit().putString("id", it).apply() }
+
+    fun init(ctx: Context) {
+        if (::app.isInitialized) return
+        app = ctx.applicationContext
+        _linked.value = runCatching {
+            val a = JSONArray(prefs.getString("tvs", "[]"))
+            (0 until a.length()).map { a.getJSONObject(it).let { o -> Linked(o.getString("id"), o.getString("name"), Wire.unb64(o.getString("key"))) } }
+        }.getOrDefault(emptyList())
+    }
+
+    /** Recherche des télés avec l'appli (à l'écran de liaison, et au démarrage pour la recopie). */
+    fun discover(on: Boolean) {
+        val nsd = app.getSystemService(Context.NSD_SERVICE) as NsdManager
+        if (!on) { listener?.let { runCatching { nsd.stopServiceDiscovery(it) } }; listener = null; return }
+        if (listener != null) return
+        val l = object : NsdManager.DiscoveryListener {
+            override fun onServiceFound(s: NsdServiceInfo) { toResolve.add(s); resolveNext(nsd) }
+            override fun onServiceLost(s: NsdServiceInfo) { _found.update { f -> f.filter { it.name != s.serviceName } } }
+            override fun onDiscoveryStarted(t: String) {}
+            override fun onDiscoveryStopped(t: String) {}
+            override fun onStartDiscoveryFailed(t: String, e: Int) { listener = null }
+            override fun onStopDiscoveryFailed(t: String, e: Int) {}
+        }
+        listener = l
+        nsd.discoverServices(Wire.SERVICE, NsdManager.PROTOCOL_DNS_SD, l)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun resolveNext(nsd: NsdManager) {
+        if (resolving) return
+        val s = toResolve.poll() ?: return
+        resolving = true
+        nsd.resolveService(s, object : NsdManager.ResolveListener {
+            override fun onResolveFailed(i: NsdServiceInfo, e: Int) { resolving = false; resolveNext(nsd) }
+            override fun onServiceResolved(i: NsdServiceInfo) {
+                val host = (if (Build.VERSION.SDK_INT >= 34) i.hostAddresses.firstOrNull() else i.host)?.hostAddress
+                val tvId = i.attributes["id"]?.let { String(it) }
+                if (host != null && tvId != null) {
+                    val tv = Tv(tvId, i.serviceName, host, i.port)
+                    _found.update { f -> f.filter { it.id != tvId } + tv }
+                    // Télé déjà reliée et de nouveau en vue : on lui recopie les réglages.
+                    if (_linked.value.any { it.id == tvId }) scope.launch { sync(tv) }
+                }
+                resolving = false; resolveNext(nsd)
+            }
+        })
+    }
+
+    /** Ajout par adresse (essais, ou réseau qui bloque mDNS). */
+    fun addByAddress(host: String, port: Int, id: String, name: String) { _found.update { f -> f.filter { it.id != id } + Tv(id, name, host, port) } }
+
+    suspend fun pair(tv: Tv, code: String): PairResult = withContext(Dispatchers.IO) {
+        runCatching {
+            Socket().use { s ->
+                s.connect(InetSocketAddress(tv.host, tv.port), 5000); s.soTimeout = 10_000
+                val inp = DataInputStream(s.getInputStream().buffered()); val out = DataOutputStream(s.getOutputStream().buffered())
+                val mine = Wire.keyPair()
+                Wire.write(out, JSONObject().put("t", "hello").put("id", id).put("name", Build.MODEL).put("pub", Wire.b64(mine.public.encoded)))
+                val r = Wire.read(inp)
+                val key = Wire.shared(mine, Wire.unb64(r.getString("pub")))
+                Wire.write(out, JSONObject().put("proof", Wire.proof(key, code)))
+                val res = Wire.open(key, Wire.read(inp))
+                if (res.optBoolean("ok")) {
+                    save(_linked.value.filter { it.id != tv.id } + Linked(tv.id, res.optString("name", tv.name), key))
+                    PairResult.OK
+                } else if (res.optString("why") == "closed") PairResult.CLOSED else PairResult.WRONG_CODE
+            }
+        }.getOrElse { Log.w(TAG, "liaison impossible : ${it.message}"); PairResult.UNREACHABLE }
+    }
+
+    fun forget(id: String) = save(_linked.value.filter { it.id != id })
+
+    suspend fun sync(tv: Tv): Boolean = send(tv, JSONObject().put("t", "sync").put("snap", Snapshot.export(app)))
+    suspend fun play(tv: Tv, m: Media): Boolean = send(tv, JSONObject().put("t", "play").put("media", MediaJson.write(m)))
+
+    private suspend fun send(tv: Tv, msg: JSONObject): Boolean = withContext(Dispatchers.IO) {
+        val l = _linked.value.firstOrNull { it.id == tv.id } ?: return@withContext false
+        runCatching {
+            Socket().use { s ->
+                s.connect(InetSocketAddress(tv.host, tv.port), 5000); s.soTimeout = 15_000
+                val out = DataOutputStream(s.getOutputStream().buffered())
+                Wire.write(out, Wire.seal(l.key, msg).put("t", "msg").put("id", id))
+                Wire.open(l.key, Wire.read(DataInputStream(s.getInputStream().buffered()))).optBoolean("ok")
+            }
+        }.getOrElse { Log.w(TAG, "envoi impossible : ${it.message}"); false }
+    }
+
+    private fun save(l: List<Linked>) {
+        _linked.value = l
+        prefs.edit().putString("tvs", JSONArray(l.map { JSONObject().put("id", it.id).put("name", it.name).put("key", Wire.b64(it.key)) }).toString()).apply()
+    }
+}

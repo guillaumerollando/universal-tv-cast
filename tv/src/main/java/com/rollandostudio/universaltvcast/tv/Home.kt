@@ -29,6 +29,8 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.Movie
+import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -97,6 +99,11 @@ fun HomeScreen() {
     val feed = feedRows()
 
     var hero by remember { mutableStateOf<Hero?>(null) }
+    // À l'arrivée sur l'accueil (ou quand le contenu apparaît), la sélection va sur la première vignette.
+    val first = remember { androidx.compose.ui.focus.FocusRequester() }
+    val hasContent = resume.isNotEmpty() || favs.isNotEmpty() || channels.isNotEmpty() || feed.isNotEmpty()
+    LaunchedEffect(hasContent) { if (hasContent) { kotlinx.coroutines.delay(150); runCatching { first.requestFocus() } } }
+    fun f(row: Int, k: Int): Modifier = if (row == 0 && k == 0) Modifier.focusRequester(first) else Modifier
     val list = rememberLazyListState()
     val scope = rememberCoroutineScope()
     // La rangée sélectionnée remonte juste sous le haut de l'écran (le reste défile en douceur derrière).
@@ -108,27 +115,28 @@ fun HomeScreen() {
             Welcome()
             return@Box
         }
+        // Les rangées défilent sous le haut de l'écran, qui reste à l'élément sélectionné.
         LazyColumn(
             state = list,
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(top = 196.dp, bottom = 260.dp),
+            modifier = Modifier.fillMaxSize().padding(top = 206.dp),
+            contentPadding = PaddingValues(top = 6.dp, bottom = 300.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             var idx = 0
             if (resume.isNotEmpty()) { val i = idx++; item(key = "resume") {
                 TvRow(stringResource(R.string.home_resume), Modifier.onFocusChanged { if (it.hasFocus) rowFocused(i) }) {
-                    items(resume.take(ROW_MAX).size) { k -> val r = resume[k]; ResumeCard(r, onFocus = { hero = r.hero() }) { openResume(r) } }
+                    items(resume.take(ROW_MAX).size) { k -> val r = resume[k]; ResumeCard(r, f(i, k), onFocus = { hero = r.hero() }) { openResume(r) } }
                 }
             } }
             if (favs.isNotEmpty()) { val i = idx++; item(key = "favs") {
                 TvRow(stringResource(R.string.home_favorites), Modifier.onFocusChanged { if (it.hasFocus) rowFocused(i) }) {
-                    items(favs.size) { k -> FavTile(favs[k].second) { hero = it } }
+                    items(favs.size) { k -> FavTile(favs[k].second, f(i, k)) { hero = it } }
                 }
             } }
             if (channels.isNotEmpty()) { val i = idx++; item(key = "channels") {
                 TvRow(stringResource(R.string.home_channels), Modifier.onFocusChanged { if (it.hasFocus) rowFocused(i) }) {
                     items(channels.take(ROW_MAX).size) { k -> val ch = channels[k]
-                        ChannelTile(ch, onFocus = { hero = Hero(ch.channelName, null, null, 0xFF2E5FB8) }) { play(ch.toMedia()) }
+                        ChannelTile(ch, f(i, k), onFocus = { hero = Hero(ch.channelName, null, null, 0xFF2E5FB8) }) { play(ch.toMedia()) }
                     }
                     item { SeeAllTile(stringResource(R.string.home_see_all)) { TvNav.menu(Screen.Channels) } }
                 }
@@ -138,7 +146,7 @@ fun HomeScreen() {
                 item(key = row.key) {
                     TvRow(rowTitle(row), Modifier.onFocusChanged { if (it.hasFocus) rowFocused(i) }) {
                         items(row.items.take(24).size) { k -> val it0 = row.items[k]
-                            PosterCard(it0.poster, it0.title, onFocus = { hero = it0.hero() }) { openFeed(it0) }
+                            PosterCard(it0.poster, it0.title, f(i, k), onFocus = { hero = it0.hero() }) { openFeed(it0) }
                         }
                     }
                 }
@@ -179,12 +187,20 @@ private fun Cinema(hero: Hero?) {
     }
 }
 
+/** Rien encore sur la télé : relier le téléphone, ou commencer tout de suite avec les films libres. */
 @Composable
 private fun Welcome() {
-    Column(Modifier.padding(start = 40.dp, top = 210.dp, end = 300.dp)) {
+    val first = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+    Column(Modifier.padding(start = 40.dp, top = 200.dp, end = 300.dp)) {
         Text(stringResource(R.string.tv_empty_title), style = MaterialTheme.typography.headlineMedium)
         Text(stringResource(R.string.tv_empty_body), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 12.dp))
+        androidx.compose.foundation.layout.Row(Modifier.padding(top = 28.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Pill(androidx.compose.material.icons.Icons.Rounded.PhoneAndroid, stringResource(R.string.tv_link_phone),
+                androidx.compose.ui.Modifier.focusRequester(first)) { TvNav.go(Screen.Link) }
+            Pill(Icons.Rounded.Movie, stringResource(R.string.tv_free_films)) { Xtream.setFree(true) }
+        }
     }
 }
 
@@ -199,9 +215,9 @@ fun TvRow(title: String, modifier: Modifier = Modifier, content: androidx.compos
 }
 
 @Composable
-private fun ResumeCard(r: ResumeItem, onFocus: () -> Unit, onClick: () -> Unit) {
+private fun ResumeCard(r: ResumeItem, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
     Column(Modifier.width(220.dp)) {
-        Box(Modifier.width(220.dp).height(124.dp).tvSelectable(onFocus = onFocus, onClick = onClick).clip(RoundedCornerShape(14.dp))
+        Box(modifier.width(220.dp).height(124.dp).tvSelectable(onFocus = onFocus, onClick = onClick).clip(RoundedCornerShape(14.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
             NetImage(r.image, Modifier.fillMaxSize())
             r.progress?.let { p ->
@@ -211,7 +227,7 @@ private fun ResumeCard(r: ResumeItem, onFocus: () -> Unit, onClick: () -> Unit) 
             }
         }
         // Le titre garde ses distances avec la vignette, même agrandie par la sélection.
-        Text(r.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 16.dp))
+        Text(cleanTitle(r.title), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 16.dp))
         resumeSub(r)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
     }
 }
@@ -226,16 +242,19 @@ private fun resumeSub(r: ResumeItem): String? {
     }
 }
 
-private fun ResumeItem.hero() = Hero(title, null, image)
+private fun ResumeItem.hero() = Hero(cleanTitle(title), null, image)
+
+/** « Big Buck Bunny (2008) » → « Big Buck Bunny » (l'année n'a rien à faire dans un titre affiché en grand). */
+fun cleanTitle(t: String): String = com.rollandostudio.universaltvcast.lan.Catalog.parse(t).title.ifBlank { t }
 
 private val TILE_W = 132.dp
 private val TILE_H = 82.dp
 
 @Composable
-private fun ColorTile(icon: ImageVector, label: String, color: Long, onFocus: () -> Unit, onClick: () -> Unit) {
+private fun ColorTile(icon: ImageVector, label: String, color: Long, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
     val c = Color(color)
     Column(
-        Modifier.width(TILE_W).height(TILE_H).tvSelectable(onFocus = onFocus, onClick = onClick).clip(RoundedCornerShape(14.dp))
+        modifier.width(TILE_W).height(TILE_H).tvSelectable(onFocus = onFocus, onClick = onClick).clip(RoundedCornerShape(14.dp))
             .background(Brush.linearGradient(listOf(c, c.copy(red = c.red * 0.6f, green = c.green * 0.6f, blue = c.blue * 0.6f)))),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
@@ -246,30 +265,30 @@ private fun ColorTile(icon: ImageVector, label: String, color: Long, onFocus: ()
 }
 
 @Composable
-private fun FavTile(f: Any, setHero: (Hero) -> Unit) {
+private fun FavTile(f: Any, modifier: Modifier, setHero: (Hero) -> Unit) {
     when (f) {
         is LanStore.Folder -> {
             val col = f.color ?: 0xFF6D3FD8
             ColorTile(if (f.icon == "series") Icons.Rounded.VideoLibrary else if (f.icon == "movie") Icons.Rounded.Movie else Icons.Rounded.Folder,
-                f.name, col, { setHero(Hero(f.name, f.deviceName, null, col)) }) { TvNav.go(Screen.Folder(f)) }
+                f.name, col, modifier, { setHero(Hero(f.name, f.deviceName, null, col)) }) { TvNav.go(Screen.Folder(f)) }
         }
-        is Library.FavChannel -> ChannelLike(f.name, f.logo, { setHero(Hero(f.name, null, null, 0xFF2E5FB8)) }) {
+        is Library.FavChannel -> ChannelLike(f.name, f.logo, modifier, { setHero(Hero(f.name, null, null, 0xFF2E5FB8)) }) {
             play(Media(url = f.url, title = f.name, headers = f.headers, pageUrl = f.page, posterUrl = f.logo, channel = f.name))
         }
         is Ambiance.Preset -> {
             val col = f.color ?: AMBIANCE_COLOR
-            ColorTile(Icons.Rounded.AutoAwesome, f.name, col, { setHero(Hero(f.name, null, null, col)) }) { TvNav.menu(Screen.Ambiance) }
+            ColorTile(Icons.Rounded.AutoAwesome, f.name, col, modifier, { setHero(Hero(f.name, null, null, col)) }) { TvNav.menu(Screen.Ambiance) }
         }
     }
 }
 
 @Composable
-private fun ChannelTile(r: Recent, onFocus: () -> Unit, onClick: () -> Unit) = ChannelLike(r.channelName, r.poster, onFocus, onClick)
+private fun ChannelTile(r: Recent, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) = ChannelLike(r.channelName, r.poster, modifier, onFocus, onClick)
 
 /** Une chaîne : son logo sur fond sombre, sinon son nom. */
 @Composable
-private fun ChannelLike(name: String, logo: String?, onFocus: () -> Unit, onClick: () -> Unit) {
-    Box(Modifier.width(TILE_W).height(TILE_H).tvSelectable(onFocus = onFocus, onClick = onClick).clip(RoundedCornerShape(14.dp))
+private fun ChannelLike(name: String, logo: String?, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
+    Box(modifier.width(TILE_W).height(TILE_H).tvSelectable(onFocus = onFocus, onClick = onClick).clip(RoundedCornerShape(14.dp))
         .background(Brush.linearGradient(listOf(Color(0xFF22262D), Color(0xFF15181D)))), contentAlignment = Alignment.Center) {
         if (logo != null) NetImage(logo, Modifier.fillMaxSize().padding(14.dp), maxSide = 300, scale = ContentScale.Fit)
         else Text(name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(8.dp))
@@ -293,8 +312,8 @@ private fun Row2(icon: ImageVector, label: String) {
 }
 
 @Composable
-fun PosterCard(poster: String?, title: String, onFocus: () -> Unit, onClick: () -> Unit) {
-    Box(Modifier.width(104.dp).height(156.dp).tvSelectable(onFocus = onFocus, onClick = onClick).clip(RoundedCornerShape(12.dp))
+fun PosterCard(poster: String?, title: String, modifier: Modifier = Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
+    Box(modifier.width(104.dp).height(156.dp).tvSelectable(onFocus = onFocus, onClick = onClick).clip(RoundedCornerShape(12.dp))
         .background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
         Text(title, style = MaterialTheme.typography.labelLarge, maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(10.dp))
         NetImage(poster, Modifier.fillMaxSize(), maxSide = 480)
@@ -347,7 +366,11 @@ private fun HomeFeed.Item.hero(): Hero = when (this) {
             m?.rating?.let { "★ %.1f".format(it) })
         Hero(title, bits.joinToString("  ·  ").ifEmpty { null }, m?.backdrop ?: poster)
     }
-    is HomeFeed.Vod -> Hero(title, movie?.year?.toString(), poster)
+    is HomeFeed.Vod -> {
+        // « Big Buck Bunny (2008) » : l'année va sur la ligne d'infos, pas dans le titre (comme sur le téléphone).
+        val p = com.rollandostudio.universaltvcast.lan.Catalog.parse(title)
+        Hero(p.title.ifBlank { title }, (movie?.year ?: p.year)?.toString(), poster)
+    }
 }
 
 // ------------------------------------------------------------------ ouvrir

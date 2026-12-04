@@ -690,7 +690,28 @@
   "tv_stuck_title": "無法在這裡播放這部影片",
   "tv_stuck_body": "這次從電視上沒有回應。請在手機上試試。",
   "tv_retry": "重試",
-  "tv_soon_body": "此畫面即將登上電視。在那之前，所有設定都可以在手機 App 中完成。"
+  "tv_soon_body": "此畫面即將登上電視。在那之前，所有設定都可以在手機 App 中完成。",
+  "tv_pair_step1": "在連接同一 Wi-Fi 的手機上開啟 Universal TV Cast",
+  "tv_pair_step2": "在設定中點選「連接電視」",
+  "tv_pair_step3": "輸入此代碼",
+  "tv_pair_later": "稍後",
+  "tv_pair_secure": "加密連線，無需帳號和伺服器",
+  "tv_linked_phones": "已連接的手機",
+  "tv_no_phone": "暫無。",
+  "tv_forget": "忘記",
+  "tv_link_phone": "連接我的手機",
+  "tv_content": "內容",
+  "tv_free_films": "查看自由電影",
+  "tv_free_films_on": "自由電影：已開啟",
+  "link_tv_title": "連接電視",
+  "link_tv_hint": "在 Android 電視上開啟 Universal TV Cast，選擇「連接我的手機」，然後在這裡輸入顯示的代碼。",
+  "link_tv_searching": "正在尋找裝有此 App 的電視…",
+  "link_tv_code": "電視上顯示的代碼",
+  "link_tv_ok": "電視已連接：%1$s",
+  "link_tv_wrong": "代碼不對。請查看電視上的代碼。",
+  "link_tv_unreachable": "電視沒有回應。請確認它在同一 Wi-Fi 上。",
+  "link_tv_linked": "已連接的電視",
+  "link_tv_sub": "用於 Android TV 或 Google TV 上的 App"
  },
  "plurals": {
   "browser_found": {
@@ -710,6 +731,9 @@
   },
   "lan_seasons": {
    "other": "%d 季"
+  },
+  "detail_available": {
+   "other": "可看 %d 集"
   }
  }
 }

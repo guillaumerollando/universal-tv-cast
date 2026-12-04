@@ -26,4 +26,16 @@
     <string name="tv_stuck_body">Bu sefer TV’den yanıt vermiyor. Telefonunuzdan deneyin.</string>
     <string name="tv_retry">Tekrar dene</string>
     <string name="tv_soon_body">Bu ekran yakında TV’ye geliyor. Bu arada her şeyi telefon uygulamasından ayarlayabilirsiniz.</string>
+    <string name="tv_pair_step1">Telefonunuzda aynı Wi-Fi\'da Universal TV Cast\'i açın</string>
+    <string name="tv_pair_step2">Ayarlarda “TV bağla”ya dokunun</string>
+    <string name="tv_pair_step3">Bu kodu yazın</string>
+    <string name="tv_pair_later">Sonra</string>
+    <string name="tv_pair_secure">Şifreli bağlantı, hesap ve sunucu yok</string>
+    <string name="tv_linked_phones">Bağlı telefonlar</string>
+    <string name="tv_no_phone">Henüz yok.</string>
+    <string name="tv_forget">Unut</string>
+    <string name="tv_link_phone">Telefonumu bağla</string>
+    <string name="tv_content">İçerik</string>
+    <string name="tv_free_films">Serbest filmleri gör</string>
+    <string name="tv_free_films_on">Serbest filmler: açık</string>
 </resources>

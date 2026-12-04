@@ -26,4 +26,16 @@
     <string name="tv_stuck_body">Lần này video không phản hồi từ TV. Hãy thử từ điện thoại.</string>
     <string name="tv_retry">Thử lại</string>
     <string name="tv_soon_body">Màn hình này sắp có trên TV. Trong lúc chờ, mọi thứ được cài đặt từ ứng dụng trên điện thoại.</string>
+    <string name="tv_pair_step1">Mở Universal TV Cast trên điện thoại, cùng mạng Wi-Fi</string>
+    <string name="tv_pair_step2">Trong cài đặt, chạm “Kết nối TV”</string>
+    <string name="tv_pair_step3">Nhập mã này</string>
+    <string name="tv_pair_later">Để sau</string>
+    <string name="tv_pair_secure">Kết nối mã hóa, không cần tài khoản hay máy chủ</string>
+    <string name="tv_linked_phones">Điện thoại đã kết nối</string>
+    <string name="tv_no_phone">Chưa có.</string>
+    <string name="tv_forget">Quên</string>
+    <string name="tv_link_phone">Kết nối điện thoại của tôi</string>
+    <string name="tv_content">Nội dung</string>
+    <string name="tv_free_films">Xem phim tự do</string>
+    <string name="tv_free_films_on">Phim tự do: bật</string>
 </resources>

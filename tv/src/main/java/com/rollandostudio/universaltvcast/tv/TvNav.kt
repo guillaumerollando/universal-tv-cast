@@ -12,6 +12,7 @@ sealed class Screen {
     data object Settings : Screen()
     data class Folder(val folder: LanStore.Folder, val path: List<Pair<String, String>> = emptyList()) : Screen()
     data object Player : Screen()
+    data object Link : Screen()
 }
 
 /** Pile des écrans : Retour revient au précédent ; les entrées du menu repartent de l'accueil. */

@@ -536,6 +536,15 @@
     <string name="search_src_videos">マイビデオ(NAS・パソコン)</string>
     <string name="search_src_services">チャンネルサービス</string>
     <string name="search_src_tv">テレビチャンネル(放送中)</string>
+    <string name="link_tv_title">テレビとつなぐ</string>
+    <string name="link_tv_hint">Android TV で Universal TV Cast を開き「スマホとつなぐ」を選んで、表示されたコードをここに入力してください。</string>
+    <string name="link_tv_searching">アプリ入りのテレビを探しています…</string>
+    <string name="link_tv_code">テレビに表示されたコード</string>
+    <string name="link_tv_ok">テレビとつながりました：%1$s</string>
+    <string name="link_tv_wrong">コードが違います。テレビのコードを確認してください。</string>
+    <string name="link_tv_unreachable">テレビが応答しません。同じWi-Fiか確認してください。</string>
+    <string name="link_tv_linked">つないだテレビ</string>
+    <string name="link_tv_sub">Android TV・Google TV のアプリ用</string>
     <plurals name="browser_found">
         <item quantity="other">%d 本の動画</item>
     </plurals>
@@ -553,5 +562,8 @@
     </plurals>
     <plurals name="lan_seasons">
         <item quantity="other">%dシーズン</item>
+    </plurals>
+    <plurals name="detail_available">
+        <item quantity="other">視聴可能 %d話</item>
     </plurals>
 </resources>

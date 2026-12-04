@@ -98,6 +98,15 @@
     <string name="settings_share_sub">Send it to a friend</string>
     <string name="share_text">Watch web videos and TV channels on your big screen, for free: %1$s</string>
     <string name="intent_cast_label">Cast to TV</string>
+    <string name="link_tv_title">Link a TV</string>
+    <string name="link_tv_hint">Open Universal TV Cast on your Android TV, choose “Link my phone”, then type the code shown here.</string>
+    <string name="link_tv_searching">Looking for TVs with the app…</string>
+    <string name="link_tv_code">Code shown on the TV</string>
+    <string name="link_tv_ok">TV linked: %1$s</string>
+    <string name="link_tv_wrong">That’s not the right code. Check the one on the TV.</string>
+    <string name="link_tv_unreachable">The TV isn’t responding. Check that it’s on the same Wi-Fi.</string>
+    <string name="link_tv_linked">Linked TVs</string>
+    <string name="link_tv_sub">For the app on your Android TV or Google TV</string>
     <string name="tab_browser">Browser</string>
     <string name="tab_player">Playing</string>
     <string name="tv_choose">Choose a TV</string>
@@ -555,6 +564,10 @@
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d videos</item>
+    </plurals>
+    <plurals name="detail_available">
+        <item quantity="one">%d available</item>
+        <item quantity="other">%d available</item>
     </plurals>
     <plurals name="iptv_count">
         <item quantity="one">%d channel</item>

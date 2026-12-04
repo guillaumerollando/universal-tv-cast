@@ -26,4 +26,16 @@
     <string name="tv_stuck_body">ครั้งนี้ไม่ตอบสนองจากทีวี ลองจากโทรศัพท์ของคุณ</string>
     <string name="tv_retry">ลองอีกครั้ง</string>
     <string name="tv_soon_body">หน้าจอนี้จะมาบนทีวีเร็ว ๆ นี้ ระหว่างนี้ตั้งค่าทุกอย่างได้จากแอปในโทรศัพท์</string>
+    <string name="tv_pair_step1">เปิด Universal TV Cast ในโทรศัพท์ที่ใช้ Wi-Fi เดียวกัน</string>
+    <string name="tv_pair_step2">ในการตั้งค่า แตะ “เชื่อมต่อทีวี”</string>
+    <string name="tv_pair_step3">พิมพ์รหัสนี้</string>
+    <string name="tv_pair_later">ภายหลัง</string>
+    <string name="tv_pair_secure">เชื่อมต่อแบบเข้ารหัส ไม่ต้องมีบัญชีหรือเซิร์ฟเวอร์</string>
+    <string name="tv_linked_phones">โทรศัพท์ที่เชื่อมต่อ</string>
+    <string name="tv_no_phone">ยังไม่มี</string>
+    <string name="tv_forget">ลืม</string>
+    <string name="tv_link_phone">เชื่อมต่อโทรศัพท์ของฉัน</string>
+    <string name="tv_content">เนื้อหา</string>
+    <string name="tv_free_films">ดูภาพยนตร์เสรี</string>
+    <string name="tv_free_films_on">ภาพยนตร์เสรี: เปิด</string>
 </resources>

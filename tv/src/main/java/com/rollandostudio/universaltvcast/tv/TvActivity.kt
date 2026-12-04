@@ -15,6 +15,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.rollandostudio.universaltvcast.link.TvLink
 import androidx.compose.ui.Modifier
 import com.rollandostudio.universaltvcast.ui.TvCastTheme
 
@@ -25,6 +31,30 @@ class TvActivity : ComponentActivity() {
     }
 }
 
+/** Ce que le téléphone relié envoie : une vidéo à lire, ou ses réglages (appliqués en redémarrant l'appli). */
+@Composable
+private fun LinkEvents() {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var restartAfterPlayer by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        TvLink.events.collect { e ->
+            when (e) {
+                is TvLink.Event.Play -> play(e.media)
+                is TvLink.Event.Paired -> if (TvNav.current == Screen.Link) TvNav.back()
+                TvLink.Event.Synced -> if (TvNav.current == Screen.Player) restartAfterPlayer = true else restart(ctx)
+            }
+        }
+    }
+    if (restartAfterPlayer && TvNav.current != Screen.Player) LaunchedEffect(Unit) { restart(ctx) }
+}
+
+/** Relance l'appli pour qu'elle lise les réglages reçus (un éclair : on revient au même accueil). */
+private fun restart(ctx: android.content.Context) {
+    val i = ctx.packageManager.getLeanbackLaunchIntentForPackage(ctx.packageName) ?: return
+    ctx.startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK))
+    Runtime.getRuntime().exit(0)
+}
+
 @Composable
 fun TvApp() {
     val screen = TvNav.current
@@ -32,6 +62,9 @@ fun TvApp() {
         if (screen == Screen.Player) com.rollandostudio.universaltvcast.cast.TvCast.stop()
         TvNav.back()
     }
+    LinkEvents()
+    // Texte clair sur fond sombre partout (couleur par défaut du texte et des icônes).
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         // Changement d'écran : fondu enchaîné, le nouvel écran arrive avec un léger zoom.
         AnimatedContent(screen, transitionSpec = {
@@ -39,10 +72,13 @@ fun TvApp() {
         }, label = "screen") { s ->
             when (s) {
                 Screen.Home -> WithMenu(s) { HomeScreen() }
-                Screen.Search, Screen.Channels, Screen.Ambiance, Screen.Settings -> WithMenu(s) { SoonScreen(s) }
+                Screen.Search, Screen.Channels, Screen.Ambiance -> WithMenu(s) { SoonScreen(s) }
+                Screen.Settings -> WithMenu(s) { SettingsScreen() }
+                Screen.Link -> PairScreen()
                 is Screen.Folder -> WithMenu(Screen.Home) { FolderScreen(s) }
                 Screen.Player -> PlayerScreen()
             }
         }
+    }
     }
 }

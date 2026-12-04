@@ -536,6 +536,15 @@
     <string name="search_src_videos">Мої відео (NAS, комп’ютер)</string>
     <string name="search_src_services">Мої сервіси каналів</string>
     <string name="search_src_tv">ТБ-канали (зараз)</string>
+    <string name="link_tv_title">Під’єднати телевізор</string>
+    <string name="link_tv_hint">Відкрий Universal TV Cast на Android TV, вибери «Під’єднати мій телефон» і введи тут показаний код.</string>
+    <string name="link_tv_searching">Шукаю телевізори із застосунком…</string>
+    <string name="link_tv_code">Код на екрані телевізора</string>
+    <string name="link_tv_ok">Телевізор під’єднано: %1$s</string>
+    <string name="link_tv_wrong">Неправильний код. Подивись код на телевізорі.</string>
+    <string name="link_tv_unreachable">Телевізор не відповідає. Перевір, що він у тій самій мережі Wi-Fi.</string>
+    <string name="link_tv_linked">Під’єднані телевізори</string>
+    <string name="link_tv_sub">Для застосунку на Android TV або Google TV</string>
     <plurals name="browser_found">
         <item quantity="one">%d відео</item>
         <item quantity="few">%d відео</item>
@@ -571,5 +580,11 @@
         <item quantity="few">%d сезони</item>
         <item quantity="many">%d сезонів</item>
         <item quantity="other">%d сезону</item>
+    </plurals>
+    <plurals name="detail_available">
+        <item quantity="one">%d доступна</item>
+        <item quantity="few">%d доступні</item>
+        <item quantity="many">%d доступно</item>
+        <item quantity="other">%d доступно</item>
     </plurals>
 </resources>

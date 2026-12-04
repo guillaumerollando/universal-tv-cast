@@ -690,7 +690,28 @@
   "tv_stuck_title": "이 동영상을 여기서 재생할 수 없어요",
   "tv_stuck_body": "이번에는 TV에서 응답하지 않아요. 휴대폰에서 시도해 보세요.",
   "tv_retry": "다시 시도",
-  "tv_soon_body": "이 화면은 곧 TV에 추가됩니다. 그동안 모든 설정은 휴대폰 앱에서 할 수 있어요."
+  "tv_soon_body": "이 화면은 곧 TV에 추가됩니다. 그동안 모든 설정은 휴대폰 앱에서 할 수 있어요.",
+  "tv_pair_step1": "같은 Wi-Fi에서 휴대폰의 Universal TV Cast를 여세요",
+  "tv_pair_step2": "설정에서 ‘TV 연결’을 누르세요",
+  "tv_pair_step3": "이 코드를 입력하세요",
+  "tv_pair_later": "나중에",
+  "tv_pair_secure": "암호화된 연결, 계정도 서버도 없음",
+  "tv_linked_phones": "연결된 휴대폰",
+  "tv_no_phone": "아직 없어요.",
+  "tv_forget": "삭제",
+  "tv_link_phone": "내 휴대폰 연결",
+  "tv_content": "콘텐츠",
+  "tv_free_films": "무료 영화 보기",
+  "tv_free_films_on": "무료 영화: 켜짐",
+  "link_tv_title": "TV 연결",
+  "link_tv_hint": "Android TV에서 Universal TV Cast를 열고 ‘내 휴대폰 연결’을 선택한 뒤 표시된 코드를 여기에 입력하세요.",
+  "link_tv_searching": "앱이 설치된 TV를 찾는 중…",
+  "link_tv_code": "TV에 표시된 코드",
+  "link_tv_ok": "TV 연결됨: %1$s",
+  "link_tv_wrong": "코드가 맞지 않아요. TV의 코드를 확인하세요.",
+  "link_tv_unreachable": "TV가 응답하지 않아요. 같은 Wi-Fi인지 확인하세요.",
+  "link_tv_linked": "연결된 TV",
+  "link_tv_sub": "Android TV 또는 Google TV 앱용"
  },
  "plurals": {
   "browser_found": {
@@ -710,6 +731,9 @@
   },
   "lan_seasons": {
    "other": "시즌 %d개"
+  },
+  "detail_available": {
+   "other": "%d개 시청 가능"
   }
  }
 }

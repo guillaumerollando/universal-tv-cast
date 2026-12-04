@@ -690,7 +690,28 @@
   "tv_stuck_title": "Toto video tady nedokážu přehrát",
   "tv_stuck_body": "Tentokrát z televize neodpovídá. Zkus to z telefonu.",
   "tv_retry": "Zkusit znovu",
-  "tv_soon_body": "Tato obrazovka brzy dorazí do televize. Do té doby se vše nastavuje v aplikaci v telefonu."
+  "tv_soon_body": "Tato obrazovka brzy dorazí do televize. Do té doby se vše nastavuje v aplikaci v telefonu.",
+  "tv_pair_step1": "Otevři Universal TV Cast v telefonu, na stejné Wi-Fi",
+  "tv_pair_step2": "V nastavení klepni na „Propojit televizi“",
+  "tv_pair_step3": "Zadej tento kód",
+  "tv_pair_later": "Později",
+  "tv_pair_secure": "Šifrované propojení, bez účtu a serveru",
+  "tv_linked_phones": "Propojené telefony",
+  "tv_no_phone": "Zatím žádný.",
+  "tv_forget": "Zapomenout",
+  "tv_link_phone": "Propojit můj telefon",
+  "tv_content": "Obsah",
+  "tv_free_films": "Zobrazit volné filmy",
+  "tv_free_films_on": "Volné filmy: zapnuto",
+  "link_tv_title": "Propojit televizi",
+  "link_tv_hint": "Otevři Universal TV Cast na televizi s Androidem, zvol „Propojit můj telefon“ a zadej sem zobrazený kód.",
+  "link_tv_searching": "Hledám televize s aplikací…",
+  "link_tv_code": "Kód zobrazený na televizi",
+  "link_tv_ok": "Televize propojena: %1$s",
+  "link_tv_wrong": "To není správný kód. Podívej se na ten v televizi.",
+  "link_tv_unreachable": "Televize neodpovídá. Zkontroluj, že je na stejné Wi-Fi.",
+  "link_tv_linked": "Propojené televize",
+  "link_tv_sub": "Pro aplikaci v televizi s Android TV nebo Google TV"
  },
  "plurals": {
   "browser_found": {
@@ -728,6 +749,12 @@
    "few": "%d řady",
    "many": "%d řady",
    "other": "%d řad"
+  },
+  "detail_available": {
+   "one": "%d dostupná",
+   "few": "%d dostupné",
+   "many": "%d dostupných",
+   "other": "%d dostupných"
   }
  }
 }

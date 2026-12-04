@@ -1,0 +1,82 @@
+package com.rollandostudio.universaltvcast.link
+
+import android.content.Context
+import com.rollandostudio.universaltvcast.lan.LanStore
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+
+/**
+ * Les réglages que le téléphone recopie vers la télé reliée : favoris, historique, dossiers du réseau (mots de passe
+ * compris), listes de chaînes, sources, ambiances, style, pack soutien. Ce sont les préférences du moteur, telles
+ * quelles (même code des deux côtés), sauf les mots de passe du réseau, rechiffrés par la télé.
+ *
+ * Sur la télé, une recopie reçue est gardée dans un fichier et appliquée au démarrage de l'appli, avant que le moteur
+ * ne lise ses réglages ; l'appli redémarre d'elle-même si on n'est pas en train de regarder.
+ */
+object Snapshot {
+    private val PREFS = listOf("library", "lan", "iptv", "xtream", "sources", "ambiance", "look", "videotheque")
+    private const val PENDING = "link-pending.json"
+
+    fun export(ctx: Context): JSONObject {
+        val out = JSONObject()
+        for (name in PREFS) {
+            val o = JSONObject()
+            ctx.getSharedPreferences(name, Context.MODE_PRIVATE).all.forEach { (k, v) ->
+                if (k.startsWith("pw:")) return@forEach
+                val t = when (v) {
+                    is String -> JSONObject().put("s", v)
+                    is Boolean -> JSONObject().put("b", v)
+                    is Int -> JSONObject().put("i", v)
+                    is Long -> JSONObject().put("l", v)
+                    is Float -> JSONObject().put("f", v.toDouble())
+                    is Set<*> -> JSONObject().put("set", JSONArray(v.map { it.toString() }))
+                    else -> null
+                }
+                t?.let { o.put(k, it) }
+            }
+            out.put(name, o)
+        }
+        out.put("pw", JSONObject(LanStore.exportPasswords() as Map<*, *>))
+        val owned = ctx.getSharedPreferences("support", Context.MODE_PRIVATE).getBoolean("owned", false)
+        out.put("pack", owned)
+        return out
+    }
+
+    /** Télé : garde la recopie pour le prochain démarrage. */
+    fun keep(ctx: Context, snap: JSONObject) = File(ctx.filesDir, PENDING).writeText(snap.toString())
+
+    /** Télé, au démarrage, avant le moteur : applique la recopie gardée, s'il y en a une. */
+    fun applyPending(ctx: Context): Boolean {
+        val f = File(ctx.filesDir, PENDING)
+        if (!f.exists()) return false
+        val snap = runCatching { JSONObject(f.readText()) }.getOrNull()
+        f.delete()
+        snap ?: return false
+        for (name in PREFS) {
+            val o = snap.optJSONObject(name) ?: continue
+            val e = ctx.getSharedPreferences(name, Context.MODE_PRIVATE).edit()
+            // Les mots de passe déjà enregistrés sur la télé restent ; le reste est remplacé par celui du téléphone.
+            val keepPw = ctx.getSharedPreferences(name, Context.MODE_PRIVATE).all.filterKeys { it.startsWith("pw:") }
+            e.clear()
+            keepPw.forEach { (k, v) -> e.putString(k, v as String) }
+            o.keys().forEach { k ->
+                val t = o.getJSONObject(k)
+                when {
+                    t.has("s") -> e.putString(k, t.getString("s"))
+                    t.has("b") -> e.putBoolean(k, t.getBoolean("b"))
+                    t.has("i") -> e.putInt(k, t.getInt("i"))
+                    t.has("l") -> e.putLong(k, t.getLong("l"))
+                    t.has("f") -> e.putFloat(k, t.getDouble("f").toFloat())
+                    t.has("set") -> e.putStringSet(k, t.getJSONArray("set").let { a -> (0 until a.length()).map { a.getString(it) }.toSet() })
+                }
+            }
+            e.commit()
+        }
+        LanStore.init(ctx)
+        snap.optJSONObject("pw")?.let { pw -> LanStore.importPasswords(pw.keys().asSequence().associateWith { pw.getString(it) }) }
+        // Pack soutien pris sur le téléphone : il vaut aussi sur la télé (même personne, téléphone relié par code).
+        if (snap.optBoolean("pack")) ctx.getSharedPreferences("support", Context.MODE_PRIVATE).edit().putBoolean("owned", true).commit()
+        return true
+    }
+}

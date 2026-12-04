@@ -26,4 +26,16 @@
     <string name="tv_stuck_body">這次從電視上沒有回應。請在手機上試試。</string>
     <string name="tv_retry">重試</string>
     <string name="tv_soon_body">此畫面即將登上電視。在那之前，所有設定都可以在手機 App 中完成。</string>
+    <string name="tv_pair_step1">在連接同一 Wi-Fi 的手機上開啟 Universal TV Cast</string>
+    <string name="tv_pair_step2">在設定中點選「連接電視」</string>
+    <string name="tv_pair_step3">輸入此代碼</string>
+    <string name="tv_pair_later">稍後</string>
+    <string name="tv_pair_secure">加密連線，無需帳號和伺服器</string>
+    <string name="tv_linked_phones">已連接的手機</string>
+    <string name="tv_no_phone">暫無。</string>
+    <string name="tv_forget">忘記</string>
+    <string name="tv_link_phone">連接我的手機</string>
+    <string name="tv_content">內容</string>
+    <string name="tv_free_films">查看自由電影</string>
+    <string name="tv_free_films_on">自由電影：已開啟</string>
 </resources>

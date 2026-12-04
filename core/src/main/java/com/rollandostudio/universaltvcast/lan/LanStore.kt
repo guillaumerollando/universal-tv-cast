@@ -253,6 +253,18 @@ object LanStore {
 
     fun password(s: Saved): String? = prefs.getString("pw:${s.key}", null)?.let { runCatching { decrypt(it) }.getOrNull() }
 
+    /**
+     * Mots de passe des appareils, en clair, pour les recopier vers la télé reliée (le message est chiffré) : chaque
+     * appareil les garde chiffrés avec sa propre clé, illisible ailleurs.
+     */
+    fun exportPasswords(): Map<String, String> = prefs.all.keys.filter { it.startsWith("pw:") }
+        .mapNotNull { k -> prefs.getString(k, null)?.let { v -> runCatching { decrypt(v) }.getOrNull()?.let { k.removePrefix("pw:") to it } } }.toMap()
+
+    /** Reçu du téléphone relié : chiffré ici avec la clé de cet appareil. */
+    fun importPasswords(pw: Map<String, String>) {
+        prefs.edit().apply { pw.forEach { (k, v) -> putString("pw:$k", encrypt(v)) } }.apply()
+    }
+
     private fun key(): SecretKey {
         val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         (ks.getKey(KEY_ALIAS, null) as? SecretKey)?.let { return it }

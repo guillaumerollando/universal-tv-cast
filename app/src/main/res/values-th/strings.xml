@@ -536,6 +536,15 @@
     <string name="search_src_videos">วิดีโอของฉัน (NAS, คอมพิวเตอร์)</string>
     <string name="search_src_services">บริการช่องของฉัน</string>
     <string name="search_src_tv">ช่องทีวี (ตอนนี้)</string>
+    <string name="link_tv_title">เชื่อมต่อทีวี</string>
+    <string name="link_tv_hint">เปิด Universal TV Cast บนทีวี Android เลือก “เชื่อมต่อโทรศัพท์ของฉัน” แล้วพิมพ์รหัสที่แสดงที่นี่</string>
+    <string name="link_tv_searching">กำลังค้นหาทีวีที่มีแอป…</string>
+    <string name="link_tv_code">รหัสที่แสดงบนทีวี</string>
+    <string name="link_tv_ok">เชื่อมต่อทีวีแล้ว: %1$s</string>
+    <string name="link_tv_wrong">รหัสไม่ถูกต้อง ดูรหัสบนทีวี</string>
+    <string name="link_tv_unreachable">ทีวีไม่ตอบสนอง ตรวจสอบว่าอยู่ใน Wi-Fi เดียวกัน</string>
+    <string name="link_tv_linked">ทีวีที่เชื่อมต่อ</string>
+    <string name="link_tv_sub">สำหรับแอปบน Android TV หรือ Google TV</string>
     <plurals name="browser_found">
         <item quantity="other">%d วิดีโอ</item>
     </plurals>
@@ -553,5 +562,8 @@
     </plurals>
     <plurals name="lan_seasons">
         <item quantity="other">%d ซีซัน</item>
+    </plurals>
+    <plurals name="detail_available">
+        <item quantity="other">ดูได้ %d ตอน</item>
     </plurals>
 </resources>

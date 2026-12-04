@@ -690,7 +690,28 @@
   "tv_stuck_title": "Nie mogę tu odtworzyć tego filmu",
   "tv_stuck_body": "Tym razem nie odpowiada z telewizora. Spróbuj z telefonu.",
   "tv_retry": "Spróbuj ponownie",
-  "tv_soon_body": "Ten ekran wkrótce pojawi się w telewizorze. Do tego czasu wszystko ustawisz w aplikacji w telefonie."
+  "tv_soon_body": "Ten ekran wkrótce pojawi się w telewizorze. Do tego czasu wszystko ustawisz w aplikacji w telefonie.",
+  "tv_pair_step1": "Otwórz Universal TV Cast w telefonie, w tej samej sieci Wi-Fi",
+  "tv_pair_step2": "W ustawieniach dotknij „Połącz telewizor”",
+  "tv_pair_step3": "Wpisz ten kod",
+  "tv_pair_later": "Później",
+  "tv_pair_secure": "Szyfrowane połączenie, bez konta i serwera",
+  "tv_linked_phones": "Połączone telefony",
+  "tv_no_phone": "Na razie brak.",
+  "tv_forget": "Zapomnij",
+  "tv_link_phone": "Połącz mój telefon",
+  "tv_content": "Treści",
+  "tv_free_films": "Zobacz wolne filmy",
+  "tv_free_films_on": "Wolne filmy: włączone",
+  "link_tv_title": "Połącz telewizor",
+  "link_tv_hint": "Otwórz Universal TV Cast na telewizorze z Androidem, wybierz „Połącz mój telefon” i wpisz tu wyświetlony kod.",
+  "link_tv_searching": "Szukam telewizorów z aplikacją…",
+  "link_tv_code": "Kod widoczny na telewizorze",
+  "link_tv_ok": "Telewizor połączony: %1$s",
+  "link_tv_wrong": "To nie ten kod. Sprawdź kod na telewizorze.",
+  "link_tv_unreachable": "Telewizor nie odpowiada. Sprawdź, czy jest w tej samej sieci Wi-Fi.",
+  "link_tv_linked": "Połączone telewizory",
+  "link_tv_sub": "Dla aplikacji na Android TV lub Google TV"
  },
  "plurals": {
   "browser_found": {
@@ -728,6 +749,12 @@
    "few": "%d sezony",
    "many": "%d sezonów",
    "other": "%d sezonu"
+  },
+  "detail_available": {
+   "one": "%d dostępny",
+   "few": "%d dostępne",
+   "many": "%d dostępnych",
+   "other": "%d dostępnych"
   }
  }
 }

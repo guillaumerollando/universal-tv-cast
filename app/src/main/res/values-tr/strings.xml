@@ -536,6 +536,15 @@
     <string name="search_src_videos">Videolarım (NAS, bilgisayar)</string>
     <string name="search_src_services">Kanal hizmetlerim</string>
     <string name="search_src_tv">TV kanalları (şu an)</string>
+    <string name="link_tv_title">TV bağla</string>
+    <string name="link_tv_hint">Android TV\'nizde Universal TV Cast\'i açın, “Telefonumu bağla”yı seçin, ardından gösterilen kodu buraya yazın.</string>
+    <string name="link_tv_searching">Uygulamanın olduğu TV\'ler aranıyor…</string>
+    <string name="link_tv_code">TV\'de gösterilen kod</string>
+    <string name="link_tv_ok">TV bağlandı: %1$s</string>
+    <string name="link_tv_wrong">Kod yanlış. TV\'deki koda bakın.</string>
+    <string name="link_tv_unreachable">TV yanıt vermiyor. Aynı Wi-Fi\'da olduğundan emin olun.</string>
+    <string name="link_tv_linked">Bağlı TV\'ler</string>
+    <string name="link_tv_sub">Android TV veya Google TV\'deki uygulama için</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d video</item>
@@ -559,5 +568,9 @@
     <plurals name="lan_seasons">
         <item quantity="one">%d sezon</item>
         <item quantity="other">%d sezon</item>
+    </plurals>
+    <plurals name="detail_available">
+        <item quantity="one">%d mevcut</item>
+        <item quantity="other">%d mevcut</item>
     </plurals>
 </resources>

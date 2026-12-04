@@ -2035,6 +2035,90 @@
   "tv_soon_body": {
    "en": "This screen is coming soon on the TV. Meanwhile, everything can be set from the phone app.",
    "fr": "Cet écran arrive bientôt sur la télé. En attendant, tout se règle depuis l’appli du téléphone."
+  },
+  "tv_pair_step1": {
+   "en": "Open Universal TV Cast on your phone, on the same Wi-Fi",
+   "fr": "Ouvre Universal TV Cast sur ton téléphone, sur le même Wi-Fi"
+  },
+  "tv_pair_step2": {
+   "en": "In the settings, tap “Link a TV”",
+   "fr": "Dans les réglages, touche « Relier une télé »"
+  },
+  "tv_pair_step3": {
+   "en": "Type this code",
+   "fr": "Tape ce code"
+  },
+  "tv_pair_later": {
+   "en": "Later",
+   "fr": "Plus tard"
+  },
+  "tv_pair_secure": {
+   "en": "Encrypted link, no account, no server",
+   "fr": "Liaison chiffrée, sans compte ni serveur"
+  },
+  "tv_linked_phones": {
+   "en": "Linked phones",
+   "fr": "Téléphones reliés"
+  },
+  "tv_no_phone": {
+   "en": "None yet.",
+   "fr": "Aucun pour l’instant."
+  },
+  "tv_forget": {
+   "en": "Forget",
+   "fr": "Oublier"
+  },
+  "tv_link_phone": {
+   "en": "Link my phone",
+   "fr": "Relier mon téléphone"
+  },
+  "tv_content": {
+   "en": "Content",
+   "fr": "Contenu"
+  },
+  "tv_free_films": {
+   "en": "See free films",
+   "fr": "Voir les films libres"
+  },
+  "tv_free_films_on": {
+   "en": "Free films: on",
+   "fr": "Films libres : activés"
+  },
+  "link_tv_title": {
+   "en": "Link a TV",
+   "fr": "Relier une télé"
+  },
+  "link_tv_hint": {
+   "en": "Open Universal TV Cast on your Android TV, choose “Link my phone”, then type the code shown here.",
+   "fr": "Ouvre Universal TV Cast sur ta télé Android, choisis « Relier mon téléphone », puis tape ici le code affiché."
+  },
+  "link_tv_searching": {
+   "en": "Looking for TVs with the app…",
+   "fr": "Recherche des télés avec l’appli…"
+  },
+  "link_tv_code": {
+   "en": "Code shown on the TV",
+   "fr": "Code affiché sur la télé"
+  },
+  "link_tv_ok": {
+   "en": "TV linked: %1$s",
+   "fr": "Télé reliée : %1$s"
+  },
+  "link_tv_wrong": {
+   "en": "That’s not the right code. Check the one on the TV.",
+   "fr": "Ce n’est pas le bon code. Regarde celui de la télé."
+  },
+  "link_tv_unreachable": {
+   "en": "The TV isn’t responding. Check that it’s on the same Wi-Fi.",
+   "fr": "La télé ne répond pas. Vérifie qu’elle est sur le même Wi-Fi."
+  },
+  "link_tv_linked": {
+   "en": "Linked TVs",
+   "fr": "Télés reliées"
+  },
+  "link_tv_sub": {
+   "en": "For the app on your Android TV or Google TV",
+   "fr": "Pour l’appli de ta télé Android ou Google TV"
   }
  },
  "plurals": {

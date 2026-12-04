@@ -690,7 +690,28 @@
   "tv_stuck_title": "Bu video burada oynatılamıyor",
   "tv_stuck_body": "Bu sefer TV’den yanıt vermiyor. Telefonunuzdan deneyin.",
   "tv_retry": "Tekrar dene",
-  "tv_soon_body": "Bu ekran yakında TV’ye geliyor. Bu arada her şeyi telefon uygulamasından ayarlayabilirsiniz."
+  "tv_soon_body": "Bu ekran yakında TV’ye geliyor. Bu arada her şeyi telefon uygulamasından ayarlayabilirsiniz.",
+  "tv_pair_step1": "Telefonunuzda aynı Wi-Fi'da Universal TV Cast'i açın",
+  "tv_pair_step2": "Ayarlarda “TV bağla”ya dokunun",
+  "tv_pair_step3": "Bu kodu yazın",
+  "tv_pair_later": "Sonra",
+  "tv_pair_secure": "Şifreli bağlantı, hesap ve sunucu yok",
+  "tv_linked_phones": "Bağlı telefonlar",
+  "tv_no_phone": "Henüz yok.",
+  "tv_forget": "Unut",
+  "tv_link_phone": "Telefonumu bağla",
+  "tv_content": "İçerik",
+  "tv_free_films": "Serbest filmleri gör",
+  "tv_free_films_on": "Serbest filmler: açık",
+  "link_tv_title": "TV bağla",
+  "link_tv_hint": "Android TV'nizde Universal TV Cast'i açın, “Telefonumu bağla”yı seçin, ardından gösterilen kodu buraya yazın.",
+  "link_tv_searching": "Uygulamanın olduğu TV'ler aranıyor…",
+  "link_tv_code": "TV'de gösterilen kod",
+  "link_tv_ok": "TV bağlandı: %1$s",
+  "link_tv_wrong": "Kod yanlış. TV'deki koda bakın.",
+  "link_tv_unreachable": "TV yanıt vermiyor. Aynı Wi-Fi'da olduğundan emin olun.",
+  "link_tv_linked": "Bağlı TV'ler",
+  "link_tv_sub": "Android TV veya Google TV'deki uygulama için"
  },
  "plurals": {
   "browser_found": {
@@ -716,6 +737,10 @@
   "lan_seasons": {
    "one": "%d sezon",
    "other": "%d sezon"
+  },
+  "detail_available": {
+   "one": "%d mevcut",
+   "other": "%d mevcut"
   }
  }
 }

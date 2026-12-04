@@ -690,7 +690,28 @@
   "tv_stuck_title": "Không phát được video này ở đây",
   "tv_stuck_body": "Lần này video không phản hồi từ TV. Hãy thử từ điện thoại.",
   "tv_retry": "Thử lại",
-  "tv_soon_body": "Màn hình này sắp có trên TV. Trong lúc chờ, mọi thứ được cài đặt từ ứng dụng trên điện thoại."
+  "tv_soon_body": "Màn hình này sắp có trên TV. Trong lúc chờ, mọi thứ được cài đặt từ ứng dụng trên điện thoại.",
+  "tv_pair_step1": "Mở Universal TV Cast trên điện thoại, cùng mạng Wi-Fi",
+  "tv_pair_step2": "Trong cài đặt, chạm “Kết nối TV”",
+  "tv_pair_step3": "Nhập mã này",
+  "tv_pair_later": "Để sau",
+  "tv_pair_secure": "Kết nối mã hóa, không cần tài khoản hay máy chủ",
+  "tv_linked_phones": "Điện thoại đã kết nối",
+  "tv_no_phone": "Chưa có.",
+  "tv_forget": "Quên",
+  "tv_link_phone": "Kết nối điện thoại của tôi",
+  "tv_content": "Nội dung",
+  "tv_free_films": "Xem phim tự do",
+  "tv_free_films_on": "Phim tự do: bật",
+  "link_tv_title": "Kết nối TV",
+  "link_tv_hint": "Mở Universal TV Cast trên TV Android, chọn “Kết nối điện thoại của tôi”, rồi nhập mã hiển thị vào đây.",
+  "link_tv_searching": "Đang tìm TV có ứng dụng…",
+  "link_tv_code": "Mã hiển thị trên TV",
+  "link_tv_ok": "Đã kết nối TV: %1$s",
+  "link_tv_wrong": "Sai mã. Hãy xem mã trên TV.",
+  "link_tv_unreachable": "TV không phản hồi. Kiểm tra xem TV có cùng Wi-Fi không.",
+  "link_tv_linked": "TV đã kết nối",
+  "link_tv_sub": "Cho ứng dụng trên Android TV hoặc Google TV"
  },
  "plurals": {
   "browser_found": {
@@ -710,6 +731,9 @@
   },
   "lan_seasons": {
    "other": "%d mùa"
+  },
+  "detail_available": {
+   "other": "%d tập có sẵn"
   }
  }
 }

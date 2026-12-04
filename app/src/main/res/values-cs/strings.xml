@@ -536,6 +536,15 @@
     <string name="search_src_videos">Moje videa (NAS, počítač)</string>
     <string name="search_src_services">Moje služby kanálů</string>
     <string name="search_src_tv">TV kanály (právě teď)</string>
+    <string name="link_tv_title">Propojit televizi</string>
+    <string name="link_tv_hint">Otevři Universal TV Cast na televizi s Androidem, zvol „Propojit můj telefon“ a zadej sem zobrazený kód.</string>
+    <string name="link_tv_searching">Hledám televize s aplikací…</string>
+    <string name="link_tv_code">Kód zobrazený na televizi</string>
+    <string name="link_tv_ok">Televize propojena: %1$s</string>
+    <string name="link_tv_wrong">To není správný kód. Podívej se na ten v televizi.</string>
+    <string name="link_tv_unreachable">Televize neodpovídá. Zkontroluj, že je na stejné Wi-Fi.</string>
+    <string name="link_tv_linked">Propojené televize</string>
+    <string name="link_tv_sub">Pro aplikaci v televizi s Android TV nebo Google TV</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="few">%d videa</item>
@@ -571,5 +580,11 @@
         <item quantity="few">%d řady</item>
         <item quantity="many">%d řady</item>
         <item quantity="other">%d řad</item>
+    </plurals>
+    <plurals name="detail_available">
+        <item quantity="one">%d dostupná</item>
+        <item quantity="few">%d dostupné</item>
+        <item quantity="many">%d dostupných</item>
+        <item quantity="other">%d dostupných</item>
     </plurals>
 </resources>

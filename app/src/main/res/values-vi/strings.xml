@@ -536,6 +536,15 @@
     <string name="search_src_videos">Video của tôi (NAS, máy tính)</string>
     <string name="search_src_services">Dịch vụ kênh của tôi</string>
     <string name="search_src_tv">Kênh TV (đang phát)</string>
+    <string name="link_tv_title">Kết nối TV</string>
+    <string name="link_tv_hint">Mở Universal TV Cast trên TV Android, chọn “Kết nối điện thoại của tôi”, rồi nhập mã hiển thị vào đây.</string>
+    <string name="link_tv_searching">Đang tìm TV có ứng dụng…</string>
+    <string name="link_tv_code">Mã hiển thị trên TV</string>
+    <string name="link_tv_ok">Đã kết nối TV: %1$s</string>
+    <string name="link_tv_wrong">Sai mã. Hãy xem mã trên TV.</string>
+    <string name="link_tv_unreachable">TV không phản hồi. Kiểm tra xem TV có cùng Wi-Fi không.</string>
+    <string name="link_tv_linked">TV đã kết nối</string>
+    <string name="link_tv_sub">Cho ứng dụng trên Android TV hoặc Google TV</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>
@@ -553,5 +562,8 @@
     </plurals>
     <plurals name="lan_seasons">
         <item quantity="other">%d mùa</item>
+    </plurals>
+    <plurals name="detail_available">
+        <item quantity="other">%d tập có sẵn</item>
     </plurals>
 </resources>

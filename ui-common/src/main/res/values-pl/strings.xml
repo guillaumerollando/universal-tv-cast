@@ -26,4 +26,16 @@
     <string name="tv_stuck_body">Tym razem nie odpowiada z telewizora. Spróbuj z telefonu.</string>
     <string name="tv_retry">Spróbuj ponownie</string>
     <string name="tv_soon_body">Ten ekran wkrótce pojawi się w telewizorze. Do tego czasu wszystko ustawisz w aplikacji w telefonie.</string>
+    <string name="tv_pair_step1">Otwórz Universal TV Cast w telefonie, w tej samej sieci Wi-Fi</string>
+    <string name="tv_pair_step2">W ustawieniach dotknij „Połącz telewizor”</string>
+    <string name="tv_pair_step3">Wpisz ten kod</string>
+    <string name="tv_pair_later">Później</string>
+    <string name="tv_pair_secure">Szyfrowane połączenie, bez konta i serwera</string>
+    <string name="tv_linked_phones">Połączone telefony</string>
+    <string name="tv_no_phone">Na razie brak.</string>
+    <string name="tv_forget">Zapomnij</string>
+    <string name="tv_link_phone">Połącz mój telefon</string>
+    <string name="tv_content">Treści</string>
+    <string name="tv_free_films">Zobacz wolne filmy</string>
+    <string name="tv_free_films_on">Wolne filmy: włączone</string>
 </resources>

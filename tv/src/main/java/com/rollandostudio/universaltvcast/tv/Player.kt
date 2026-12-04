@@ -129,7 +129,7 @@ fun PlayerScreen() {
         Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = 48.dp, vertical = 30.dp)) {
             Row(verticalAlignment = Alignment.Bottom) {
                 AnimatedVisibility(shown, enter = fadeIn(tween(250)), exit = fadeOut(tween(300)), modifier = Modifier.weight(1f)) {
-                    Text(s.media?.title.orEmpty(), style = MaterialTheme.typography.headlineMedium, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(cleanTitle(s.media?.title.orEmpty()), style = MaterialTheme.typography.headlineMedium, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
                 // Passer le générique : visible même sans les commandes, et sélectionné d'office.
                 AnimatedVisibility(seg != null, enter = fadeIn(tween(300)) + slideInHorizontally(tween(300)) { it / 3 }, exit = fadeOut(tween(200))) {

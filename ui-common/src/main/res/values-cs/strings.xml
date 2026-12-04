@@ -26,4 +26,16 @@
     <string name="tv_stuck_body">Tentokrát z televize neodpovídá. Zkus to z telefonu.</string>
     <string name="tv_retry">Zkusit znovu</string>
     <string name="tv_soon_body">Tato obrazovka brzy dorazí do televize. Do té doby se vše nastavuje v aplikaci v telefonu.</string>
+    <string name="tv_pair_step1">Otevři Universal TV Cast v telefonu, na stejné Wi-Fi</string>
+    <string name="tv_pair_step2">V nastavení klepni na „Propojit televizi“</string>
+    <string name="tv_pair_step3">Zadej tento kód</string>
+    <string name="tv_pair_later">Později</string>
+    <string name="tv_pair_secure">Šifrované propojení, bez účtu a serveru</string>
+    <string name="tv_linked_phones">Propojené telefony</string>
+    <string name="tv_no_phone">Zatím žádný.</string>
+    <string name="tv_forget">Zapomenout</string>
+    <string name="tv_link_phone">Propojit můj telefon</string>
+    <string name="tv_content">Obsah</string>
+    <string name="tv_free_films">Zobrazit volné filmy</string>
+    <string name="tv_free_films_on">Volné filmy: zapnuto</string>
 </resources>

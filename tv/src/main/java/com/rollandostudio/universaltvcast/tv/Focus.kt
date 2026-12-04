@@ -47,9 +47,9 @@ fun Modifier.tvSelectable(
             if (t > 0.01f) {
                 val r = corner.toPx()
                 // Lueur : quelques halos de plus en plus larges et pâles, puis le liseré net.
-                for (i in 4 downTo 1) {
-                    val g = i * 5.dp.toPx()
-                    drawRoundRect(accent.copy(alpha = 0.10f * t), topLeft = Offset(-g, -g), size = Size(size.width + 2 * g, size.height + 2 * g),
+                for (i in 3 downTo 1) {
+                    val g = i * 3.dp.toPx()
+                    drawRoundRect(accent.copy(alpha = 0.09f * t), topLeft = Offset(-g, -g), size = Size(size.width + 2 * g, size.height + 2 * g),
                         cornerRadius = CornerRadius(r + g))
                 }
                 val w = 3.dp.toPx()

@@ -98,6 +98,15 @@
     <string name="settings_share_sub">Envie para um amigo</string>
     <string name="share_text">Assista a vídeos da web e canais de TV na tela grande, de graça: %1$s</string>
     <string name="intent_cast_label">Transmitir para a TV</string>
+    <string name="link_tv_title">Conectar uma TV</string>
+    <string name="link_tv_hint">Abra o Universal TV Cast na sua TV Android, escolha “Conectar meu celular” e digite aqui o código exibido.</string>
+    <string name="link_tv_searching">Procurando TVs com o app…</string>
+    <string name="link_tv_code">Código exibido na TV</string>
+    <string name="link_tv_ok">TV conectada: %1$s</string>
+    <string name="link_tv_wrong">Não é o código certo. Veja o da TV.</string>
+    <string name="link_tv_unreachable">A TV não responde. Verifique se ela está no mesmo Wi-Fi.</string>
+    <string name="link_tv_linked">TVs conectadas</string>
+    <string name="link_tv_sub">Para o app da sua TV Android ou Google TV</string>
     <string name="tab_browser">Navegador</string>
     <string name="tab_player">Reprodução</string>
     <string name="tv_choose">Escolher uma TV</string>
@@ -560,6 +569,11 @@
         <item quantity="one">%d vídeo</item>
         <item quantity="many">%d vídeos</item>
         <item quantity="other">%d vídeos</item>
+    </plurals>
+    <plurals name="detail_available">
+        <item quantity="one">%d disponível</item>
+        <item quantity="many">%d disponíveis</item>
+        <item quantity="other">%d disponíveis</item>
     </plurals>
     <plurals name="iptv_count">
         <item quantity="one">%d canal</item>

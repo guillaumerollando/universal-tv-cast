@@ -26,4 +26,16 @@
     <string name="tv_stuck_body">De data aceasta nu răspunde de pe televizor. Încearcă de pe telefon.</string>
     <string name="tv_retry">Reîncearcă</string>
     <string name="tv_soon_body">Acest ecran ajunge curând pe televizor. Până atunci, totul se setează din aplicația de pe telefon.</string>
+    <string name="tv_pair_step1">Deschide Universal TV Cast pe telefon, în aceeași rețea Wi-Fi</string>
+    <string name="tv_pair_step2">În setări, atinge „Conectează un televizor”</string>
+    <string name="tv_pair_step3">Introdu acest cod</string>
+    <string name="tv_pair_later">Mai târziu</string>
+    <string name="tv_pair_secure">Conexiune criptată, fără cont și fără server</string>
+    <string name="tv_linked_phones">Telefoane conectate</string>
+    <string name="tv_no_phone">Niciunul deocamdată.</string>
+    <string name="tv_forget">Uită</string>
+    <string name="tv_link_phone">Conectează telefonul meu</string>
+    <string name="tv_content">Conținut</string>
+    <string name="tv_free_films">Vezi filmele libere</string>
+    <string name="tv_free_films_on">Filme libere: activate</string>
 </resources>

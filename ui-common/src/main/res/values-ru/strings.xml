@@ -26,4 +26,16 @@
     <string name="tv_stuck_body">В этот раз оно не отвечает с телевизора. Попробуй с телефона.</string>
     <string name="tv_retry">Повторить</string>
     <string name="tv_soon_body">Этот экран скоро появится на телевизоре. А пока всё настраивается в приложении на телефоне.</string>
+    <string name="tv_pair_step1">Открой Universal TV Cast на телефоне в той же сети Wi-Fi</string>
+    <string name="tv_pair_step2">В настройках нажми «Подключить телевизор»</string>
+    <string name="tv_pair_step3">Введи этот код</string>
+    <string name="tv_pair_later">Позже</string>
+    <string name="tv_pair_secure">Зашифрованная связь, без аккаунта и сервера</string>
+    <string name="tv_linked_phones">Подключённые телефоны</string>
+    <string name="tv_no_phone">Пока нет.</string>
+    <string name="tv_forget">Забыть</string>
+    <string name="tv_link_phone">Подключить мой телефон</string>
+    <string name="tv_content">Контент</string>
+    <string name="tv_free_films">Смотреть свободные фильмы</string>
+    <string name="tv_free_films_on">Свободные фильмы: вкл.</string>
 </resources>

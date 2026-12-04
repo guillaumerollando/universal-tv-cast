@@ -690,7 +690,28 @@
   "tv_stuck_title": "मैं यह वीडियो यहाँ नहीं चला पा रहा",
   "tv_stuck_body": "इस बार यह टीवी से जवाब नहीं दे रहा। अपने फ़ोन से आज़माएँ।",
   "tv_retry": "फिर से कोशिश करें",
-  "tv_soon_body": "यह स्क्रीन जल्द ही टीवी पर आएगी। तब तक सब कुछ फ़ोन ऐप से सेट करें।"
+  "tv_soon_body": "यह स्क्रीन जल्द ही टीवी पर आएगी। तब तक सब कुछ फ़ोन ऐप से सेट करें।",
+  "tv_pair_step1": "अपने फ़ोन पर उसी Wi-Fi पर Universal TV Cast खोलें",
+  "tv_pair_step2": "सेटिंग में “टीवी जोड़ें” पर टैप करें",
+  "tv_pair_step3": "यह कोड लिखें",
+  "tv_pair_later": "बाद में",
+  "tv_pair_secure": "एन्क्रिप्टेड कनेक्शन, न खाता न सर्वर",
+  "tv_linked_phones": "जुड़े हुए फ़ोन",
+  "tv_no_phone": "अभी कोई नहीं।",
+  "tv_forget": "भूल जाएँ",
+  "tv_link_phone": "मेरा फ़ोन जोड़ें",
+  "tv_content": "सामग्री",
+  "tv_free_films": "मुफ़्त फ़िल्में देखें",
+  "tv_free_films_on": "मुफ़्त फ़िल्में: चालू",
+  "link_tv_title": "टीवी जोड़ें",
+  "link_tv_hint": "अपने Android टीवी पर Universal TV Cast खोलें, “मेरा फ़ोन जोड़ें” चुनें, फिर दिखाया गया कोड यहाँ लिखें।",
+  "link_tv_searching": "ऐप वाले टीवी खोजे जा रहे हैं…",
+  "link_tv_code": "टीवी पर दिखाया गया कोड",
+  "link_tv_ok": "टीवी जुड़ गया: %1$s",
+  "link_tv_wrong": "यह सही कोड नहीं है। टीवी वाला देखें।",
+  "link_tv_unreachable": "टीवी जवाब नहीं दे रहा। जाँचें कि वह उसी Wi-Fi पर है।",
+  "link_tv_linked": "जुड़े हुए टीवी",
+  "link_tv_sub": "आपके Android TV या Google TV के ऐप के लिए"
  },
  "plurals": {
   "browser_found": {
@@ -716,6 +737,10 @@
   "lan_seasons": {
    "one": "%d सीज़न",
    "other": "%d सीज़न"
+  },
+  "detail_available": {
+   "one": "%d उपलब्ध",
+   "other": "%d उपलब्ध"
   }
  }
 }

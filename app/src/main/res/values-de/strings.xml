@@ -98,6 +98,15 @@
     <string name="settings_share_sub">Schick sie an Freunde</string>
     <string name="share_text">Web-Videos und TV-Sender kostenlos auf dem großen Bildschirm: %1$s</string>
     <string name="intent_cast_label">Auf den Fernseher streamen</string>
+    <string name="link_tv_title">Fernseher verbinden</string>
+    <string name="link_tv_hint">Öffne Universal TV Cast auf deinem Android-TV, wähle „Mein Handy verbinden“ und gib hier den angezeigten Code ein.</string>
+    <string name="link_tv_searching">Suche nach Fernsehern mit der App…</string>
+    <string name="link_tv_code">Code auf dem Fernseher</string>
+    <string name="link_tv_ok">Fernseher verbunden: %1$s</string>
+    <string name="link_tv_wrong">Falscher Code. Schau auf den Fernseher.</string>
+    <string name="link_tv_unreachable">Der Fernseher antwortet nicht. Prüfe, ob er im selben WLAN ist.</string>
+    <string name="link_tv_linked">Verbundene Fernseher</string>
+    <string name="link_tv_sub">Für die App auf deinem Android TV oder Google TV</string>
     <string name="tab_browser">Browser</string>
     <string name="tab_player">Wiedergabe</string>
     <string name="tv_choose">Fernseher wählen</string>
@@ -555,6 +564,10 @@
     <plurals name="browser_found">
         <item quantity="one">%d Video</item>
         <item quantity="other">%d Videos</item>
+    </plurals>
+    <plurals name="detail_available">
+        <item quantity="one">%d verfügbar</item>
+        <item quantity="other">%d verfügbar</item>
     </plurals>
     <plurals name="iptv_count">
         <item quantity="one">%d Sender</item>

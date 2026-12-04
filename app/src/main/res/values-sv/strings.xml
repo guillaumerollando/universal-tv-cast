@@ -536,6 +536,15 @@
     <string name="search_src_videos">Mina videor (NAS, dator)</string>
     <string name="search_src_services">Mina kanaltjänster</string>
     <string name="search_src_tv">TV-kanaler (just nu)</string>
+    <string name="link_tv_title">Koppla en tv</string>
+    <string name="link_tv_hint">Öppna Universal TV Cast på din Android-tv, välj ”Koppla min telefon” och skriv koden som visas här.</string>
+    <string name="link_tv_searching">Letar efter tv-apparater med appen…</string>
+    <string name="link_tv_code">Koden som visas på tv:n</string>
+    <string name="link_tv_ok">Tv kopplad: %1$s</string>
+    <string name="link_tv_wrong">Fel kod. Titta på den på tv:n.</string>
+    <string name="link_tv_unreachable">Tv:n svarar inte. Kontrollera att den är på samma wifi.</string>
+    <string name="link_tv_linked">Kopplade tv-apparater</string>
+    <string name="link_tv_sub">För appen på din Android TV eller Google TV</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d videor</item>
@@ -559,5 +568,9 @@
     <plurals name="lan_seasons">
         <item quantity="one">%d säsong</item>
         <item quantity="other">%d säsonger</item>
+    </plurals>
+    <plurals name="detail_available">
+        <item quantity="one">%d tillgänglig</item>
+        <item quantity="other">%d tillgängliga</item>
     </plurals>
 </resources>

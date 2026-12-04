@@ -31,6 +31,7 @@ class TvCastApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         TvCast.init(this)
+        com.rollandostudio.universaltvcast.link.PhoneLink.init(this)
         com.rollandostudio.universaltvcast.data.SupportStore.prepare(this)
         val app = this
         com.rollandostudio.universaltvcast.data.Library.onChanged = { WidgetKit.refresh(app) }
@@ -98,11 +99,14 @@ class MainActivity : ComponentActivity(), SensorEventListener {
         // Même sans télé proposée : celle qu'on vient d'allumer doit apparaître.
         if (!s.active && !s.searching) com.rollandostudio.universaltvcast.cast.TvCast.discover()
         com.rollandostudio.universaltvcast.cast.TvCast.watchTvs(true)
+        // Télés avec l'appli : celles qui sont reliées reçoivent les réglages du téléphone dès qu'on les voit.
+        com.rollandostudio.universaltvcast.link.PhoneLink.discover(true)
     }
 
     override fun onStop() {
         super.onStop()
         com.rollandostudio.universaltvcast.cast.TvCast.watchTvs(false)
+        com.rollandostudio.universaltvcast.link.PhoneLink.discover(false)
         // En petite fenêtre, la vidéo continue ; fenêtre fermée (ou appli quittée sans elle) : on met en pause.
         if (!isInPictureInPictureMode) com.rollandostudio.universaltvcast.cast.TvCast.appHidden()
         // Nouvelle icône choisie : posée seulement quand on quitte vraiment l'appli (Accueil, autre appli, fermeture),

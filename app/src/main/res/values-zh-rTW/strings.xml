@@ -536,6 +536,15 @@
     <string name="search_src_videos">我的影片(NAS、電腦)</string>
     <string name="search_src_services">我的頻道服務</string>
     <string name="search_src_tv">電視頻道(正在播出)</string>
+    <string name="link_tv_title">連接電視</string>
+    <string name="link_tv_hint">在 Android 電視上開啟 Universal TV Cast，選擇「連接我的手機」，然後在這裡輸入顯示的代碼。</string>
+    <string name="link_tv_searching">正在尋找裝有此 App 的電視…</string>
+    <string name="link_tv_code">電視上顯示的代碼</string>
+    <string name="link_tv_ok">電視已連接：%1$s</string>
+    <string name="link_tv_wrong">代碼不對。請查看電視上的代碼。</string>
+    <string name="link_tv_unreachable">電視沒有回應。請確認它在同一 Wi-Fi 上。</string>
+    <string name="link_tv_linked">已連接的電視</string>
+    <string name="link_tv_sub">用於 Android TV 或 Google TV 上的 App</string>
     <plurals name="browser_found">
         <item quantity="other">%d 部影片</item>
     </plurals>
@@ -553,5 +562,8 @@
     </plurals>
     <plurals name="lan_seasons">
         <item quantity="other">%d 季</item>
+    </plurals>
+    <plurals name="detail_available">
+        <item quantity="other">可看 %d 集</item>
     </plurals>
 </resources>

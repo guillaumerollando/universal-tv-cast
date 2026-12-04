@@ -536,6 +536,15 @@
     <string name="search_src_videos">Moje filmy (NAS, komputer)</string>
     <string name="search_src_services">Moje serwisy kanałów</string>
     <string name="search_src_tv">Kanały TV (teraz)</string>
+    <string name="link_tv_title">Połącz telewizor</string>
+    <string name="link_tv_hint">Otwórz Universal TV Cast na telewizorze z Androidem, wybierz „Połącz mój telefon” i wpisz tu wyświetlony kod.</string>
+    <string name="link_tv_searching">Szukam telewizorów z aplikacją…</string>
+    <string name="link_tv_code">Kod widoczny na telewizorze</string>
+    <string name="link_tv_ok">Telewizor połączony: %1$s</string>
+    <string name="link_tv_wrong">To nie ten kod. Sprawdź kod na telewizorze.</string>
+    <string name="link_tv_unreachable">Telewizor nie odpowiada. Sprawdź, czy jest w tej samej sieci Wi-Fi.</string>
+    <string name="link_tv_linked">Połączone telewizory</string>
+    <string name="link_tv_sub">Dla aplikacji na Android TV lub Google TV</string>
     <plurals name="browser_found">
         <item quantity="one">%d wideo</item>
         <item quantity="few">%d wideo</item>
@@ -571,5 +580,11 @@
         <item quantity="few">%d sezony</item>
         <item quantity="many">%d sezonów</item>
         <item quantity="other">%d sezonu</item>
+    </plurals>
+    <plurals name="detail_available">
+        <item quantity="one">%d dostępny</item>
+        <item quantity="few">%d dostępne</item>
+        <item quantity="many">%d dostępnych</item>
+        <item quantity="other">%d dostępnych</item>
     </plurals>
 </resources>

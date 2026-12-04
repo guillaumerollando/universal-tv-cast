@@ -536,6 +536,15 @@
     <string name="search_src_videos">فيديوهاتي (NAS، حاسوب)</string>
     <string name="search_src_services">خدمات القنوات الخاصة بي</string>
     <string name="search_src_tv">قنوات التلفاز (الآن)</string>
+    <string name="link_tv_title">ربط تلفاز</string>
+    <string name="link_tv_hint">افتح Universal TV Cast على تلفاز Android، واختر «ربط هاتفي»، ثم اكتب هنا الرمز الظاهر.</string>
+    <string name="link_tv_searching">جارٍ البحث عن أجهزة تلفاز عليها التطبيق…</string>
+    <string name="link_tv_code">الرمز الظاهر على التلفاز</string>
+    <string name="link_tv_ok">تم ربط التلفاز: %1$s</string>
+    <string name="link_tv_wrong">هذا ليس الرمز الصحيح. انظر إلى رمز التلفاز.</string>
+    <string name="link_tv_unreachable">التلفاز لا يستجيب. تأكّد أنه على شبكة Wi-Fi نفسها.</string>
+    <string name="link_tv_linked">أجهزة التلفاز المرتبطة</string>
+    <string name="link_tv_sub">لتطبيق تلفاز Android أو Google TV</string>
     <plurals name="browser_found">
         <item quantity="zero">%d فيديو</item>
         <item quantity="one">%d فيديو</item>
@@ -583,5 +592,13 @@
         <item quantity="few">%d مواسم</item>
         <item quantity="many">%d موسمًا</item>
         <item quantity="other">%d موسم</item>
+    </plurals>
+    <plurals name="detail_available">
+        <item quantity="zero">%d متاحة</item>
+        <item quantity="one">%d متاحة</item>
+        <item quantity="two">%d متاحة</item>
+        <item quantity="few">%d متاحة</item>
+        <item quantity="many">%d متاحة</item>
+        <item quantity="other">%d متاحة</item>
     </plurals>
 </resources>

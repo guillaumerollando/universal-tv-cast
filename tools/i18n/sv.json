@@ -690,7 +690,28 @@
   "tv_stuck_title": "Jag kan inte spela upp videon här",
   "tv_stuck_body": "Den svarar inte från tv:n den här gången. Försök från telefonen.",
   "tv_retry": "Försök igen",
-  "tv_soon_body": "Den här skärmen kommer snart till tv:n. Tills dess ställer du in allt i appen i telefonen."
+  "tv_soon_body": "Den här skärmen kommer snart till tv:n. Tills dess ställer du in allt i appen i telefonen.",
+  "tv_pair_step1": "Öppna Universal TV Cast i telefonen, på samma wifi",
+  "tv_pair_step2": "Tryck på ”Koppla en tv” i inställningarna",
+  "tv_pair_step3": "Skriv den här koden",
+  "tv_pair_later": "Senare",
+  "tv_pair_secure": "Krypterad koppling, utan konto eller server",
+  "tv_linked_phones": "Kopplade telefoner",
+  "tv_no_phone": "Inga ännu.",
+  "tv_forget": "Glöm",
+  "tv_link_phone": "Koppla min telefon",
+  "tv_content": "Innehåll",
+  "tv_free_films": "Visa fria filmer",
+  "tv_free_films_on": "Fria filmer: på",
+  "link_tv_title": "Koppla en tv",
+  "link_tv_hint": "Öppna Universal TV Cast på din Android-tv, välj ”Koppla min telefon” och skriv koden som visas här.",
+  "link_tv_searching": "Letar efter tv-apparater med appen…",
+  "link_tv_code": "Koden som visas på tv:n",
+  "link_tv_ok": "Tv kopplad: %1$s",
+  "link_tv_wrong": "Fel kod. Titta på den på tv:n.",
+  "link_tv_unreachable": "Tv:n svarar inte. Kontrollera att den är på samma wifi.",
+  "link_tv_linked": "Kopplade tv-apparater",
+  "link_tv_sub": "För appen på din Android TV eller Google TV"
  },
  "plurals": {
   "browser_found": {
@@ -716,6 +737,10 @@
   "lan_seasons": {
    "one": "%d säsong",
    "other": "%d säsonger"
+  },
+  "detail_available": {
+   "one": "%d tillgänglig",
+   "other": "%d tillgängliga"
   }
  }
 }

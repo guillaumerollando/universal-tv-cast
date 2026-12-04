@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Fabrique le catalogue « Films libres » de l'appli : app/src/main/assets/free-catalog.json.
+Fabrique le catalogue « Films libres » de l'appli : core/src/main/assets/free-catalog.json (moteur : téléphone et télé).
 
 Uniquement des films qu'on a le droit de diffuser :
 - les films ouverts de la Blender Foundation (CC BY), affiches de Wikimedia Commons ;
@@ -17,7 +17,7 @@ import time
 import urllib.parse
 import urllib.request
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "src", "main", "assets", "free-catalog.json")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "core", "src", "main", "assets", "free-catalog.json")
 UA = {"User-Agent": "universal-tv-cast-build (catalogue libre)"}
 WANT = 120  # films du domaine public gardés
 
@@ -119,14 +119,26 @@ def best_mp4(ident):
     return sorted(files, key=score)[0]["name"], meta
 
 
+def duration(meta, name):
+    """Durée de la vidéo (secondes) d'après Internet Archive, ou None."""
+    for f in meta.get("files", []):
+        if f.get("name") == name and f.get("length"):
+            v = str(f["length"])
+            secs = 0.0
+            for part in v.split(":"):
+                secs = secs * 60 + float(part)
+            return int(secs) if secs > 60 else None
+    return None
+
+
 def main():
     movies = []
     for ident, name, title, year, poster in BLENDER:
+        best, meta = best_mp4(ident)
+        name = name or best
         if name is None:
-            name, _ = best_mp4(ident)
-            if name is None:
-                print("pas de vidéo :", ident); continue
-        movies.append(dict(id="b-" + ident, name=title, year=year, category="blender",
+            print("pas de vidéo :", ident); continue
+        movies.append(dict(id="b-" + ident, name=title, year=year, category="blender", dur=duration(meta, name),
                            poster=commons(poster), url=f"https://archive.org/download/{ident}/{urllib.parse.quote(name)}"))
         time.sleep(1)
     q = urllib.parse.urlencode([("q", "collection:feature_films AND mediatype:movies AND licenseurl:*publicdomain*"),
@@ -162,7 +174,7 @@ def main():
         movies.append(dict(id="ia-" + d["identifier"], name=title, year=int(str(year)[:4]), category=genre,
                            poster=poster,
                            url=f"https://archive.org/download/{d['identifier']}/{urllib.parse.quote(name)}",
-                           plot=re.sub(r"\s+", " ", desc)[:400] or None))
+                           plot=re.sub(r"\s+", " ", desc)[:400] or None, dur=duration(meta, name)))
         print(len(movies), title, year, genre)
         time.sleep(0.5)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

@@ -628,6 +628,8 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
     val continuous by Library.continuousHls.collectAsState()
     var showStyle by remember { mutableStateOf(false) }
     if (showStyle) StyleSheet(onDismiss = { showStyle = false })
+    var showLink by remember { mutableStateOf(false) }
+    if (showLink) LinkTvSheet(onDismiss = { showLink = false })
     ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.statusBarsPadding()) {
         val list = androidx.compose.foundation.lazy.rememberLazyListState()
         LazyColumn(Modifier.sheetScroll(list), state = list, contentPadding = PaddingValues(start = 8.dp, end = 8.dp, bottom = 32.dp)) {
@@ -653,6 +655,16 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
                     leadingContent = { Icon(Icons.Rounded.VideoLibrary, null, tint = MaterialTheme.colorScheme.primary) },
                     colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                     modifier = Modifier.selectable(false, role = Role.Button) { onDismiss(); Nav.sources.value = true },
+                )
+            }
+            item {
+                // Appli de la télé (Android TV / Google TV) : la relier pour qu'elle reçoive favoris, réseau et vidéos.
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.link_tv_title)) },
+                    supportingContent = { Text(stringResource(R.string.link_tv_sub)) },
+                    leadingContent = { Icon(Icons.Rounded.Tv, null, tint = MaterialTheme.colorScheme.primary) },
+                    colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                    modifier = Modifier.selectable(false, role = Role.Button) { showLink = true },
                 )
             }
             item {
@@ -747,10 +759,15 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
                         }
                     }
                     Text(stringResource(R.string.about_body), style = MaterialTheme.typography.bodyMedium)
-                    // Mention exigée par TMDB (affiches, titres et résumés des films) ; texte officiel, en anglais.
-                    if (com.rollandostudio.universaltvcast.lan.Tmdb.enabled) Text(
-                        "Film and series data and images: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    // Mention exigée par TMDB (affiches, titres et résumés des films) : son logo officiel, plus discret que
+                    // celui de l'appli, et sa phrase officielle (en anglais) ; le logo mène à themoviedb.org.
+                    if (com.rollandostudio.universaltvcast.lan.Tmdb.enabled) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        val uri = androidx.compose.ui.platform.LocalUriHandler.current
+                        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.tmdb_logo), "TMDB",
+                            Modifier.height(12.dp).clickable { runCatching { uri.openUri("https://www.themoviedb.org") } })
+                        Text("Film and series data and images: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
             // La signature du studio : bien visible, c'est notre carte de visite (« qualité en guise de promo »).

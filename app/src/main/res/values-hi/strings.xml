@@ -536,6 +536,15 @@
     <string name="search_src_videos">मेरे वीडियो (NAS, कंप्यूटर)</string>
     <string name="search_src_services">मेरी चैनल सेवाएँ</string>
     <string name="search_src_tv">टीवी चैनल (अभी)</string>
+    <string name="link_tv_title">टीवी जोड़ें</string>
+    <string name="link_tv_hint">अपने Android टीवी पर Universal TV Cast खोलें, “मेरा फ़ोन जोड़ें” चुनें, फिर दिखाया गया कोड यहाँ लिखें।</string>
+    <string name="link_tv_searching">ऐप वाले टीवी खोजे जा रहे हैं…</string>
+    <string name="link_tv_code">टीवी पर दिखाया गया कोड</string>
+    <string name="link_tv_ok">टीवी जुड़ गया: %1$s</string>
+    <string name="link_tv_wrong">यह सही कोड नहीं है। टीवी वाला देखें।</string>
+    <string name="link_tv_unreachable">टीवी जवाब नहीं दे रहा। जाँचें कि वह उसी Wi-Fi पर है।</string>
+    <string name="link_tv_linked">जुड़े हुए टीवी</string>
+    <string name="link_tv_sub">आपके Android TV या Google TV के ऐप के लिए</string>
     <plurals name="browser_found">
         <item quantity="one">%d वीडियो</item>
         <item quantity="other">%d वीडियो</item>
@@ -559,5 +568,9 @@
     <plurals name="lan_seasons">
         <item quantity="one">%d सीज़न</item>
         <item quantity="other">%d सीज़न</item>
+    </plurals>
+    <plurals name="detail_available">
+        <item quantity="one">%d उपलब्ध</item>
+        <item quantity="other">%d उपलब्ध</item>
     </plurals>
 </resources>

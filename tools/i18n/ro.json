@@ -690,7 +690,28 @@
   "tv_stuck_title": "Nu reușesc să redau acest video aici",
   "tv_stuck_body": "De data aceasta nu răspunde de pe televizor. Încearcă de pe telefon.",
   "tv_retry": "Reîncearcă",
-  "tv_soon_body": "Acest ecran ajunge curând pe televizor. Până atunci, totul se setează din aplicația de pe telefon."
+  "tv_soon_body": "Acest ecran ajunge curând pe televizor. Până atunci, totul se setează din aplicația de pe telefon.",
+  "tv_pair_step1": "Deschide Universal TV Cast pe telefon, în aceeași rețea Wi-Fi",
+  "tv_pair_step2": "În setări, atinge „Conectează un televizor”",
+  "tv_pair_step3": "Introdu acest cod",
+  "tv_pair_later": "Mai târziu",
+  "tv_pair_secure": "Conexiune criptată, fără cont și fără server",
+  "tv_linked_phones": "Telefoane conectate",
+  "tv_no_phone": "Niciunul deocamdată.",
+  "tv_forget": "Uită",
+  "tv_link_phone": "Conectează telefonul meu",
+  "tv_content": "Conținut",
+  "tv_free_films": "Vezi filmele libere",
+  "tv_free_films_on": "Filme libere: activate",
+  "link_tv_title": "Conectează un televizor",
+  "link_tv_hint": "Deschide Universal TV Cast pe televizorul Android, alege „Conectează telefonul meu”, apoi introdu aici codul afișat.",
+  "link_tv_searching": "Se caută televizoare cu aplicația…",
+  "link_tv_code": "Codul afișat pe televizor",
+  "link_tv_ok": "Televizor conectat: %1$s",
+  "link_tv_wrong": "Nu e codul corect. Uită-te la cel de pe televizor.",
+  "link_tv_unreachable": "Televizorul nu răspunde. Verifică dacă e în aceeași rețea Wi-Fi.",
+  "link_tv_linked": "Televizoare conectate",
+  "link_tv_sub": "Pentru aplicația de pe Android TV sau Google TV"
  },
  "plurals": {
   "browser_found": {
@@ -722,6 +743,11 @@
    "one": "%d sezon",
    "few": "%d sezoane",
    "other": "%d de sezoane"
+  },
+  "detail_available": {
+   "one": "%d disponibil",
+   "few": "%d disponibile",
+   "other": "%d disponibile"
   }
  }
 }

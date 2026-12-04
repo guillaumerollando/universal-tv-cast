@@ -536,6 +536,15 @@
     <string name="search_src_videos">내 동영상(NAS, 컴퓨터)</string>
     <string name="search_src_services">내 채널 서비스</string>
     <string name="search_src_tv">TV 채널(지금 방송)</string>
+    <string name="link_tv_title">TV 연결</string>
+    <string name="link_tv_hint">Android TV에서 Universal TV Cast를 열고 ‘내 휴대폰 연결’을 선택한 뒤 표시된 코드를 여기에 입력하세요.</string>
+    <string name="link_tv_searching">앱이 설치된 TV를 찾는 중…</string>
+    <string name="link_tv_code">TV에 표시된 코드</string>
+    <string name="link_tv_ok">TV 연결됨: %1$s</string>
+    <string name="link_tv_wrong">코드가 맞지 않아요. TV의 코드를 확인하세요.</string>
+    <string name="link_tv_unreachable">TV가 응답하지 않아요. 같은 Wi-Fi인지 확인하세요.</string>
+    <string name="link_tv_linked">연결된 TV</string>
+    <string name="link_tv_sub">Android TV 또는 Google TV 앱용</string>
     <plurals name="browser_found">
         <item quantity="other">동영상 %d개</item>
     </plurals>
@@ -553,5 +562,8 @@
     </plurals>
     <plurals name="lan_seasons">
         <item quantity="other">시즌 %d개</item>
+    </plurals>
+    <plurals name="detail_available">
+        <item quantity="other">%d개 시청 가능</item>
     </plurals>
 </resources>

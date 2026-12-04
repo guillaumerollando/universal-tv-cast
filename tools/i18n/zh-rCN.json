@@ -690,7 +690,28 @@
   "tv_stuck_title": "无法在这里播放这个视频",
   "tv_stuck_body": "这次从电视上没有响应。请在手机上试试。",
   "tv_retry": "重试",
-  "tv_soon_body": "此页面即将登陆电视。在此之前，所有设置都可以在手机应用中完成。"
+  "tv_soon_body": "此页面即将登陆电视。在此之前，所有设置都可以在手机应用中完成。",
+  "tv_pair_step1": "在连接同一 Wi-Fi 的手机上打开 Universal TV Cast",
+  "tv_pair_step2": "在设置中点按“连接电视”",
+  "tv_pair_step3": "输入此代码",
+  "tv_pair_later": "稍后",
+  "tv_pair_secure": "加密连接，无需账号和服务器",
+  "tv_linked_phones": "已连接的手机",
+  "tv_no_phone": "暂无。",
+  "tv_forget": "忘记",
+  "tv_link_phone": "连接我的手机",
+  "tv_content": "内容",
+  "tv_free_films": "查看自由电影",
+  "tv_free_films_on": "自由电影：已开启",
+  "link_tv_title": "连接电视",
+  "link_tv_hint": "在 Android 电视上打开 Universal TV Cast，选择“连接我的手机”，然后在这里输入显示的代码。",
+  "link_tv_searching": "正在查找装有此应用的电视…",
+  "link_tv_code": "电视上显示的代码",
+  "link_tv_ok": "电视已连接：%1$s",
+  "link_tv_wrong": "代码不对。请查看电视上的代码。",
+  "link_tv_unreachable": "电视没有响应。请确认它在同一 Wi-Fi 上。",
+  "link_tv_linked": "已连接的电视",
+  "link_tv_sub": "用于 Android TV 或 Google TV 上的应用"
  },
  "plurals": {
   "browser_found": {
@@ -710,6 +731,9 @@
   },
   "lan_seasons": {
    "other": "%d 季"
+  },
+  "detail_available": {
+   "other": "可看 %d 集"
   }
  }
 }

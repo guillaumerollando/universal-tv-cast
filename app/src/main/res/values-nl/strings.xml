@@ -98,6 +98,15 @@
     <string name="settings_share_sub">Stuur hem naar een vriend</string>
     <string name="share_text">Bekijk webvideo’s en tv-zenders gratis op je grote scherm: %1$s</string>
     <string name="intent_cast_label">Casten naar tv</string>
+    <string name="link_tv_title">Tv koppelen</string>
+    <string name="link_tv_hint">Open Universal TV Cast op je Android-tv, kies ‘Mijn telefoon koppelen’ en typ hier de getoonde code.</string>
+    <string name="link_tv_searching">Tv’s met de app zoeken…</string>
+    <string name="link_tv_code">Code op de tv</string>
+    <string name="link_tv_ok">Tv gekoppeld: %1$s</string>
+    <string name="link_tv_wrong">Dat is niet de juiste code. Kijk naar die op de tv.</string>
+    <string name="link_tv_unreachable">De tv reageert niet. Controleer of hij op hetzelfde wifi zit.</string>
+    <string name="link_tv_linked">Gekoppelde tv’s</string>
+    <string name="link_tv_sub">Voor de app op je Android TV of Google TV</string>
     <string name="tab_browser">Browser</string>
     <string name="tab_player">Afspelen</string>
     <string name="tv_choose">Kies een tv</string>
@@ -555,6 +564,10 @@
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d video\'s</item>
+    </plurals>
+    <plurals name="detail_available">
+        <item quantity="one">%d beschikbaar</item>
+        <item quantity="other">%d beschikbaar</item>
     </plurals>
     <plurals name="iptv_count">
         <item quantity="one">%d zender</item>

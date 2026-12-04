@@ -1,8 +1,11 @@
 package com.rollandostudio.universaltvcast.link
 
 import android.content.Context
+import com.rollandostudio.universaltvcast.data.Backup
+import com.rollandostudio.universaltvcast.data.Library
+import com.rollandostudio.universaltvcast.data.Profiles
 import com.rollandostudio.universaltvcast.lan.LanStore
-import org.json.JSONArray
+import com.rollandostudio.universaltvcast.util.PrefsCodec
 import org.json.JSONObject
 import java.io.File
 
@@ -15,31 +18,15 @@ import java.io.File
  * ne lise ses réglages ; l'appli redémarre d'elle-même si on n'est pas en train de regarder.
  */
 object Snapshot {
-    private val PREFS = listOf("library", "lan", "iptv", "xtream", "sources", "ambiance", "look", "videotheque", "profiles")
+    /** Les fichiers recopiés : ceux de la table de [Backup.FILES] marqués « vers la télé ». */
+    private val PREFS = Backup.FILES.filter { it.toTv }
     private const val PENDING = "link-pending.json"
 
     fun export(ctx: Context): JSONObject {
         // Ce qui attend d'être écrit (avancement de la lecture) part d'abord : la copie est à jour.
-        com.rollandostudio.universaltvcast.data.Library.flush(); LanStore.flush()
+        Library.flush(); LanStore.flush()
         val out = JSONObject()
-        for (name in PREFS) {
-            val o = JSONObject()
-            ctx.getSharedPreferences(name, Context.MODE_PRIVATE).all.forEach { (k, v) ->
-                if (k.startsWith("pw:")) return@forEach
-                val t = when (v) {
-                    is String -> JSONObject().put("s", v)
-                    is Boolean -> JSONObject().put("b", v)
-                    is Int -> JSONObject().put("i", v)
-                    is Long -> JSONObject().put("l", v)
-                    is Float -> JSONObject().put("f", v.toDouble())
-                    is Set<*> -> JSONObject().put("set", JSONArray(v.map { it.toString() }))
-                    else -> null
-                }
-                t?.let { o.put(k, it) }
-            }
-            if (name == "lan") o.put("media", JSONObject().put("s", LanStore.mediaJson()))
-            out.put(name, o)
-        }
+        for (f in PREFS) out.put(f.name, Backup.exportPrefs(ctx, f))
         out.put("pw", JSONObject(LanStore.exportPasswords() as Map<*, *>))
         val owned = ctx.getSharedPreferences("support", Context.MODE_PRIVATE).getBoolean("owned", false)
         out.put("pack", owned)
@@ -52,14 +39,6 @@ object Snapshot {
         }
         out.put("files", files)
         return out
-    }
-
-    /** Fusion de deux historiques au format enregistré : une entrée par adresse, la plus récente (« time »). */
-    private fun mergeJson(a: String, b: String): String {
-        val all = (runCatching { JSONArray(a) }.getOrDefault(JSONArray()).let { x -> (0 until x.length()).map { x.getJSONObject(it) } } +
-            runCatching { JSONArray(b) }.getOrDefault(JSONArray()).let { x -> (0 until x.length()).map { x.getJSONObject(it) } })
-        val best = all.groupBy { it.optString("url") }.values.map { g -> g.maxBy { it.optLong("time") } }.sortedByDescending { it.optLong("time") }.take(60)
-        return JSONArray(best).toString()
     }
 
     private fun gzip(b: ByteArray): ByteArray = java.io.ByteArrayOutputStream().also { o -> java.util.zip.GZIPOutputStream(o).use { it.write(b) } }.toByteArray()
@@ -75,7 +54,8 @@ object Snapshot {
         val snap = runCatching { JSONObject(f.readText()) }.getOrNull()
         f.delete()
         snap ?: return false
-        for (name in PREFS) {
+        for (pf in PREFS) {
+            val name = pf.name
             val o = snap.optJSONObject(name) ?: continue
             // L'historique de la télé n'est pas remplacé : il est fusionné avec celui du téléphone (le plus récent gagne).
             // De même pour ce qui a été vu, et où l'on en est, et pour la liste des profils (un par clé : chaque profil
@@ -83,31 +63,18 @@ object Snapshot {
             fun merged(k: String) = (name == "library" && (k == "recents" || k.startsWith("recents:"))) ||
                 (name == "lan" && (k == "watched" || k.startsWith("watched:"))) || (name == "profiles" && k == "list")
             val tvOwn = ctx.getSharedPreferences(name, Context.MODE_PRIVATE).all.filter { (k, v) -> merged(k) && v is String }.mapValues { it.value as String }
-            val e = ctx.getSharedPreferences(name, Context.MODE_PRIVATE).edit()
+            val phone = PrefsCodec.decodeAll(o)
             // Les mots de passe déjà enregistrés sur la télé restent ; le reste est remplacé par celui du téléphone.
-            val keepPw = ctx.getSharedPreferences(name, Context.MODE_PRIVATE).all.filterKeys { it.startsWith("pw:") }
-            e.clear()
-            keepPw.forEach { (k, v) -> e.putString(k, v as String) }
-            o.keys().forEach { k ->
-                val t = o.getJSONObject(k)
-                when {
-                    t.has("s") -> e.putString(k, t.getString("s"))
-                    t.has("b") -> e.putBoolean(k, t.getBoolean("b"))
-                    t.has("i") -> e.putInt(k, t.getInt("i"))
-                    t.has("l") -> e.putLong(k, t.getLong("l"))
-                    t.has("f") -> e.putFloat(k, t.getDouble("f").toFloat())
-                    t.has("set") -> e.putStringSet(k, t.getJSONArray("set").let { a -> (0 until a.length()).map { a.getString(it) }.toSet() })
+            Backup.replacePrefs(ctx, pf, phone) { e ->
+                tvOwn.forEach { (k, tv) ->
+                    val p = phone[k] as? String
+                    e.putString(k, when (name) {
+                        "library" -> if (p != null) Library.mergeRecentsJson(tv, p) else tv
+                        "lan" -> LanStore.mergeWatchedJson(tv, p)
+                        else -> Profiles.mergeJson(tv, p)
+                    })
                 }
             }
-            tvOwn.forEach { (k, tv) ->
-                val phone = o.optJSONObject(k)?.optString("s")
-                e.putString(k, when (name) {
-                    "library" -> if (phone != null) mergeJson(tv, phone) else tv
-                    "lan" -> LanStore.mergeWatchedJson(tv, phone)
-                    else -> com.rollandostudio.universaltvcast.data.Profiles.mergeJson(tv, phone)
-                })
-            }
-            e.commit()
         }
         snap.optJSONObject("files")?.let { files ->
             files.keys().forEach { k ->

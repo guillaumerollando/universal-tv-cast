@@ -3,7 +3,7 @@ package com.rollandostudio.universaltvcast.data
 import android.content.Context
 import android.net.Uri
 import com.rollandostudio.universaltvcast.lan.LanStore
-import org.json.JSONArray
+import com.rollandostudio.universaltvcast.util.PrefsCodec
 import org.json.JSONObject
 import java.io.File
 import java.util.zip.ZipEntry
@@ -16,12 +16,63 @@ import java.util.zip.ZipOutputStream
  * vu / avancement, listes de chaînes, personnalisation et photos de l'écran d'attente, réglages.
  *
  * Pas dans le fichier : les caches (ils se refont seuls), l'achat du pack (Google le revérifie), et les mots de
- * passe du réseau, chiffrés par une clé propre à ce téléphone : on les ressaisit sur le nouveau.
+ * passe du réseau, chiffrés par une clé propre à ce téléphone : on les ressaisit sur le nouveau. Ce qui va où :
+ * [FILES].
  */
 object Backup {
-    private const val FORMAT = 1
-    /** Fichiers de réglages sauvegardés (les autres sont des caches ou propres à ce téléphone). */
-    private val PREFS = listOf("library", "lan", "look", "iptv", "review", "ambiance")
+    /** 2 : valeurs au format de [PrefsCodec] (celui de la recopie vers la télé) ; les sauvegardes 1 restent lisibles. */
+    private const val FORMAT = 2
+
+    /**
+     * Un fichier de préférences du moteur : [backup] dans la sauvegarde, [toTv] recopié vers la télé reliée
+     * (link/Snapshot), [skip] : clés jamais copiées (et gardées telles quelles sur l'appareil qui reçoit).
+     */
+    class PrefFile(val name: String, val backup: Boolean, val toTv: Boolean, val skip: (String) -> Boolean = { false })
+
+    /**
+     * Tous les fichiers de préférences copiés. Jamais copiés : « tmdb », « localized » (caches, ils se refont seuls),
+     * « link_tv », « link_phone » (liaison propre à l'appareil), « profile_here » (profil choisi sur cet appareil),
+     * « support » (achat : Google le revérifie ; la télé reçoit le pack à part), « search » (recherches de l'écran).
+     */
+    val FILES = listOf(
+        PrefFile("library", backup = true, toTv = true),
+        // Mots de passe chiffrés par une clé propre à l'appareil : illisibles ailleurs (la télé les reçoit à part).
+        PrefFile("lan", backup = true, toTv = true, skip = { it.startsWith("pw:") }),
+        PrefFile("look", backup = true, toTv = true),
+        PrefFile("iptv", backup = true, toTv = true),
+        PrefFile("xtream", backup = true, toTv = true),
+        PrefFile("sources", backup = true, toTv = true),
+        PrefFile("ambiance", backup = true, toTv = true),
+        // Dossiers suivis ; la date du dernier inventaire reste celle de l'appareil (sinon le nouveau n'inventorie pas).
+        PrefFile("videotheque", backup = true, toTv = true, skip = { it == "scannedAt" }),
+        PrefFile("profiles", backup = true, toTv = true),
+        PrefFile("review", backup = true, toTv = false),
+        // Le réglage « Affiches des films » ; pas les réponses de l'annuaire gardées là avant (cache).
+        PrefFile("catalog", backup = true, toTv = false, skip = { it.startsWith("found") || it.startsWith("infile") }),
+    )
+    private val BACKED = FILES.filter { it.backup }.associateBy { it.name }
+
+    /** Un fichier de préférences en JSON (sauvegarde et recopie), avec ce qui est gardé ailleurs que dans le fichier. */
+    fun exportPrefs(ctx: Context, f: PrefFile): JSONObject {
+        val o = PrefsCodec.encodeAll(ctx.getSharedPreferences(f.name, Context.MODE_PRIVATE).all, f.skip)
+        // Les vidéos du réseau déjà lancées (gardées dans un fichier à part) : sous leur ancienne clé.
+        if (f.name == "lan") o.put("media", PrefsCodec.encode(LanStore.mediaJson()))
+        return o
+    }
+
+    /**
+     * Remplace le fichier de préférences [f] par [values] (lues par [PrefsCodec.decodeAll]), sauf les clés [PrefFile.skip],
+     * gardées telles quelles. [also] : de quoi écrire autre chose dans la même transaction.
+     */
+    fun replacePrefs(ctx: Context, f: PrefFile, values: Map<String, Any>, also: (android.content.SharedPreferences.Editor) -> Unit = {}) {
+        val p = ctx.getSharedPreferences(f.name, Context.MODE_PRIVATE)
+        val keep = p.all.filterKeys(f.skip)
+        val ed = p.edit().clear()
+        keep.forEach { (k, v) -> v?.let { PrefsCodec.put(ed, k, it) } }
+        values.forEach { (k, v) -> if (!f.skip(k)) PrefsCodec.put(ed, k, v) }
+        also(ed)
+        ed.commit()
+    }
     /** Dossiers sauvegardés, sous filesDir. */
     private val DIRS = listOf("iptv", "idle")
 
@@ -37,17 +88,9 @@ object Backup {
                 zip.write(JSONObject().put("app", ctx.packageName).put("format", FORMAT)
                     .put("date", System.currentTimeMillis()).toString().toByteArray())
                 zip.closeEntry()
-                for (name in PREFS) {
-                    val all = ctx.getSharedPreferences(name, Context.MODE_PRIVATE).all
-                    val o = JSONObject()
-                    for ((k, v) in all) {
-                        if (name == "lan" && k.startsWith("pw:")) continue // mot de passe chiffré par ce téléphone
-                        o.put(k, typed(v ?: continue))
-                    }
-                    // Les vidéos du réseau déjà lancées (gardées dans un fichier à part) : sous leur ancienne clé.
-                    if (name == "lan") o.put("media", typed(com.rollandostudio.universaltvcast.lan.LanStore.mediaJson()))
-                    zip.putNextEntry(ZipEntry("prefs/$name.json"))
-                    zip.write(o.toString().toByteArray())
+                for (f in BACKED.values) {
+                    zip.putNextEntry(ZipEntry("prefs/${f.name}.json"))
+                    zip.write(exportPrefs(ctx, f).toString().toByteArray())
                     zip.closeEntry()
                 }
                 for (d in DIRS) {
@@ -83,7 +126,7 @@ object Backup {
                         n == "universal-tv-cast.json" -> ok = runCatching { JSONObject(String(bytes)).optInt("format") in 1..FORMAT }.getOrDefault(false)
                         n.startsWith("prefs/") && n.endsWith(".json") -> {
                             val name = n.removePrefix("prefs/").removeSuffix(".json")
-                            if (name in PREFS) prefs[name] = JSONObject(String(bytes))
+                            if (name in BACKED) prefs[name] = JSONObject(String(bytes))
                         }
                         n.startsWith("files/") && !n.contains("..") && DIRS.any { n.startsWith("files/$it/") } -> files[n.removePrefix("files/")] = bytes
                     }
@@ -94,37 +137,10 @@ object Backup {
         // Ce qui attendait d'être écrit part avant : rien ne viendra ensuite écraser la sauvegarde restaurée.
         Library.flush(); LanStore.flush(); Downloads.flush()
         // Seconde passe : on remplace.
-        for ((name, o) in prefs) {
-            val p = ctx.getSharedPreferences(name, Context.MODE_PRIVATE)
-            // Les mots de passe déjà présents sur ce téléphone restent (ils ne sont jamais dans la sauvegarde).
-            val keep = if (name == "lan") p.all.filterKeys { it.startsWith("pw:") } else emptyMap()
-            val ed = p.edit().clear()
-            o.keys().forEach { k -> put(ed, k, o.getJSONObject(k)) }
-            keep.forEach { (k, v) -> if (v is String) ed.putString(k, v) }
-            ed.commit()
-        }
+        // Les mots de passe déjà présents sur ce téléphone restent (ils ne sont jamais dans la sauvegarde).
+        for ((name, o) in prefs) replacePrefs(ctx, BACKED.getValue(name), PrefsCodec.decodeAll(o))
         for (d in DIRS) if (files.keys.any { it.startsWith("$d/") }) File(ctx.filesDir, d).deleteRecursively()
         for ((rel, bytes) in files) File(ctx.filesDir, rel).apply { parentFile?.mkdirs() }.writeBytes(bytes)
-    }
-
-    private fun typed(v: Any): JSONObject = when (v) {
-        is Boolean -> JSONObject().put("t", "b").put("v", v)
-        is Int -> JSONObject().put("t", "i").put("v", v)
-        is Long -> JSONObject().put("t", "l").put("v", v)
-        is Float -> JSONObject().put("t", "f").put("v", v.toDouble())
-        is Set<*> -> JSONObject().put("t", "set").put("v", JSONArray(v.filterIsInstance<String>()))
-        else -> JSONObject().put("t", "s").put("v", v.toString())
-    }
-
-    private fun put(ed: android.content.SharedPreferences.Editor, k: String, o: JSONObject) {
-        when (o.optString("t")) {
-            "b" -> ed.putBoolean(k, o.getBoolean("v"))
-            "i" -> ed.putInt(k, o.getInt("v"))
-            "l" -> ed.putLong(k, o.getLong("v"))
-            "f" -> ed.putFloat(k, o.getDouble("v").toFloat())
-            "set" -> o.getJSONArray("v").let { a -> ed.putStringSet(k, (0 until a.length()).map { a.getString(it) }.toSet()) }
-            else -> ed.putString(k, o.optString("v"))
-        }
     }
 
     /** Relance l'appli (après une restauration : tout est relu depuis les fichiers). */

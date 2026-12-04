@@ -35,6 +35,9 @@ import androidx.compose.material3.MaterialTheme
 fun Modifier.tvSelectable(
     corner: Dp = 14.dp,
     scale: Float = 1.08f,
+    /** Halo à la couleur de l'appli autour du liseré (false : une aura s'en charge, voir Aura.kt). */
+    glow: Boolean = true,
+    onFocusChange: ((Boolean) -> Unit)? = null,
     onFocus: (() -> Unit)? = null,
     onClick: () -> Unit,
 ): Modifier = composed {
@@ -47,7 +50,7 @@ fun Modifier.tvSelectable(
             if (t > 0.01f) {
                 val r = corner.toPx()
                 // Lueur : quelques halos de plus en plus larges et pâles, puis le liseré net.
-                for (i in 3 downTo 1) {
+                if (glow) for (i in 3 downTo 1) {
                     val g = i * 3.dp.toPx()
                     drawRoundRect(accent.copy(alpha = 0.09f * t), topLeft = Offset(-g, -g), size = Size(size.width + 2 * g, size.height + 2 * g),
                         cornerRadius = CornerRadius(r + g))
@@ -57,7 +60,7 @@ fun Modifier.tvSelectable(
                     cornerRadius = CornerRadius(r + w / 2), style = Stroke(w))
             }
         }
-        .onFocusChanged { val f = it.isFocused; if (f && !focused) onFocus?.invoke(); focused = f }
+        .onFocusChanged { val f = it.isFocused; if (f && !focused) onFocus?.invoke(); if (f != focused) onFocusChange?.invoke(f); focused = f }
         .onKeyEvent { e ->
             val k = e.nativeKeyEvent.keyCode
             if (e.type == KeyEventType.KeyUp && (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER)) {

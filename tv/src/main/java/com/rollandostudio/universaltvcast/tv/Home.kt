@@ -1,7 +1,6 @@
 package com.rollandostudio.universaltvcast.tv
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -72,7 +71,7 @@ import com.rollandostudio.universaltvcast.lan.LanStore
 import com.rollandostudio.universaltvcast.lan.Videotheque
 import kotlinx.coroutines.launch
 
-/** Ce qui remplit le haut de l'écran (effet cinéma) : l'élément sélectionné, son image, son titre, ses infos. */
+/** Le haut de l'écran : titre et infos de l'élément sélectionné (son image, elle, fait l'aura de la vignette). */
 data class Hero(val title: String, val sub: String?, val image: String?, val color: Long? = null)
 
 private const val ROW_MAX = 12
@@ -159,18 +158,11 @@ fun HomeScreen() {
 
 /** L'image de l'élément sélectionné, à droite, fondue dans le fond ; elle change en fondu enchaîné. */
 @Composable
-private fun Cinema(hero: Hero?) {
+internal fun Cinema(hero: Hero?) {
+    // Pas d'image en fond (une affiche verticale étalée sur un écran horizontal ne marche pas : Guillaume) ; le fond
+    // de l'appli, avec le même dégradé vert sombre que l'en-tête du téléphone. L'image est dans l'aura de la vignette.
     val bg = MaterialTheme.colorScheme.background
-    Box(Modifier.fillMaxWidth().height(330.dp)) {
-        Crossfade(hero?.image to hero?.color, animationSpec = tween(650), label = "cinema") { (img, col) ->
-            Box(Modifier.fillMaxSize()) {
-                if (img != null) NetImage(img, Modifier.fillMaxSize().padding(start = 220.dp), maxSide = 1280)
-                else Box(Modifier.fillMaxSize().background(Brush.radialGradient(
-                    listOf(Color(col ?: 0xFF16463F).copy(alpha = 0.55f), Color.Transparent), radius = 900f)))
-            }
-        }
-        Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0.18f to bg, 0.55f to bg.copy(alpha = 0.55f), 1f to Color.Transparent)))
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.35f to Color.Transparent, 1f to bg)))
+    Box(Modifier.fillMaxWidth().height(330.dp).background(Brush.verticalGradient(0f to Color(0xFF123B37), 1f to bg))) {
         AnimatedContent(hero, transitionSpec = {
             (fadeIn(tween(380, delayMillis = 120)) + slideInVertically(tween(380, delayMillis = 120)) { it / 6 }) togetherWith fadeOut(tween(160))
         }, label = "heroText", modifier = Modifier.padding(start = 40.dp, top = 54.dp, end = 360.dp)) { h ->
@@ -217,8 +209,7 @@ fun TvRow(title: String, modifier: Modifier = Modifier, content: androidx.compos
 @Composable
 private fun ResumeCard(r: ResumeItem, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
     Column(Modifier.width(220.dp)) {
-        Box(modifier.width(220.dp).height(124.dp).tvSelectable(onFocus = onFocus, onClick = onClick).clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
+        AuraCard(r.image, 220.dp, 124.dp, 14.dp, modifier, onFocus = onFocus, onClick = onClick) {
             NetImage(r.image, Modifier.fillMaxSize())
             r.progress?.let { p ->
                 Box(Modifier.align(Alignment.BottomStart).padding(10.dp).fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.3f))) {
@@ -253,14 +244,14 @@ private val TILE_H = 82.dp
 @Composable
 private fun ColorTile(icon: ImageVector, label: String, color: Long, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
     val c = Color(color)
-    Column(
-        modifier.width(TILE_W).height(TILE_H).tvSelectable(onFocus = onFocus, onClick = onClick).clip(RoundedCornerShape(14.dp))
-            .background(Brush.linearGradient(listOf(c, c.copy(red = c.red * 0.6f, green = c.green * 0.6f, blue = c.blue * 0.6f)))),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-    ) {
-        Icon(icon, null, tint = Color.White, modifier = Modifier.size(24.dp))
-        Text(label, color = Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 6.dp, start = 8.dp, end = 8.dp))
+    // Sans image : l'aura prend la couleur de la tuile.
+    AuraCard(null, TILE_W, TILE_H, 14.dp, modifier, color = c, onFocus = onFocus, onClick = onClick) {
+        Column(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(c, c.copy(red = c.red * 0.6f, green = c.green * 0.6f, blue = c.blue * 0.6f)))),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Icon(icon, null, tint = Color.White, modifier = Modifier.size(24.dp))
+            Text(label, color = Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 6.dp, start = 8.dp, end = 8.dp))
+        }
     }
 }
 
@@ -316,11 +307,13 @@ private fun Row2(icon: ImageVector, label: String) {
 }
 
 @Composable
-fun PosterCard(poster: String?, title: String, modifier: Modifier = Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
-    Box(modifier.width(104.dp).height(156.dp).tvSelectable(onFocus = onFocus, onClick = onClick).clip(RoundedCornerShape(12.dp))
-        .background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
-        Text(title, style = MaterialTheme.typography.labelLarge, maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(10.dp))
+fun PosterCard(poster: String?, title: String, modifier: Modifier = Modifier, badge: String? = null, onFocus: () -> Unit, onClick: () -> Unit) {
+    AuraCard(poster, 104.dp, 156.dp, 12.dp, modifier, onFocus = onFocus, onClick = onClick) {
+        Text(title, style = MaterialTheme.typography.labelLarge, maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.align(Alignment.Center).padding(10.dp))
         NetImage(poster, Modifier.fillMaxSize(), maxSide = 480)
+        // Ce qui sert au tri (l'année, la note), en haut à droite (recherche).
+        badge?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = Color.White, modifier = Modifier.align(Alignment.TopEnd).padding(5.dp)
+            .clip(RoundedCornerShape(8.dp)).background(Color.Black.copy(alpha = 0.6f)).padding(horizontal = 6.dp, vertical = 2.dp)) }
     }
 }
 
@@ -363,7 +356,7 @@ private fun genreName(code: String): String {
     return if (id != 0) stringResource(id) else code
 }
 
-private fun HomeFeed.Item.hero(): Hero = when (this) {
+internal fun HomeFeed.Item.hero(): Hero = when (this) {
     is HomeFeed.Lib -> {
         val m = tile.movie ?: tile.episodes?.firstOrNull()
         val bits = listOfNotNull(m?.year?.toString(), m?.genres?.take(2)?.joinToString(" · ")?.takeIf { it.isNotEmpty() },
@@ -387,7 +380,11 @@ private fun openResume(r: ResumeItem) {
     play(rec.toMedia().copy(startSec = if (rec.finished) 0.0 else rec.pos))
 }
 
-private fun openFeed(i: HomeFeed.Item) {
+/** Un film ou une série : sa fiche (résumé, durée, note ; « Lire », « Reprendre », l'épisode suivant). */
+private fun openFeed(i: HomeFeed.Item) = TvNav.go(Screen.Detail(i))
+
+/** Lire tout de suite (depuis la fiche) : un film, ou l'épisode où l'on en est d'une série. */
+internal fun playFeed(i: HomeFeed.Item) {
     when (i) {
         is HomeFeed.Lib -> {
             val t = i.tile

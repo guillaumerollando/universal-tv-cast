@@ -190,10 +190,7 @@ fun HomeScreen(
         BackHandler { showAll = 0 }
         if (showAll == 1) AllResume(resume, resuming, onBrowse) { showAll = 0 }
         else Column(Modifier.fillMaxSize()) {
-            Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { showAll = 0 }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.cd_back)) }
-                Text(stringResource(R.string.home_favorites), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-            }
+            ScreenHeader(stringResource(R.string.home_favorites), onBack = { showAll = 0 })
             // Tous les favoris en grille, mêmes tuiles ; les déplacements s'y animent aussi.
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(ChannelTiles.width),
@@ -240,24 +237,26 @@ fun HomeScreen(
         LazyColumn(
             state = homeList,
             contentPadding = PaddingValues(top = 2.dp, bottom = 8.dp + LocalBottomInset.current),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(Gaps.section),
         ) {
             // Chaque rubrique : son titre collé à son contenu ; l'espace entre rubriques marque la hiérarchie.
             // Chaque rangée : 8 éléments au plus, puis une tuile « Tout voir » à leur format (comme Netflix, Canal+).
             if (resume.isNotEmpty()) item {
                 Column {
-                    SectionHeader(stringResource(R.string.home_resume), null) {}
+                    SectionTitle(stringResource(R.string.home_resume))
                     // Même écart entre cartes que toutes les autres rangées.
                     LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
                         items(resume.take(ROW_MAX), key = { "r" + it.key }) { r -> ResumeCard(r, resuming, onBrowse) }
-                        if (resume.size > ROW_MAX) item(key = "r-all") { SeeAllCard { showAll = 1 } }
+                        if (resume.size > ROW_MAX) item(key = "r-all") {
+                            SeeAllTile(stringResource(R.string.home_see_all), Modifier.width(RESUME_WIDTH), Radius.row, captioned = true) { showAll = 1 }
+                        }
                     }
                 }
             }
             // « Mes favoris » juste sous « Reprendre » : dossiers du réseau mis en ★ (NAS, ordinateur), chaînes en ★, sites.
             if (favs.isNotEmpty() && !kid) item {
                 Column {
-                    SectionHeader(stringResource(if (folders.isEmpty() && favChannels.isEmpty() && presets.isEmpty()) R.string.home_sites else R.string.home_favorites), null) {}
+                    SectionTitle(stringResource(if (folders.isEmpty() && favChannels.isEmpty() && presets.isEmpty()) R.string.home_sites else R.string.home_favorites))
                     // Même rangée que les chaînes : tuiles 16:10 serrées ; un favori déplacé glisse à sa nouvelle place.
                     LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
                         items(minOf(favs.size, ROW_MAX), key = { favs[it].first }) { i -> Box(Modifier.animateItem()) { favTile(i) } }
@@ -269,9 +268,9 @@ fun HomeScreen(
             }
             if (channels.isNotEmpty() && !kid) item {
                 Column {
-                    SectionHeader(stringResource(R.string.home_channels), null) {}
+                    SectionTitle(stringResource(R.string.home_channels))
                     LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
-                        items(channels.take(ROW_MAX), key = { "c" + it.key }) { ch -> ChannelTile(ch, onBrowse) }
+                        items(channels.take(ROW_MAX), key = { "c" + it.key }) { ch -> ChannelTile(ch, favChannels, onBrowse) }
                         // Toujours au bout : toutes les chaînes des listes importées (bien plus que les récentes).
                         item(key = "c-all") {
                             SeeAllTile(stringResource(R.string.home_see_all), Modifier.width(ChannelTiles.width).aspectRatio(16f / 10f), ChannelTiles.corner) {
@@ -288,7 +287,7 @@ fun HomeScreen(
             items(if (kid) 0 else openRows.size, key = { "o" + openRows[it].title }) { i ->
                 val row = openRows[i]
                 Column {
-                    SectionHeader(stringResource(row.title), null) {}
+                    SectionTitle(stringResource(row.title))
                     LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
                         items(row.hits, key = { it.key }) { h -> HitCard(h, Modifier.width(if (h.wide) CARD_WIDE_WIDTH else CARD_WIDTH)) }
                     }
@@ -297,13 +296,13 @@ fun HomeScreen(
             // Sous le contenu : de quoi choisir ses sources (vidéothèque, films libres, services…), toujours à portée.
             if (hasLib || vodAccounts.isNotEmpty() || openOn.isNotEmpty()) item {
                 TextButton(onClick = { Nav.sources.value = true }, modifier = Modifier.padding(start = 8.dp)) {
-                    Icon(Icons.Rounded.Tune, null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
+                    Icon(Icons.Rounded.Tune, null, Modifier.size(Buttons.icon))
+                    Spacer(Modifier.width(Buttons.iconGap))
                     Text(stringResource(R.string.sources_change))
                 }
             }
             item { Column(Modifier.bringIntoViewRequester(linkSpot)) {
-                SectionHeader(stringResource(R.string.home_cast_more), null) {}
+                SectionTitle(stringResource(R.string.home_cast_more))
                 CastActionsRow(onBrowse = { onBrowse(null) }, onPickPhotos = onPickPhotos, onNetwork = onNetwork,
                     onPasteLink = { showLink = false; onPasteLink() }, onPickFile = onPickFile, showLists = channels.isEmpty(), highlightLink = showLink)
             } }
@@ -332,14 +331,14 @@ fun HomeScreen(
     LazyColumn(
         state = listState,
         contentPadding = PaddingValues(top = 8.dp, bottom = 8.dp + LocalBottomInset.current),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(Gaps.section),
     ) {
         item {
             Box(
                 Modifier
-                    .padding(horizontal = 16.dp)
+                    .padding(horizontal = Screen.edge)
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(28.dp))
+                    .clip(RoundedCornerShape(Radius.hero))
                     .background(Brush.linearGradient(listOf(c.primaryContainer, c.secondaryContainer)))
                     .castArcs(c.onPrimaryContainer)
                     .padding(22.dp)
@@ -351,7 +350,7 @@ fun HomeScreen(
                         color = c.onPrimaryContainer, modifier = Modifier.semantics { heading() })
                     Spacer(Modifier.height(4.dp))
                     Text(stringResource(R.string.home_subtitle), style = MaterialTheme.typography.bodyLarge,
-                        color = c.onPrimaryContainer.copy(alpha = 0.85f))
+                        color = c.onPrimaryContainer.copy(alpha = Alpha.onColorSecondary))
                 }
             }
         }
@@ -396,11 +395,7 @@ fun HomeScreen(
 @Composable
 private fun AllResume(items: List<ResumeItem>, resuming: String?, onBrowse: (String?) -> Unit, onClose: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.cd_back)) }
-            Text(stringResource(R.string.home_resume), style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.semantics { heading() })
-        }
+        ScreenHeader(stringResource(R.string.home_resume), onBack = onClose)
         LazyVerticalGrid(
             columns = GridCells.Adaptive(160.dp),
             contentPadding = PaddingValues(start = Tiles.edge, end = Tiles.edge, top = 4.dp, bottom = 16.dp + LocalBottomInset.current),
@@ -413,7 +408,7 @@ private fun AllResume(items: List<ResumeItem>, resuming: String?, onBrowse: (Str
 }
 
 @Composable
-private fun ResumeCard(r: ResumeItem, resuming: String?, onBrowse: (String?) -> Unit, modifier: Modifier = Modifier.width(220.dp)) {
+private fun ResumeCard(r: ResumeItem, resuming: String?, onBrowse: (String?) -> Unit, modifier: Modifier = Modifier.width(RESUME_WIDTH)) {
     val season = r.season; val episode = r.episode
     val badge = when {
         season != null && episode != null -> stringResource(R.string.resume_season_episode, season, episode)
@@ -458,149 +453,56 @@ private fun FavChannelTile(ch: Library.FavChannel, onBrowse: (String?) -> Unit, 
         if (ch.page != null) onBrowse(ch.page)
         else playChannel(Iptv.Channel(ch.name, ch.url, ch.logo, headers = ch.headers))
     }) {
-        ChannelArt(name = ch.name, logo = ch.logo, streamUrl = ch.url, pad = ChannelTiles.logoPad,
-            textStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
-            modifier = Modifier.matchParentSize())
+        ChannelArt(name = ch.name, logo = ch.logo, streamUrl = ch.url, pad = ChannelTiles.logoPad, modifier = Modifier.matchParentSize())
     }
 }
 
 /**
- * Chaîne en direct : tuile à sa couleur (connue, sinon tirée de son nom), son nom, « ● Direct ».
- * Un toucher la relance au direct ; appui long : favori, renommer, retirer.
+ * Chaîne en direct : son logo (ou son nom sur sa couleur), au format des favoris. Un toucher la relance au direct ;
+ * appui long : favori, renommer, retirer.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ChannelTile(r: Recent, onBrowse: (String?) -> Unit) {
-    val c = MaterialTheme.colorScheme
+private fun ChannelTile(r: Recent, favChannels: List<Library.FavChannel>, onBrowse: (String?) -> Unit) {
     val name = r.channelName
-    var menu by remember { mutableStateOf(false) }
     var rename by remember { mutableStateOf(false) }
-    val haptics = LocalHapticFeedback.current
     val renameLabel = stringResource(R.string.channel_rename)
-    val removeLabel = stringResource(R.string.channel_remove)
-    val liveLabel = stringResource(R.string.player_live)
-    Box {
-        Column(
-            Modifier.width(ChannelTiles.width).clip(RoundedCornerShape(ChannelTiles.corner))
-                .combinedClickable(
-                    role = Role.Button,
-                    onClick = {
-                        val page = r.pageUrl
-                        if (page != null && page.startsWith("http")) onBrowse(page)
-                        else { playNow(r.toMedia().copy(startSec = 0.0, title = name)) }
-                    },
-                    onLongClick = { haptics.performHapticFeedback(HapticFeedbackType.LongPress); menu = true },
-                )
-                .semantics {
-                    contentDescription = "$name, $liveLabel"
-                    customActions = listOf(
-                        CustomAccessibilityAction(renameLabel) { rename = true; true },
-                        CustomAccessibilityAction(removeLabel) { Library.removeRecent(r.key); true },
-                    )
-                },
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Box(Modifier.fillMaxWidth().aspectRatio(16f / 10f).clip(RoundedCornerShape(ChannelTiles.corner))) {
-                ChannelArt(
-                    name = name, logo = r.poster, streamUrl = r.url, pad = ChannelTiles.logoPad,
-                    textStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
-                    modifier = Modifier.matchParentSize(),
-                )
-            }
-        }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(16.dp)) {
-            val fav = Library.favChannels.collectAsState().value.any { it.url == r.url }
-            DropdownMenuItem(
-                text = { Text(stringResource(if (fav) R.string.cd_bookmark_remove else R.string.cd_bookmark_add)) },
-                onClick = { menu = false; Library.toggleFavChannel(Library.FavChannel(r.url, name, r.poster, r.headers, r.pageUrl?.takeIf { it.startsWith("http") })) },
-            )
-            DropdownMenuItem(text = { Text(renameLabel) }, onClick = { menu = false; rename = true })
-            DropdownMenuItem(text = { Text(removeLabel) }, onClick = { menu = false; Library.removeRecent(r.key) })
-        }
+    val fav = favChannels.any { it.url == r.url }
+    val menu = listOf(
+        stringResource(if (fav) R.string.cd_bookmark_remove else R.string.cd_bookmark_add) to {
+            Library.toggleFavChannel(Library.FavChannel(r.url, name, r.poster, r.headers, r.pageUrl?.takeIf { it.startsWith("http") }))
+        },
+        renameLabel to { rename = true },
+        stringResource(R.string.channel_remove) to { Library.removeRecent(r.key) },
+    )
+    FavTileFrame("$name, ${stringResource(R.string.player_live)}", menu, showLabel = false, onClick = {
+        val page = r.pageUrl
+        if (page != null && page.startsWith("http")) onBrowse(page)
+        else playNow(r.toMedia().copy(startSec = 0.0, title = name))
+    }) {
+        ChannelArt(name = name, logo = r.poster, streamUrl = r.url, pad = ChannelTiles.logoPad, modifier = Modifier.matchParentSize())
     }
-    if (rename) {
-        var text by remember { mutableStateOf(name) }
-        AlertDialog(
-            onDismissRequest = { rename = false },
-            title = { Text(renameLabel) },
-            text = {
-                OutlinedTextField(text, { text = it }, singleLine = true,
-                    label = { Text(stringResource(R.string.channel_name)) })
-            },
-            confirmButton = { TextButton(onClick = { Library.renameChannel(r.key, text); rename = false }) { Text(stringResource(R.string.action_ok)) } },
-            dismissButton = { TextButton(onClick = { rename = false }) { Text(stringResource(R.string.action_cancel)) } },
-        )
-    }
+    if (rename) RenameDialog(name, onDismiss = { rename = false }, title = renameLabel,
+        label = stringResource(R.string.channel_name)) { Library.renameChannel(r.key, it) }
 }
 
 
-
-
-/**
- * Titre de rubrique de l'accueil, au plus près de son contenu : le lien « Tout voir » éventuel reste petit pour ne pas
- * grandir la ligne.
- */
-@Composable
-private fun SectionHeader(title: String, action: String?, onAction: () -> Unit) {
-    // Ligne de titre de hauteur fixe (avec ou sans lien à droite) : le même écart titre → contenu partout.
-    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 6.dp).height(SECTION_TITLE_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold, fontSize = 20.sp),
-            modifier = Modifier.weight(1f).semantics { heading() })
-        if (action != null) TextButton(onClick = onAction, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp)) {
-            Text(action, style = MaterialTheme.typography.labelLarge)
-        }
-    }
-}
+/** Largeur d'une carte « Reprendre » (image 16:9, titre dessous). */
+private val RESUME_WIDTH = 220.dp
 
 /** Nombre d'éléments d'une rangée de l'accueil avant la tuile « Tout voir ». */
 private const val ROW_MAX = 8
 
-/** Dernière tuile d'une rangée : « Tout voir », au format de ses voisines. */
-@Composable
-internal fun SeeAllTile(label: String, modifier: Modifier, corner: Dp, onClick: () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    Surface(onClick = onClick, shape = RoundedCornerShape(corner), color = c.surfaceContainerHigh, modifier = modifier) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Box(Modifier.size(30.dp).clip(CircleShape).background(c.primary.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, tint = c.primary, modifier = Modifier.size(18.dp))
-            }
-            Spacer(Modifier.height(4.dp))
-            Text(label, style = MaterialTheme.typography.labelMedium, color = c.primary, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 4.dp))
-        }
-    }
-}
-
-/**
- * « Tout voir » de « Reprendre » : exactement une carte comme ses voisines (même largeur, image 16:9 aux mêmes coins,
- * titre dessous à la même place), avec la flèche à la place de l'image.
- */
-@Composable
-private fun SeeAllCard(onClick: () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    Column(Modifier.width(220.dp).clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button, onClick = onClick)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(c.surfaceContainerHigh),
-            contentAlignment = Alignment.Center) {
-            Box(Modifier.size(40.dp).clip(CircleShape).background(c.primary.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, tint = c.primary, modifier = Modifier.size(22.dp))
-            }
-        }
-        Spacer(Modifier.height(6.dp))
-        Text(stringResource(R.string.home_see_all), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-            color = c.primary, maxLines = 1, modifier = Modifier.padding(horizontal = 2.dp))
-    }
-}
 
 /** Couleur de chaque façon de caster : la même partout (tuiles de l'accueil, grandes tuiles du nouveau venu). */
 internal object ActionColors {
-    // Couleurs franches (pas pastel) : elles gardent du caractère une fois fondues dans le fond sombre des tuiles.
-    const val WEB = 0xFF2F7BF5
-    const val ALBUM = 0xFFE0457B
-    const val NETWORK = 0xFF13A86F
-    const val LINK = 0xFFF08A24
-    const val LISTS = 0xFF7C4DFF
-    const val FILES = 0xFF4E7396
-    const val MOVIES = 0xFFE0563A
+    // La palette commune (celle des favoris personnalisés) : couleurs franches, une par façon de caster.
+    const val WEB = Palette.BLUE
+    const val ALBUM = Palette.PINK
+    const val NETWORK = Palette.GREEN
+    const val LINK = Palette.ORANGE
+    const val LISTS = Palette.VIOLET
+    const val FILES = Palette.SLATE
+    const val MOVIES = Palette.RED
 }
 
 /**
@@ -631,7 +533,7 @@ private fun ActionTile(icon: ImageVector, label: String, color: Long, highlight:
     FavTileFrame(label, emptyList(), onClick, background = favBrush(Color(color)),
         modifier = Modifier.highlightGlow(highlight, ChannelTiles.corner)) {
         Icon(icon, null, tint = Color.White, modifier = Modifier.align(Alignment.Center).padding(bottom = 14.dp).size(24.dp))
-        if (locked) Icon(Icons.Rounded.Lock, stringResource(R.string.pack_locked), tint = Color.White.copy(alpha = 0.85f),
+        if (locked) Icon(Icons.Rounded.Lock, stringResource(R.string.pack_locked), tint = Color.White.copy(alpha = Alpha.onColorSecondary),
             modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(14.dp))
     }
 }
@@ -652,9 +554,9 @@ private fun PresetTile(p: Ambiance.Preset, extraMenu: List<Pair<String, () -> Un
         Column(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center) {
             Icon(FolderStyle.icons.firstOrNull { it.first == p.icon }?.second ?: Icons.Rounded.AutoAwesome, null,
-                tint = Color.White.copy(alpha = 0.85f), modifier = Modifier.size(16.dp))
+                tint = Color.White.copy(alpha = Alpha.onColorSecondary), modifier = Modifier.size(16.dp))
             Spacer(Modifier.height(3.dp))
-            Text(p.name, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, lineHeight = 13.sp),
+            Text(p.name, style = AppType.tileLabel.copy(lineHeight = 13.sp),
                 color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
         }
     }
@@ -669,16 +571,14 @@ private fun AmbianceTile() {
 /** Grande tuile du nouveau venu : la même couleur que la petite, avec une ligne d'explication. */
 @Composable
 private fun BigActionTile(icon: ImageVector, title: String, sub: String, color: Long, modifier: Modifier, highlight: Boolean = false, onClick: () -> Unit) {
-    Surface(onClick = onClick, shape = RoundedCornerShape(22.dp), color = Color.Transparent,
-        modifier = modifier.height(118.dp).highlightGlow(highlight, 22.dp)) {
+    Surface(onClick = onClick, shape = RoundedCornerShape(Radius.panel), color = Color.Transparent,
+        modifier = modifier.height(118.dp).highlightGlow(highlight, Radius.panel)) {
         Column(Modifier.background(favBrush(Color(color))).padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
-            Box(Modifier.size(42.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = Color.White, modifier = Modifier.size(24.dp))
-            }
+            IconBadge(icon, color = Color.White)
             Column {
-                Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                Text(title, style = MaterialTheme.typography.titleMedium,
                     color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(sub, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(sub, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = Alpha.onColorSecondary), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -715,18 +615,6 @@ private fun Modifier.highlightGlow(highlight: Boolean, corner: Dp): Modifier = c
 /** Astuce « Depuis une autre appli » : partager ou « Ouvrir avec » une vidéo vers Universal TV Cast. */
 @Composable
 private fun OtherAppTip() {
-    val c = MaterialTheme.colorScheme
-    Row(
-        Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(ChannelTiles.corner + 2.dp))
-            .background(c.surfaceContainer).padding(14.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, tint = c.primary)
-        Spacer(Modifier.width(12.dp))
-        Column {
-            Text(stringResource(R.string.home_other_title), style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(2.dp))
-            Text(stringResource(R.string.home_other_body), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
-        }
-    }
+    InfoCard(stringResource(R.string.home_other_title), stringResource(R.string.home_other_body), Icons.AutoMirrored.Rounded.OpenInNew,
+        modifier = Modifier.padding(horizontal = Screen.edge))
 }

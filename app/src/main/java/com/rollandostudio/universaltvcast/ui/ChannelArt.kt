@@ -31,14 +31,24 @@ import com.rollandostudio.universaltvcast.net.Images
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Un seul format de tuile de chaîne dans toute l'appli : accueil, mosaïque, récentes, zapping. */
+/**
+ * Un seul format de tuile de chaîne dans toute l'appli : accueil, mosaïque, récentes, zapping. [width] : 84 dp, pour
+ * que la mosaïque tienne en 4 colonnes sur un téléphone ordinaire (411 dp de large ; 3 sur un petit de 375 dp).
+ * [small] : le logo en petit, à côté d'un texte (liste « En ce moment », guide des programmes).
+ */
 object ChannelTiles {
-    val width = 96.dp
+    val width = 84.dp
     val gap = Tiles.gap
-    val corner = 12.dp
-    val logoPad = 9.dp
+    val corner = Radius.tile
+    val logoPad = 8.dp
     /** Marge sur les côtés d'une rangée ou de la mosaïque. */
     val edge = Tiles.edge
+
+    /** Petit logo : coins et marge intérieure à sa taille. */
+    object small {
+        val corner = 10.dp
+        val pad = 6.dp
+    }
 }
 
 
@@ -137,8 +147,8 @@ fun ChannelArt(
     logo: String?,
     streamUrl: String?,
     modifier: Modifier,
-    textStyle: TextStyle,
-    pad: Dp = 10.dp,
+    textStyle: TextStyle = AppType.channelName,
+    pad: Dp = ChannelTiles.logoPad,
     label: String = name,
     /** Dessiné entre le fond et le logo (les ondes de diffusion), avec une encre lisible sur ce fond. */
     underlay: (@Composable (ink: Color) -> Unit)? = null,
@@ -160,15 +170,15 @@ fun ChannelArt(
         l.background != null -> Brush.linearGradient(listOf(l.background, l.background))
         // Logo détouré : la couleur de la chaîne s'il s'en détache, sinon un fond neutre clair ou sombre.
         kotlin.math.abs(l.ink - brand.luminance()) > 0.3f -> brandBrush
-        l.ink < 0.35f -> Brush.linearGradient(listOf(Color(0xFFF4F2EF), Color(0xFFE4E1DC)))
-        else -> Brush.linearGradient(listOf(Color(0xFF2A2D35), Color(0xFF1B1D22)))
+        l.ink < 0.35f -> Brush.linearGradient(listOf(AppColors.tileLight, AppColors.tileLightEnd))
+        else -> Brush.linearGradient(listOf(AppColors.tileDarkTop, AppColors.tileDark))
     }
     if (l != null && url != null) {
         val solid = when {
             l.background != null -> l.background
             kotlin.math.abs(l.ink - brand.luminance()) > 0.3f -> brand
-            l.ink < 0.35f -> Color(0xFFF4F2EF)
-            else -> Color(0xFF23262D)
+            l.ink < 0.35f -> AppColors.tileLight
+            else -> AppColors.tileDarkSolid
         }
         ChannelArtColors.background[url] = android.graphics.Color.argb(255, (solid.red * 255).toInt(), (solid.green * 255).toInt(), (solid.blue * 255).toInt())
     }

@@ -442,7 +442,7 @@ private fun StartPage(onOpen: (String) -> Unit) {
         // Mes sites d'abord (c'est l'accueil du navigateur), puis les séries suivies.
         if (sites.isNotEmpty()) {
             item {
-                SectionTitle(stringResource(R.string.home_sites), Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+                SectionTitle(stringResource(R.string.home_sites))
             }
             item {
                 SitesGrid(sites, Modifier.padding(horizontal = 16.dp), onOpen)
@@ -458,7 +458,7 @@ private fun StartPage(onOpen: (String) -> Unit) {
         }
         if (series.isNotEmpty()) {
             item {
-                SectionTitle(stringResource(R.string.home_bookmarks), Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+                SectionTitle(stringResource(R.string.home_bookmarks))
             }
             item {
                 FavoritesRow(series, onOpen)

@@ -194,29 +194,3 @@ private fun StyleDialog(
         dismissButton = if (justAdded) null else ({ TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }),
     )
 }
-
-/** Renommer un favori (site, chaîne) : le nom en cours, modifiable ; vide = celui d'origine. */
-@Composable
-internal fun RenameDialog(current: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
-    val c = MaterialTheme.colorScheme
-    var name by remember { mutableStateOf(current) }
-    val focus = LocalFocusManager.current
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.fav_rename)) },
-        text = {
-            TextField(name, { name = it.take(40) }, Modifier.fillMaxWidth(), singleLine = true,
-                label = { Text(stringResource(R.string.fav_name)) },
-                shape = RoundedCornerShape(14.dp),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = c.surfaceContainerHighest, unfocusedContainerColor = c.surfaceContainerHighest,
-                    focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent),
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.Sentences,
-                    imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }))
-        },
-        confirmButton = { TextButton(onClick = { onSave(name); onDismiss() }) { Text(stringResource(R.string.action_save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
-    )
-}

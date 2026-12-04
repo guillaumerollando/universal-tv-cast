@@ -58,6 +58,7 @@ import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.VideoLibrary
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -254,17 +255,14 @@ fun IptvScreen(onClose: () -> Unit, startWith: String? = null) {
     Box(Modifier.fillMaxSize()) {
         Ambient(null)
         Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
-            Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.cd_back)) }
-                // Catalogue libre seul (pas de liste de chaînes) : « Films et séries ».
-                Text(stringResource(if (vodHere) R.string.sources_title else R.string.home_channels), style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.weight(1f).semantics { heading() })
+            // Catalogue libre seul (pas de liste de chaînes) : « Films et séries ».
+            ScreenHeader(stringResource(if (vodHere) R.string.sources_title else R.string.home_channels), onBack = onClose) {
                 if (lists.isNotEmpty() || freeOn) {
                     IconButton(onClick = { adding = true }) { Icon(Icons.Rounded.Add, stringResource(R.string.iptv_add)) }
                     var menu by remember { mutableStateOf(false) }
                     Box {
                         IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, stringResource(myLists)) }
-                        DropdownMenu(menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(16.dp)) {
+                        DropdownMenu(menu, onDismissRequest = { menu = false }, shape = MenuShape) {
                             DropdownMenuItem(text = { Text(stringResource(myLists)) }, onClick = { menu = false; showLists = true })
                             // Les sources ouvertes (Films libres, PeerTube, Internet Archive) se règlent ici aussi.
                             DropdownMenuItem(text = { Text(stringResource(R.string.sources_free_manage)) }, onClick = { menu = false; Nav.sources.value = true })
@@ -276,15 +274,8 @@ fun IptvScreen(onClose: () -> Unit, startWith: String? = null) {
                     }
                 }
             }
-            if (busy) Row(Modifier.fillMaxWidth().padding(16.dp, 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                Spacer(Modifier.width(12.dp))
-                Text(stringResource(R.string.iptv_loading), style = MaterialTheme.typography.bodyMedium)
-            }
-            error?.let {
-                Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(16.dp, 4.dp))
-            }
+            if (busy) LoadingBlock(stringResource(R.string.iptv_loading))
+            error?.let { EmptyText(it, error = true) }
             if (lists.isEmpty() && !freeOn) AddListPanel(busy, onImport = ::import, onPickFile = { pickFile.launch(arrayOf("*/*")) })
             else ChannelBrowser(all, onClose)
         }
@@ -465,6 +456,7 @@ private fun ChannelBrowser(channels: List<Iptv.Channel>?, onClose: () -> Unit) {
     }
     val hidden by IptvStore.hidden.collectAsState()
     val recents by Library.recents.collectAsState()
+    val favChannels by Library.favChannels.collectAsState()
     val live = rememberLiveRecents()
     // Noms normalisés de toutes les chaînes, une fois par liste (pas à chaque lettre tapée ni à chaque seconde de lecture).
     val folded by produceState(emptyList<String>(), all) { value = withContext(Dispatchers.Default) { all.map { fold(it.name) } } }
@@ -522,7 +514,7 @@ private fun ChannelBrowser(channels: List<Iptv.Channel>?, onClose: () -> Unit) {
                     bottom = 16.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
                 onClose = onClose,
             )
-            channels == null -> Box(Modifier.fillMaxWidth().padding(top = headerDp + 32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            channels == null -> LoadingBlock(modifier = Modifier.padding(top = headerDp))
             onNow && shown.isNotEmpty() -> NowOnList(
                 // Les chaînes qu'on regarde d'abord, comme dans la mosaïque.
                 channels = remember(shown, recent, query, group) {
@@ -533,10 +525,9 @@ private fun ChannelBrowser(channels: List<Iptv.Channel>?, onClose: () -> Unit) {
                     bottom = 16.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
                 onPlay = ::play, onHide = ::hide,
             )
-            shown.isEmpty() -> Text(stringResource(R.string.iptv_none_found), modifier = Modifier.padding(start = 16.dp, top = headerDp + 16.dp),
-                color = c.onSurfaceVariant)
+            shown.isEmpty() -> EmptyText(stringResource(R.string.iptv_none_found), Modifier.padding(top = headerDp))
             else -> LazyVerticalGrid(
-                columns = GridCells.Adaptive(80.dp),
+                columns = GridCells.Adaptive(ChannelTiles.width),
                 state = gridState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = ChannelTiles.edge, end = ChannelTiles.edge, top = headerDp,
@@ -547,19 +538,19 @@ private fun ChannelBrowser(channels: List<Iptv.Channel>?, onClose: () -> Unit) {
                 // Les chaînes qu'on regarde, en premier (sans recherche ni filtre en cours).
                 if (recent.isNotEmpty() && query.isBlank() && group == null) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
-                        SectionTitle(stringResource(R.string.iptv_recent), Modifier.padding(horizontal = 6.dp).semantics { heading() })
+                        SectionTitle(stringResource(R.string.iptv_recent), inset = 0.dp)
                     }
                     // En mosaïque, comme toutes les chaînes : on les voit d'un coup d'œil, sans faire défiler.
                     items(recent, key = { "r" + it.url }) { ch ->
-                        ChannelTile(ch, Modifier, onClick = { play(ch) }, onHide = { hide(ch) }, onForget = {
+                        ChannelTile(ch, favChannels, onClick = { play(ch) }, onHide = { hide(ch) }, onForget = {
                             recents.firstOrNull { it.url == ch.url }?.let { Library.removeRecent(it.key) }
                         })
                     }
                     item(span = { GridItemSpan(maxLineSpan) }) {
-                        SectionTitle(stringResource(R.string.iptv_all_channels), Modifier.padding(start = 6.dp, end = 6.dp, top = 8.dp).semantics { heading() })
+                        SectionTitle(stringResource(R.string.iptv_all_channels), Modifier.padding(top = 8.dp), inset = 0.dp)
                     }
                 }
-                items(shown, key = { it.url }) { ch -> ChannelTile(ch, Modifier, onClick = { play(ch) }, onHide = { hide(ch) }) }
+                items(shown, key = { it.url }) { ch -> ChannelTile(ch, favChannels, onClick = { play(ch) }, onHide = { hide(ch) }) }
             }
         }
         }
@@ -574,20 +565,13 @@ private fun ChannelBrowser(channels: List<Iptv.Channel>?, onClose: () -> Unit) {
                 .then(if (overContent) Modifier.drawBehind {
                     clipRect {
                         drawRect(c.background)
-                        translate(top = -topInRoot) {
-                            val h = 460.dp.toPx()
-                            drawRect(Brush.radialGradient(listOf(c.secondaryContainer.copy(alpha = 0.85f), Color.Transparent),
-                                center = Offset(160f, -80f), radius = 1300f),
-                                size = Size(size.width, h))
-                            drawRect(Brush.verticalGradient(0f to c.background.copy(alpha = 0.15f), 0.55f to c.background.copy(alpha = 0.6f),
-                                1f to c.background, startY = 0f, endY = h), size = Size(size.width, h))
-                        }
+                        translate(top = -topInRoot) { drawAmbientGlow(c) }
                     }
                 } else Modifier)
                 .padding(bottom = 10.dp),
         ) {
             SearchPill(query, { query = it }, if (vodKind != null) R.string.xtream_search else R.string.iptv_search)
-            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp),
+            LazyRow(contentPadding = PaddingValues(horizontal = Screen.edge), horizontalArrangement = Arrangement.spacedBy(Gaps.chip),
                 verticalAlignment = Alignment.CenterVertically) {
                 // Abonnement Xtream : chaînes, films ou séries, d'abord.
                 if (accounts.isNotEmpty()) {
@@ -597,7 +581,7 @@ private fun ChannelBrowser(channels: List<Iptv.Channel>?, onClose: () -> Unit) {
                     // Pas de puce « Séries » quand aucun compte n'en a (catalogue libre seul).
                     if (accounts.any { it != Xtream.FREE })
                         item { Pill(stringResource(R.string.fav_icon_series), section == "SERIES", icon = Icons.Rounded.VideoLibrary) { section = "SERIES" } }
-                    item { Box(Modifier.padding(horizontal = 4.dp).width(1.dp).height(20.dp).background(c.outlineVariant)) }
+                    item { PillDivider() }
                 }
                 if (vodKind != null) {
                     // Catégories du fournisseur pour les films ou les séries.
@@ -607,9 +591,7 @@ private fun ChannelBrowser(channels: List<Iptv.Channel>?, onClose: () -> Unit) {
                 // La vue « En ce moment » d'abord, séparée des catégories (elle se combine avec elles et la recherche).
                 item { Pill(stringResource(R.string.epg_now), onNow, icon = Icons.Rounded.Schedule) { onNow = !onNow } }
                 if (groups.size > 1) {
-                    item {
-                        Box(Modifier.padding(horizontal = 4.dp).width(1.dp).height(20.dp).background(c.outlineVariant))
-                    }
+                    item { PillDivider() }
                     item { Pill(stringResource(R.string.iptv_all), group == null) { group = null } }
                     items(groups) { g -> Pill(g, group == g) { group = if (group == g) null else g } }
                 }
@@ -617,57 +599,10 @@ private fun ChannelBrowser(channels: List<Iptv.Channel>?, onClose: () -> Unit) {
             }
         }
         // « Chaîne masquée · Annuler », quelques secondes.
-        lastHidden?.let { url ->
-            Surface(
-                shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.inverseSurface,
-                modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp).fillMaxWidth(),
-            ) {
-                Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.iptv_hidden_done), color = MaterialTheme.colorScheme.inverseOnSurface,
-                        modifier = Modifier.weight(1f))
-                    TextButton(onClick = { IptvStore.unhide(url); lastHidden = null }) {
-                        Text(stringResource(R.string.action_undo), color = MaterialTheme.colorScheme.inversePrimary)
-                    }
-                }
-            }
-        }
-    }
-}
-
-/** Recherche en forme de pilule, comme la barre d'adresse du navigateur. */
-@Composable
-internal fun SearchPill(query: String, onChange: (String) -> Unit, hint: Int = R.string.iptv_search) {
-    val c = MaterialTheme.colorScheme
-    TextField(
-        value = query, onValueChange = onChange, singleLine = true,
-        leadingIcon = { Icon(Icons.Rounded.Search, null) },
-        trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { onChange("") }) { Icon(Icons.Rounded.Close, stringResource(R.string.cd_clear)) } },
-        placeholder = { Text(stringResource(hint)) },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        shape = RoundedCornerShape(50),
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = c.surfaceContainerHigh.copy(alpha = 0.9f), unfocusedContainerColor = c.surfaceContainerHigh.copy(alpha = 0.9f),
-            focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
-        ),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-    )
-}
-
-/** Filtre rapide, aux couleurs des onglets : ambré quand il est choisi. */
-@Composable
-internal fun Pill(label: String, selected: Boolean, icon: ImageVector? = null, onClick: () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    Surface(
-        onClick = onClick, shape = RoundedCornerShape(50),
-        // La vue (avec icône) choisie : contour et texte ambrés ; un filtre choisi : fond ambré.
-        color = if (selected && icon == null) c.primary else c.surfaceContainerHigh.copy(alpha = 0.9f),
-        contentColor = if (selected) (if (icon == null) c.onPrimary else c.primary) else c.onSurfaceVariant,
-        border = if (selected && icon != null) BorderStroke(1.5.dp, c.primary) else null,
-        modifier = Modifier.height(36.dp).semantics { this.selected = selected },
-    ) {
-        Row(Modifier.padding(start = if (icon != null) 10.dp else 14.dp, end = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            icon?.let { Icon(it, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)) }
-            Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        AppSnackbar(lastHidden != null, stringResource(R.string.iptv_hidden_done),
+            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(Screen.edge),
+            icon = Icons.Rounded.VisibilityOff, action = stringResource(R.string.action_undo)) {
+            lastHidden?.let { IptvStore.unhide(it) }; lastHidden = null
         }
     }
 }
@@ -766,84 +701,46 @@ fun ZapSection(media: Media) {
             TextButton(onClick = { Nav.iptv.value = "" }) {
                 Text(stringResource(if (lists.isEmpty()) R.string.iptv_title else R.string.iptv_all_channels))
                 Spacer(Modifier.width(4.dp))
-                Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.size(18.dp))
+                Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.size(IconSize.small))
             }
         }
         if (suggestions.isNotEmpty()) {
             // Bord à bord : la rangée déborde de la marge de l'écran, les chaînes défilent jusqu'au bord sans être coupées net.
             LazyRow(
-                Modifier.layout { m, cs ->
-                    val extra = 32.dp.roundToPx()
-                    val p = m.measure(cs.copy(minWidth = cs.maxWidth + extra, maxWidth = cs.maxWidth + extra))
-                    layout(cs.maxWidth, p.height) { p.place(-extra / 2, 0) }
-                },
+                Modifier.bleed(Tiles.edge),
                 contentPadding = PaddingValues(horizontal = Tiles.edge),
                 horizontalArrangement = Arrangement.spacedBy(Tiles.gap),
             ) {
                 items(suggestions, key = { "z" + it.url }) { ch ->
                     ChannelArt(
-                        name = ch.name, logo = ch.logo, streamUrl = null, pad = ChannelTiles.logoPad,
-                        textStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
+                        name = ch.name, logo = ch.logo, streamUrl = null,
                         modifier = Modifier.width(ChannelTiles.width).aspectRatio(16f / 10f).clip(RoundedCornerShape(ChannelTiles.corner))
                             .clickable(role = Role.Button, onClickLabel = ch.name) { playChannel(ch) }
                             .semantics { contentDescription = ch.name },
                     )
                 }
             }
-            OutlinedButton(
-                onClick = { pool.filter { it.url !in hidden && it.url != media.url }.randomOrNull()?.let(::playChannel) },
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-            ) {
-                Icon(Icons.Rounded.Shuffle, null)
-                Spacer(Modifier.width(10.dp))
-                Text(stringResource(R.string.zap_random))
-            }
+            BigButton(stringResource(R.string.zap_random), icon = Icons.Rounded.Shuffle, kind = ButtonKind.Outlined,
+                onClick = { pool.filter { it.url !in hidden && it.url != media.url }.randomOrNull()?.let(::playChannel) })
         }
     }
 }
 
-/** Case de la mosaïque : le logo (ou le nom) et le nom dessous. Appui long : masquer, ou retirer des récentes. */
-@OptIn(ExperimentalFoundationApi::class)
+/** Case de la mosaïque : le logo (ou le nom), au format des favoris. Appui long : favori, masquer, retirer des récentes. */
 @Composable
-private fun ChannelTile(ch: Iptv.Channel, modifier: Modifier, onClick: () -> Unit, onHide: () -> Unit, onForget: (() -> Unit)? = null) {
-    var menu by remember { mutableStateOf(false) }
-    val haptics = LocalHapticFeedback.current
-    val hideLabel = stringResource(R.string.iptv_hide)
-    val forgetLabel = stringResource(R.string.iptv_remove_recent)
-    Box(modifier) {
-        Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(ChannelTiles.corner))
-                .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = {
-                    haptics.performHapticFeedback(HapticFeedbackType.LongPress); menu = true
-                })
-                .semantics {
-                    // Le logo suffit à l'œil ; le nom reste lu par le lecteur d'écran.
-                    contentDescription = ch.name
-                    customActions = listOfNotNull(
-                        CustomAccessibilityAction(hideLabel) { onHide(); true },
-                        onForget?.let { f -> CustomAccessibilityAction(forgetLabel) { f(); true } },
-                    )
-                }
-                .padding(0.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            ChannelArt(
-                name = ch.name, logo = ch.logo, streamUrl = null, pad = ChannelTiles.logoPad,
-                textStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
-                modifier = Modifier.fillMaxWidth().aspectRatio(16f / 10f).clip(RoundedCornerShape(ChannelTiles.corner)),
-            )
-        }
-        DropdownMenu(menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(16.dp)) {
-            // Une chaîne est une source : elle peut aller dans « Mes favoris » de l'accueil.
-            val fav = Library.favChannels.collectAsState().value.any { it.url == ch.url }
-            DropdownMenuItem(text = { Text(stringResource(if (fav) R.string.cd_bookmark_remove else R.string.cd_bookmark_add)) }, onClick = {
-                menu = false
-                Library.toggleFavChannel(
-                    Library.FavChannel(ch.url, ch.name, ch.logo, ch.headers))
-            })
-            if (onForget != null) DropdownMenuItem(text = { Text(forgetLabel) }, onClick = { menu = false; onForget() })
-            DropdownMenuItem(text = { Text(hideLabel) }, onClick = { menu = false; onHide() })
-        }
+private fun ChannelTile(ch: Iptv.Channel, favChannels: List<Library.FavChannel>, onClick: () -> Unit, onHide: () -> Unit, onForget: (() -> Unit)? = null) {
+    // Une chaîne est une source : elle peut aller dans « Mes favoris » de l'accueil.
+    val fav = favChannels.any { it.url == ch.url }
+    val menu = listOfNotNull(
+        stringResource(if (fav) R.string.cd_bookmark_remove else R.string.cd_bookmark_add) to {
+            Library.toggleFavChannel(Library.FavChannel(ch.url, ch.name, ch.logo, ch.headers))
+        },
+        onForget?.let { stringResource(R.string.iptv_remove_recent) to it },
+        stringResource(R.string.iptv_hide) to onHide,
+    )
+    // Le logo suffit à l'œil ; le nom reste lu par le lecteur d'écran.
+    FavTileFrame(ch.name, menu, onClick, showLabel = false, fill = true) {
+        ChannelArt(name = ch.name, logo = ch.logo, streamUrl = null, modifier = Modifier.matchParentSize())
     }
 }
 
@@ -851,9 +748,8 @@ private fun ChannelTile(ch: Iptv.Channel, modifier: Modifier, onClick: () -> Uni
 @Composable
 fun ChannelLogo(name: String, logo: String?, modifier: Modifier = Modifier.size(width = 64.dp, height = 44.dp)) {
     ChannelArt(
-        name = name, logo = logo, streamUrl = null, pad = 6.dp,
+        name = name, logo = logo, streamUrl = null, pad = ChannelTiles.small.pad,
         label = name.split(' ').filter { it.isNotBlank() }.take(2).joinToString("") { it.take(1) }.uppercase(),
-        textStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
-        modifier = modifier.clip(RoundedCornerShape(10.dp)),
+        modifier = modifier.clip(RoundedCornerShape(ChannelTiles.small.corner)),
     )
 }

@@ -197,7 +197,6 @@ fun PlayerScreen(state: CastState, onChooseTv: () -> Unit) {
         if (state.onPhone && channel) Row(verticalAlignment = Alignment.CenterVertically) {
             ChannelArt(
                 name = media.channel ?: media.title, logo = media.posterUrl, streamUrl = media.url, pad = ChannelTiles.logoPad,
-                textStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
                 modifier = Modifier.width(ChannelTiles.width).aspectRatio(16f / 10f).clip(RoundedCornerShape(ChannelTiles.corner))
                     .semantics { contentDescription = media.channel ?: media.title },
             )
@@ -466,7 +465,7 @@ private fun ChannelHeader(s: CastState) {
         // qu'une ombre grise : les barres de « En lecture » suffisent).
         ChannelArt(
             name = m.channel ?: m.title, logo = m.posterUrl, streamUrl = m.url, pad = 56.dp,
-            textStyle = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.ExtraBold),
+            textStyle = MaterialTheme.typography.displaySmall,
             modifier = Modifier.matchParentSize(),
             underlay = if (playing) ({ ink -> if (ink == Color.White) CastHalo(Color.White, size = 360.dp) }) else null,
         )

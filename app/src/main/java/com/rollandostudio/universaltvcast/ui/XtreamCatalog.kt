@@ -769,7 +769,6 @@ private fun TvHitCard(t: TvHit) {
     Column(Modifier.clip(RoundedCornerShape(12.dp)).clickable { playChannel(t.channel); Nav.tab.value = Tab.PLAYER }) {
         ChannelArt(
             name = t.channel.name, logo = t.channel.logo, streamUrl = null, pad = ChannelTiles.logoPad,
-            textStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
             modifier = Modifier.fillMaxWidth().aspectRatio(16f / 10f).clip(RoundedCornerShape(12.dp)),
         )
         t.now?.let {

@@ -150,7 +150,7 @@ fun PosterCard(
     // Comme les applis de streaming : l'image au premier plan, sans cadre ; le titre et l'épisode juste dessous.
     Box {
         Column(
-            modifier.clip(RoundedCornerShape(14.dp))
+            modifier.clip(RoundedCornerShape(Radius.row))
                 .combinedClickable(
                     role = Role.Button, onClick = onClick,
                     onLongClick = { haptics.performHapticFeedback(HapticFeedbackType.LongPress); open = true },
@@ -160,43 +160,31 @@ fun PosterCard(
                     customActions = menu.map { (label, action) -> CustomAccessibilityAction(label) { action(); true } }
                 },
         ) {
-            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(c.surfaceContainerHighest)) {
+            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(Radius.row)).background(c.surfaceContainerHighest)) {
                 if (image != null) RemoteImage(image, Modifier.matchParentSize(), maxSide = 480)
                 else Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
                     if (host.isNotEmpty()) SiteIcon(host, 44) else Icon(Icons.Rounded.Movie, null, Modifier.size(40.dp), tint = c.onSurfaceVariant)
                 }
-                if (loading) Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.45f)), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(Modifier.size(36.dp), color = Color.White, strokeWidth = 3.dp)
+                if (loading) Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = Alpha.scrim)), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = Color.White)
                 }
                 // Avancement : fine barre arrondie au bas de l'image.
-                if (progress != null) Box(
-                    Modifier.align(Alignment.BottomStart).padding(horizontal = 10.dp, vertical = 8.dp).fillMaxWidth().height(4.dp)
-                        .clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.3f)),
-                ) { Box(Modifier.fillMaxWidth(progress.coerceIn(0.03f, 1f)).height(4.dp).clip(RoundedCornerShape(2.dp)).background(c.primary)) }
+                if (progress != null) ProgressStrip(progress, Modifier.align(Alignment.BottomStart).padding(horizontal = 10.dp, vertical = 8.dp))
                 // Suivie en favori : elle reste ici même quand on ne la regarde plus depuis longtemps.
                 if (starred) Box(
                     Modifier.align(Alignment.TopEnd).padding(8.dp).size(26.dp).clip(CircleShape)
-                        .background(Color.Black.copy(alpha = 0.45f)),
+                        .background(Color.Black.copy(alpha = Alpha.scrim)),
                     contentAlignment = Alignment.Center,
                 ) { Icon(Icons.Rounded.Star, null, tint = c.primary, modifier = Modifier.size(16.dp)) }
             }
             Spacer(Modifier.height(6.dp))
-            Text(title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+            Text(title, style = AppType.cardTitle,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 2.dp))
             // Dessous : l'épisode où l'on en est, sinon « Reprendre » (un film).
             Text(badge ?: stringResource(R.string.bookmark_resume), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 2.dp))
         }
         CardMenu(open, { open = false }, menu)
-    }
-}
-
-@Composable
-internal fun CardMenu(open: Boolean, onDismiss: () -> Unit, menu: List<Pair<String, () -> Unit>>) {
-    DropdownMenu(expanded = open, onDismissRequest = onDismiss, shape = RoundedCornerShape(16.dp)) {
-        menu.forEach { (label, action) ->
-            DropdownMenuItem(text = { Text(label) }, onClick = { onDismiss(); action() })
-        }
     }
 }
 
@@ -210,13 +198,15 @@ internal fun FavTileFrame(
     label: String, menu: List<Pair<String, () -> Unit>>, onClick: () -> Unit,
     background: Brush? = null, showLabel: Boolean = true,
     modifier: Modifier = Modifier,
+    /** Prend toute la largeur de sa case (mosaïque en grille) plutôt que la largeur d'une tuile de rangée. */
+    fill: Boolean = false,
     art: @Composable BoxScope.() -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
     Box {
         Box(
-            modifier.width(ChannelTiles.width).aspectRatio(16f / 10f).clip(RoundedCornerShape(ChannelTiles.corner))
+            modifier.then(if (fill) Modifier.fillMaxWidth() else Modifier.width(ChannelTiles.width)).aspectRatio(16f / 10f).clip(RoundedCornerShape(ChannelTiles.corner))
                 .then(if (background != null) Modifier.background(background) else Modifier)
                 .combinedClickable(
                     role = Role.Button, onClick = onClick,
@@ -229,7 +219,7 @@ internal fun FavTileFrame(
         ) {
             art()
             if (showLabel) Text(
-                label, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                label, style = AppType.tileLabel,
                 color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(start = 6.dp, end = 6.dp, bottom = 5.dp),
             )
@@ -240,7 +230,7 @@ internal fun FavTileFrame(
 
 /** Fond d'une tuile de favori : la couleur, en dégradé vers le fond sombre des tuiles de chaînes. */
 internal fun favBrush(color: Color): Brush {
-    val dark = Color(0xFF1B1D22)
+    val dark = AppColors.tileDark
     return Brush.linearGradient(listOf(
         color.copy(alpha = 0.85f).compositeOver(dark), color.copy(alpha = 0.35f).compositeOver(dark)))
 }
@@ -269,7 +259,7 @@ fun SiteTile(s: SiteItem, modifier: Modifier = Modifier.width(80.dp), extraMenu:
     }
     Box(modifier) {
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.row))
                 .combinedClickable(
                     role = Role.Button, onClick = { onOpen(s.url) },
                     onLongClick = { haptics.performHapticFeedback(HapticFeedbackType.LongPress); open = true },
@@ -310,7 +300,7 @@ fun FolderTile(f: LanStore.Folder, modifier: Modifier = Modifier,
     FavTileFrame(f.name, menu, onClick = { Nav.networkFolder.value = f; Nav.network.value = true }, background = favBrush(tint)) {
         // L'icône choisie, sinon : l'appareil entier (NAS, ordinateur) ou un de ses dossiers.
         Icon(FolderStyle.icon(f), null, tint = Color.White,
-            modifier = Modifier.align(Alignment.Center).padding(bottom = 14.dp).size(24.dp))
+            modifier = Modifier.align(Alignment.Center).padding(bottom = 14.dp).size(IconSize.row))
     }
 }
 

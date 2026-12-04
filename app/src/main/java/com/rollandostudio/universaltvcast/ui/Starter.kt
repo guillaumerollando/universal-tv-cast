@@ -161,7 +161,7 @@ fun StarterSection(
     var freeTv by remember { mutableStateOf(false) }
     if (freeTv) FreeChannelsDialog(onDismiss = { freeTv = false }, onPasteLink = { freeTv = false; onPasteLink() })
     Column {
-        SectionTitle(stringResource(R.string.start_title), Modifier.padding(horizontal = 16.dp).semantics { heading() })
+        SectionTitle(stringResource(R.string.start_title))
         // Une rangée de cartes (plus larges que les tuiles : on présente ce qu'on ne connaît pas encore) : les chaînes
         // gratuites, puis des sites gratuits et légaux.
         LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge),

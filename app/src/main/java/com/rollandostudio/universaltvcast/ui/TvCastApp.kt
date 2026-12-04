@@ -1,8 +1,5 @@
 package com.rollandostudio.universaltvcast.ui
 
-import com.rollandostudio.universaltvcast.cast.CastState
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -65,6 +62,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
@@ -105,8 +103,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -132,6 +132,7 @@ import com.rollandostudio.universaltvcast.BuildConfig
 import com.rollandostudio.universaltvcast.R
 import com.rollandostudio.universaltvcast.browser.BrowserController
 import com.rollandostudio.universaltvcast.browser.BrowserScreen
+import com.rollandostudio.universaltvcast.cast.CastState
 import com.rollandostudio.universaltvcast.cast.Intake
 import com.rollandostudio.universaltvcast.cast.Media
 import com.rollandostudio.universaltvcast.cast.Phase
@@ -151,6 +152,8 @@ import com.rollandostudio.universaltvcast.link.PhoneLink
 import com.rollandostudio.universaltvcast.net.Mime
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import com.rollandostudio.universaltvcast.core.R as CoreR
 
@@ -898,19 +901,6 @@ private fun SwitchRow(title: String, sub: String, checked: Boolean, onChange: (B
     )
 }
 
-/** Hauteur de la ligne d'un titre de rubrique (le lien « Tout voir » y tient sans l'agrandir). */
-internal val SECTION_TITLE_HEIGHT = 36.dp
-
-@Composable
-internal fun SectionTitle(text: String, modifier: Modifier = Modifier) {
-    // Même titre de rubrique partout (accueil, chaînes, « Pour commencer ») : gras, même hauteur de ligne, donc même
-    // écart avec son contenu, qu'il y ait un lien à droite ou non.
-    Box(modifier.height(SECTION_TITLE_HEIGHT), contentAlignment = Alignment.CenterStart) {
-        Text(text, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold, fontSize = 20.sp))
-    }
-}
-
-
 /**
  * Fond d'ambiance en haut de l'écran, sous la barre d'état et l'en-tête (comme YouTube) : l'image du film,
  * très floutée, ou un dégradé vert sombre ; il se fond dans le fond de l'appli, sans bord net.
@@ -919,7 +909,7 @@ internal fun SectionTitle(text: String, modifier: Modifier = Modifier) {
 internal fun Ambient(backdrop: String?) {
     val c = MaterialTheme.colorScheme
     Crossfade(backdrop, animationSpec = tween(600), label = "ambiance") { url ->
-        Box(Modifier.fillMaxWidth().height(460.dp)) {
+        Box(Modifier.fillMaxWidth().height(AMBIENT_HEIGHT)) {
             if (url != null) {
                 RemoteImage(
                     url, maxSide = 480,
@@ -927,25 +917,25 @@ internal fun Ambient(backdrop: String?) {
                         .alpha(if (android.os.Build.VERSION.SDK_INT >= 31) 0.55f else 0.3f)
                         .then(if (android.os.Build.VERSION.SDK_INT >= 31) Modifier.blur(56.dp) else Modifier),
                 )
-            } else {
-                Box(
-                    Modifier.matchParentSize().background(
-                        Brush.radialGradient(
-                            listOf(c.secondaryContainer.copy(alpha = 0.85f), Color.Transparent),
-                            center = Offset(160f, -80f), radius = 1300f,
-                        )
-                    )
-                )
             }
-            Box(
-                Modifier.matchParentSize().background(
-                    Brush.verticalGradient(
-                        0f to c.background.copy(alpha = 0.15f), 0.55f to c.background.copy(alpha = 0.6f), 1f to c.background,
-                    )
-                )
-            )
+            Box(Modifier.matchParentSize().drawBehind { drawAmbientGlow(c, glow = url == null) })
         }
     }
+}
+
+/** Hauteur du fond d'ambiance, en haut de l'écran. */
+private val AMBIENT_HEIGHT = 460.dp
+
+/**
+ * Le dessin du fond d'ambiance : la lueur vert sombre ([glow], sans image de film), puis le fondu vers le fond de
+ * l'appli. Le même pour [Ambient] et pour les bandeaux qui le redessinent à leur place (recherche des chaînes).
+ */
+internal fun DrawScope.drawAmbientGlow(c: ColorScheme, glow: Boolean = true) {
+    val h = AMBIENT_HEIGHT.toPx()
+    if (glow) drawRect(Brush.radialGradient(listOf(c.secondaryContainer.copy(alpha = 0.85f), Color.Transparent),
+        center = Offset(160f, -80f), radius = 1300f), size = Size(size.width, h))
+    drawRect(Brush.verticalGradient(0f to c.background.copy(alpha = 0.15f), 0.55f to c.background.copy(alpha = 0.6f),
+        1f to c.background, startY = 0f, endY = h), size = Size(size.width, h))
 }
 
 /** « Sauvegarder mes données » / « Restaurer une sauvegarde » (fichier ZIP choisi par l'utilisateur). */

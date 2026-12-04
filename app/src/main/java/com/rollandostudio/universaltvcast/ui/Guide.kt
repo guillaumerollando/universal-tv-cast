@@ -153,7 +153,6 @@ internal fun NowOnList(
                     ) {
                         ChannelArt(
                             name = ch.name, logo = ch.logo, streamUrl = null, pad = ChannelTiles.logoPad,
-                            textStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
                             modifier = Modifier.width(ChannelTiles.width).aspectRatio(16f / 10f).clip(RoundedCornerShape(ChannelTiles.corner)),
                         )
                         Spacer(Modifier.width(14.dp))
@@ -219,7 +218,6 @@ fun ScheduleSheet(key: GuideKey, logo: String?, onDismiss: () -> Unit) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             ChannelArt(
                 name = key.name, logo = logo, streamUrl = null, pad = 6.dp,
-                textStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
                 modifier = Modifier.width(72.dp).aspectRatio(16f / 10f).clip(RoundedCornerShape(10.dp)),
             )
             Spacer(Modifier.width(14.dp))

@@ -359,7 +359,7 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
                     item {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             // Même titre de rubrique que l'accueil.
-                            SectionTitle(stringResource(R.string.net_found), Modifier.weight(1f))
+                            SectionTitle(stringResource(R.string.net_found), Modifier.weight(1f), inset = 0.dp)
                             if (scanning) {
                                 CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                                 Spacer(Modifier.width(8.dp))

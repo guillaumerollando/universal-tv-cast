@@ -251,14 +251,7 @@ internal fun Cinema(hero: Hero?) {
         runCatching { Catalog.overview(l.first, l.second, l.third) }.getOrNull()?.let { extras[l] = it }
     }
     fun more(h: Hero?) = h?.lookup?.let { extras[it] }
-    Box(Modifier.fillMaxWidth().height(330.dp).background(Brush.verticalGradient(0f to Color(0xFF123B37), 1f to bg)))
-    androidx.compose.animation.Crossfade(hero?.let { it.backdrop ?: more(it)?.backdrop }, animationSpec = tween(450), label = "backdrop") { b ->
-        if (b != null) Box(Modifier.fillMaxWidth().height(400.dp)) {
-            NetImage(b, Modifier.align(Alignment.TopEnd).fillMaxHeight().aspectRatio(16f / 9f), maxSide = 1280)
-            Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0.32f to bg, 0.62f to bg.copy(alpha = 0.35f), 1f to Color.Transparent)))
-            Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to bg)))
-        }
-    }
+    Banner(hero?.let { it.backdrop ?: more(it)?.backdrop })
     Box(Modifier.fillMaxWidth().height(330.dp)) {
         AnimatedContent(hero, transitionSpec = {
             (fadeIn(tween(380, delayMillis = 120)) + slideInVertically(tween(380, delayMillis = 120)) { it / 6 }) togetherWith fadeOut(tween(160))
@@ -279,6 +272,27 @@ internal fun Cinema(hero: Hero?) {
 }
 
 private val heroExtras = androidx.compose.runtime.mutableStateMapOf<Triple<String, Int?, Boolean>, Catalog.Overview>()
+
+/** L'image que le bandeau a déjà trouvée dans l'annuaire pour ce titre : la fiche l'affiche dès son ouverture. */
+internal fun bannerBackdrop(title: String, year: Int?, series: Boolean): String? = heroExtras[Triple(title, year, series)]?.backdrop
+
+/**
+ * Le fond du bandeau : le dégradé de l'appli, et l'image horizontale de la sélection en haut à droite, fondue dans le
+ * fond ; elle change en fondu enchaîné. Le même sur l'accueil et sur la fiche (choix de Guillaume) : en ouvrant un
+ * film, l'image ne bouge pas, seules les rangées descendent.
+ */
+@Composable
+internal fun Banner(backdrop: String?) {
+    val bg = MaterialTheme.colorScheme.background
+    Box(Modifier.fillMaxWidth().height(330.dp).background(Brush.verticalGradient(0f to Color(0xFF123B37), 1f to bg)))
+    androidx.compose.animation.Crossfade(backdrop, animationSpec = tween(450), label = "backdrop") { b ->
+        if (b != null) Box(Modifier.fillMaxWidth().height(400.dp)) {
+            NetImage(b, Modifier.align(Alignment.TopEnd).fillMaxHeight().aspectRatio(16f / 9f), maxSide = 1280)
+            Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0.32f to bg, 0.62f to bg.copy(alpha = 0.35f), 1f to Color.Transparent)))
+            Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to bg)))
+        }
+    }
+}
 
 /** La ligne d'infos du bandeau : la note dans son encadré, puis année · durée (ou saisons) · deux genres. */
 @Composable

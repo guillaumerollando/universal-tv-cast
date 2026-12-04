@@ -89,7 +89,7 @@ fun DetailScreen(s: Screen.Detail) {
 
     val title = extra?.title ?: if (vod != null) parsed.title.ifBlank { i.title } else i.title
     // Image horizontale seulement (jamais une affiche verticale étirée), comme le bandeau de l'accueil.
-    val image = (movie ?: firstEp)?.backdrop ?: vod?.movie?.backdrop ?: extra?.backdrop
+    val image = (movie ?: firstEp)?.backdrop ?: vod?.movie?.backdrop ?: extra?.backdrop ?: lookup?.let { (t, y) -> bannerBackdrop(t, y, series) }
     val year = movie?.year ?: HomeFeed.year(i) ?: extra?.year
     val durSec = movie?.dur ?: vod?.movie?.durSec?.toDouble()
     val duration = if (series) null else durSec?.takeIf { it > 60 }?.let { sec ->
@@ -144,17 +144,9 @@ fun DetailScreen(s: Screen.Detail) {
 
     val first = remember { FocusRequester() }
     LaunchedEffect(canPlay) { kotlinx.coroutines.delay(150); runCatching { first.requestFocus() } }
-    val bg = c.background
     Box(Modifier.fillMaxSize()) {
-        // Le bandeau de l'accueil, agrandi à tout l'écran : l'image du film à droite, fondue dans le fond vers le texte
-        // et vers le bas. Le titre et ses infos restent à la même place qu'au-dessus des rangées.
-        androidx.compose.animation.Crossfade(image, animationSpec = androidx.compose.animation.core.tween(450), label = "detailImage") { img ->
-            if (img != null) Box(Modifier.fillMaxSize()) {
-                NetImage(img, Modifier.fillMaxSize(), maxSide = 1920, scale = androidx.compose.ui.layout.ContentScale.Crop)
-                Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0.34f to bg, 0.58f to bg.copy(alpha = 0.7f), 0.8f to bg.copy(alpha = 0.2f), 1f to Color.Transparent)))
-                Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.6f to Color.Transparent, 1f to bg)))
-            }
-        }
+        // Le fond du bandeau de l'accueil, tel quel : en ouvrant le film, l'image reste où elle était.
+        Banner(image)
         Column(Modifier.padding(start = 40.dp, top = 54.dp).width(500.dp)) {
             Text(title, style = MaterialTheme.typography.displaySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             // La note dans un petit encadré (elle vient de l'annuaire, cité dans les réglages), puis le reste en une ligne.

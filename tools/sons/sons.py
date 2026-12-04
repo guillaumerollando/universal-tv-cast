@@ -184,7 +184,7 @@ def accord(kind):
     """Choix de Guillaume (2026-12-04). Pas de mélodie : OK fait éclore un accord doux (deux notes ensemble) ; Retour,
     le même, plus bas et plus court. Sans voile d'air (il faisait bruit parasite) : les notes et leur écho seulement."""
     if kind == "move":
-        x = tone(hz("F#5"), 0.5, SOFT, 0.015, 0.07)
+        x = tone(hz("A4"), 0.5, SOFT, 0.015, 0.07)   # plus grave (Guillaume : trop aigu en fa dièse 5)
         return finish(reverb(x, 1.4, 0.55, 0.55), 0.18)
     root = hz("D5") if kind == "select" else hz("A4")
     x = silence(0.0)

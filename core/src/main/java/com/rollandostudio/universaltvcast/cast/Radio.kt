@@ -2,6 +2,7 @@ package com.rollandostudio.universaltvcast.cast
 
 import android.util.Log
 import com.rollandostudio.universaltvcast.net.Http
+import com.rollandostudio.universaltvcast.net.Parallel
 import com.rollandostudio.universaltvcast.util.Text
 import org.json.JSONArray
 import java.io.InputStream
@@ -128,7 +129,7 @@ object Radio {
         val winner = java.util.concurrent.atomic.AtomicReference<Feed?>(null)
         val left = java.util.concurrent.atomic.AtomicInteger(candidates.size)
         val done = java.util.concurrent.CountDownLatch(1)
-        val pool = java.util.concurrent.Executors.newFixedThreadPool(3) { r -> Thread(r, "radio-open").apply { isDaemon = true } }
+        val pool = Parallel.executor(3)
         for (st in candidates) pool.execute {
             if (winner.get() == null) {
                 val f = Feed.open(st)?.let { f -> if (accept(f)) f else { f.stop(); null } }
@@ -137,7 +138,6 @@ object Radio {
             if (winner.get() != null || left.decrementAndGet() == 0) done.countDown()
         }
         done.await(90, java.util.concurrent.TimeUnit.SECONDS)
-        pool.shutdown()
         return winner.get()
     }
 

@@ -255,6 +255,7 @@ fun TvCastApp() {
     if (showTvs) TvSheet(onDismiss = { showTvs = false })
     if (showSettings) SettingsSheet(onDismiss = { showSettings = false })
     if (showLink) LinkDialog(onDismiss = { showLink = false })
+    LinkedTitle()
 }
 
 /**

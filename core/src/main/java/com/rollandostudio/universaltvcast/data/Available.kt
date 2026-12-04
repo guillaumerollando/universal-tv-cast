@@ -9,6 +9,7 @@ import com.rollandostudio.universaltvcast.util.Disk
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -253,6 +254,40 @@ object Available {
         val keep = accounts.flatMap { a -> Xtream.Kind.entries.map { keyOf(a, it) } }.toSet()
         scope.launch { store.retain { !it.startsWith("x:") || it in keep } }
     }
+
+    // ---- Ouvrir un titre (lien « universaltvcast://title/{type}/{tmdbId} »)
+
+    /**
+     * Le film ou la série [id] parmi ce qu'on a, pour ouvrir sa fiche : la vidéothèque d'abord (vidéos à soi), puis
+     * les services (pas pour un profil enfant, comme l'accueil). Null : plus disponible. Peut lire la liste d'un
+     * service (gardée 12 h, sinon demandée) : à l'ouverture d'un lien, jamais pour le fournisseur.
+     */
+    suspend fun locate(t: Type, id: Int): HomeFeed.Item? {
+        val series = t == Type.SHOW
+        // Appli tout juste lancée par le lien : la vidéothèque se lit encore sur le disque.
+        if (Videotheque.roots.value.any { it.on } && Videotheque.items.value.isEmpty())
+            kotlinx.coroutines.withTimeoutOrNull(3000) { Videotheque.items.first { it.isNotEmpty() } }
+        val cached = { title: String, y: Int?, s: Boolean -> Tmdb.cached(title, y, s)?.id }
+        Videotheque.browse(Videotheque.items.value, Videotheque.roots.value).firstOrNull { tile ->
+            if (series) tile.episodes?.any { lanId(it, cached) == id } == true else tile.movie?.let { lanId(it, cached) } == id
+        }?.let { return HomeFeed.Lib(it) }
+        if (Profiles.kid) return null
+        for (a in Xtream.accounts(IptvStore.lists.value)) {
+            val hit = runCatching {
+                if (series) Xtream.series(a).firstOrNull { idFor(it.tmdb, it.name, it.year?.toIntOrNull(), true, ::lookup) == id }
+                    ?.let { HomeFeed.Vod(a, null, it, null) }
+                else Xtream.movies(a).firstOrNull { idFor(it.tmdb, it.name, it.year ?: it.releaseYear, false, ::lookup) == id }
+                    ?.let { HomeFeed.Vod(a, it, null, null) }
+            }.getOrNull()
+            if (hit != null) return hit
+        }
+        return null
+    }
+
+    /** Le titre du film ou de la série [id] dans la langue du téléphone (pour le chercher) ; réseau, null si inconnu. */
+    suspend fun titleOf(t: Type, id: Int): String? = runCatching {
+        kotlinx.coroutines.withTimeoutOrNull(6000) { Tmdb.pin(id, null, t == Type.SHOW, emptyList())?.title }
+    }.getOrNull()
 
     // ---- Vidéothèque du réseau
 

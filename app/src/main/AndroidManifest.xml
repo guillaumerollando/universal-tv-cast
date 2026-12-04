@@ -44,6 +44,14 @@
                 <data android:mimeType="audio/x-mpegurl" />
             </intent-filter>
 
+            <!-- Ouvrir un film ou une série d'après son identifiant TMDB (lien venu de Contrechamp, autre appli du studio) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="universaltvcast" android:host="title" />
+            </intent-filter>
+
             <!-- « Partager » un lien ou un fichier -->
             <intent-filter android:label="@string/intent_cast_label">
                 <action android:name="android.intent.action.SEND" />

@@ -228,10 +228,7 @@ object Xtream {
     private suspend fun freeLocalized(key: String): List<Movie> {
         val raw = freeMovies()
         if (!Tmdb.enabled) return raw.also { memory[key] = it }
-        // Liste des titres disponibles (Contrechamp) : les films rattachés à TMDB, comme pour leurs affiches.
-        fun counted() = Available.onIds(FREE, Xtream.Kind.MOVIES, raw.mapNotNull { m ->
-            Tmdb.cached(freeTitle(m), m.year, false)?.takeIf { t -> m.year == null || t.year == null || kotlin.math.abs(t.year - m.year) <= 1 }?.id
-        })
+
         fun done() = raw.all { Tmdb.known(freeTitle(it), it.year, false) }
         if (!done()) {
             val job = warming?.takeIf { it.isActive } ?: bg.launch {
@@ -242,10 +239,12 @@ object Xtream {
         val out = raw.map { m ->
             val t = Tmdb.cached(freeTitle(m), m.year, false)
                 ?.takeIf { t -> m.year == null || t.year == null || kotlin.math.abs(t.year - m.year) <= 1 } ?: return@map m
-            m.copy(name = t.title + (m.year?.let { " ($it)" } ?: ""), poster = t.poster ?: m.poster, rating = t.rating, plot = t.overview ?: m.plot, backdrop = t.backdrop)
+            m.copy(name = t.title + (m.year?.let { " ($it)" } ?: ""), poster = t.poster ?: m.poster, rating = t.rating, plot = t.overview ?: m.plot, backdrop = t.backdrop,
+                tmdb = t.id)
         }
         if (done()) memory[key] = out
-        counted()
+        // Liste des titres disponibles (Contrechamp) : les films rattachés à TMDB, comme pour leurs affiches.
+        Available.onIds(FREE, Kind.MOVIES, out.mapNotNull { it.tmdb })
         return out
     }
 

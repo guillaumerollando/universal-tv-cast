@@ -19,6 +19,7 @@ import com.rollandostudio.universaltvcast.cast.Media
 import com.rollandostudio.universaltvcast.cast.Phase
 import com.rollandostudio.universaltvcast.cast.PhoneEngine
 import com.rollandostudio.universaltvcast.cast.TvCast
+import com.rollandostudio.universaltvcast.data.Available
 import com.rollandostudio.universaltvcast.data.Library
 import com.rollandostudio.universaltvcast.data.Look
 import com.rollandostudio.universaltvcast.data.resumeItems
@@ -176,6 +177,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
         // on ne le relance pas sur la télé.
         if (intent != null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         if (widget(intent)) return
+        if (titleLink(intent)) return
         val parsed = Intake.parse(this, intent) ?: return
         val from = referrer?.takeIf { it.scheme == "android-app" }?.host?.takeIf { it != packageName }
         val media = parsed.copy(sourceApp = from)
@@ -195,6 +197,26 @@ class MainActivity : ComponentActivity(), SensorEventListener {
             return
         }
         play(media)
+    }
+
+    /**
+     * Lien d'ouverture d'un titre, venu de Contrechamp : « universaltvcast://title/{movie|show}/{tmdbId} ». La fiche
+     * du titre s'ouvre sur l'accueil (prête à envoyer sur la télé) ; plus disponible : l'onglet Rechercher, sur son titre.
+     */
+    private fun titleLink(intent: Intent?): Boolean {
+        val u = intent?.data ?: return false
+        if (u.scheme != "universaltvcast" || u.host != "title") return false
+        val type = Available.Type.of(u.pathSegments.getOrNull(0))
+        val id = u.pathSegments.getOrNull(1)?.toIntOrNull()?.takeIf { it > 0 }
+        if (type == null || id == null) return true
+        lifecycleScope.launch {
+            val found = withContext(Dispatchers.IO) { runCatching { Available.locate(type, id) }.getOrNull() }
+            if (found != null) { Nav.tab.value = Tab.HOME; Nav.openTitle.value = found; return@launch }
+            val title = withContext(Dispatchers.IO) { Available.titleOf(type, id) }
+            Nav.searchQuery.value = title
+            Nav.tab.value = Tab.SEARCH
+        }
+        return true
     }
 
     /** Appui sur un widget : reprendre une vidéo, relancer une chaîne, ouvrir un site. */

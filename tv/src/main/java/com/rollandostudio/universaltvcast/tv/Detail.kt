@@ -142,10 +142,8 @@ fun DetailScreen(s: Screen.Detail) {
     LaunchedEffect(canPlay) { kotlinx.coroutines.delay(150); runCatching { first.requestFocus() } }
     Box(Modifier.fillMaxSize()) {
         // L'image, encadrée à droite (pas en fond : le texte reste net sur un fond calme).
-        if (image != null) Box(Modifier.align(Alignment.CenterEnd).padding(end = 48.dp, bottom = 40.dp).width(400.dp).height(225.dp)
-            .clip(RoundedCornerShape(18.dp)).background(c.surfaceContainerHigh)) {
-            NetImage(image, Modifier.fillMaxSize(), maxSide = 960)
-        }
+        // Ses couleurs débordent autour en une aura (comme la vignette sélectionnée de l'accueil) ; place laissée autour.
+        if (image != null) AuraGlow(image, 360.dp, 203.dp, 18.dp, Modifier.align(Alignment.CenterEnd).padding(end = 84.dp, bottom = 40.dp))
         Column(Modifier.align(Alignment.CenterStart).padding(start = 56.dp, bottom = 40.dp).width(if (image != null) 420.dp else 640.dp)) {
             Text(title, style = MaterialTheme.typography.headlineLarge, maxLines = 3, overflow = TextOverflow.Ellipsis)
             // La note dans un petit encadré (elle vient de l'annuaire, cité dans les réglages), puis le reste en une ligne.

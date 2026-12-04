@@ -2425,3 +2425,26 @@ Demande de Guillaume : des règles communes pour les composants semblables, sur 
 - Premier lancement après mise à jour : vérifier que les affiches et « Reprendre » sont toujours là (migration des caches).
 - Fenêtre d'une série Xtream (« Réessayer ») : garde son propre chargement.
 - Nouveau format de sauvegarde (2) : une ancienne version de l'appli le refuse proprement.
+
+## 2026-12-04 (soir) — Lien avec Contrechamp, et reprise à l'arrêt
+
+**Fait**
+- **Reprise.** La dernière position est notée à l'arrêt et au changement de vidéo, puis écrite tout de suite (edcde0b). Le défaut a été signalé par la session télé.
+- **Lien Contrechamp, côté UTC** (fusion 76da6dd). Contrat v1 dans `~/Dev/Gestion de projet/lien-contrechamp-universal-tv-cast.md`.
+  - `data/Available.kt` : liste des titres disponibles (Xtream par identifiant TMDB, ou titre et année ; films libres ; vidéothèque gardée sans expiration).
+  - `data/TitlesProvider.kt` : `/info`, `/titles`, `/titles/{type}/{id}`.
+  - `data/Callers.kt` : contrôle de l'empreinte de l'appelant. La clé de debug de Contrechamp n'est acceptée qu'en debug, comme le shell.
+  - Lien `universaltvcast://title/{type}/{tmdbId}`.
+  - « Voir dans Contrechamp » sur la fiche et à la fin d'une vidéo.
+  - 3 textes dans les 23 langues.
+  - Paragraphe de confidentialité dans ~/Dev/site (e8e4227, pas poussé).
+- **Essai croisé avec Contrechamp réussi** sur l'émulateur (session dev-f6) :
+  - « Où regarder » ouvre UTC, et « Voir dans Contrechamp » revient vers Contrechamp ;
+  - « Trouver pour ce soir » propose le catalogue UTC ;
+  - avec UTC absent, aucun plantage.
+- Installé sur le téléphone, Drive à jour.
+
+**Pas fait**
+- `CONTRECHAMP_PLAY` et `CONTRECHAMP_EAS` sont à remplir dans `Callers.kt` à la publication de Contrechamp. D'ici là, aucune version release de Contrechamp ne peut lire la liste.
+- Les données de test d'UTC sur l'AVD tiiz-recent ont été effacées pendant l'essai : il faut remettre les racines du faux NAS au prochain essai.
+- Rien n'est poussé (UTC ni site).

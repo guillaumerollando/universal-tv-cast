@@ -14,6 +14,12 @@ android {
         consumerProguardFiles("consumer-rules.pro")
         // Achat d'essai du pack soutien : seulement pour une version construite avec -PtestUnlock (voir :app).
         buildConfigField("boolean", "TEST_UNLOCK", (project.findProperty("testUnlock") == "true").toString())
+        // Clé TMDB (affiches, titres et résumés dans la langue du téléphone) : lue dans local.properties (« tmdb.key »)
+        // ou la variable TMDB_API_KEY, jamais écrite dans le dépôt. Sans clé : annuaire Cinemeta + Wikidata/Wikipédia.
+        val tmdbKey = rootProject.file("local.properties").takeIf { it.exists() }?.readLines()
+            ?.firstOrNull { it.startsWith("tmdb.key=") }?.substringAfter("=")?.trim()
+            ?: System.getenv("TMDB_API_KEY").orEmpty()
+        buildConfigField("String", "TMDB_KEY", "\"$tmdbKey\"")
     }
     buildFeatures { buildConfig = true }
     // Mêmes versions que l'appli : « play » (Google Cast, achat du pack) et « libre » (sans rien de non libre).

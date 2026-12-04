@@ -60,7 +60,7 @@ internal data class Detail(
     val logo: String? = null,
     val genres: List<String> = emptyList(),
     val durationSec: Double? = null,
-    /** Note IMDb sur 10 (affichée « ★ 8,8 IMDb » : on sait d'où elle vient). */
+    /** Note sur 10 (« ★ 8,8 TMDB », ou IMDb sans TMDB : on sait d'où elle vient). */
     val rating: Double? = null,
     val plot: String? = null,
     val series: Boolean = false,
@@ -130,7 +130,7 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
                 }
             }
             Column(Modifier.padding(horizontal = 18.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val note = rating?.let { "★ " + String.format(java.util.Locale.getDefault(), "%.1f", it) + " IMDb" }
+                val note = rating?.let { "★ " + String.format(java.util.Locale.getDefault(), "%.1f", it) + if (com.rollandostudio.universaltvcast.lan.Tmdb.enabled) " TMDB" else " IMDb" }
                 val meta = (listOfNotNull(year?.toString()) + seriesMeta.orEmpty() + listOfNotNull(duration, note, genres.joinToString(", ").ifEmpty { null }))
                     .joinToString("  ·  ")
                 if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)

@@ -60,7 +60,7 @@ object Videotheque {
         scope.launch {
             _items.value = readItems()
             // Titres pas encore traduits dans la langue du téléphone (inventaire d'avant, langue changée) : tout de suite.
-            if (_items.value.any { it.known && it.lang != Localized.lang } && !_scanning.value) {
+            if (_items.value.any { it.lang != Localized.tag } && !_scanning.value) {
                 _scanning.value = true
                 try { enrich() } finally { writeItems(_items.value); _scanning.value = false }
             }
@@ -207,7 +207,7 @@ object Videotheque {
         val all = _items.value
         // Films : chacun son affiche ; séries : une fois par série (le nom de son dossier, sinon celui des fichiers).
         // À faire : ce qui n'est pas encore reconnu, et ce qui l'est mais pas encore dans la langue du téléphone.
-        fun todo(i: Item) = (!i.known && i.url !in asked) || (i.known && i.lang != Localized.lang)
+        fun todo(i: Item) = i.lang != Localized.tag || (!i.known && i.url !in asked)
         val todo = all.filter { it.series == null && todo(it) }
         val shows = all.filter { it.series != null && todo(it) }.groupBy { it.series!! }
         var done = 0
@@ -220,18 +220,23 @@ object Videotheque {
         for (i in todo) {
             asked += i.url
             val info = runCatching { Catalog.info(i.name, asSeries = false) }.getOrNull() ?: continue
+            // Rien obtenu (réseau coupé) pour un film déjà reconnu : on garde ce qu'on savait, on réessaiera.
+            if (info.poster == null && i.known) continue
             val local = runCatching { Localized.title(info.imdb) }.getOrNull()
             patch[i.url] = i.copy(title = local ?: info.title, year = info.year, poster = info.poster, backdrop = info.backdrop, logo = info.logo,
-                genres = info.genres, rating = info.rating, known = info.poster != null || !Catalog.online, imdb = info.imdb, lang = Localized.lang)
+                genres = info.genres, rating = info.rating, known = info.poster != null || !Catalog.online, imdb = info.imdb,
+                // Pas trouvé (ou réseau coupé) : sans marque, il sera réessayé à la prochaine ouverture.
+                lang = Localized.tag.takeIf { info.poster != null })
             if (++done % 25 == 0) { publish(); writeItems(_items.value) }
         }
         for ((_, eps) in shows) {
             eps.forEach { asked += it.url }
             val name = eps.first().seriesTitle ?: eps.first().title
             val info = runCatching { Catalog.series(name) }.getOrNull()
+            if (info == null && eps.first().known) continue
             val local = runCatching { Localized.title(info?.imdb) }.getOrNull()
             for (e in eps) patch[e.url] = e.copy(seriesTitle = local ?: info?.title ?: name, poster = info?.poster, backdrop = info?.backdrop,
-                logo = info?.logo, known = info?.poster != null || !Catalog.online, imdb = info?.imdb, lang = Localized.lang)
+                logo = info?.logo, known = info?.poster != null || !Catalog.online, imdb = info?.imdb, lang = Localized.tag.takeIf { info?.poster != null })
             if (++done % 10 == 0) publish()
         }
         publish()
@@ -253,7 +258,10 @@ object Videotheque {
      */
     /** Les films (une tuile chacun) et les séries (une tuile pour tous leurs épisodes). */
     private fun tiles(items: List<Item>): Pair<List<Tile>, List<Tile>> {
-        val movies = items.filter { it.series == null }.map { Tile(it.url, it.title, it.poster, it.rating, it.date ?: 0L, it, null) }
+        // Un même film en plusieurs fichiers (« Spirited.Away.mkv » et « Le Voyage de Chihiro.mkv », deux qualités) : une
+        // seule tuile, le fichier le plus récent.
+        val movies = items.filter { it.series == null }.groupBy { it.imdb ?: it.url }.values.map { g -> g.maxBy { it.date ?: 0L } }
+            .map { Tile(it.url, it.title, it.poster, it.rating, it.date ?: 0L, it, null) }
         val shows = items.filter { it.series != null }.groupBy { it.root + "|" + it.series }.map { (k, eps) ->
             val f = eps.first()
             Tile(k, f.seriesTitle ?: f.title, f.poster, null, eps.maxOf { it.date ?: 0L }, null, eps)

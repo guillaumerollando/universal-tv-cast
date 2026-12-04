@@ -179,6 +179,20 @@ object Catalog {
         if (!online || base.title.length < 2) return base
         val p = SubtitleFinder.Parsed(base.title, base.year, base.season, base.episode)
         val series = asSeries ?: p.isSeries
+        // TMDB d'abord (affiche, titre et résumé dans la langue du téléphone) ; sinon l'annuaire Cinemeta.
+        if (Tmdb.enabled) {
+            // TMDB injoignable : rien de plus (pas l'annuaire anglais) ; on réessaiera.
+            val t = try { Tmdb.find(p.title, p.year, series) } catch (e: Tmdb.Unreachable) { return base }
+            if (t != null) {
+                val title = tags?.title?.takeIf { it.isNotEmpty() && !named.isEpisode } ?: t.title
+                return if (base.isEpisode) {
+                    val ep = Tmdb.episode(t.id, base.season!!, base.episode!!)
+                    base.copy(title = t.title, poster = t.poster, logo = t.logo, backdrop = t.backdrop, episodeTitle = ep?.first,
+                        still = ep?.second ?: t.backdrop, imdb = t.imdb)
+                } else base.copy(title = title, year = base.year ?: t.year, poster = t.poster, backdrop = t.backdrop, logo = t.logo,
+                    genres = t.genres, rating = t.rating, imdb = t.imdb)
+            }
+        }
         val m = lookup(p.title, p.year, series) ?: return base
         val id = m.optString("id")
         // Le titre écrit dans le fichier par son propriétaire passe avant celui de l'annuaire (souvent en anglais).
@@ -229,6 +243,9 @@ object Catalog {
 
     suspend fun overview(title: String, year: Int?, series: Boolean): Overview? {
         if (!online || title.length < 2) return null
+        if (Tmdb.enabled) (try { Tmdb.find(title, year, series) } catch (e: Tmdb.Unreachable) { return null })?.let { t ->
+            return Overview(t.overview, t.runtime?.let { "$it min" }, t.genres, year ?: t.year, t.rating, t.title)
+        }
         val m = lookup(title, year, series) ?: return null
         // Fiche demandée avant que le résumé ne soit gardé : on la redemande une fois.
         if (m.has("g") && !m.has("desc") && !m.has("d2")) synchronized(m) { m.remove("g"); m.put("d2", true) }
@@ -242,6 +259,9 @@ object Catalog {
     suspend fun series(folderName: String): Info? {
         val base = parse(folderName)
         if (!online || base.title.length < 2) return null
+        if (Tmdb.enabled) (try { Tmdb.find(base.title, base.year, true) } catch (e: Tmdb.Unreachable) { return null })?.let { t ->
+            return Info(t.title, year = t.year, poster = t.poster, backdrop = t.backdrop, logo = t.logo, genres = t.genres, rating = t.rating, imdb = t.imdb)
+        }
         val m = lookup(base.title, base.year, true) ?: return null
         val id = m.optString("id")
         return Info(m.optString("name").ifEmpty { base.title }, imdb = id.takeIf { it.startsWith("tt") }, poster = m.optString("poster").ifEmpty { null }

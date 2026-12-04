@@ -747,6 +747,10 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
                         }
                     }
                     Text(stringResource(R.string.about_body), style = MaterialTheme.typography.bodyMedium)
+                    // Mention exigée par TMDB (affiches, titres et résumés des films) ; texte officiel, en anglais.
+                    if (com.rollandostudio.universaltvcast.lan.Tmdb.enabled) Text(
+                        "Film and series data and images: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             // La signature du studio : bien visible, c'est notre carte de visite (« qualité en guise de promo »).

@@ -29,7 +29,10 @@ object Localized {
 
     /** Langue du téléphone (« fr ») ; l'anglais n'a besoin de rien (l'annuaire est déjà en anglais). */
     val lang: String get() = Locale.getDefault().language.let { if (it == "in") "id" else it }
-    val needed: Boolean get() = lang != "en"
+    /** Avec TMDB, titres et résumés arrivent déjà dans la langue : plus besoin de Wikidata ni de Wikipédia. */
+    val needed: Boolean get() = lang != "en" && !Tmdb.enabled
+    /** Marque de la langue des titres (et de leur source) : ce qui ne la porte pas est à refaire. */
+    val tag: String get() = if (Tmdb.enabled) Tmdb.tag else lang
 
     private val prefs get() = app.getSharedPreferences("localized", Context.MODE_PRIVATE)
 

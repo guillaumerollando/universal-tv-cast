@@ -611,7 +611,11 @@ object AdBlock {
         Thread {
             runCatching {
                 val set = HashSet<String>(60_000)
-                java.util.zip.GZIPInputStream(app.assets.open("adblock-hosts.txt.gz")).bufferedReader().useLines { lines ->
+                // L'outil de construction décompresse les « .gz » des assets et retire l'extension (l'APK contient
+                // « adblock-hosts.txt ») ; la version compressée reste lue si elle est là telle quelle.
+                val ins = runCatching { app.assets.open("adblock-hosts.txt") }
+                    .getOrElse { java.util.zip.GZIPInputStream(app.assets.open("adblock-hosts.txt.gz")) }
+                ins.bufferedReader().useLines { lines ->
                     lines.forEach { if (it.isNotBlank()) set.add(it.trim()) }
                 }
                 listed = set

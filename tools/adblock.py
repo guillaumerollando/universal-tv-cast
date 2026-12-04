@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Fabrique la liste de domaines publicitaires du navigateur intégré : app/src/main/assets/adblock-hosts.txt.gz.
+Fabrique la liste de domaines publicitaires du navigateur intégré : core/src/main/assets/adblock-hosts.txt.gz (moteur : téléphone et télé).
 
 Source : EasyList et la Liste FR (les listes de Brave, uBlock Origin et Adblock Plus ; licence GPL-3.0 ou CC BY-SA 3.0,
 https://easylist.to/pages/licence.html). On n'en garde que les règles « tout ce domaine » (||exemple.com^), sans
@@ -18,7 +18,7 @@ LISTS = [
     "https://easylist.to/easylist/easylist.txt",
     "https://easylist-downloads.adblockplus.org/liste_fr.txt",
 ]
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "src", "main", "assets", "adblock-hosts.txt.gz")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "core", "src", "main", "assets", "adblock-hosts.txt.gz")
 RULE = re.compile(r"^\|\|([a-z0-9.-]+\.[a-z]{2,})\^(?:\$(.*))?$")
 # Options sans effet ici (la règle vise tout le domaine, quel que soit le type de contenu).
 OK_OPTS = {"third-party", "3p", "popup", "script", "image", "subdocument", "xmlhttprequest", "media", "all", "doc", "document"}

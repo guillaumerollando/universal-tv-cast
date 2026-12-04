@@ -18,9 +18,11 @@ object Iptv {
         /** Identifiant de la chaîne dans le guide des programmes (« ARTEFrench.fr »), et son pays (« fr »). */
         val tvgId: String? = null,
         val country: String? = null,
+        /** Chaîne venue d'un site (favori, chaîne regardée) : sa page. */
+        val page: String? = null,
     ) {
         /** De quoi la lancer, la même chose sur le téléphone et la télé. */
-        fun toMedia(): Media = channelMedia(url, name, logo, headers)
+        fun toMedia(): Media = channelMedia(url, name, logo, headers, page)
     }
 
     /**

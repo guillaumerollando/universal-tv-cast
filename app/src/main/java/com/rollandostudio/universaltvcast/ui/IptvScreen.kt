@@ -92,7 +92,7 @@ fun freeChannelsList(locale: java.util.Locale = java.util.Locale.getDefault()): 
 }
 
 /** Nom d'une chaîne réduit à ses lettres et chiffres, sans accents ni majuscules (« France 2 » = « FRANCE2 »). */
-internal fun channelKey(name: String) = fold(name).filter(Char::isLetterOrDigit)
+internal fun channelKey(name: String) = IptvStore.channelKey(name)
 
 /**
  * Les chaînes regardées (« Reprendre » des directs), dans l'ordre. La position de lecture, enregistrée toutes les
@@ -113,21 +113,12 @@ internal fun rememberLiveRecents(): List<Recent> {
 fun rememberAllChannels(tick: Int = 0): List<Iptv.Channel>? {
     val lists by IptvStore.lists.collectAsState()
     val live = rememberLiveRecents()
-    val fromLists by produceState<List<Iptv.Channel>?>(null, lists, tick) { value = IptvStore.allChannels() }
-    // Les adresses et noms normalisés des milliers de chaînes : calculés une fois par liste, hors du fil principal.
-    val known by produceState<Pair<Set<String>, Set<String>>?>(null, fromLists) {
-        value = fromLists?.let { base ->
-            withContext(Dispatchers.Default) { base.map { it.url }.toHashSet() to base.map { channelKey(it.name) }.toHashSet() }
-        }
+    // La fusion commune ([IptvStore.channelsWith]), hors du fil principal ; les favoris sont montrés à part, et les
+    // chaînes cachées restent dans la liste (l'écran les écarte, et les montre dans « Chaînes cachées »).
+    val all by produceState<List<Iptv.Channel>?>(null, lists, tick, live) {
+        value = IptvStore.channelsWith(favs = emptyList(), recents = live, hidden = emptySet())
     }
-    return remember(fromLists, known, live) {
-        val base = fromLists ?: return@remember null
-        val (urls, names) = known ?: return@remember base
-        val extra = live.filter { it.url !in urls && channelKey(it.channelName) !in names }
-            .distinctBy { it.url }
-            .map { Iptv.Channel(it.channelName, it.url, it.poster, null, it.headers) }
-        extra + base
-    }
+    return all
 }
 
 /** Les chaînes : toutes ensemble, une recherche, une mosaïque. Les listes et les chaînes masquées se gèrent dans ⋮. */

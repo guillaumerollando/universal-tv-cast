@@ -1,10 +1,10 @@
 package com.rollandostudio.universaltvcast.data
 
-import com.rollandostudio.universaltvcast.util.Io
 import android.content.Context
 import android.content.SharedPreferences
 import android.net.Uri
 import com.rollandostudio.universaltvcast.net.Http
+import com.rollandostudio.universaltvcast.util.Io
 import com.rollandostudio.universaltvcast.util.Text
 import com.rollandostudio.universaltvcast.util.objects
 import kotlinx.coroutines.Dispatchers
@@ -185,6 +185,29 @@ object IptvStore {
             if (prev == null) out[k] = c else if (prev.logo == null && c.logo != null) out[k] = c
         }
         out.values.toList().also { allCache = it }
+    }
+
+    /** Nom d'une chaîne réduit à ses lettres et chiffres, sans accents ni majuscules (« France 2 » = « FRANCE2 »). */
+    fun channelKey(name: String) = Text.fold(name).filter(Char::isLetterOrDigit)
+
+    /**
+     * Toutes les chaînes à montrer, la même liste sur le téléphone et la télé : les favorites, puis celles regardées
+     * par leur lien (absentes des listes, même flux ou même nom), puis celles des listes sauf les cachées ([hidden]) ;
+     * chacune une fois. Calculé hors du fil principal (des milliers de noms à replier).
+     */
+    suspend fun channelsWith(favs: List<Library.FavChannel>, recents: List<Recent>, hidden: Set<String>): List<Iptv.Channel> {
+        val base = allChannels()
+        return withContext(Dispatchers.Default) { merge(base, favs, recents, hidden) }
+    }
+
+    /** Le calcul de [channelsWith], sans les listes à lire. */
+    fun merge(base: List<Iptv.Channel>, favs: List<Library.FavChannel>, recents: List<Recent>, hidden: Set<String>): List<Iptv.Channel> {
+        val urls = base.mapTo(HashSet()) { it.url }
+        val names = base.mapTo(HashSet()) { channelKey(it.name) }
+        val fav = favs.map { Iptv.Channel(it.name, it.url, it.logo, headers = it.headers, page = it.page) }
+        val live = recents.filter { it.live && it.url !in urls && channelKey(it.channelName) !in names }
+            .map { Iptv.Channel(it.channelName, it.url, it.poster, headers = it.headers, page = it.pageUrl?.takeIf { p -> p.startsWith("http") }) }
+        return (fav + live + base.filter { it.url !in hidden }).distinctBy { it.url }
     }
 
     /** Toutes les fiches de cette chaîne, dans toutes les listes (même flux ou même nom). */

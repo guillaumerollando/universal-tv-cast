@@ -1,8 +1,8 @@
 // Le moteur de l'appli, sans aucun écran : sources, réseau (NAS, DLNA), envoi vers la télé, flux, sous-titres,
 // Ambiance. Partagé par l'appli du téléphone (:app) et, plus tard, celle de la télé (:tv). Voir docs/appli-tele.md.
 plugins {
-    id("com.android.library")
-    id("org.jetbrains.kotlin.android")
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.android)
 }
 
 android {
@@ -40,21 +40,21 @@ android {
 kotlin { jvmToolchain(17) }
 
 dependencies {
-    api("androidx.core:core-ktx:1.16.0")
-    api("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
-    api("androidx.annotation:annotation:1.9.1")
+    api(libs.androidx.core.ktx)
+    api(libs.kotlinx.coroutines.android)
+    api(libs.androidx.annotation)
     // Lecture (aperçu des radios, analyse du son, lecteur) : le lecteur standard d'Android.
-    implementation("androidx.webkit:webkit:1.13.0")
-    api("androidx.media3:media3-exoplayer:1.6.1")
-    api("androidx.media3:media3-exoplayer-hls:1.6.1")
-    api("androidx.media3:media3-exoplayer-dash:1.6.1")
-    api("androidx.media3:media3-exoplayer-rtsp:1.6.1")
+    implementation(libs.androidx.webkit)
+    api(libs.media3.exoplayer)
+    api(libs.media3.exoplayer.hls)
+    api(libs.media3.exoplayer.dash)
+    api(libs.media3.exoplayer.rtsp)
     // Dossiers partagés du réseau (Windows, Mac, NAS : SMB 1 à 3).
-    api("eu.agno3.jcifs:jcifs-ng:2.1.10")
+    api(libs.jcifs.ng)
     // Google Cast et pack soutien : version Play seulement.
-    "playApi"("com.google.android.gms:play-services-cast-framework:22.1.0")
-    "playApi"("androidx.mediarouter:mediarouter:1.7.0")
-    "playApi"("com.android.billingclient:billing-ktx:9.1.0")
-    testImplementation("junit:junit:4.13.2")
-    testImplementation("org.json:json:20240303")
+    "playApi"(libs.play.cast.framework)
+    "playApi"(libs.androidx.mediarouter)
+    "playApi"(libs.play.billing.ktx)
+    testImplementation(libs.junit)
+    testImplementation(libs.org.json)
 }

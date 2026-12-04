@@ -406,9 +406,7 @@
     <string name="xtream_empty">Пока здесь ничего нет.</string>
     <string name="xtream_search">Искать название</string>
     <string name="free_sub">Классика в общественном достоянии и открытые фильмы, бесплатно и легально.</string>
-    <string name="vod_title">Фильмы и сериалы</string>
     <string name="search_empty">Поиск по видео в твоей сети и в добавленных источниках.</string>
-    <string name="search_yours">Твои фильмы и сериалы</string>
     <string name="search_lan">В твоей сети</string>
     <string name="search_unavailable">Это видео сейчас недоступно.</string>
     <string name="sources_title">Источники</string>
@@ -419,12 +417,10 @@
     <string name="sources_iptv">Сервис каналов</string>
     <string name="sources_iptv_sub">Войди с адресом и данными для входа твоего сервиса.</string>
     <string name="sources_lan_sub">Твой NAS и компьютеры: поиск и по ним.</string>
-    <string name="sources_add">Добавить источник</string>
     <string name="sources_settings_sub">Свободные фильмы, PeerTube, Internet Archive</string>
     <string name="sources_card">Свободное видео</string>
     <string name="sources_card_sub">Фильмы в общественном достоянии, PeerTube, Internet Archive: бесплатно и легально.</string>
     <string name="search_tv">По ТВ</string>
-    <string name="open_blender_studio">Blender Studio · PeerTube</string>
     <string name="iptv_my_sources">Мои источники</string>
     <string name="sources_free_manage">Свободные источники</string>
     <string name="sources_change">Изменить источники</string>
@@ -458,8 +454,6 @@
     <string name="amb_preview">Послушать</string>
     <string name="amb_preview_stop">Стоп</string>
     <string name="amb_viz_battery">Телефон рисует изображение в реальном времени: расходует больше батареи. Для долгого прослушивания подключи зарядку.</string>
-    <string name="cd_volume_down">Тише на телевизоре</string>
-    <string name="cd_volume_up">Громче на телевизоре</string>
     <string name="amb_preview_style">Послушать: %1$s</string>
     <string name="amb_preview_failed">Это радио сейчас не отвечает. Попробуй другое.</string>
     <string name="amb_display">Отображение</string>

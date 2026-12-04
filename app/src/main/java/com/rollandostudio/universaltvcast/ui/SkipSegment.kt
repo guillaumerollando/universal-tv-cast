@@ -16,10 +16,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.rollandostudio.universaltvcast.R
+import com.rollandostudio.universaltvcast.browser.Episodes
 import com.rollandostudio.universaltvcast.cast.CastState
 import com.rollandostudio.universaltvcast.cast.Skips
 import com.rollandostudio.universaltvcast.cast.TvCast
@@ -28,7 +30,7 @@ import com.rollandostudio.universaltvcast.cast.TvCast
 internal fun nextEpisodeOf(s: CastState): String? {
     val m = s.media ?: return null
     if (s.live || m.channel != null) return null
-    return m.nextUrl ?: m.pageUrl?.let { com.rollandostudio.universaltvcast.browser.Episodes.find(it)?.next?.takeIf { n -> n.isNotEmpty() } }
+    return m.nextUrl ?: m.pageUrl?.let { Episodes.find(it)?.next?.takeIf { n -> n.isNotEmpty() } }
 }
 
 /**
@@ -44,7 +46,8 @@ fun SkipSegmentButton(s: CastState, modifier: Modifier = Modifier) {
         val end = g.end ?: dur
         pos >= g.start - 0.5 && end > 0 && pos < end - 1.5
     }
-    val next = nextEpisodeOf(s)
+    // L'épisode suivant ne dépend que de la vidéo : pas recherché à chaque seconde de lecture.
+    val next = remember(s.media, s.live) { nextEpisodeOf(s) }
     // Générique de fin d'un film (rien après) : pas de bouton, il n'y a rien à sauter vers.
     val show = seg != null && !(seg.kind == Skips.Kind.CREDITS && next == null && (seg.end.let { e -> e == null || e >= dur - 5 }))
     AnimatedVisibility(show && !s.live, modifier = modifier, enter = fadeIn() + slideInHorizontally { it / 3 }, exit = fadeOut()) {
@@ -61,7 +64,7 @@ fun SkipSegmentButton(s: CastState, modifier: Modifier = Modifier) {
                 if (toNext) Nav.nextEpisode.value = next
                 else TvCast.seekTo(seg.end ?: dur, debounceMs = 0)
             },
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(Radius.row),
             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
         ) {
             Icon(if (toNext) Icons.Rounded.SkipNext else Icons.Rounded.FastForward, null)

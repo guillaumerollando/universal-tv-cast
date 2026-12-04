@@ -1,12 +1,11 @@
 package com.rollandostudio.universaltvcast.ui
 
-import kotlinx.coroutines.sync.withPermit
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,9 +16,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import androidx.compose.ui.platform.LocalContext
 import com.rollandostudio.universaltvcast.net.Images
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 
 
 /** Vignette d'une photo ou vidéo du téléphone. */
@@ -40,7 +41,7 @@ suspend fun loadLocalThumb(ctx: android.content.Context, uri: android.net.Uri, s
 fun LocalImage(uri: String, modifier: Modifier = Modifier, side: Int = 512, contentScale: ContentScale = ContentScale.Crop) {
     // Image d'un serveur multimédia du réseau : adresse http, chargée comme une image distante.
     if (uri.startsWith("http")) { RemoteImage(uri, modifier, contentScale, maxSide = side); return }
-    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val ctx = LocalContext.current
     val img: ImageBitmap? by produceState<ImageBitmap?>(null, uri) {
         value = loadLocalThumb(ctx, android.net.Uri.parse(uri), side)?.asImageBitmap()
     }
@@ -66,5 +67,18 @@ fun RemoteImage(
     }
     AnimatedVisibility(img != null, modifier = modifier, enter = fadeIn(tween(350))) {
         img?.let { Image(it, contentDescription = null, contentScale = contentScale, alignment = alignment) }
+    }
+}
+
+/** Jaquette déjà réduite et rangée dans le cache de l'appli. */
+@Composable
+internal fun FileImage(path: String, modifier: Modifier) {
+    val img by produceState<ImageBitmap?>(null, path) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { android.graphics.BitmapFactory.decodeFile(path)?.asImageBitmap() }.getOrNull()
+        }
+    }
+    AnimatedVisibility(img != null, modifier = modifier, enter = fadeIn()) {
+        img?.let { Image(it, null, contentScale = ContentScale.Crop) }
     }
 }

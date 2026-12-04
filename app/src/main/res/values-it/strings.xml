@@ -128,9 +128,7 @@
     <string name="xtream_empty">Niente qui per ora.</string>
     <string name="xtream_search">Cerca un titolo</string>
     <string name="free_sub">Classici di pubblico dominio e film aperti, gratuiti e legali.</string>
-    <string name="vod_title">Film e serie</string>
     <string name="search_empty">Cerca tra i video della tua rete e nelle fonti che aggiungi.</string>
-    <string name="search_yours">I tuoi film e serie</string>
     <string name="search_lan">Sulla tua rete</string>
     <string name="search_unavailable">Questo video non è disponibile al momento.</string>
     <string name="sources_title">Fonti</string>
@@ -141,12 +139,10 @@
     <string name="sources_iptv">Servizio di canali</string>
     <string name="sources_iptv_sub">Accedi con l’indirizzo e le credenziali del tuo servizio.</string>
     <string name="sources_lan_sub">Il tuo NAS e i tuoi computer: cercati anche loro.</string>
-    <string name="sources_add">Aggiungi una fonte</string>
     <string name="sources_settings_sub">Film liberi, PeerTube, Internet Archive</string>
     <string name="sources_card">Video liberi</string>
     <string name="sources_card_sub">Film di pubblico dominio, PeerTube, Internet Archive: gratuiti e legali.</string>
     <string name="search_tv">In TV</string>
-    <string name="open_blender_studio">Blender Studio · PeerTube</string>
     <string name="iptv_my_sources">Le mie fonti</string>
     <string name="sources_free_manage">Fonti libere</string>
     <string name="sources_change">Cambia le mie fonti</string>
@@ -180,8 +176,6 @@
     <string name="amb_preview">Ascolta</string>
     <string name="amb_preview_stop">Ferma</string>
     <string name="amb_viz_battery">Il telefono disegna l’immagine in diretta: consuma più batteria. Collegalo per lunghi ascolti.</string>
-    <string name="cd_volume_down">Abbassa il volume della TV</string>
-    <string name="cd_volume_up">Alza il volume della TV</string>
     <string name="amb_preview_style">Ascolta %1$s</string>
     <string name="amb_preview_failed">Questa radio non risponde al momento. Provane un’altra.</string>
     <string name="action_dont_show">Non mostrare più</string>

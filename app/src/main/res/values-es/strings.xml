@@ -128,9 +128,7 @@
     <string name="xtream_empty">Nada por aquí de momento.</string>
     <string name="xtream_search">Buscar un título</string>
     <string name="free_sub">Clásicos de dominio público y películas abiertas, gratis y legales.</string>
-    <string name="vod_title">Películas y series</string>
     <string name="search_empty">Busca en los vídeos de tu red y en las fuentes que añadas.</string>
-    <string name="search_yours">Tus películas y series</string>
     <string name="search_lan">En tu red</string>
     <string name="search_unavailable">Este vídeo no está disponible ahora.</string>
     <string name="sources_title">Fuentes</string>
@@ -141,12 +139,10 @@
     <string name="sources_iptv">Servicio de canales</string>
     <string name="sources_iptv_sub">Conéctate con la dirección y los datos de acceso de tu servicio.</string>
     <string name="sources_lan_sub">Tu NAS y tus ordenadores: también se buscan.</string>
-    <string name="sources_add">Añadir una fuente</string>
     <string name="sources_settings_sub">Películas libres, PeerTube, Internet Archive</string>
     <string name="sources_card">Vídeos libres</string>
     <string name="sources_card_sub">Películas de dominio público, PeerTube, Internet Archive: gratis y legales.</string>
     <string name="search_tv">En la tele</string>
-    <string name="open_blender_studio">Blender Studio · PeerTube</string>
     <string name="iptv_my_sources">Mis fuentes</string>
     <string name="sources_free_manage">Fuentes libres</string>
     <string name="sources_change">Cambiar mis fuentes</string>
@@ -180,8 +176,6 @@
     <string name="amb_preview">Escuchar</string>
     <string name="amb_preview_stop">Detener</string>
     <string name="amb_viz_battery">El teléfono dibuja la imagen en directo: gasta más batería. Conéctalo para sesiones largas.</string>
-    <string name="cd_volume_down">Bajar el volumen de la TV</string>
-    <string name="cd_volume_up">Subir el volumen de la TV</string>
     <string name="amb_preview_style">Escuchar %1$s</string>
     <string name="amb_preview_failed">Esta radio no responde ahora. Prueba otra.</string>
     <string name="action_dont_show">No volver a mostrar</string>

@@ -1,61 +1,65 @@
 package com.rollandostudio.universaltvcast.browser
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material.icons.rounded.TouchApp
-import androidx.compose.material.icons.rounded.Block
-import androidx.compose.material3.Surface
-import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.rounded.WifiOff
-import androidx.compose.material.icons.rounded.GppBad
-import androidx.compose.material.icons.rounded.ErrorOutline
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.TextButton
 import android.net.Uri
 import android.view.ViewGroup
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Cast
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.GppBad
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.Stream
+import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material.icons.rounded.WifiOff
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -63,12 +67,18 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -76,31 +86,53 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.rollandostudio.universaltvcast.R
+import com.rollandostudio.universaltvcast.data.BookmarkEvent
 import com.rollandostudio.universaltvcast.data.Library
+import com.rollandostudio.universaltvcast.data.siteItems
+import com.rollandostudio.universaltvcast.ui.AppSheet
+import com.rollandostudio.universaltvcast.ui.AppSnackbar
+import com.rollandostudio.universaltvcast.ui.BigButton
+import com.rollandostudio.universaltvcast.ui.ButtonKind
+import com.rollandostudio.universaltvcast.ui.EmptyState
+import com.rollandostudio.universaltvcast.ui.FavoritesRow
+import com.rollandostudio.universaltvcast.ui.Gaps
+import com.rollandostudio.universaltvcast.ui.IconBadge
+import com.rollandostudio.universaltvcast.ui.IconSize
 import com.rollandostudio.universaltvcast.ui.Nav
+import com.rollandostudio.universaltvcast.ui.Radius
+import com.rollandostudio.universaltvcast.ui.Report
+import com.rollandostudio.universaltvcast.ui.SectionTitle
+import com.rollandostudio.universaltvcast.ui.SitesGrid
+import com.rollandostudio.universaltvcast.ui.StarterSites
 import com.rollandostudio.universaltvcast.ui.Tab
+import com.rollandostudio.universaltvcast.ui.Tone
+import com.rollandostudio.universaltvcast.ui.pillColor
+import com.rollandostudio.universaltvcast.ui.runtimeLabel
 
-@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun BrowserScreen(b: BrowserController) {
     // En arrivant sur l'onglet : la barre d'adresse est là, et une page restée vide est signalée.
@@ -121,15 +153,15 @@ fun BrowserScreen(b: BrowserController) {
     // Clavier fermé (touche retour) : le champ d'adresse se libère, la barre peut de nouveau se cacher.
     // Toucher la barre sélectionne toute l'adresse : on le refait juste après le toucher, qui sinon place le
     // curseur au milieu (et le texte tapé s'insérait dans l'ancienne adresse).
-    androidx.compose.runtime.LaunchedEffect(editing) {
+    LaunchedEffect(editing) {
         if (editing) {
             kotlinx.coroutines.delay(60)
             input = input.copy(selection = TextRange(0, input.text.length))
         }
     }
-    val imeVisible = androidx.compose.foundation.layout.WindowInsets.isImeVisible
-    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
-    androidx.compose.runtime.LaunchedEffect(imeVisible) { if (!imeVisible && editing) focus.clearFocus() }
+    val imeVisible = WindowInsets.isImeVisible
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(imeVisible) { if (!imeVisible && editing) focus.clearFocus() }
 
     // La marge sous la barre d'état (donnée par l'écran) reste fixe ; seule la barre d'adresse bouge. Comme l'en-tête
     // des autres écrans : elle suit le doigt, rétrécit et s'efface en descendant, revient en remontant.
@@ -137,8 +169,8 @@ fun BrowserScreen(b: BrowserController) {
     val forced = (editing && imeVisible) || !b.started || b.problem != null
     LaunchedEffect(forced) { if (forced) b.barShown = 1f }
     val shown = if (forced) 1f else b.barShown
-    var barH by remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    val density = androidx.compose.ui.platform.LocalDensity.current
+    var barH by remember { mutableIntStateOf(0) }
+    val density = LocalDensity.current
     Column(Modifier.fillMaxSize()) {
         Box(
             Modifier.fillMaxWidth()
@@ -165,8 +197,10 @@ fun BrowserScreen(b: BrowserController) {
                         Icon(Icons.Rounded.Close, stringResource(R.string.cd_clear))
                     }
                 },
-                shape = RoundedCornerShape(50),
+                // Même pilule que la recherche des autres écrans.
+                shape = Radius.pill,
                 colors = TextFieldDefaults.colors(
+                    focusedContainerColor = pillColor(), unfocusedContainerColor = pillColor(), disabledContainerColor = pillColor(),
                     focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
                     disabledIndicatorColor = Color.Transparent,
                 ),
@@ -180,7 +214,7 @@ fun BrowserScreen(b: BrowserController) {
             )
             if (editing && b.started && b.url.isNotEmpty()) {
                 // Barre touchée : copier ou partager l'adresse de la page (pour la finir ailleurs, l'envoyer…).
-                val ctx = androidx.compose.ui.platform.LocalContext.current
+                val ctx = LocalContext.current
                 IconButton(onClick = {
                     val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
                     cm?.setPrimaryClip(android.content.ClipData.newRawUri(b.title, Uri.parse(b.url)))
@@ -238,23 +272,23 @@ fun BrowserScreen(b: BrowserController) {
             // Reprise qui ne démarre pas seule, et pub « pop-under » bloquée : dits en haut de la page.
             Column(Modifier.align(Alignment.TopCenter).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                androidx.compose.animation.AnimatedVisibility(b.tapToPlay, enter = androidx.compose.animation.fadeIn() + scaleIn(),
-                    exit = androidx.compose.animation.fadeOut() + scaleOut()) {
-                    Surface(shape = RoundedCornerShape(50), color = c.primary, contentColor = c.onPrimary, shadowElevation = 6.dp,
-                        modifier = Modifier.semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }) {
+                AnimatedVisibility(b.tapToPlay, enter = fadeIn() + scaleIn(),
+                    exit = fadeOut() + scaleOut()) {
+                    Surface(shape = Radius.pill, color = c.primary, contentColor = c.onPrimary, shadowElevation = 6.dp,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
                         Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.TouchApp, null, Modifier.size(20.dp))
+                            Icon(Icons.Rounded.TouchApp, null, Modifier.size(IconSize.small))
                             Spacer(Modifier.width(8.dp))
                             Text(stringResource(R.string.browser_tap_to_play), style = MaterialTheme.typography.labelLarge)
                         }
                     }
                 }
                 val jump = b.blockedJump
-                androidx.compose.animation.AnimatedVisibility(jump != null, enter = androidx.compose.animation.fadeIn() + scaleIn(),
-                    exit = androidx.compose.animation.fadeOut() + scaleOut()) {
-                    Surface(shape = RoundedCornerShape(50), color = c.inverseSurface, contentColor = c.inverseOnSurface, shadowElevation = 6.dp) {
+                AnimatedVisibility(jump != null, enter = fadeIn() + scaleIn(),
+                    exit = fadeOut() + scaleOut()) {
+                    Surface(shape = Radius.pill, color = c.inverseSurface, contentColor = c.inverseOnSurface, shadowElevation = 6.dp) {
                         Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.Block, null, Modifier.size(18.dp))
+                            Icon(Icons.Rounded.Block, null, Modifier.size(IconSize.small))
                             Spacer(Modifier.width(8.dp))
                             Text(stringResource(R.string.browser_popup_blocked), style = MaterialTheme.typography.labelLarge)
                             TextButton(onClick = { b.openBlockedJump() }) {
@@ -266,6 +300,7 @@ fun BrowserScreen(b: BrowserController) {
             }
             // Série : bouton « Épisode 13 → » quand l'adresse contient un numéro d'épisode.
             val ep = remember(b.url) { Episodes.find(b.url) }
+            // Nom complet (ici et plus bas) : sinon Kotlin prend la version de la colonne autour (ColumnScope), refusée ici.
             androidx.compose.animation.AnimatedVisibility(
                 visible = b.started && ep != null && (ep.explicit || found.isNotEmpty()),
                 enter = scaleIn(), exit = scaleOut(),
@@ -282,8 +317,8 @@ fun BrowserScreen(b: BrowserController) {
             }
             // La vignette de la vidéo en cours se range au-dessus de ce bouton seulement quand il est là.
             val hasFab = found.isNotEmpty()
-            androidx.compose.runtime.LaunchedEffect(hasFab) { com.rollandostudio.universaltvcast.ui.Nav.browserVideoButton.value = hasFab }
-            androidx.compose.runtime.DisposableEffect(Unit) { onDispose { com.rollandostudio.universaltvcast.ui.Nav.browserVideoButton.value = false } }
+            LaunchedEffect(hasFab) { Nav.browserVideoButton.value = hasFab }
+            DisposableEffect(Unit) { onDispose { Nav.browserVideoButton.value = false } }
             androidx.compose.animation.AnimatedVisibility(
                 visible = hasFab,
                 enter = scaleIn(), exit = scaleOut(),
@@ -300,65 +335,60 @@ fun BrowserScreen(b: BrowserController) {
     }
 
     b.longPress?.let { lp ->
-        ModalBottomSheet(onDismissRequest = { b.longPress = null }) {
-            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (lp.link != null) ListItem(
+        AppSheet(onDismiss = { b.longPress = null }, gap = Gaps.chip) {
+                if (lp.link != null) item { ListItem(
                     headlineContent = { Text(stringResource(R.string.browser_lp_link)) },
                     supportingContent = { Text(Uri.parse(lp.link).host?.removePrefix("www.").orEmpty() + Uri.parse(lp.link).path.orEmpty(),
                         maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     leadingContent = { Icon(Icons.Rounded.Cast, null, tint = c.primary) },
                     colors = ListItemDefaults.colors(containerColor = c.surfaceContainerLow),
-                    modifier = Modifier.clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button) {
+                    modifier = Modifier.clip(RoundedCornerShape(Radius.row)).clickable(role = Role.Button) {
                         b.longPress = null
                         // Comme l'épisode suivant : la page s'ouvre en coulisse et sa vidéo part seule.
                         Nav.tab.value = Tab.PLAYER
                         Nav.nextEpisode.value = lp.link
                     },
-                )
-                if (lp.video) ListItem(
+                ) }
+                if (lp.video) item { ListItem(
                     headlineContent = { Text(stringResource(R.string.browser_lp_find)) },
                     supportingContent = { Text(stringResource(R.string.browser_lp_find_sub)) },
                     leadingContent = { Icon(Icons.Rounded.Movie, null, tint = c.primary) },
                     colors = ListItemDefaults.colors(containerColor = c.surfaceContainerLow),
-                    modifier = Modifier.clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button) {
+                    modifier = Modifier.clip(RoundedCornerShape(Radius.row)).clickable(role = Role.Button) {
                         b.longPress = null
                         b.playVideoNow()
                     },
-                )
-            }
+                ) }
         }
     }
     if (b.notFound) {
-        val ctx = androidx.compose.ui.platform.LocalContext.current
+        val ctx = LocalContext.current
         val drm = b.drm
-        androidx.compose.material3.AlertDialog(
+        AlertDialog(
             onDismissRequest = { b.notFound = false },
             icon = { Icon(Icons.Rounded.Movie, null) },
             title = { Text(stringResource(if (drm) R.string.browser_miss_drm_title else R.string.browser_miss_title)) },
             text = { Text(stringResource(if (drm) R.string.browser_miss_drm else R.string.browser_miss_body)) },
             // Protégée : rien à réessayer, seulement fermer. Sinon : chercher encore, ou nous signaler le site.
             confirmButton = {
-                if (drm) androidx.compose.material3.TextButton(onClick = { b.notFound = false }) { Text(stringResource(android.R.string.ok)) }
-                else androidx.compose.material3.TextButton(onClick = { b.notFound = false; b.findVideoNow() }) { Text(stringResource(R.string.browser_miss_retry)) }
+                if (drm) TextButton(onClick = { b.notFound = false }) { Text(stringResource(android.R.string.ok)) }
+                else TextButton(onClick = { b.notFound = false; b.findVideoNow() }) { Text(stringResource(R.string.browser_miss_retry)) }
             },
             dismissButton = {
-                if (!drm) androidx.compose.material3.TextButton(onClick = {
+                if (!drm) TextButton(onClick = {
                     b.notFound = false
-                    com.rollandostudio.universaltvcast.ui.Report.site(ctx, b.url)
+                    Report.site(ctx, b.url)
                 }) { Text(stringResource(R.string.browser_miss_report)) }
             },
         )
     }
 
     if (showFound) {
-        ModalBottomSheet(onDismissRequest = { showFound = false }) {
-            Column(Modifier.padding(horizontal = 24.dp)) {
-                Text(stringResource(R.string.browser_sheet_title), style = MaterialTheme.typography.titleLarge)
-                Spacer(Modifier.height(4.dp))
-                Text(stringResource(R.string.browser_sheet_hint), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
-                Spacer(Modifier.height(12.dp))
-            }
-            LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        AppSheet(onDismiss = { showFound = false }, title = stringResource(R.string.browser_sheet_title), gap = Gaps.chip) {
+                item {
+                    Text(stringResource(R.string.browser_sheet_hint), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 6.dp))
+                }
                 itemsIndexed(found, key = { i, f -> "$i|${f.url}" }) { i, f ->
                     ListItem(
                         headlineContent = {
@@ -384,15 +414,10 @@ fun BrowserScreen(b: BrowserController) {
                                 maxLines = 1, overflow = TextOverflow.Ellipsis,
                             )
                         },
-                        leadingContent = {
-                            Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(c.primary.copy(alpha = 0.16f)),
-                                contentAlignment = Alignment.Center) {
-                                Icon(if (f.hls) Icons.Rounded.Stream else Icons.Rounded.Movie, null, tint = c.primary)
-                            }
-                        },
+                        leadingContent = { IconBadge(if (f.hls) Icons.Rounded.Stream else Icons.Rounded.Movie) },
                         trailingContent = { Icon(Icons.Rounded.Cast, null) },
                         colors = ListItemDefaults.colors(containerColor = c.surfaceContainerLow),
-                        modifier = Modifier.clip(RoundedCornerShape(16.dp))
+                        modifier = Modifier.clip(RoundedCornerShape(Radius.row))
                             .clickable(role = Role.Button) {
                             showFound = false
                             b.castFound(f)
@@ -400,7 +425,6 @@ fun BrowserScreen(b: BrowserController) {
                         },
                     )
                 }
-            }
         }
     }
 }
@@ -409,7 +433,7 @@ fun BrowserScreen(b: BrowserController) {
 private fun StartPage(onOpen: (String) -> Unit) {
     val bookmarks by Library.bookmarks.collectAsState()
     val recents by Library.recents.collectAsState()
-    val sites = com.rollandostudio.universaltvcast.data.siteItems(bookmarks)
+    val sites = siteItems(bookmarks)
     val series = bookmarks.filter { it.isSeries }
     val c = MaterialTheme.colorScheme
     LazyColumn(
@@ -421,40 +445,32 @@ private fun StartPage(onOpen: (String) -> Unit) {
         // Mes sites d'abord (c'est l'accueil du navigateur), puis les séries suivies.
         if (sites.isNotEmpty()) {
             item {
-                com.rollandostudio.universaltvcast.ui.SectionTitle(stringResource(R.string.home_sites), Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+                SectionTitle(stringResource(R.string.home_sites))
             }
             item {
-                com.rollandostudio.universaltvcast.ui.SitesGrid(sites, Modifier.padding(horizontal = 16.dp), onOpen)
+                SitesGrid(sites, Modifier.padding(horizontal = 16.dp), onOpen)
                 Spacer(Modifier.height(16.dp))
             }
         }
         // Des sites gratuits et légaux à essayer (ceux pas encore dans « Mes sites »), tant qu'on en a peu.
         if (sites.size < 6) item {
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                com.rollandostudio.universaltvcast.ui.StarterSites(onOpen, sites.map { it.host }.toSet())
+                StarterSites(onOpen, sites.map { it.host }.toSet())
             }
             Spacer(Modifier.height(16.dp))
         }
         if (series.isNotEmpty()) {
             item {
-                com.rollandostudio.universaltvcast.ui.SectionTitle(stringResource(R.string.home_bookmarks), Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+                SectionTitle(stringResource(R.string.home_bookmarks))
             }
             item {
-                com.rollandostudio.universaltvcast.ui.FavoritesRow(series, onOpen)
+                FavoritesRow(series, onOpen)
                 Spacer(Modifier.height(16.dp))
             }
         }
         item {
-            Spacer(Modifier.height(if (sites.isEmpty() && series.isEmpty()) 24.dp else 8.dp))
-            Box(Modifier.size(96.dp).clip(RoundedCornerShape(32.dp)).background(c.primary.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Search, null, Modifier.size(48.dp), tint = c.primary)
-            }
-            Spacer(Modifier.height(16.dp))
-        }
-        item { Text(stringResource(R.string.browser_start_title), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center) }
-        item {
-            Text(stringResource(R.string.browser_start_body), style = MaterialTheme.typography.bodyLarge,
-                color = c.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 24.dp))
+            EmptyState(Icons.Rounded.Search, stringResource(R.string.browser_start_title), stringResource(R.string.browser_start_body),
+                Modifier.padding(horizontal = 24.dp).padding(top = if (sites.isEmpty() && series.isEmpty()) 24.dp else 8.dp))
         }
     }
 }
@@ -465,51 +481,33 @@ private fun durationText(d: Double?): String? = when {
     d == null -> null
     d == 0.0 -> stringResource(R.string.browser_live)
     d < 60 -> "0:%02d".format(d.toInt())
-    d < 3600 -> "${(d / 60).toInt()} min"
-    else -> "${(d / 3600).toInt()} h %02d".format(((d % 3600) / 60).toInt())
+    else -> runtimeLabel(d)
 }
 
 /** Petit message quand on suit une série ou que son marque-page avance tout seul (4 s, lu par TalkBack). */
 @Composable
 private fun BookmarkNotice(modifier: Modifier) {
-    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val ctx = LocalContext.current
     var text by remember { mutableStateOf<String?>(null) }
-    androidx.compose.runtime.LaunchedEffect(Unit) {
+    LaunchedEffect(Unit) {
         Library.events.collect { e ->
             text = when (e) {
-                is com.rollandostudio.universaltvcast.data.BookmarkEvent.Followed ->
+                is BookmarkEvent.Followed ->
                     ctx.getString(if (e.series) R.string.bookmark_followed_series else R.string.bookmark_added, e.title)
-                is com.rollandostudio.universaltvcast.data.BookmarkEvent.Advanced ->
+                is BookmarkEvent.Advanced ->
                     e.episode?.let { ctx.getString(R.string.bookmark_advanced, e.title, it) }
             }
         }
     }
-    androidx.compose.runtime.LaunchedEffect(text) { if (text != null) { kotlinx.coroutines.delay(4500); text = null } }
-    androidx.compose.animation.AnimatedVisibility(
-        visible = text != null, modifier = modifier,
-        enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.slideInVertically(),
-        exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.slideOutVertically(),
-    ) {
-        val c = MaterialTheme.colorScheme
-        androidx.compose.material3.Surface(
-            shape = RoundedCornerShape(16.dp), color = c.secondaryContainer, contentColor = c.onSecondaryContainer,
-            shadowElevation = 6.dp,
-            modifier = Modifier.semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite },
-        ) {
-            Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Star, null, tint = c.primary, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(10.dp))
-                Text(text.orEmpty(), style = MaterialTheme.typography.bodyMedium)
-            }
-        }
-    }
+    LaunchedEffect(text) { if (text != null) { kotlinx.coroutines.delay(4500); text = null } }
+    AppSnackbar(text != null, text.orEmpty(), modifier, icon = Icons.Rounded.Star)
 }
 
 /** À la place d'un écran noir : ce qui se passe, en clair, et quoi faire. */
 @Composable
 private fun ProblemPanel(p: WebProblem, b: BrowserController) {
     val c = MaterialTheme.colorScheme
-    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val ctx = LocalContext.current
     val (title, body) = when (p.kind) {
         WebProblem.Kind.OFFLINE -> stringResource(R.string.web_err_offline) to stringResource(R.string.web_err_offline_body)
         WebProblem.Kind.NOT_FOUND -> stringResource(R.string.web_err_notfound) to stringResource(R.string.web_err_notfound_body, p.host)
@@ -522,44 +520,24 @@ private fun ProblemPanel(p: WebProblem, b: BrowserController) {
     val adBlock by Library.adBlock.collectAsState()
     Column(
         Modifier.fillMaxSize().background(c.background).verticalScroll(rememberScrollState()).padding(horizontal = 28.dp, vertical = 40.dp)
-            .semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite },
+            .semantics { liveRegion = LiveRegionMode.Polite },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(88.dp).clip(RoundedCornerShape(28.dp)).background(c.error.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
-            Icon(
-                when (p.kind) {
-                    WebProblem.Kind.OFFLINE -> Icons.Rounded.WifiOff
-                    WebProblem.Kind.SSL -> Icons.Rounded.GppBad
-                    else -> Icons.Rounded.ErrorOutline
-                }, null, Modifier.size(44.dp), tint = c.error,
-            )
-        }
-        Spacer(Modifier.height(20.dp))
-        Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(8.dp))
-        Text(body, style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
-        if (p.code >= 400) {
-            Spacer(Modifier.height(6.dp))
-            Text(stringResource(R.string.web_err_code, p.code), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
-        }
-        Spacer(Modifier.height(28.dp))
-        Button(onClick = { b.retry() }, modifier = Modifier.fillMaxWidth()) {
-            Icon(Icons.Rounded.Refresh, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.web_retry))
-        }
-        if (p.kind == WebProblem.Kind.BLANK && adBlock) {
-            Spacer(Modifier.height(8.dp))
-            FilledTonalButton(onClick = { b.retry(withoutAds = true) }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.web_retry_noads), textAlign = TextAlign.Center)
-            }
-        }
-        if (p.kind != WebProblem.Kind.OFFLINE) {
-            Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = {
-                runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(p.url))) }
-            }, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.web_open_outside), textAlign = TextAlign.Center)
-            }
+        EmptyState(
+            when (p.kind) {
+                WebProblem.Kind.OFFLINE -> Icons.Rounded.WifiOff
+                WebProblem.Kind.SSL -> Icons.Rounded.GppBad
+                else -> Icons.Rounded.ErrorOutline
+            },
+            title, body + if (p.code >= 400) "\n" + stringResource(R.string.web_err_code, p.code) else "", tone = Tone.Problem,
+        ) {
+            BigButton(stringResource(R.string.web_retry), icon = Icons.Rounded.Refresh, onClick = { b.retry() })
+            if (p.kind == WebProblem.Kind.BLANK && adBlock) BigButton(stringResource(R.string.web_retry_noads), kind = ButtonKind.Tonal,
+                onClick = { b.retry(withoutAds = true) })
+            if (p.kind != WebProblem.Kind.OFFLINE) BigButton(stringResource(R.string.web_open_outside), icon = Icons.AutoMirrored.Rounded.OpenInNew,
+                kind = ButtonKind.Outlined, onClick = {
+                    runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(p.url))) }
+                })
         }
         TextButton(onClick = { b.goHome() }) { Text(stringResource(R.string.web_back_home)) }
     }

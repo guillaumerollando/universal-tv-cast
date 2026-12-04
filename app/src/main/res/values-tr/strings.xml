@@ -406,9 +406,7 @@
     <string name="xtream_empty">Şimdilik burada bir şey yok.</string>
     <string name="xtream_search">Başlık ara</string>
     <string name="free_sub">Kamu malı klasikler ve açık filmler, ücretsiz ve yasal.</string>
-    <string name="vod_title">Filmler ve diziler</string>
     <string name="search_empty">Ağındaki videolarda ve eklediğin kaynaklarda ara.</string>
-    <string name="search_yours">Filmleriniz ve dizileriniz</string>
     <string name="search_lan">Ağınızda</string>
     <string name="search_unavailable">Bu video şu anda kullanılamıyor.</string>
     <string name="sources_title">Kaynaklar</string>
@@ -419,12 +417,10 @@
     <string name="sources_iptv">Kanal hizmeti</string>
     <string name="sources_iptv_sub">Hizmetinin adresi ve giriş bilgileriyle oturum aç.</string>
     <string name="sources_lan_sub">NAS\'ınız ve bilgisayarlarınız da aranır.</string>
-    <string name="sources_add">Kaynak ekle</string>
     <string name="sources_settings_sub">Özgür filmler, PeerTube, Internet Archive</string>
     <string name="sources_card">Özgür videolar</string>
     <string name="sources_card_sub">Kamu malı filmler, PeerTube, Internet Archive: ücretsiz ve yasal.</string>
     <string name="search_tv">TV\'de</string>
-    <string name="open_blender_studio">Blender Studio · PeerTube</string>
     <string name="iptv_my_sources">Kaynaklarım</string>
     <string name="sources_free_manage">Özgür kaynaklar</string>
     <string name="sources_change">Kaynaklarımı değiştir</string>
@@ -458,8 +454,6 @@
     <string name="amb_preview">Dinle</string>
     <string name="amb_preview_stop">Durdur</string>
     <string name="amb_viz_battery">Telefon görüntüyü canlı çizer: daha çok pil harcar. Uzun dinlemelerde şarja takın.</string>
-    <string name="cd_volume_down">TV sesini azalt</string>
-    <string name="cd_volume_up">TV sesini artır</string>
     <string name="amb_preview_style">%1$s dinle</string>
     <string name="amb_preview_failed">Bu radyo şu anda yanıt vermiyor. Başka birini deneyin.</string>
     <string name="amb_display">Görünüm</string>

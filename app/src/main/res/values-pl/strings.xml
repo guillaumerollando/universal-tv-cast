@@ -406,9 +406,7 @@
     <string name="xtream_empty">Na razie nic tu nie ma.</string>
     <string name="xtream_search">Szukaj tytułu</string>
     <string name="free_sub">Klasyka z domeny publicznej i otwarte filmy, za darmo i legalnie.</string>
-    <string name="vod_title">Filmy i seriale</string>
     <string name="search_empty">Szukaj w filmach ze swojej sieci i w dodanych źródłach.</string>
-    <string name="search_yours">Twoje filmy i seriale</string>
     <string name="search_lan">W Twojej sieci</string>
     <string name="search_unavailable">Ten film nie jest teraz dostępny.</string>
     <string name="sources_title">Źródła</string>
@@ -419,12 +417,10 @@
     <string name="sources_iptv">Serwis kanałów</string>
     <string name="sources_iptv_sub">Zaloguj się adresem i danymi logowania swojego serwisu.</string>
     <string name="sources_lan_sub">Twój NAS i komputery: też przeszukiwane.</string>
-    <string name="sources_add">Dodaj źródło</string>
     <string name="sources_settings_sub">Wolne filmy, PeerTube, Internet Archive</string>
     <string name="sources_card">Wolne wideo</string>
     <string name="sources_card_sub">Filmy z domeny publicznej, PeerTube, Internet Archive: za darmo i legalnie.</string>
     <string name="search_tv">W telewizji</string>
-    <string name="open_blender_studio">Blender Studio · PeerTube</string>
     <string name="iptv_my_sources">Moje źródła</string>
     <string name="sources_free_manage">Wolne źródła</string>
     <string name="sources_change">Zmień moje źródła</string>
@@ -458,8 +454,6 @@
     <string name="amb_preview">Posłuchaj</string>
     <string name="amb_preview_stop">Zatrzymaj</string>
     <string name="amb_viz_battery">Telefon rysuje obraz na żywo: zużywa więcej baterii. Podłącz go przy długim słuchaniu.</string>
-    <string name="cd_volume_down">Ściszenie telewizora</string>
-    <string name="cd_volume_up">Pogłośnienie telewizora</string>
     <string name="amb_preview_style">Posłuchaj: %1$s</string>
     <string name="amb_preview_failed">To radio teraz nie odpowiada. Spróbuj innego.</string>
     <string name="amb_display">Wyświetlanie</string>

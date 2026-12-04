@@ -406,9 +406,7 @@
     <string name="xtream_empty">Belum ada apa-apa di sini.</string>
     <string name="xtream_search">Cari judul</string>
     <string name="free_sub">Film klasik domain publik dan film terbuka, gratis dan legal.</string>
-    <string name="vod_title">Film &amp; serial</string>
     <string name="search_empty">Cari di video jaringan Anda dan di sumber yang Anda tambahkan.</string>
-    <string name="search_yours">Film dan serial Anda</string>
     <string name="search_lan">Di jaringan Anda</string>
     <string name="search_unavailable">Video ini tidak tersedia saat ini.</string>
     <string name="sources_title">Sumber</string>
@@ -419,12 +417,10 @@
     <string name="sources_iptv">Layanan saluran</string>
     <string name="sources_iptv_sub">Masuk dengan alamat dan data login layananmu.</string>
     <string name="sources_lan_sub">NAS dan komputer Anda: ikut dicari.</string>
-    <string name="sources_add">Tambah sumber</string>
     <string name="sources_settings_sub">Film bebas, PeerTube, Internet Archive</string>
     <string name="sources_card">Video bebas</string>
     <string name="sources_card_sub">Film domain publik, PeerTube, Internet Archive: gratis dan legal.</string>
     <string name="search_tv">Di TV</string>
-    <string name="open_blender_studio">Blender Studio · PeerTube</string>
     <string name="iptv_my_sources">Sumber saya</string>
     <string name="sources_free_manage">Sumber bebas</string>
     <string name="sources_change">Ubah sumber saya</string>
@@ -458,8 +454,6 @@
     <string name="amb_preview">Dengarkan</string>
     <string name="amb_preview_stop">Hentikan</string>
     <string name="amb_viz_battery">Ponsel menggambar gambar secara langsung: lebih boros baterai. Colokkan untuk sesi panjang.</string>
-    <string name="cd_volume_down">Kecilkan volume TV</string>
-    <string name="cd_volume_up">Besarkan volume TV</string>
     <string name="amb_preview_style">Dengarkan %1$s</string>
     <string name="amb_preview_failed">Radio ini sedang tidak merespons. Coba yang lain.</string>
     <string name="amb_display">Tampilan</string>

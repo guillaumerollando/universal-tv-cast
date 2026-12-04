@@ -406,9 +406,7 @@
     <string name="xtream_empty">Chưa có gì ở đây.</string>
     <string name="xtream_search">Tìm tên phim</string>
     <string name="free_sub">Phim kinh điển phạm vi công cộng và phim mở, miễn phí và hợp pháp.</string>
-    <string name="vod_title">Phim &amp; loạt phim</string>
     <string name="search_empty">Tìm trong video trên mạng của bạn và trong các nguồn bạn thêm.</string>
-    <string name="search_yours">Phim và loạt phim của bạn</string>
     <string name="search_lan">Trên mạng của bạn</string>
     <string name="search_unavailable">Video này hiện không khả dụng.</string>
     <string name="sources_title">Nguồn</string>
@@ -419,12 +417,10 @@
     <string name="sources_iptv">Dịch vụ kênh</string>
     <string name="sources_iptv_sub">Đăng nhập bằng địa chỉ và thông tin đăng nhập của dịch vụ của bạn.</string>
     <string name="sources_lan_sub">NAS và máy tính của bạn: cũng được tìm.</string>
-    <string name="sources_add">Thêm nguồn</string>
     <string name="sources_settings_sub">Phim tự do, PeerTube, Internet Archive</string>
     <string name="sources_card">Video tự do</string>
     <string name="sources_card_sub">Phim phạm vi công cộng, PeerTube, Internet Archive: miễn phí và hợp pháp.</string>
     <string name="search_tv">Trên TV</string>
-    <string name="open_blender_studio">Blender Studio · PeerTube</string>
     <string name="iptv_my_sources">Nguồn của tôi</string>
     <string name="sources_free_manage">Nguồn tự do</string>
     <string name="sources_change">Đổi nguồn của tôi</string>
@@ -458,8 +454,6 @@
     <string name="amb_preview">Nghe thử</string>
     <string name="amb_preview_stop">Dừng</string>
     <string name="amb_viz_battery">Điện thoại vẽ hình trực tiếp: tốn pin hơn. Hãy cắm sạc khi nghe lâu.</string>
-    <string name="cd_volume_down">Giảm âm lượng TV</string>
-    <string name="cd_volume_up">Tăng âm lượng TV</string>
     <string name="amb_preview_style">Nghe thử %1$s</string>
     <string name="amb_preview_failed">Đài này hiện không phản hồi. Hãy thử đài khác.</string>
     <string name="amb_display">Hiển thị</string>

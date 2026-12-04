@@ -16,12 +16,18 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.rollandostudio.universaltvcast.cast.TvCast
+import androidx.webkit.ServiceWorkerClientCompat
+import androidx.webkit.ServiceWorkerControllerCompat
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import com.rollandostudio.universaltvcast.cast.Media
+import com.rollandostudio.universaltvcast.cast.TvCast
 import com.rollandostudio.universaltvcast.data.Library
+import com.rollandostudio.universaltvcast.ui.Favicons
 import java.io.ByteArrayInputStream
 
 /** Le navigateur intégré, gardé en vie quand on change d'onglet. */
@@ -48,16 +54,16 @@ class BrowserController(context: Context) {
     }
 
     init {
-        com.rollandostudio.universaltvcast.cast.TvCast.pausePageMedia = ::pauseMedia
+        TvCast.pausePageMedia = ::pauseMedia
         AdBlock.load(context)
         sniffer.onUserPlay = { mainHandler.post { onUserPlay() } }
         sniffer.onVideoPress = { mainHandler.post { longPress = LongPress(null, video = true) } }
         // Requêtes faites par le « service worker » d'un site (il charge parfois la vidéo à la place de la page) :
         // inspectées et filtrées comme les autres, sinon ces vidéos et ces pubs passeraient inaperçues.
-        if (androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.SERVICE_WORKER_BASIC_USAGE) &&
-            androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.SERVICE_WORKER_SHOULD_INTERCEPT_REQUEST)
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.SERVICE_WORKER_BASIC_USAGE) &&
+            WebViewFeature.isFeatureSupported(WebViewFeature.SERVICE_WORKER_SHOULD_INTERCEPT_REQUEST)
         ) runCatching {
-            androidx.webkit.ServiceWorkerControllerCompat.getInstance().setServiceWorkerClient(object : androidx.webkit.ServiceWorkerClientCompat() {
+            ServiceWorkerControllerCompat.getInstance().setServiceWorkerClient(object : ServiceWorkerClientCompat() {
                 override fun shouldInterceptRequest(request: WebResourceRequest): WebResourceResponse? {
                     if (Library.adBlock.value && adsAllowedHost == null && AdBlock.isAd(request.url, pageSite)) {
                         blockedCount++
@@ -245,7 +251,7 @@ class BrowserController(context: Context) {
      * Part visible de la barre d'adresse (1 = entière, 0 = cachée) : elle suit le doigt comme l'en-tête des autres
      * écrans, se cache en descendant dans la page et revient en remontant. La barre d'onglets suit la même valeur.
      */
-    var barShown by androidx.compose.runtime.mutableFloatStateOf(1f)
+    var barShown by mutableFloatStateOf(1f)
     /** Hauteur de la barre d'adresse en pixels (mesurée par l'écran). */
     var barPx = 150f
     var barVisible: Boolean
@@ -359,8 +365,8 @@ class BrowserController(context: Context) {
         CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
         addJavascriptInterface(sniffer.Bridge(), "TvCastBridge")
         // Le script de repérage tourne aussi dans les cadres (lecteurs intégrés venant d'un autre site).
-        if (androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.DOCUMENT_START_SCRIPT)) {
-            runCatching { androidx.webkit.WebViewCompat.addDocumentStartJavaScript(this, VideoSniffer.SCRIPT, setOf("*")) }
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            runCatching { WebViewCompat.addDocumentStartJavaScript(this, VideoSniffer.SCRIPT, setOf("*")) }
         }
         webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
@@ -443,7 +449,7 @@ class BrowserController(context: Context) {
             override fun onProgressChanged(view: WebView, newProgress: Int) { this@BrowserController.progress = newProgress }
             override fun onReceivedIcon(view: WebView, icon: Bitmap?) {
                 val host = Uri.parse(view.url ?: "").host?.removePrefix("www.") ?: return
-                icon?.let { com.rollandostudio.universaltvcast.ui.Favicons.save(view.context, host, it) }
+                icon?.let { Favicons.save(view.context, host, it) }
             }
             override fun onReceivedTitle(view: WebView, t: String?) {
                 this@BrowserController.title = t.orEmpty()

@@ -406,9 +406,7 @@
     <string name="xtream_empty">这里暂时没有内容。</string>
     <string name="xtream_search">搜索标题</string>
     <string name="free_sub">公有领域经典与开放电影，免费且合法。</string>
-    <string name="vod_title">电影和剧集</string>
     <string name="search_empty">在你网络中的视频和你添加的来源里搜索。</string>
-    <string name="search_yours">你的电影和剧集</string>
     <string name="search_lan">在你的网络上</string>
     <string name="search_unavailable">此视频暂时无法播放。</string>
     <string name="sources_title">来源</string>
@@ -419,12 +417,10 @@
     <string name="sources_iptv">频道服务</string>
     <string name="sources_iptv_sub">使用你的服务地址和登录信息登录。</string>
     <string name="sources_lan_sub">你的 NAS 和电脑：也会被搜索。</string>
-    <string name="sources_add">添加来源</string>
     <string name="sources_settings_sub">免费电影、PeerTube、Internet Archive</string>
     <string name="sources_card">自由视频</string>
     <string name="sources_card_sub">公有领域电影、PeerTube、Internet Archive：免费且合法。</string>
     <string name="search_tv">电视上</string>
-    <string name="open_blender_studio">Blender Studio · PeerTube</string>
     <string name="iptv_my_sources">我的来源</string>
     <string name="sources_free_manage">免费来源</string>
     <string name="sources_change">更改我的来源</string>
@@ -458,8 +454,6 @@
     <string name="amb_preview">试听</string>
     <string name="amb_preview_stop">停止</string>
     <string name="amb_viz_battery">手机实时绘制画面，会更耗电。长时间使用请接上充电器。</string>
-    <string name="cd_volume_down">电视音量调低</string>
-    <string name="cd_volume_up">电视音量调高</string>
     <string name="amb_preview_style">试听%1$s</string>
     <string name="amb_preview_failed">该电台暂时无响应，请换一个试试。</string>
     <string name="amb_display">显示</string>

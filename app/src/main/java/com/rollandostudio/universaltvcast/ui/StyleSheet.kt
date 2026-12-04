@@ -1,7 +1,5 @@
 package com.rollandostudio.universaltvcast.ui
 
-import com.rollandostudio.universaltvcast.core.R as CoreR
-import com.rollandostudio.universaltvcast.cast.AMBIANCE_COLOR
 import android.graphics.BitmapFactory
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
@@ -28,11 +26,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PhotoLibrary
@@ -49,10 +50,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -63,7 +64,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -73,8 +76,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.rollandostudio.universaltvcast.R
+import com.rollandostudio.universaltvcast.cast.AMBIANCE_COLOR
 import com.rollandostudio.universaltvcast.cast.IdleScreen
 import com.rollandostudio.universaltvcast.cast.TvCast
 import com.rollandostudio.universaltvcast.data.Look
@@ -83,6 +88,7 @@ import com.rollandostudio.universaltvcast.data.Supporter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.rollandostudio.universaltvcast.core.R as CoreR
 
 /**
  * Personnalisation (pack soutien) : couleur, noir OLED, écran d'attente de la télé, icône de l'appli.
@@ -118,31 +124,25 @@ fun StyleSheet(onDismiss: () -> Unit) {
     val enabled = unlocked
     val dim = Modifier.alpha(if (enabled) 1f else 0.45f)
 
-    ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.statusBarsPadding()) {
-        val list = androidx.compose.foundation.lazy.rememberLazyListState()
-        LazyColumn(Modifier.sheetScroll(list), state = list, contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 40.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            item {
-                Text(stringResource(R.string.style_title), style = MaterialTheme.typography.titleLarge)
-            }
+    AppSheet(onDismiss, title = stringResource(R.string.style_title), gap = Gaps.section) {
             // Le pack : remerciement s'il est là, sinon l'invitation (achat unique, l'appli reste gratuite).
             item {
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f))) {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = Alpha.scrim)),
+                    shape = RoundedCornerShape(Radius.panel)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Rounded.Favorite, null, tint = MaterialTheme.colorScheme.primary)
                             Spacer(Modifier.width(10.dp))
                             Text(stringResource(if (unlocked) R.string.pack_thanks else R.string.pack_title),
-                                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                                style = MaterialTheme.typography.titleMedium)
                         }
                         if (!unlocked) {
                             Text(stringResource(R.string.pack_body), style = MaterialTheme.typography.bodyMedium)
-                            Button(onClick = {
-                                val ok = activity?.let { SupportStore.buy(it) } ?: false
-                                if (!ok) Toast.makeText(context, R.string.pack_unavailable, Toast.LENGTH_LONG).show()
-                            }) {
-                                Text(price?.let { stringResource(R.string.pack_buy, it) } ?: stringResource(R.string.pack_buy_noprice))
-                            }
+                            BigButton(price?.let { stringResource(R.string.pack_buy, it) } ?: stringResource(R.string.pack_buy_noprice),
+                                icon = Icons.Rounded.Favorite, onClick = {
+                                    val ok = activity?.let { SupportStore.buy(it) } ?: false
+                                    if (!ok) Toast.makeText(context, R.string.pack_unavailable, Toast.LENGTH_LONG).show()
+                                })
                             Text(stringResource(R.string.pack_once), style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -153,15 +153,15 @@ fun StyleSheet(onDismiss: () -> Unit) {
             // Le mode Ambiance, l'autre grande fonction du pack : on y va d'ici aussi.
             item {
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(favBrush(Color(AMBIANCE_COLOR)))
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.card)).background(favBrush(Color(AMBIANCE_COLOR)))
                         .clickable { Nav.ambiance.value = true }.padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(Icons.Rounded.AutoAwesome, null, tint = Color.White)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(stringResource(CoreR.string.amb_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color.White)
-                        Text(stringResource(R.string.amb_sub), style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.9f))
+                        Text(stringResource(CoreR.string.amb_title), style = MaterialTheme.typography.titleMedium, color = Color.White)
+                        Text(stringResource(R.string.amb_sub), style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = Alpha.onColorSecondary))
                     }
                 }
             }
@@ -178,19 +178,14 @@ fun StyleSheet(onDismiss: () -> Unit) {
                                 .clickable(enabled = enabled, role = Role.RadioButton) { Look.setAccent(a) }
                                 .semantics { contentDescription = a.name.lowercase() },
                             contentAlignment = Alignment.Center,
-                        ) { if (on) Icon(Icons.Rounded.Check, null, tint = Color(0xFF1A1A1A)) }
+                        ) { if (on) Icon(Icons.Rounded.Check, null, tint = AppColors.check) }
                     }
                 }
             }
             item {
-                Row(dim.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.style_oled), style = MaterialTheme.typography.bodyLarge)
-                        Text(stringResource(R.string.style_oled_sub), style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Switch(oled, { Look.setOled(it) }, enabled = enabled)
-                }
+                // Rangée de réglage ordinaire ; sa marge intérieure tombe sur celle de la fenêtre.
+                SwitchSetting(stringResource(R.string.style_oled), stringResource(R.string.style_oled_sub), oled,
+                    modifier = dim.bleed(16.dp), enabled = enabled) { Look.setOled(it) }
             }
 
             // ---------------------------------------------------------------- écran d'attente
@@ -200,18 +195,18 @@ fun StyleSheet(onDismiss: () -> Unit) {
                 val clockBg by Look.clockBg.collectAsState(); val theme by Look.theme.collectAsState()
                 val script by Look.script.collectAsState(); val place by Look.place.collectAsState()
                 val motif by Look.motif.collectAsState(); val sub by Look.subline.collectAsState(); val emblem by Look.emblem.collectAsState()
-                val img by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, unlocked, accent, idle, message, photos, clockBg, theme, script, place, motif, sub, emblem) {
+                val img by produceState<ImageBitmap?>(null, unlocked, accent, idle, message, photos, clockBg, theme, script, place, motif, sub, emblem) {
                     value = withContext(Dispatchers.Default) {
                         runCatching { IdleScreen.jpeg(context).let { BitmapFactory.decodeByteArray(it, 0, it.size) }.asImageBitmap() }.getOrNull()
                     }
                 }
-                Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(16.dp))
+                Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(Radius.card))
                     .background(Color.Black), contentAlignment = Alignment.Center) {
                     img?.let { Image(it, stringResource(R.string.style_idle), Modifier.fillMaxWidth()) }
                 }
             }
             item {
-                Row(dim, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(dim, horizontalArrangement = Arrangement.spacedBy(Gaps.chip)) {
                     listOf(Look.Idle.CLASSIC to R.string.style_idle_classic, Look.Idle.PHOTO to R.string.style_idle_photo,
                         Look.Idle.MESSAGE to R.string.style_idle_message).forEach { (i, label) ->
                         FilterChip(selected = idle == i, enabled = enabled, onClick = {
@@ -227,19 +222,19 @@ fun StyleSheet(onDismiss: () -> Unit) {
                 val theme by Look.theme.collectAsState()
                 Column(dim, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.idle_theme), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    androidx.compose.foundation.lazy.LazyRow(Modifier.bleed(20.dp), contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    LazyRow(Modifier.bleed(Sheet.edge), contentPadding = PaddingValues(horizontal = Sheet.edge), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         items(Look.Theme.entries) { t ->
                             val (ca, cb) = if (t == Look.Theme.APP) accent.argb.toInt() to t.b.toInt() else t.a.toInt() to t.b.toInt()
                             val on = t == theme
                             Column(Modifier.width(84.dp).clickable(enabled = enabled, role = Role.RadioButton) { Look.setTheme(t) },
                                 horizontalAlignment = Alignment.CenterHorizontally) {
                                 Box(Modifier.size(56.dp).clip(CircleShape)
-                                    .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(ca), Color(cb))))
+                                    .background(Brush.linearGradient(listOf(Color(ca), Color(cb))))
                                     .border(BorderStroke(if (on) 3.dp else 0.dp, MaterialTheme.colorScheme.onSurface), CircleShape),
                                     contentAlignment = Alignment.Center) { if (on) Icon(Icons.Rounded.Check, null, tint = Color.White) }
                                 Spacer(Modifier.height(4.dp))
                                 Text(stringResource(themeLabel(t)), style = MaterialTheme.typography.labelMedium, maxLines = 2, minLines = 2,
-                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                    textAlign = TextAlign.Center,
                                     color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
@@ -263,11 +258,11 @@ fun StyleSheet(onDismiss: () -> Unit) {
                         Look.Script.HANDWRITTEN to R.string.script_hand), script, enabled) { Look.setScript(it) }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         OutlinedButton(enabled = enabled, onClick = { pickEmblem.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
-                            Icon(Icons.Rounded.PhotoLibrary, null, Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
+                            Icon(Icons.Rounded.PhotoLibrary, null, Modifier.size(Buttons.icon))
+                            Spacer(Modifier.width(Buttons.iconGap))
                             Text(stringResource(if (emblem == null) R.string.emblem_add else R.string.emblem_change))
                         }
-                        if (emblem != null) androidx.compose.material3.TextButton(enabled = enabled,
+                        if (emblem != null) TextButton(enabled = enabled,
                             onClick = { scope.launch { withContext(Dispatchers.IO) { Look.setEmblem(null) } } }) { Text(stringResource(R.string.emblem_remove)) }
                     }
                 }
@@ -276,8 +271,8 @@ fun StyleSheet(onDismiss: () -> Unit) {
                 Row(dim, verticalAlignment = Alignment.CenterVertically) {
                     OutlinedButton(enabled = enabled && !busyPhotos,
                         onClick = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
-                        Icon(Icons.Rounded.PhotoLibrary, null, Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
+                        Icon(Icons.Rounded.PhotoLibrary, null, Modifier.size(Buttons.icon))
+                        Spacer(Modifier.width(Buttons.iconGap))
                         Text(stringResource(R.string.style_photos))
                     }
                     Spacer(Modifier.width(12.dp))
@@ -304,8 +299,8 @@ fun StyleSheet(onDismiss: () -> Unit) {
             item {
                 val tv by TvCast.state.collectAsState()
                 OutlinedButton(enabled = tv.renderer != null && !tv.active, onClick = { TvCast.previewIdle() }) {
-                    Icon(Icons.Rounded.Tv, null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
+                    Icon(Icons.Rounded.Tv, null, Modifier.size(Buttons.icon))
+                    Spacer(Modifier.width(Buttons.iconGap))
                     Text(stringResource(R.string.style_show_tv))
                 }
             }
@@ -321,13 +316,13 @@ fun StyleSheet(onDismiss: () -> Unit) {
                         }
                         val on = i == icon
                         Box(
-                            Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(bg)
+                            Modifier.size(52.dp).clip(RoundedCornerShape(Radius.card)).background(bg)
                                 .border(BorderStroke(if (on) 3.dp else 1.dp,
-                                    if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant), RoundedCornerShape(16.dp))
+                                    if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant), RoundedCornerShape(Radius.card))
                                 .clickable(enabled = enabled, role = Role.RadioButton) { if (!on) Look.setIcon(i) }
                                 .semantics { contentDescription = i.name.lowercase() },
                             contentAlignment = Alignment.Center,
-                        ) { Icon(painterResource(CoreR.drawable.ic_logo), null, Modifier.size(30.dp), tint = Color(0xFFFFB86B)) }
+                        ) { Icon(painterResource(CoreR.drawable.ic_logo), null, Modifier.size(30.dp), tint = AppColors.amber) }
                     }
                 }
             }
@@ -335,7 +330,6 @@ fun StyleSheet(onDismiss: () -> Unit) {
                 Text(stringResource(R.string.style_icon_note), dim, style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-        }
     }
 }
 
@@ -355,7 +349,7 @@ private fun Section(title: String, enabled: Boolean) {
 private fun <T> ChoiceRow(title: Int, options: List<Pair<T, Int>>, selected: T, enabled: Boolean, onPick: (T) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(stringResource(title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Gaps.chip)) {
             options.forEach { (v, label) ->
                 FilterChip(selected = selected == v, enabled = enabled, onClick = { onPick(v) }, label = { Text(stringResource(label)) })
             }

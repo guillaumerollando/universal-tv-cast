@@ -128,9 +128,7 @@
     <string name="xtream_empty">Hier ist noch nichts.</string>
     <string name="xtream_search">Titel suchen</string>
     <string name="free_sub">Gemeinfreie Klassiker und offene Filme, kostenlos und legal.</string>
-    <string name="vod_title">Filme &amp; Serien</string>
     <string name="search_empty">Durchsuche die Videos in deinem Netzwerk und die Quellen, die du hinzufügst.</string>
-    <string name="search_yours">Deine Filme und Serien</string>
     <string name="search_lan">In deinem Netzwerk</string>
     <string name="search_unavailable">Dieses Video ist gerade nicht verfügbar.</string>
     <string name="sources_title">Quellen</string>
@@ -141,12 +139,10 @@
     <string name="sources_iptv">Senderdienst</string>
     <string name="sources_iptv_sub">Melde dich mit der Adresse und den Zugangsdaten deines Dienstes an.</string>
     <string name="sources_lan_sub">Dein NAS und deine Computer: werden mit durchsucht.</string>
-    <string name="sources_add">Quelle hinzufügen</string>
     <string name="sources_settings_sub">Freie Filme, PeerTube, Internet Archive</string>
     <string name="sources_card">Freie Videos</string>
     <string name="sources_card_sub">Gemeinfreie Filme, PeerTube, Internet Archive: kostenlos und legal.</string>
     <string name="search_tv">Im Fernsehen</string>
-    <string name="open_blender_studio">Blender Studio · PeerTube</string>
     <string name="iptv_my_sources">Meine Quellen</string>
     <string name="sources_free_manage">Freie Quellen</string>
     <string name="sources_change">Meine Quellen ändern</string>
@@ -180,8 +176,6 @@
     <string name="amb_preview">Anhören</string>
     <string name="amb_preview_stop">Stopp</string>
     <string name="amb_viz_battery">Das Handy zeichnet das Bild live: Es braucht mehr Akku. Für lange Sessions ans Ladegerät.</string>
-    <string name="cd_volume_down">Fernseher leiser</string>
-    <string name="cd_volume_up">Fernseher lauter</string>
     <string name="amb_preview_style">%1$s anhören</string>
     <string name="amb_preview_failed">Dieses Radio antwortet gerade nicht. Probier ein anderes.</string>
     <string name="action_dont_show">Nicht mehr anzeigen</string>

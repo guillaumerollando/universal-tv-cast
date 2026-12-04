@@ -6,8 +6,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -27,6 +30,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -36,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -43,10 +48,14 @@ import androidx.compose.ui.window.DialogProperties
 import com.rollandostudio.universaltvcast.R
 import com.rollandostudio.universaltvcast.cast.Media
 import com.rollandostudio.universaltvcast.cast.TvCast
+import com.rollandostudio.universaltvcast.data.Downloads
+import com.rollandostudio.universaltvcast.data.HomeFeed
+import com.rollandostudio.universaltvcast.data.Profiles
+import com.rollandostudio.universaltvcast.data.Xtream
+import com.rollandostudio.universaltvcast.lan.Catalog
 import com.rollandostudio.universaltvcast.lan.Lan
 import com.rollandostudio.universaltvcast.lan.LanStore
 import com.rollandostudio.universaltvcast.lan.Videotheque
-import com.rollandostudio.universaltvcast.data.HomeFeed
 
 /**
  * Le contenu de l'accueil, toutes sources mêlées (vidéothèque du réseau, films libres, services de chaînes), comme
@@ -58,32 +67,31 @@ internal fun FeedRows(vod: HomeFeed.VodData, onVodSeries: (HomeFeed.Vod) -> Unit
     val roots by Videotheque.roots.collectAsState()
     val scanning by Videotheque.scanning.collectAsState()
     val watched by LanStore.watched.collectAsState()
-    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val ctx = LocalContext.current
     // Autre profil (enfant : la vidéothèque de son âge) : rangées refaites.
-    val profileNow by com.rollandostudio.universaltvcast.data.Profiles.current.collectAsState()
-    val rows = remember(all, roots, watched, vod, profileNow) {
+    val profileNow by Profiles.current.collectAsState()
+    // Les rangées ne dépendent que de ce qui est vu ou pas (le « déjà vu » sort des récents), pas de la position de
+    // lecture enregistrée toutes les 15 s : elles ne sont refaites que quand un film passe à « vu ».
+    val seen = remember(watched) { watched.filterValues { it.finished }.keys }
+    val rows = remember(all, roots, seen, vod, profileNow) {
         val name = { code: String -> Labels.genre(ctx, code) }
-        HomeFeed.rows(Videotheque.homeRows(all, roots, watched), vod, name)
+        HomeFeed.rows(Videotheque.homeRows(all, roots, LanStore.watched.value), vod, name)
     }
     var full by remember { mutableStateOf<HomeFeed.Row?>(null) }
     // Un toucher ouvre la fiche (titre, résumé, grand bouton « Lire »), comme toutes les applis de films.
     var detail by remember { mutableStateOf<Detail?>(null) }
     val open = { i: HomeFeed.Item -> detail = detailOf(i, onVodSeries) }
     detail?.let { d -> DetailSheet(d) { detail = null } }
-    Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        if (rows.isEmpty() && scanning && roots.any { it.on }) Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-            Spacer(Modifier.width(10.dp))
-            Text(stringResource(R.string.home_lib_scanning), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+    Column(verticalArrangement = Arrangement.spacedBy(Gaps.section)) {
+        if (rows.isEmpty() && scanning && roots.any { it.on }) LoadingBlock(stringResource(R.string.home_lib_scanning))
         DownloadedRow(all, roots, open)
         rows.forEach { row ->
             Column {
-                LibHeader(rowTitle(row), row.items.size > ROW) { full = row }
+                SectionTitle(rowTitle(row), action = stringResource(R.string.home_see_all).takeIf { row.items.size > ROW }) { full = row }
                 LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
                     items(row.items.take(ROW), key = { it.key }) { t -> Box(Modifier.width(CARD_WIDTH)) { FeedCard(t) { open(t) } } }
                     if (row.items.size > ROW) item(key = "all") {
-                        SeeAllTile(stringResource(R.string.home_see_all), Modifier.width(CARD_WIDTH).aspectRatio(2f / 3f), 12.dp) { full = row }
+                        SeeAllTile(stringResource(R.string.home_see_all), Modifier.width(CARD_WIDTH).aspectRatio(2f / 3f), Radius.tile) { full = row }
                     }
                 }
             }
@@ -100,23 +108,28 @@ private const val ROW = 20
  */
 @Composable
 private fun DownloadedRow(all: List<Videotheque.Item>, roots: List<Videotheque.Root>, open: (HomeFeed.Item) -> Unit) {
-    val dls by com.rollandostudio.universaltvcast.data.Downloads.list.collectAsState()
+    val dls by Downloads.list.collectAsState()
     if (dls.isEmpty()) return
-    val profileNow by com.rollandostudio.universaltvcast.data.Profiles.current.collectAsState()
+    val profileNow by Profiles.current.collectAsState()
     val tiles = remember(all, roots, profileNow) { Videotheque.browse(all, roots) }
+    // Chaque film ou épisode vers sa vignette, une fois (plutôt que de tout parcourir pour chaque téléchargement).
+    val tileOf = remember(tiles) {
+        HashMap<String, Videotheque.Tile>().apply {
+            tiles.forEach { t -> t.movie?.let { put(it.url, t) }; t.episodes?.forEach { e -> put(e.url, t) } }
+        }
+    }
     // Profil enfant : seulement les téléchargements de son âge.
-    val groups = dls.groupBy { it.series ?: it.source }.values.toList().filter { g ->
-        !com.rollandostudio.universaltvcast.data.Profiles.kid ||
-            tiles.any { t -> t.movie?.url == g.first().source || t.episodes?.any { e -> e.url == g.first().source } == true }
+    val groups = remember(dls, tileOf, profileNow) {
+        dls.groupBy { it.series ?: it.source }.values.toList().filter { g -> !Profiles.kid || g.first().source in tileOf }
     }
     if (groups.isEmpty()) return
     Column {
-        LibHeader(stringResource(R.string.home_downloads), false) {}
+        SectionTitle(stringResource(R.string.home_downloads))
         LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
             items(groups, key = { "dl" + it.first().source }) { g ->
                 val d = g.first()
-                val tile = tiles.firstOrNull { t -> t.movie?.url == d.source || t.episodes?.any { e -> e.url == d.source } == true }
-                val busy = g.firstOrNull { it.state == com.rollandostudio.universaltvcast.data.Downloads.State.RUNNING }
+                val tile = tileOf[d.source]
+                val busy = g.firstOrNull { it.state == Downloads.State.RUNNING }
                 val badge = busy?.let { "${(it.fraction * 100).toInt()} %" }
                     ?: g.count { it.done }.takeIf { d.series != null && it > 0 }?.let { "$it ↓" }
                 Box(Modifier.width(CARD_WIDTH)) {
@@ -125,10 +138,9 @@ private fun DownloadedRow(all: List<Videotheque.Item>, roots: List<Videotheque.R
                         if (tile != null) open(HomeFeed.Lib(tile))
                         else g.firstOrNull { it.done }?.let { x ->
                             val w = LanStore.watched.value[x.source]
-                            TvCast.open(com.rollandostudio.universaltvcast.cast.Media(url = x.url, title = x.title, fileName = java.io.File(x.file).name,
+                            playNow(Media(url = x.url, title = x.title, fileName = java.io.File(x.file).name,
                                 posterUrl = x.poster, backdropUrl = x.backdrop, season = x.season, episode = x.episode,
                                 startSec = if (w?.progress != null) w.pos - 5 else 0.0))
-                            Nav.tab.value = Tab.PLAYER
                         }
                     }
                 }
@@ -148,17 +160,12 @@ private fun rowTitle(r: HomeFeed.Row): String = when (r.kind) {
     HomeFeed.Kind.OTHER -> stringResource(R.string.home_lib_other)
 }
 
-@Composable
-private fun LibHeader(title: String, more: Boolean, onMore: () -> Unit) {
-    Row(Modifier.padding(start = 16.dp, end = 4.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-        if (more) androidx.compose.material3.TextButton(onClick = onMore) { Text(stringResource(R.string.home_see_all)) }
-    }
-}
+/** Une série (de la vidéothèque ou d'un service) plutôt qu'un film. */
+internal fun isSeries(i: HomeFeed.Item) = (i as? HomeFeed.Lib)?.tile?.episodes != null || (i as? HomeFeed.Vod)?.series != null
 
 @Composable
 internal fun FeedCard(i: HomeFeed.Item, badge: String? = null, onClick: () -> Unit) {
-    val series = (i as? HomeFeed.Lib)?.tile?.episodes != null || (i as? HomeFeed.Vod)?.series != null
+    val series = isSeries(i)
     // Film libre dont l'« affiche » est une image tirée du film (Internet Archive) : le titre est écrit dessus,
     // sinon on ne sait pas ce que c'est. Pas de note : sans source affichée, elle n'apprend rien.
     val v = i as? HomeFeed.Vod
@@ -181,12 +188,10 @@ private fun FeedGrid(row: HomeFeed.Row, onVodSeries: (HomeFeed.Vod) -> Unit, onC
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(Modifier.statusBarsPadding()) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(4.dp)) {
-                    IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.cd_back)) }
-                    Text(rowTitle(row), style = MaterialTheme.typography.titleLarge)
-                }
+                ScreenHeader(rowTitle(row), onBack = onClose)
                 // Mêmes écarts que partout ([Tiles]) ; la fiche s'ouvre par-dessus la grille (le retour y ramène).
-                LazyVerticalGrid(GridCells.Adaptive(Tiles.poster), contentPadding = PaddingValues(start = Tiles.edge, end = Tiles.edge, top = 4.dp, bottom = 16.dp),
+                LazyVerticalGrid(GridCells.Adaptive(Tiles.poster), contentPadding = PaddingValues(start = Tiles.edge, end = Tiles.edge, top = 4.dp,
+                    bottom = 16.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
                     horizontalArrangement = Arrangement.spacedBy(Tiles.gap), verticalArrangement = Arrangement.spacedBy(Tiles.gap)) {
                     items(row.items, key = { it.key }) { t -> FeedCard(t) { open(t) } }
                 }
@@ -205,7 +210,7 @@ internal fun detailOf(i: HomeFeed.Item, onVodSeries: (HomeFeed.Vod) -> Unit): De
         Detail(title = t.title, year = m?.year, image = f.backdrop ?: f.poster, logo = f.logo, genres = m?.genres.orEmpty(), rating = m?.rating,
             // L'annuaire se cherche avec le titre tiré du fichier (le titre affiché peut être traduit).
             series = m == null, watchUrl = m?.url,
-            lookup = if (f.known) com.rollandostudio.universaltvcast.lan.Catalog.parse(f.name).let { p -> p.title to (m?.year ?: p.year) } else null,
+            lookup = if (f.known) Catalog.parse(f.name).let { p -> p.title to (m?.year ?: p.year) } else null,
             onPlay = { openTile(t) },
             seriesInfo = if (m == null) libSeries(t) else null,
             onEpisodes = if (m == null) ({ openTile(t) }) else null,
@@ -214,12 +219,12 @@ internal fun detailOf(i: HomeFeed.Item, onVodSeries: (HomeFeed.Vod) -> Unit): De
     is HomeFeed.Vod -> {
         val mv = i.movie
         // « Big Buck Bunny (2008) » : l'année va sur la ligne d'infos, pas dans le titre.
-        val parsed = com.rollandostudio.universaltvcast.lan.Catalog.parse(i.title)
+        val parsed = Catalog.parse(i.title)
         val sr = i.series
         Detail(title = parsed.title.ifBlank { i.title }, year = mv?.year ?: parsed.year ?: sr?.year?.take(4)?.toIntOrNull(), image = i.poster, plot = mv?.plot ?: sr?.plot,
             durationSec = mv?.durSec?.toDouble(),
             // Film d'un service ou film libre : « vu » et reprise comme pour ceux du NAS.
-            watchUrl = mv?.let { com.rollandostudio.universaltvcast.data.Xtream.movieUrl(i.account, it) },
+            watchUrl = mv?.let { Xtream.movieUrl(i.account, it) },
             series = mv == null, lookup = parsed.title to (mv?.year ?: parsed.year),
             onPlay = { openVod(i, onVodSeries) },
             // Série d'un service : ses épisodes sont demandés à l'ouverture de la fiche, pour lancer le premier.
@@ -233,7 +238,7 @@ private fun libSeries(t: Videotheque.Tile): SeriesInfo {
     val f = Videotheque.facts(t)
     val watched = LanStore.watched.value
     val next = Videotheque.nextEpisode(t, watched)
-    val p = next?.let { com.rollandostudio.universaltvcast.lan.Catalog.parse(it.name) }
+    val p = next?.let { Catalog.parse(it.name) }
     return SeriesInfo(f.seasons, f.episodes, f.avgSec, p?.let { (it.season ?: 1) to (it.episode ?: 1) },
         resume = next?.let { watched[it.url]?.progress } != null,
         started = t.episodes.orEmpty().any { watched[it.url]?.let { w -> w.finished || w.progress != null } == true },
@@ -241,24 +246,24 @@ private fun libSeries(t: Videotheque.Tile): SeriesInfo {
             val from = next ?: return@SeriesInfo
             val (medias, at, d) = Videotheque.playEpisodes(t, from) ?: return@SeriesInfo
             medias.forEach { LanStore.remember(it, d) }
-            TvCast.open(medias[at]); Nav.tab.value = Tab.PLAYER
+            playNow(medias[at])
         })
 }
 
 /** Une série d'un service : ses saisons et épisodes (demandés au service), le premier épisode à lancer. */
-private suspend fun vodSeries(a: com.rollandostudio.universaltvcast.data.Xtream.Account, s: com.rollandostudio.universaltvcast.data.Xtream.Series): SeriesInfo? {
-    val si = com.rollandostudio.universaltvcast.data.Xtream.seriesInfo(a, s)
+private suspend fun vodSeries(a: Xtream.Account, s: Xtream.Series): SeriesInfo? {
+    val si = Xtream.seriesInfo(a, s)
     if (si.episodes.isEmpty()) return null
-    val medias = com.rollandostudio.universaltvcast.data.Xtream.episodeMedias(a, s, si)
+    val medias = Xtream.episodeMedias(a, s, si)
     val first = si.episodes.first()
     return SeriesInfo(si.episodes.map { it.season }.distinct().size, si.episodes.size, null, first.season to first.number,
-        resume = false, started = false, play = { TvCast.open(medias[0]); Nav.tab.value = Tab.PLAYER })
+        resume = false, started = false, play = { playNow(medias[0]) })
 }
 
 /** Un film d'un service : lu tout de suite ; une série : sa fiche (saisons, épisodes). */
 private fun openVod(v: HomeFeed.Vod, onSeries: (HomeFeed.Vod) -> Unit) {
     val m = v.movie
-    if (m != null) { TvCast.open(com.rollandostudio.universaltvcast.data.Xtream.movieMedia(v.account, m)); Nav.tab.value = Tab.PLAYER }
+    if (m != null) { playNow(Xtream.movieMedia(v.account, m)) }
     else onSeries(v)
 }
 
@@ -268,7 +273,6 @@ private fun openTile(t: Videotheque.Tile) {
     if (movie != null) {
         val (m, d) = Videotheque.play(movie) ?: return
         LanStore.remember(m, d)
-        TvCast.open(m)
-        Nav.tab.value = Tab.PLAYER
+        playNow(m)
     } else Videotheque.seriesFolder(t)?.let { Nav.networkFolder.value = it; Nav.network.value = true }
 }

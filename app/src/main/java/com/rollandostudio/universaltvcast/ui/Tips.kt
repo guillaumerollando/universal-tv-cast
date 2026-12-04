@@ -1,46 +1,48 @@
 package com.rollandostudio.universaltvcast.ui
 
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.rounded.BugReport
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Switch
-import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.ErrorOutline
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.toggleable
-import com.rollandostudio.universaltvcast.cast.TvCast
-import com.rollandostudio.universaltvcast.net.Net
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BatteryAlert
-import androidx.compose.material.icons.rounded.SettingsRemote
+import androidx.compose.material.icons.rounded.BugReport
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.SettingsRemote
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -51,11 +53,16 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.rollandostudio.universaltvcast.R
 import com.rollandostudio.universaltvcast.cast.CastState
+import com.rollandostudio.universaltvcast.cast.TvCast
 import com.rollandostudio.universaltvcast.data.Background
 import com.rollandostudio.universaltvcast.data.Library
+import com.rollandostudio.universaltvcast.net.Mime
+import com.rollandostudio.universaltvcast.net.Net
 
 /**
  * Conseil préventif : l'appli qui sert la vidéo ou la nôtre risque d'être mis en veille
@@ -77,31 +84,16 @@ fun BackgroundTip(s: CastState) {
     val (key, pkg) = target
     val name = Background.appLabel(context, pkg)
     val c = MaterialTheme.colorScheme
-    Card(colors = CardDefaults.cardColors(containerColor = c.tertiaryContainer), shape = RoundedCornerShape(20.dp)) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.BatteryAlert, null, tint = c.onTertiaryContainer)
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    stringResource(if (key == "self") R.string.tip_self_title else R.string.tip_source_title, name),
-                    style = MaterialTheme.typography.titleSmall, color = c.onTertiaryContainer,
-                )
-            }
-            Spacer(Modifier.height(6.dp))
-            Text(
-                stringResource(if (key == "self") R.string.tip_self_body else R.string.tip_source_body, name) + " " +
-                    stringResource(Background.howTo()),
-                style = MaterialTheme.typography.bodyMedium, color = c.onTertiaryContainer,
-            )
-            Spacer(Modifier.height(8.dp))
-            // Boutons l'un sous l'autre : le libellé (« Ouvrir les réglages de … ») est long sur un petit écran.
-            FilledTonalButton(onClick = { Background.openSettings(context, pkg) }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.action_source_settings, name), maxLines = 2,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-            }
-            TextButton(onClick = { Library.dismissTip(key) }, modifier = Modifier.align(Alignment.End)) {
-                Text(stringResource(R.string.action_dont_show))
-            }
+    InfoCard(
+        stringResource(if (key == "self") R.string.tip_self_title else R.string.tip_source_title, name),
+        stringResource(if (key == "self") R.string.tip_self_body else R.string.tip_source_body, name) + " " + stringResource(Background.howTo()),
+        Icons.Rounded.BatteryAlert, Tone.Advice,
+    ) {
+        // Boutons l'un sous l'autre : le libellé (« Ouvrir les réglages de … ») est long sur un petit écran.
+        BigButton(stringResource(R.string.action_source_settings, name), kind = ButtonKind.Tonal,
+            onClick = { Background.openSettings(context, pkg) })
+        TextButton(onClick = { Library.dismissTip(key) }, modifier = Modifier.align(Alignment.End)) {
+            Text(stringResource(R.string.action_dont_show))
         }
     }
 }
@@ -113,8 +105,8 @@ fun needsNotificationTip(s: CastState): Boolean {
     val dismissed by Library.dismissedTips.collectAsState()
     if (android.os.Build.VERSION.SDK_INT < 33 || !s.active || "notif" in dismissed) return false
     // Revérifié à chaque retour dans l'appli (l'autorisation a pu être donnée dans les réglages).
-    val resumed = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState().value
-    return androidx.compose.runtime.remember(resumed) {
+    val resumed = LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState().value
+    return remember(resumed) {
         context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
     }
 }
@@ -126,28 +118,18 @@ fun needsNotificationTip(s: CastState): Boolean {
  */
 @Composable
 fun NotificationTip() {
-    var asked by androidx.compose.runtime.remember { mutableStateOf(false) }
-    val ask = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    var asked by remember { mutableStateOf(false) }
+    val ask = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
     ) { granted -> asked = true; if (!granted) Library.dismissTip("notif") }
     if (asked) return
     val c = MaterialTheme.colorScheme
-    Card(colors = CardDefaults.cardColors(containerColor = c.secondaryContainer), shape = RoundedCornerShape(20.dp)) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.SettingsRemote, null, tint = c.onSecondaryContainer)
-                Spacer(Modifier.width(10.dp))
-                Text(stringResource(R.string.tip_notif_title), style = MaterialTheme.typography.titleSmall, color = c.onSecondaryContainer)
-            }
-            Spacer(Modifier.height(6.dp))
-            Text(stringResource(R.string.tip_notif_body), style = MaterialTheme.typography.bodyMedium, color = c.onSecondaryContainer)
-            Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { Library.dismissTip("notif") }) { Text(stringResource(R.string.action_no_thanks)) }
-                Spacer(Modifier.width(8.dp))
-                FilledTonalButton(onClick = { ask.launch(android.Manifest.permission.POST_NOTIFICATIONS) }) {
-                    Text(stringResource(R.string.action_notif_allow))
-                }
+    InfoCard(stringResource(R.string.tip_notif_title), stringResource(R.string.tip_notif_body), Icons.Rounded.SettingsRemote, Tone.Info) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { Library.dismissTip("notif") }) { Text(stringResource(R.string.action_no_thanks)) }
+            Spacer(Modifier.width(Gaps.stack))
+            FilledTonalButton(onClick = { ask.launch(android.Manifest.permission.POST_NOTIFICATIONS) }) {
+                Text(stringResource(R.string.action_notif_allow))
             }
         }
     }
@@ -171,28 +153,16 @@ private val HELP = listOf(
 @Composable
 fun HelpSheet(onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val state by com.rollandostudio.universaltvcast.cast.TvCast.state.collectAsState()
+    val state by TvCast.state.collectAsState()
     // Toujours ouvert en grand : déplier une réponse ne fait plus redescendre le panneau.
-    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, modifier = Modifier.statusBarsPadding()) {
-        val list = androidx.compose.foundation.lazy.rememberLazyListState()
-        LazyColumn(Modifier.sheetScroll(list), state = list, contentPadding = PaddingValues(bottom = 32.dp)) {
-            item {
-                Text(stringResource(R.string.help_title), style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp).semantics { heading() })
-            }
-            item { TroubleshootingSection(state, onDismiss) }
-            item {
-                Column(Modifier.padding(horizontal = 24.dp, vertical = 12.dp)) {
-                    Text(stringResource(R.string.help_report_hint), style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.height(8.dp))
-                    FilledTonalButton(onClick = { Report.send(context, state) }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                        Icon(Icons.Rounded.BugReport, null)
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.help_report))
-                    }
-                }
+    AppSheet(onDismiss, title = stringResource(R.string.help_title), full = true) {
+        item { TroubleshootingSection(state, onDismiss) }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(Gaps.stack)) {
+                Text(stringResource(R.string.help_report_hint), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                BigButton(stringResource(R.string.help_report), icon = Icons.Rounded.BugReport, kind = ButtonKind.Tonal,
+                    onClick = { Report.send(context, state) })
             }
         }
     }
@@ -201,7 +171,7 @@ fun HelpSheet(onDismiss: () -> Unit) {
 /** Les problèmes courants : l'explication, puis ce que l'appli constate et de quoi agir tout de suite. */
 @Composable
 fun TroubleshootingSection(state: CastState, onClose: () -> Unit = {}) {
-    Column(Modifier.padding(horizontal = 24.dp)) {
+    Column {
         Text(stringResource(R.string.help_section), style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(vertical = 8.dp).semantics { heading() })
         HELP.forEach { h ->
@@ -239,8 +209,8 @@ private fun DiagPanel(d: Diag, s: CastState, onClose: () -> Unit) {
     val context = LocalContext.current
     val c = MaterialTheme.colorScheme
     val embed by Library.embedSubs.collectAsState()
-    Card(colors = CardDefaults.cardColors(containerColor = c.surfaceContainerHigh), shape = RoundedCornerShape(16.dp)) {
-        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    InfoCard(title = null) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             when (d) {
                 Diag.TV -> {
                     val ip = Net.localIp()
@@ -269,8 +239,8 @@ private fun DiagPanel(d: Diag, s: CastState, onClose: () -> Unit) {
                         val r = s.renderer
                         val fmt = when {
                             s.isHls -> "HLS"
-                            else -> com.rollandostudio.universaltvcast.net.Mime.ext(m.fileName ?: m.title).ifEmpty {
-                                com.rollandostudio.universaltvcast.net.Mime.ext(m.url)
+                            else -> Mime.ext(m.fileName ?: m.title).ifEmpty {
+                                Mime.ext(m.url)
                             }.uppercase().ifEmpty { "?" }
                         }
                         val via = when {
@@ -346,11 +316,6 @@ private fun ActionRow(content: @Composable () -> Unit) {
 
 @Composable
 private fun SwitchLine(label: String, on: Boolean, onChange: (Boolean) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().toggleable(on, role = Role.Switch, onValueChange = onChange),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        Switch(checked = on, onCheckedChange = null)
-    }
+    // Le même interrupteur que dans les réglages ; sa marge intérieure tombe sur celle de la carte.
+    SwitchSetting(label, null, on, modifier = Modifier.bleed(16.dp), onChange = onChange)
 }

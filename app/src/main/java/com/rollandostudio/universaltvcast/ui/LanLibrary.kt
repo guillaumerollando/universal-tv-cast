@@ -1,5 +1,8 @@
 package com.rollandostudio.universaltvcast.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,19 +18,24 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Casino
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.Casino
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Movie
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,30 +43,36 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.rollandostudio.universaltvcast.R
 import com.rollandostudio.universaltvcast.lan.Catalog
+import com.rollandostudio.universaltvcast.lan.Lan
 import com.rollandostudio.universaltvcast.lan.LanDevice
 import com.rollandostudio.universaltvcast.lan.LanEntry
 import com.rollandostudio.universaltvcast.lan.LanStore
-import com.rollandostudio.universaltvcast.lan.Lan
 import com.rollandostudio.universaltvcast.lan.Smb
 import com.rollandostudio.universaltvcast.net.Mime
 import kotlinx.coroutines.launch
@@ -126,7 +140,7 @@ internal fun LanFolderView(
 
     val episodesMode = videos0.isNotEmpty() && videos0.count { Catalog.parse(it.name).isEpisode } * 2 >= videos0.size
     // Genre choisi (puces) : seulement pour les films.
-    var genre by androidx.compose.runtime.saveable.rememberSaveable(entries) { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    var genre by rememberSaveable(entries) { mutableStateOf<String?>(null) }
     val visible = videos0.filter { !hideWatched || watched[it.url]?.finished != true }
         .filter { genre == null || genre in info(it).genres }
     // Croissant : A→Z, plus ancien, plus petite note ; « décroissant » inverse. Le titre départage toujours de A à Z.
@@ -161,7 +175,7 @@ internal fun LanFolderView(
     val seriesRoot = seasonFolders.isNotEmpty() && seasonFolders.size * 2 >= entries.count { it.folder } && videos0.size <= 2
     val seasonEps = remember(entries) { mutableStateMapOf<String, List<LanEntry>>() }
     val expanded = remember(entries) { mutableStateMapOf<String, Boolean>() }
-    var seriesInfo by remember(entries) { androidx.compose.runtime.mutableStateOf<Catalog.Info?>(null) }
+    var seriesInfo by remember(entries) { mutableStateOf<Catalog.Info?>(null) }
     if (seriesRoot) LaunchedEffect(entries) {
         launch { seriesInfo = parents.lastOrNull()?.let { Catalog.series(it) } ?: parents.lastOrNull()?.let { Catalog.Info(it) } }
         seasonFolders.forEach { s ->
@@ -201,36 +215,30 @@ internal fun LanFolderView(
     LazyVerticalGrid(
         columns = GridCells.Adaptive(Tiles.poster),
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = Tiles.edge, end = Tiles.edge, top = 4.dp, bottom = 24.dp + LocalBottomInset.current),
+        contentPadding = PaddingValues(start = Tiles.edge, end = Tiles.edge, top = 4.dp, bottom = 16.dp + LocalBottomInset.current),
         horizontalArrangement = Arrangement.spacedBy(Tiles.gap),
         verticalArrangement = Arrangement.spacedBy(if (showDetails) Tiles.gapUnderText else Tiles.gap),
     ) {
-        val full: (androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope) -> GridItemSpan = { GridItemSpan(it.maxLineSpan) }
+        val full: (LazyGridItemSpanScope) -> GridItemSpan = { GridItemSpan(it.maxLineSpan) }
         if (episodesMode) {
             item(span = full) { SeriesHeader(videos0.firstOrNull()?.let { info(it) }, folderPoster?.let(::uriOf)) }
         }
         // « Au hasard » (un film pas encore vu, parmi ceux affichés) et les genres présents dans le dossier.
         if (!episodesMode && videos0.size >= 2) item(span = full, key = "chips") {
-            androidx.compose.foundation.lazy.LazyRow(Modifier.bleed(Tiles.edge), contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            LazyRow(Modifier.bleed(Tiles.edge), contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Gaps.chip),
+                verticalAlignment = Alignment.CenterVertically) {
                 item {
-                    androidx.compose.material3.AssistChip(
-                        onClick = {
-                            val pool = videos.filter { watched[it.url]?.finished != true }.ifEmpty { videos }
-                            pool.randomOrNull()?.let(play)
-                        },
-                        label = { Text(stringResource(R.string.lan_random)) },
-                        leadingIcon = { Icon(Icons.Rounded.Casino, null, Modifier.size(18.dp)) },
-                    )
+                    Pill(stringResource(R.string.lan_random), false, icon = Icons.Rounded.Casino) {
+                        val pool = videos.filter { watched[it.url]?.finished != true }.ifEmpty { videos }
+                        pool.randomOrNull()?.let(play)
+                    }
                 }
                 if (genres.size >= 2) {
-                    item {
-                        androidx.compose.material3.FilterChip(selected = genre == null, onClick = { genre = null },
-                            label = { Text(stringResource(R.string.lan_all)) })
-                    }
+                    item { PillDivider() }
+                    item { Pill(stringResource(R.string.lan_all), genre == null) { genre = null } }
                     items(genres.size) { i ->
                         val g = genres[i]
-                        androidx.compose.material3.FilterChip(selected = genre == g, onClick = { genre = if (genre == g) null else g },
-                            label = { Text(genreLabel(g)) })
+                        Pill(genreLabel(g), genre == g) { genre = if (genre == g) null else g }
                     }
                 }
             }
@@ -267,7 +275,7 @@ internal fun LanFolderView(
             // Badge sur l'affiche : ce qui sert au tri en cours (année, note).
             val badge: (Catalog.Info) -> String? = when (sort) {
                 "year" -> { i -> i.year?.toString() }
-                "rating" -> { i -> i.rating?.let { "★ %.1f".format(it) } }
+                "rating" -> { i -> i.rating?.let { Labels.rating(it) } }
                 else -> { _ -> null }
             }
             items(videos, key = { "v" + it.ref }) { v ->
@@ -279,7 +287,7 @@ internal fun LanFolderView(
                 Text(stringResource(R.string.lan_other_files), style = MaterialTheme.typography.titleSmall, color = c.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp))
             }
-            items(others, key = { "o" + it.ref }, span = { GridItemSpan(maxLineSpan) }) { e -> EntryRowPublic(e) { onPlayOther(e, others, onPlay) } }
+            items(others, key = { "o" + it.ref }, span = { GridItemSpan(maxLineSpan) }) { e -> EntryRow(e) { onPlayOther(e, others, onPlay) } }
         }
     }
 }
@@ -294,54 +302,6 @@ private val LanEntry.url: String
 /** Adresse de lecture d'une vidéo (celle que l'historique et « vu » retiennent). */
 internal fun lanUrl(e: LanEntry): String = e.url
 
-@Composable
-private fun PosterArt(poster: String?, local: String?, fallback: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier) {
-    val c = MaterialTheme.colorScheme
-    Box(modifier.clip(RoundedCornerShape(12.dp))
-        .background(Brush.verticalGradient(listOf(c.surfaceContainerHighest, c.surfaceContainerHigh)))) {
-        // En attendant l'affiche (ou sans affiche) : une jaquette sobre avec le titre.
-        Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(icon, null, tint = c.primary.copy(alpha = 0.8f), modifier = Modifier.size(30.dp))
-            Spacer(Modifier.height(8.dp))
-            Text(fallback, style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant, textAlign = TextAlign.Center,
-                maxLines = 4, overflow = TextOverflow.Ellipsis)
-        }
-        when {
-            local?.startsWith("/") == true -> FileImage(local, Modifier.fillMaxSize())
-            local != null -> LocalImage(local, Modifier.fillMaxSize(), side = 400)
-            poster != null -> RemoteImage(poster, Modifier.fillMaxSize(), maxSide = 400)
-        }
-    }
-}
-
-/** Jaquette déjà réduite et rangée dans le cache de l'appli. */
-@Composable
-private fun FileImage(path: String, modifier: Modifier) {
-    val img by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, path) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            runCatching { android.graphics.BitmapFactory.decodeFile(path)?.asImageBitmap() }.getOrNull()
-        }
-    }
-    androidx.compose.animation.AnimatedVisibility(img != null, modifier = modifier, enter = androidx.compose.animation.fadeIn()) {
-        img?.let { androidx.compose.foundation.Image(it, null, contentScale = androidx.compose.ui.layout.ContentScale.Crop) }
-    }
-}
-
-@Composable
-private fun WatchOverlay(w: LanStore.Watch?, modifier: Modifier = Modifier, checkAtStart: Boolean = false) {
-    val c = MaterialTheme.colorScheme
-    Box(modifier) {
-        w?.progress?.let { p ->
-            Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(4.dp).background(Color.Black.copy(alpha = 0.5f))) {
-                Box(Modifier.fillMaxWidth(p).height(4.dp).background(c.primary))
-            }
-        }
-        if (w?.finished == true) Box(
-            Modifier.align(if (checkAtStart) Alignment.TopStart else Alignment.TopEnd).padding(6.dp).size(22.dp).clip(CircleShape).background(c.primary),
-            contentAlignment = Alignment.Center,
-        ) { Icon(Icons.Rounded.Check, stringResource(R.string.lan_watched), tint = c.onPrimary, modifier = Modifier.size(15.dp)) }
-    }
-}
 
 
 /**
@@ -351,32 +311,17 @@ private fun WatchOverlay(w: LanStore.Watch?, modifier: Modifier = Modifier, chec
  */
 @Composable
 private fun PosterTile(v: LanEntry, info: Catalog.Info, local: String?, w: LanStore.Watch?, details: Boolean, badge: String?, onClick: () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    val desc = listOfNotNull(info.title, info.year?.toString(), info.rating?.let { "★ %.1f".format(it) }).joinToString(", ")
-    Column(Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).semantics { contentDescription = desc }) {
-        Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f)) {
-            PosterArt(info.poster ?: v.thumb, local, info.title, Icons.Rounded.Movie, Modifier.fillMaxSize())
-            WatchOverlay(w, Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)), checkAtStart = badge != null && !details)
-            if (badge != null && !details) Text(
-                badge, style = MaterialTheme.typography.labelMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                color = Color.White,
-                modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).clip(RoundedCornerShape(8.dp))
-                    .background(Color.Black.copy(alpha = 0.62f)).padding(horizontal = 7.dp, vertical = 2.dp),
-            )
-        }
-        if (details) {
-            Spacer(Modifier.height(6.dp))
-            Text(info.title, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            val sub = listOfNotNull(info.year?.toString(), info.rating?.let { "★ %.1f".format(it) })
-            if (sub.isNotEmpty()) Text(sub.joinToString("  ·  "), style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant)
-        }
-    }
+    val desc = listOfNotNull(info.title, info.year?.toString(), info.rating?.let { Labels.rating(it) }).joinToString(", ")
+    MediaCard(info.title, info.poster ?: v.thumb, local = local, badge = badge.takeIf { !details },
+        progress = w?.progress, seen = w?.finished == true,
+        below = info.title.takeIf { details },
+        belowSub = listOfNotNull(info.year?.toString(), info.rating?.let { Labels.rating(it) }).joinToString("  ·  ").ifEmpty { null },
+        description = desc, onClick = onClick)
 }
 
 /** Dossier en tuile : l'affiche de la série ou du film quand on la reconnaît, sinon une jaquette « dossier ». */
 @Composable
 private fun FolderPoster(f: LanEntry, parents: List<String>, details: Boolean = false, onClick: () -> Unit) {
-    val c = MaterialTheme.colorScheme
     val season = SEASON.find(f.name.trim())
     val art by produceState<Catalog.Info?>(null, f.ref) {
         value = when {
@@ -388,28 +333,17 @@ private fun FolderPoster(f: LanEntry, parents: List<String>, details: Boolean = 
         }
     }
     val title = if (season != null) f.name else art?.title ?: f.name
-    Column(Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).semantics { contentDescription = title }) {
-        Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f)) {
-            PosterArt(art?.poster, null, f.name, Icons.Rounded.Folder, Modifier.fillMaxSize())
-            // Petite étiquette « dossier » sur une affiche, pour la distinguer d'un film.
-            if (art?.poster != null) Box(
-                Modifier.align(Alignment.TopStart).padding(6.dp).size(22.dp).clip(RoundedCornerShape(6.dp)).background(c.surface.copy(alpha = 0.85f)),
-                contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Rounded.Folder, null, tint = c.primary, modifier = Modifier.size(14.dp)) }
-        }
-        // Sous l'affiche : le nom, sauf sur une affiche reconnue (le titre y est) ; toujours pour une saison.
-        if (details || season != null || art?.poster == null) {
-            Spacer(Modifier.height(6.dp))
-            Text(title, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        }
-    }
+    // Sous l'affiche : le nom, sauf sur une affiche reconnue (le titre y est) ; toujours pour une saison. Petite
+    // étiquette « dossier » sur une affiche, pour la distinguer d'un film.
+    MediaCard(f.name, art?.poster, icon = Icons.Rounded.Folder, marker = Icons.Rounded.Folder.takeIf { art?.poster != null },
+        below = title.takeIf { details || season != null || art?.poster == null }, description = title, onClick = onClick)
 }
 
 @Composable
 private fun SeriesHeader(info: Catalog.Info?, local: String?) {
     info ?: return
     Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        PosterArt(info.poster, local, info.title, Icons.Rounded.Movie, Modifier.width(92.dp).aspectRatio(2f / 3f))
+        MediaArt(info.title, info.poster, Modifier.width(92.dp).aspectRatio(2f / 3f), local = local)
         Spacer(Modifier.width(14.dp))
         Text(info.title, style = MaterialTheme.typography.headlineSmall, maxLines = 3, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).semantics { heading() })
@@ -420,17 +354,17 @@ private fun SeriesHeader(info: Catalog.Info?, local: String?) {
 @Composable
 private fun SeasonHeader(title: String, count: Int?, seen: Int, open: Boolean, onToggle: () -> Unit) {
     val c = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(14.dp)).background(c.surfaceContainerHigh)
+    Row(Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(Radius.row)).background(c.surfaceContainerHigh)
         .clickable(onClick = onToggle).padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
             if (count != null) Text(
-                if (seen > 0) "${androidx.compose.ui.res.pluralStringResource(R.plurals.lan_episodes, count, count)} · $seen ✓"
-                else androidx.compose.ui.res.pluralStringResource(R.plurals.lan_episodes, count, count),
+                if (seen > 0) "${pluralStringResource(R.plurals.lan_episodes, count, count)} · $seen ✓"
+                else pluralStringResource(R.plurals.lan_episodes, count, count),
                 style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
         }
-        if (count == null) androidx.compose.material3.CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+        if (count == null) InlineSpinner()
         else Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, tint = c.onSurfaceVariant)
     }
 }
@@ -439,17 +373,18 @@ private fun SeasonHeader(title: String, count: Int?, seen: Int, open: Boolean, o
 private fun EpisodeRow(v: LanEntry, info: Catalog.Info, local: String?, w: LanStore.Watch?, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
     val label = info.episode?.let { n -> info.episodeTitle?.let { "$n. $it" } ?: "S%02dE%02d".format(info.season ?: 0, n) } ?: info.title
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(vertical = 4.dp),
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.tile)).clickable(onClick = onClick).padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(140.dp).aspectRatio(16f / 9f)) {
-            PosterArt(info.still ?: v.thumb, local, "", Icons.Rounded.Movie, Modifier.fillMaxSize())
-            WatchOverlay(w, Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)))
+            MediaArt("", info.still ?: v.thumb, Modifier.fillMaxSize(), wide = true, local = local)
+            w?.progress?.let { ProgressStrip(it, Modifier.align(Alignment.BottomStart).padding(6.dp)) }
+            if (w?.finished == true) SeenMark(Modifier.align(Alignment.TopEnd))
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 color = if (w?.finished == true) c.onSurfaceVariant else c.onSurface)
-            val sub = listOfNotNull(v.duration?.let { formatLanDuration(it) }, v.size?.takeIf { it > 0 }?.let { formatLanSize(it) },
+            val sub = listOfNotNull(v.duration?.let { runtimeLabel(it) }, v.size?.takeIf { it > 0 }?.let { sizeLabel(it) },
                 Mime.ext(v.name).uppercase().takeIf { it.isNotEmpty() })
             if (sub.isNotEmpty()) Text(sub.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
         }

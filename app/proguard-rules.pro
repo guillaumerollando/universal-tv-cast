@@ -1,6 +1,2 @@
-# Pont JavaScript du navigateur intégré
--keepclassmembers class com.rollandostudio.universaltvcast.browser.VideoSniffer$Bridge {
-    @android.webkit.JavascriptInterface <methods>;
-}
-
+# Le pont JavaScript du navigateur (méthodes @JavascriptInterface) est déjà gardé par proguard-android-optimize.txt.
 # Règles du moteur (Google Cast, NAS) : core/consumer-rules.pro

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Tv
@@ -31,6 +32,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -56,43 +58,43 @@ fun LinkTvSheet(onDismiss: () -> Unit) {
     val okText = stringResource(R.string.link_tv_ok, chosen?.name ?: "")
     val wrongText = stringResource(R.string.link_tv_wrong)
     val downText = stringResource(R.string.link_tv_unreachable)
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.link_tv_title), style = MaterialTheme.typography.titleLarge)
+    AppSheet(onDismiss, title = stringResource(R.string.link_tv_title), gap = Gaps.stack) {
+        item(key = "hint") {
             Text(stringResource(R.string.link_tv_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (linked.isNotEmpty()) {
-                Text(stringResource(R.string.link_tv_linked), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
-                linked.forEach { l ->
-                    ListItem(headlineContent = { Text(l.name) }, leadingContent = { Icon(Icons.Rounded.Tv, null, tint = MaterialTheme.colorScheme.primary) },
-                        trailingContent = { TextButton(onClick = { PhoneLink.forget(l.id) }) { Text(stringResource(R.string.tv_forget)) } },
-                        colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent))
+        }
+        if (linked.isNotEmpty()) item(key = "linked") {
+            Text(stringResource(R.string.link_tv_linked), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+        }
+        items(linked, key = { "l" + it.id }) { l ->
+            ListItem(headlineContent = { Text(l.name) }, leadingContent = { Icon(Icons.Rounded.Tv, null, tint = MaterialTheme.colorScheme.primary) },
+                trailingContent = { TextButton(onClick = { PhoneLink.forget(l.id) }) { Text(stringResource(R.string.tv_forget)) } },
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent), modifier = Modifier.bleed(16.dp))
+        }
+        val others = found.filter { f -> linked.none { it.id == f.id } }
+        if (others.isEmpty()) item(key = "searching") { LoadingBlock(stringResource(R.string.link_tv_searching), inset = 0.dp) }
+        items(others, key = { "f" + it.id }) { tv ->
+            ListItem(headlineContent = { Text(tv.name) }, leadingContent = { Icon(Icons.Rounded.Tv, null) },
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                modifier = Modifier.bleed(16.dp).clickable { chosen = tv; code = ""; result = null })
+        }
+        chosen?.let { tv ->
+            item(key = "code") {
+                Column(verticalArrangement = Arrangement.spacedBy(Gaps.stack)) {
+                    OutlinedTextField(code, { v -> code = v.filter { it.isDigit() }.take(4) }, label = { Text(stringResource(R.string.link_tv_code)) },
+                        singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), modifier = Modifier.fillMaxWidth())
+                    BigButton(stringResource(R.string.link_tv_title), enabled = code.length == 4 && !busy, loading = busy, onClick = {
+                        busy = true
+                        scope.launch {
+                            val r = PhoneLink.pair(tv, code)
+                            if (r == PhoneLink.PairResult.OK) PhoneLink.sync(tv)
+                            result = when (r) { PhoneLink.PairResult.OK -> okText; PhoneLink.PairResult.UNREACHABLE -> downText; else -> wrongText }
+                            if (r == PhoneLink.PairResult.OK) chosen = null
+                            busy = false
+                        }
+                    })
                 }
             }
-            val others = found.filter { f -> linked.none { it.id == f.id } }
-            if (others.isEmpty()) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
-                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                Text(stringResource(R.string.link_tv_searching), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 12.dp))
-            }
-            others.forEach { tv ->
-                ListItem(headlineContent = { Text(tv.name) }, leadingContent = { Icon(Icons.Rounded.Tv, null) },
-                    colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-                    modifier = Modifier.clickable { chosen = tv; code = ""; result = null })
-            }
-            chosen?.let { tv ->
-                OutlinedTextField(code, { v -> code = v.filter { it.isDigit() }.take(4) }, label = { Text(stringResource(R.string.link_tv_code)) },
-                    singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), modifier = Modifier.fillMaxWidth())
-                Button(enabled = code.length == 4 && !busy, onClick = {
-                    busy = true
-                    scope.launch {
-                        val r = PhoneLink.pair(tv, code)
-                        if (r == PhoneLink.PairResult.OK) PhoneLink.sync(tv)
-                        result = when (r) { PhoneLink.PairResult.OK -> okText; PhoneLink.PairResult.UNREACHABLE -> downText; else -> wrongText }
-                        if (r == PhoneLink.PairResult.OK) chosen = null
-                        busy = false
-                    }
-                }) { Text(stringResource(R.string.link_tv_title)) }
-            }
-            result?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary) }
         }
+        result?.let { item(key = "result") { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary) } }
     }
 }

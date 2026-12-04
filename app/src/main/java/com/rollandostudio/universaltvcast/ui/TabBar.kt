@@ -29,31 +29,36 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Cast
 import androidx.compose.material.icons.rounded.CastConnected
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rollandostudio.universaltvcast.R
+import com.rollandostudio.universaltvcast.data.Power
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
 
 /** Hauteur réservée par la barre d'onglets : les écrans défilent dessous et finissent au-dessus. */
-val LocalBottomInset = androidx.compose.runtime.compositionLocalOf { 0.dp }
+val LocalBottomInset = compositionLocalOf { 0.dp }
 
 private data class TabSpec(val tab: Tab, val icon: ImageVector, val label: String, val dot: Boolean = false)
 
@@ -73,31 +78,31 @@ fun PillTabBar(tab: Tab, casting: Boolean, haze: dev.chrisbanes.haze.HazeState, 
     )
     val index = tabs.indexOfFirst { it.tab == tab }.coerceAtLeast(0)
     // Économie d'énergie : pas de flou (recalculé à chaque image), un fond plein à la place.
-    val saving by com.rollandostudio.universaltvcast.data.Power.saving.collectAsState()
+    val saving by Power.saving.collectAsState()
 
     // « Verre fumé » : pilule translucide avec liseré et reflet clair ; le contenu défile dessous.
     Box(
         Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
-        val shape = RoundedCornerShape(50)
+        val shape = Radius.pill
         Surface(
             shape = shape,
             // Verre fumé vert : ce qui défile dessous est flouté puis teinté, pour que les onglets restent lisibles.
-            color = androidx.compose.ui.graphics.Color.Transparent,
-            border = BorderStroke(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.12f)),
+            color = Color.Transparent,
+            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f)),
             modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth()
                 .clip(shape)
                 // Fond plein sur le navigateur (la page passe dessous, sans flou) et en économie d'énergie.
-                .then(if (saving || solid) Modifier.background(if (solid) androidx.compose.ui.graphics.Color(0xFF12241F).copy(alpha = 0.96f) else c.surfaceContainerHigh.copy(alpha = 0.97f)) else Modifier.hazeEffect(haze, HazeStyle(
+                .then(if (saving || solid) Modifier.background(if (solid) AppColors.tabGlass.copy(alpha = 0.96f) else c.surfaceContainerHigh.copy(alpha = 0.97f)) else Modifier.hazeEffect(haze, HazeStyle(
                     backgroundColor = c.background,
-                    tint = HazeTint(androidx.compose.ui.graphics.Color(0xFF12241F).copy(alpha = 0.72f)),
+                    tint = HazeTint(AppColors.tabGlass.copy(alpha = 0.72f)),
                     blurRadius = 28.dp,
                     noiseFactor = 0.04f,
-                    fallbackTint = HazeTint(androidx.compose.ui.graphics.Color(0xFF12241F).copy(alpha = 0.95f)),
+                    fallbackTint = HazeTint(AppColors.tabGlass.copy(alpha = 0.95f)),
                 )))
-                .background(androidx.compose.ui.graphics.Brush.verticalGradient(
-                    listOf(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.07f), androidx.compose.ui.graphics.Color.Transparent)), shape),
+                .background(Brush.verticalGradient(
+                    listOf(Color.White.copy(alpha = 0.07f), Color.Transparent)), shape),
         ) {
             BoxWithConstraints(Modifier.padding(5.dp).height(58.dp)) {
                 val slot = maxWidth / tabs.size
@@ -105,10 +110,10 @@ fun PillTabBar(tab: Tab, casting: Boolean, haze: dev.chrisbanes.haze.HazeState, 
                 // Indicateur qui glisse sous l'onglet choisi.
                 Box(
                     Modifier
-                        .offset { androidx.compose.ui.unit.IntOffset(x.roundToPx(), 0) }
+                        .offset { IntOffset(x.roundToPx(), 0) }
                         .width(slot)
                         .fillMaxHeight()
-                        .clip(RoundedCornerShape(50))
+                        .clip(Radius.pill)
                         .background(c.primary)
                 )
                 Row(Modifier.fillMaxWidth().fillMaxHeight().selectableGroup()) {
@@ -121,7 +126,7 @@ fun PillTabBar(tab: Tab, casting: Boolean, haze: dev.chrisbanes.haze.HazeState, 
                             Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
-                                .clip(RoundedCornerShape(50))
+                                .clip(Radius.pill)
                                 .selectable(selected = selected, role = Role.Tab) { onSelect(t.tab) },
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,

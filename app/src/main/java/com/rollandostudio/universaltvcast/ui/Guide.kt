@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarViewDay
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -58,12 +59,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
 import com.rollandostudio.universaltvcast.R
 import com.rollandostudio.universaltvcast.data.Epg
 import com.rollandostudio.universaltvcast.data.Iptv
 import java.util.Calendar
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 /** Ce qui désigne une chaîne dans les guides des programmes. */
 data class GuideKey(val name: String, val country: String?, val tvgId: String?)
@@ -138,7 +139,7 @@ internal fun NowOnList(
                 val guideLabel = stringResource(R.string.epg_schedule)
                 Box(Modifier.animateItem()) {
                     Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.card))
                             .combinedClickable(role = Role.Button, onClick = { onPlay(ch) }, onLongClick = { menu = true })
                             .semantics {
                                 contentDescription = ch.name + ", " + cur.title
@@ -151,8 +152,7 @@ internal fun NowOnList(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         ChannelArt(
-                            name = ch.name, logo = ch.logo, streamUrl = null, pad = ChannelTiles.logoPad,
-                            textStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
+                            name = ch.name, logo = ch.logo, streamUrl = null,
                             modifier = Modifier.width(ChannelTiles.width).aspectRatio(16f / 10f).clip(RoundedCornerShape(ChannelTiles.corner)),
                         )
                         Spacer(Modifier.width(14.dp))
@@ -168,7 +168,7 @@ internal fun NowOnList(
                             Icon(Icons.Rounded.CalendarViewDay, guideLabel, tint = c.onSurfaceVariant)
                         }
                     }
-                    DropdownMenu(menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(16.dp)) {
+                    DropdownMenu(menu, onDismissRequest = { menu = false }, shape = MenuShape) {
                         DropdownMenuItem(text = { Text(guideLabel) }, onClick = { menu = false; guideFor = ch })
                         DropdownMenuItem(text = { Text(hideLabel) }, onClick = { menu = false; onHide(ch) })
                     }
@@ -213,13 +213,11 @@ fun ScheduleSheet(key: GuideKey, logo: String?, onDismiss: () -> Unit) {
     val c = MaterialTheme.colorScheme
     val fmt = remember { timeFormat }
     val list = rememberLazyListState()
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        modifier = Modifier.statusBarsPadding()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    AppSheetFrame(onDismiss, full = true) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = Sheet.edge).padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             ChannelArt(
-                name = key.name, logo = logo, streamUrl = null, pad = 6.dp,
-                textStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
-                modifier = Modifier.width(72.dp).aspectRatio(16f / 10f).clip(RoundedCornerShape(10.dp)),
+                name = key.name, logo = logo, streamUrl = null, pad = ChannelTiles.small.pad,
+                modifier = Modifier.width(72.dp).aspectRatio(16f / 10f).clip(RoundedCornerShape(ChannelTiles.small.corner)),
             )
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
@@ -230,9 +228,8 @@ fun ScheduleSheet(key: GuideKey, logo: String?, onDismiss: () -> Unit) {
         }
         val all = progs
         when {
-            all == null -> Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-            all.isEmpty() -> Text(stringResource(R.string.epg_none_channel), color = c.onSurfaceVariant,
-                modifier = Modifier.padding(24.dp).navigationBarsPadding())
+            all == null -> LoadingBlock()
+            all.isEmpty() -> EmptyText(stringResource(R.string.epg_none_channel), Modifier.navigationBarsPadding(), inset = Sheet.edge)
             else -> {
                 // Lignes : titre du jour à chaque changement de jour, puis ses programmes.
                 val rows = remember(all) {
@@ -260,7 +257,7 @@ fun ScheduleSheet(key: GuideKey, logo: String?, onDismiss: () -> Unit) {
                             Text(
                                 dayLabel(r.at, now),
                                 style = MaterialTheme.typography.titleSmall, color = c.primary,
-                                modifier = Modifier.fillMaxWidth().background(androidx.compose.material3.BottomSheetDefaults.ContainerColor)
+                                modifier = Modifier.fillMaxWidth().background(BottomSheetDefaults.ContainerColor)
                                     .padding(start = 12.dp, top = 10.dp, bottom = 6.dp).semantics { heading() },
                             )
                         } else if (r is Epg.Prog) item {
@@ -268,7 +265,7 @@ fun ScheduleSheet(key: GuideKey, logo: String?, onDismiss: () -> Unit) {
                                 val live = now >= r.start && now < r.stop
                                 val past = r.stop <= now
                                 Row(
-                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.row))
                                         .background(if (live) c.surfaceContainerHigh else Color.Transparent)
                                         .padding(horizontal = 12.dp, vertical = if (live) 12.dp else 9.dp)
                                         .alpha(if (past) 0.45f else 1f),

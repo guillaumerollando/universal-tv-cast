@@ -1,12 +1,5 @@
 package com.rollandostudio.universaltvcast.ui
 
-import com.rollandostudio.universaltvcast.data.ResumeItem
-import com.rollandostudio.universaltvcast.data.resumeItems
-import com.rollandostudio.universaltvcast.data.SiteItem
-import com.rollandostudio.universaltvcast.data.siteItems
-
-import com.rollandostudio.universaltvcast.core.R as CoreR
-import androidx.compose.ui.layout.layout
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -23,12 +16,20 @@ import android.util.LruCache
 import android.view.View
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Dp
 import com.rollandostudio.universaltvcast.MainActivity
 import com.rollandostudio.universaltvcast.R
 import com.rollandostudio.universaltvcast.data.Library
 import com.rollandostudio.universaltvcast.data.Recent
+import com.rollandostudio.universaltvcast.data.ResumeItem
+import com.rollandostudio.universaltvcast.data.SiteItem
+import com.rollandostudio.universaltvcast.data.resumeItems
+import com.rollandostudio.universaltvcast.data.siteItems
 import com.rollandostudio.universaltvcast.net.Http
 import java.util.concurrent.Executors
+import com.rollandostudio.universaltvcast.core.R as CoreR
 
 /*
  * Les widgets de l'écran d'accueil du téléphone. Chacun répond à un usage :
@@ -345,7 +346,7 @@ class WidgetListService : RemoteViewsService() {
  * bord de l'écran, comme les rangées de l'accueil ; on lui donne `contentPadding = PaddingValues(horizontal = h)`
  * pour que son premier élément reste aligné sur le texte du bloc.
  */
-fun androidx.compose.ui.Modifier.bleed(h: androidx.compose.ui.unit.Dp): androidx.compose.ui.Modifier =
+fun Modifier.bleed(h: Dp): Modifier =
     this.layout { measurable, constraints ->
         val extra = h.roundToPx() * 2
         val c = if (constraints.hasBoundedWidth) constraints.copy(minWidth = constraints.minWidth + extra, maxWidth = constraints.maxWidth + extra) else constraints

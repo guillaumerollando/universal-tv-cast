@@ -80,7 +80,7 @@ object IptvStore {
         val old = _lists.value.firstOrNull { it.source == source }
         val id = old?.id ?: java.util.UUID.randomUUID().toString().take(8)
         File(dir, "$id.m3u").writeText(text)
-        synchronized(cache) { cache[id] = channels }
+        synchronized(cache) { cache[id] = liveOnly(source, channels) }
         val p = Playlist(id, old?.name ?: name ?: Iptv.nameFor(source), source, channels.size, System.currentTimeMillis(), old?.guide)
         _lists.update { l -> listOf(p) + l.filter { it.id != id } }
         save()
@@ -96,13 +96,18 @@ object IptvStore {
     suspend fun channels(id: String): List<Iptv.Channel> = withContext(Dispatchers.IO) {
         synchronized(cache) { cache[id] }?.let { return@withContext it }
         val parsed = runCatching { Iptv.parse(File(dir, "$id.m3u").readText()) }.getOrDefault(emptyList())
-        // Abonnement « Xtream » : ses films et séries (souvent dans la même liste) ont leurs onglets à eux ; les chaînes
-        // ne gardent que le direct.
-        val xtream = _lists.value.firstOrNull { it.id == id }?.let { Xtream.accountOf(it.source) } != null
-        val list = if (xtream) parsed.filterNot { it.url.contains("/movie/") || it.url.contains("/series/") } else parsed
+        val list = liveOnly(_lists.value.firstOrNull { it.id == id }?.source, parsed)
         synchronized(cache) { cache[id] = list }
         list
     }
+
+    /**
+     * Abonnement « Xtream » : ses films et séries (souvent dans la même liste) ont leurs onglets à eux ; les chaînes
+     * ne gardent que le direct. Appliqué aussi juste après l'import : avant, films et séries restaient parmi les chaînes
+     * (profil enfant compris) jusqu'au redémarrage suivant.
+     */
+    private fun liveOnly(source: String?, parsed: List<Iptv.Channel>): List<Iptv.Channel> =
+        if (source?.let { Xtream.accountOf(it) } != null) parsed.filterNot { it.url.contains("/movie/") || it.url.contains("/series/") } else parsed
 
     /** Remet à jour les listes en ligne de plus d'un jour (sans rien dire si le réseau manque). */
     suspend fun refreshStale(ctx: Context) {

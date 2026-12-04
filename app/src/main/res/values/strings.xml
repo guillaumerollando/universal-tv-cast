@@ -422,6 +422,8 @@
     <string name="profile_delete">Delete profile</string>
     <string name="profile_name">Name</string>
     <string name="profile_kid">Kids profile</string>
+    <string name="profile_unknown">Also show videos without an age rating</string>
+    <string name="profile_unknown_sub">Home videos, files the app doesn’t recognise</string>
     <string name="profile_age_n">%1$d</string>
     <string name="profile_save">Save</string>
     <string name="home_lib_scanning">Building your video library…</string>

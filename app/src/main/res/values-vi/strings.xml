@@ -521,6 +521,8 @@
     <string name="profile_age_n">%1$d tuổi</string>
     <string name="profile_save">Lưu</string>
     <string name="dl_unreachable">“%1$s” không phản hồi: cần đang bật và cùng Wi-Fi với điện thoại.</string>
+    <string name="profile_unknown">Hiện cả video không rõ độ tuổi</string>
+    <string name="profile_unknown_sub">Video cá nhân, tệp mà ứng dụng không nhận ra</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>

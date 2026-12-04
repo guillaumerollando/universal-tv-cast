@@ -14,8 +14,13 @@ import org.json.JSONObject
  * est recopiée sur la télé reliée ; le profil choisi reste propre à chaque appareil.
  */
 object Profiles {
-    /** [maxAge] : profil enfant, âge conseillé maximal (6, 10, 12, 16) ; null : profil adulte. [gone] : supprimé (pour la recopie). */
-    data class Profile(val id: String, val name: String, val maxAge: Int? = null, val color: Long = 0xFFFFB74D, val gone: Boolean = false) {
+    /**
+     * [maxAge] : profil enfant, âge conseillé maximal (6, 10, 12, 16) ; null : profil adulte. [showUnknown] : profil
+     * enfant, montrer aussi ce dont l'âge est inconnu (vidéos perso, fichiers non reconnus) ; caché par défaut.
+     * [gone] : supprimé (pour la recopie).
+     */
+    data class Profile(val id: String, val name: String, val maxAge: Int? = null, val color: Long = 0xFFFFB74D, val gone: Boolean = false,
+                       val showUnknown: Boolean = false) {
         val kid: Boolean get() = maxAge != null
     }
 
@@ -60,8 +65,15 @@ object Profiles {
     /** Clé d'une donnée propre au profil choisi (« recents » → « recents:k3f… »). */
     fun key(base: String): String = if (_current.value == MAIN) base else "$base:${_current.value}"
 
-    /** Ce qui peut être montré au profil choisi : tout pour un adulte ; pour un enfant, l'âge connu et pas au-dessus. */
-    fun allows(age: Int?): Boolean = maxAge?.let { m -> age != null && age >= 0 && age <= m } ?: true
+    /**
+     * Ce qui peut être montré au profil choisi : tout pour un adulte ; pour un enfant, l'âge connu et pas au-dessus, et
+     * ce dont l'âge est inconnu seulement s'il l'a permis ([Profile.showUnknown]).
+     */
+    fun allows(age: Int?): Boolean {
+        val p = profile() ?: return true
+        val m = p.maxAge ?: return true
+        return if (age == null || age < 0) p.showUnknown else age <= m
+    }
 
     fun switchTo(id: String) {
         if (id == _current.value || (id != MAIN && _all.value.none { it.id == id })) return
@@ -70,14 +82,16 @@ object Profiles {
         synchronized(listeners) { listeners.toList() }.forEach { runCatching { it() } }
     }
 
-    fun add(name: String, maxAge: Int?): Profile {
+    fun add(name: String, maxAge: Int?, showUnknown: Boolean = false): Profile {
         val colors = listOf(0xFF4FC3F7, 0xFF81C784, 0xFFF06292, 0xFFBA68C8, 0xFFFFD54F, 0xFF4DB6AC)
-        val p = Profile(java.util.UUID.randomUUID().toString().take(8), name.trim().take(30), maxAge, colors[_all.value.size % colors.size])
+        val p = Profile(java.util.UUID.randomUUID().toString().take(8), name.trim().take(30), maxAge, colors[_all.value.size % colors.size], showUnknown = showUnknown && maxAge != null)
         save(raw() + p)
         return p
     }
 
-    fun edit(id: String, name: String, maxAge: Int?) = save(raw().map { if (it.id == id) it.copy(name = name.trim().take(30), maxAge = maxAge) else it })
+    fun edit(id: String, name: String, maxAge: Int?, showUnknown: Boolean = false) = save(raw().map {
+        if (it.id == id) it.copy(name = name.trim().take(30), maxAge = maxAge, showUnknown = showUnknown && maxAge != null) else it
+    })
 
     /** Supprime un profil (ses « vu » et son historique partent avec lui). */
     fun remove(id: String) {
@@ -113,12 +127,12 @@ object Profiles {
     private fun read(json: String): List<Profile> = runCatching {
         val a = JSONArray(json)
         (0 until a.length()).map { a.getJSONObject(it) }.map { o ->
-            Profile(o.getString("id"), o.optString("name"), o.optInt("age", -1).takeIf { it >= 0 }, o.optLong("color", 0xFFFFB74D), o.optBoolean("gone"))
+            Profile(o.getString("id"), o.optString("name"), o.optInt("age", -1).takeIf { it >= 0 }, o.optLong("color", 0xFFFFB74D), o.optBoolean("gone"), o.optBoolean("unknown"))
         }
     }.getOrDefault(emptyList())
 
     private fun write(list: List<Profile>) = JSONArray(list.map { p ->
-        JSONObject().put("id", p.id).put("name", p.name).put("age", p.maxAge ?: -1).put("color", p.color).put("gone", p.gone)
+        JSONObject().put("id", p.id).put("name", p.name).put("age", p.maxAge ?: -1).put("color", p.color).put("gone", p.gone).put("unknown", p.showUnknown)
     }).toString()
 
     /**

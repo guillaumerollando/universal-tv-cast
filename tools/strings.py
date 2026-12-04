@@ -772,6 +772,8 @@ S = {
 "profile_name": ["Name", "Prénom", "Nombre", "Name", "Nome", "Naam", "Nome"],
 "profile_kid": ["Kids profile", "Profil enfant", "Perfil infantil", "Kinderprofil", "Profilo bambino", "Kinderprofiel", "Perfil infantil"],
 "profile_kid_sub": ["Only films and series for their age, no channels or services", "Seulement les films et séries de son âge, sans chaînes ni services", "Solo películas y series de su edad, sin canales ni servicios", "Nur Filme und Serien für sein Alter, ohne Sender und Dienste", "Solo film e serie per la sua età, senza canali né servizi", "Alleen films en series voor zijn leeftijd, zonder zenders of diensten", "Só filmes e séries da idade dele, sem canais nem serviços"],
+"profile_unknown": ["Also show videos without an age rating", "Montrer aussi les vidéos sans âge connu", "Mostrar también los vídeos sin edad conocida", "Auch Videos ohne Altersangabe zeigen", "Mostra anche i video senza età indicata", "Ook video’s zonder leeftijdsindicatie tonen", "Mostrar também vídeos sem idade conhecida"],
+"profile_unknown_sub": ["Home videos, files the app doesn’t recognise", "Vidéos perso, fichiers que l’appli ne reconnaît pas", "Vídeos caseros, archivos que la app no reconoce", "Eigene Videos, Dateien, die die App nicht erkennt", "Video personali, file che l’app non riconosce", "Eigen video’s, bestanden die de app niet herkent", "Vídeos pessoais, arquivos que o app não reconhece"],
 "profile_age_n": ["%1$d", "%1$d ans", "%1$d años", "%1$d J.", "%1$d anni", "%1$d jr", "%1$d anos"],
 "profile_save": ["Save", "Enregistrer", "Guardar", "Speichern", "Salva", "Opslaan", "Salvar"],
 "detail_seen": ["Watched", "Vu", "Visto", "Gesehen", "Visto", "Gezien", "Visto"],

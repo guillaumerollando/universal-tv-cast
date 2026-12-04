@@ -521,6 +521,8 @@
     <string name="profile_age_n">%1$d 岁</string>
     <string name="profile_save">保存</string>
     <string name="dl_unreachable">“%1$s”无响应：它需要开机，并与手机在同一 Wi-Fi 中。</string>
+    <string name="profile_unknown">同时显示没有年龄分级的视频</string>
+    <string name="profile_unknown_sub">个人视频、应用无法识别的文件</string>
     <plurals name="browser_found">
         <item quantity="other">%d 个视频</item>
     </plurals>

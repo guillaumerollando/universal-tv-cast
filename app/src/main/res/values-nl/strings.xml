@@ -422,6 +422,8 @@
     <string name="profile_delete">Profiel verwijderen</string>
     <string name="profile_name">Naam</string>
     <string name="profile_kid">Kinderprofiel</string>
+    <string name="profile_unknown">Ook video’s zonder leeftijdsindicatie tonen</string>
+    <string name="profile_unknown_sub">Eigen video’s, bestanden die de app niet herkent</string>
     <string name="profile_age_n">%1$d jr</string>
     <string name="profile_save">Opslaan</string>
     <string name="home_lib_scanning">Je videotheek wordt opgebouwd…</string>

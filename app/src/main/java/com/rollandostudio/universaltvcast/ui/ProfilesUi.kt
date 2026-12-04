@@ -121,6 +121,7 @@ private fun ProfileDialog(p: Profiles.Profile?, close: () -> Unit) {
     var name by remember { mutableStateOf(p?.name.orEmpty()) }
     var kid by remember { mutableStateOf(p?.kid == true) }
     var age by remember { mutableStateOf(p?.maxAge ?: 10) }
+    var unknown by remember { mutableStateOf(p?.showUnknown == true) }
     var confirmDelete by remember { mutableStateOf(false) }
     if (confirmDelete && p != null) {
         AlertDialog(onDismissRequest = { confirmDelete = false },
@@ -147,13 +148,22 @@ private fun ProfileDialog(p: Profiles.Profile?, close: () -> Unit) {
                 if (kid) androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     AGES.forEach { a -> FilterChip(selected = age == a, onClick = { age = a }, label = { Text(stringResource(R.string.profile_age_n, a)) }) }
                 }
+                // Vidéos dont l'âge est inconnu (vidéos perso, fichiers non reconnus) : cachées, sauf si on les permet.
+                if (kid) Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.profile_unknown), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.profile_unknown_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Switch(unknown, { unknown = it })
+                }
                 if (p != null) TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.profile_delete), color = MaterialTheme.colorScheme.error) }
             }
         },
         confirmButton = {
             TextButton(enabled = name.isNotBlank(), onClick = {
                 val max = if (kid) age else null
-                if (p == null) Profiles.add(name, max) else Profiles.edit(p.id, name, max)
+                if (p == null) Profiles.add(name, max, unknown) else Profiles.edit(p.id, name, max, unknown)
                 // Un profil enfant : l'âge conseillé de chaque titre de la vidéothèque est cherché.
                 if (kid) com.rollandostudio.universaltvcast.lan.Videotheque.refreshAges()
                 close()

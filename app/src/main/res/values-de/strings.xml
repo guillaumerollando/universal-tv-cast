@@ -422,6 +422,8 @@
     <string name="profile_delete">Profil löschen</string>
     <string name="profile_name">Name</string>
     <string name="profile_kid">Kinderprofil</string>
+    <string name="profile_unknown">Auch Videos ohne Altersangabe zeigen</string>
+    <string name="profile_unknown_sub">Eigene Videos, Dateien, die die App nicht erkennt</string>
     <string name="profile_age_n">%1$d J.</string>
     <string name="profile_save">Speichern</string>
     <string name="home_lib_scanning">Deine Videothek wird erstellt…</string>

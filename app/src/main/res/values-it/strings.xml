@@ -422,6 +422,8 @@
     <string name="profile_delete">Elimina profilo</string>
     <string name="profile_name">Nome</string>
     <string name="profile_kid">Profilo bambino</string>
+    <string name="profile_unknown">Mostra anche i video senza età indicata</string>
+    <string name="profile_unknown_sub">Video personali, file che l’app non riconosce</string>
     <string name="profile_age_n">%1$d anni</string>
     <string name="profile_save">Salva</string>
     <string name="home_lib_scanning">Preparo la tua videoteca…</string>

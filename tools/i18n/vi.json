@@ -766,7 +766,9 @@
   "profile_kid_sub": "Chỉ phim và loạt phim hợp lứa tuổi, không có kênh hay dịch vụ",
   "profile_age_n": "%1$d tuổi",
   "profile_save": "Lưu",
-  "dl_unreachable": "“%1$s” không phản hồi: cần đang bật và cùng Wi-Fi với điện thoại."
+  "dl_unreachable": "“%1$s” không phản hồi: cần đang bật và cùng Wi-Fi với điện thoại.",
+  "profile_unknown": "Hiện cả video không rõ độ tuổi",
+  "profile_unknown_sub": "Video cá nhân, tệp mà ứng dụng không nhận ra"
  },
  "plurals": {
   "browser_found": {

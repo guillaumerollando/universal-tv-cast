@@ -766,7 +766,9 @@
   "profile_kid_sub": "只显示适合其年龄的电影和剧集，不含频道和服务",
   "profile_age_n": "%1$d 岁",
   "profile_save": "保存",
-  "dl_unreachable": "“%1$s”无响应：它需要开机，并与手机在同一 Wi-Fi 中。"
+  "dl_unreachable": "“%1$s”无响应：它需要开机，并与手机在同一 Wi-Fi 中。",
+  "profile_unknown": "同时显示没有年龄分级的视频",
+  "profile_unknown_sub": "个人视频、应用无法识别的文件"
  },
  "plurals": {
   "browser_found": {

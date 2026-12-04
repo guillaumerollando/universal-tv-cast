@@ -766,7 +766,9 @@
   "profile_kid_sub": "Doar filme și seriale potrivite vârstei, fără canale sau servicii",
   "profile_age_n": "%1$d ani",
   "profile_save": "Salvează",
-  "dl_unreachable": "„%1$s” nu răspunde: trebuie să fie pornit și în aceeași rețea Wi-Fi ca telefonul."
+  "dl_unreachable": "„%1$s” nu răspunde: trebuie să fie pornit și în aceeași rețea Wi-Fi ca telefonul.",
+  "profile_unknown": "Arată și videoclipurile fără vârstă cunoscută",
+  "profile_unknown_sub": "Videoclipuri personale, fișiere pe care aplicația nu le recunoaște"
  },
  "plurals": {
   "browser_found": {

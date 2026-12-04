@@ -521,6 +521,8 @@
     <string name="profile_age_n">%1$d yaş</string>
     <string name="profile_save">Kaydet</string>
     <string name="dl_unreachable">“%1$s” yanıt vermiyor: açık ve telefonla aynı Wi-Fi’de olmalı.</string>
+    <string name="profile_unknown">Yaş sınırı bilinmeyen videoları da göster</string>
+    <string name="profile_unknown_sub">Kişisel videolar, uygulamanın tanımadığı dosyalar</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d video</item>

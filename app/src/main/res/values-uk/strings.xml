@@ -521,6 +521,8 @@
     <string name="profile_age_n">%1$d років</string>
     <string name="profile_save">Зберегти</string>
     <string name="dl_unreachable">«%1$s» не відповідає: він має бути увімкнений і в тій самій мережі Wi-Fi, що й телефон.</string>
+    <string name="profile_unknown">Показувати й відео без вікового рейтингу</string>
+    <string name="profile_unknown_sub">Особисті відео, файли, які застосунок не розпізнає</string>
     <plurals name="browser_found">
         <item quantity="one">%d відео</item>
         <item quantity="few">%d відео</item>

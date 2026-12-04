@@ -521,6 +521,8 @@
     <string name="profile_age_n">%1$d歳</string>
     <string name="profile_save">保存</string>
     <string name="dl_unreachable">「%1$s」が応答しません。電源が入っていて、スマホと同じ Wi-Fi にある必要があります。</string>
+    <string name="profile_unknown">年齢区分のない動画も表示</string>
+    <string name="profile_unknown_sub">ホームビデオ、アプリが認識できないファイル</string>
     <plurals name="browser_found">
         <item quantity="other">%d 本の動画</item>
     </plurals>

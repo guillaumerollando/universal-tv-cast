@@ -766,7 +766,9 @@
   "profile_kid_sub": "Bara filmer och serier för sin ålder, utan kanaler och tjänster",
   "profile_age_n": "%1$d år",
   "profile_save": "Spara",
-  "dl_unreachable": "”%1$s” svarar inte: den måste vara på och i samma wifi som telefonen."
+  "dl_unreachable": "”%1$s” svarar inte: den måste vara på och i samma wifi som telefonen.",
+  "profile_unknown": "Visa även videor utan känd åldersgräns",
+  "profile_unknown_sub": "Egna videor, filer som appen inte känner igen"
  },
  "plurals": {
   "browser_found": {

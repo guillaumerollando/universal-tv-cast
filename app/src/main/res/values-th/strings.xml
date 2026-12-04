@@ -521,6 +521,8 @@
     <string name="profile_age_n">%1$d ปี</string>
     <string name="profile_save">บันทึก</string>
     <string name="dl_unreachable">“%1$s” ไม่ตอบสนอง ต้องเปิดอยู่และอยู่ใน Wi-Fi เดียวกับโทรศัพท์</string>
+    <string name="profile_unknown">แสดงวิดีโอที่ไม่ทราบช่วงอายุด้วย</string>
+    <string name="profile_unknown_sub">วิดีโอส่วนตัว ไฟล์ที่แอปไม่รู้จัก</string>
     <plurals name="browser_found">
         <item quantity="other">%d วิดีโอ</item>
     </plurals>

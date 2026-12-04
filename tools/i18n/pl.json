@@ -726,7 +726,32 @@
   "link_tv_sub": "Dla aplikacji na Android TV lub Google TV",
   "notice_sent_tv_app": "Wysłano do telewizora: tam jest odtwarzane.",
   "tv_type_app": "Aplikacja Universal TV Cast na telewizorze",
-  "search_sort_source": "Według źródła"
+  "search_sort_source": "Według źródła",
+  "dl_channel": "Pobrane pliki",
+  "dl_copying": "Pobieranie… %1$d %%",
+  "dl_converting": "Lżejsza wersja… %1$d %%",
+  "dl_ready": "Gotowe do oglądania offline",
+  "dl_title": "Pobierz na telefon",
+  "dl_original": "Oryginalna jakość",
+  "dl_original_sub": "%1$s · wszystkie języki i napisy",
+  "dl_light": "Lżejsza",
+  "dl_light_sub": "%1$s · 720p, jeden język, bez wbudowanych napisów",
+  "dl_free": "Wolne miejsce: %1$s",
+  "dl_no_space": "Za mało miejsca",
+  "dl_stop_q": "Zatrzymać pobieranie?",
+  "dl_stop": "Zatrzymaj",
+  "dl_keep_going": "Kontynuuj",
+  "dl_failed_space": "Na telefonie zabrakło miejsca.",
+  "dl_failed_network": "NAS przestał odpowiadać. Spróbuj ponownie w domu.",
+  "dl_failed_light": "Ten telefon nie potrafi odchudzić tego filmu: wybierz oryginalną jakość.",
+  "dl_retry": "Spróbuj ponownie",
+  "dl_remove": "Usuń",
+  "dl_remove_q": "Usunąć z telefonu?",
+  "dl_remove_sub": "Zwolni %1$s. Wideo zostaje na NAS-ie.",
+  "dl_next_ep": "S%1$d O%2$d",
+  "dl_season": "Sezon %1$d",
+  "home_downloads": "Pobrane",
+  "cd_download": "Pobierz"
  },
  "plurals": {
   "browser_found": {
@@ -770,6 +795,12 @@
    "few": "%d dostępne",
    "many": "%d dostępnych",
    "other": "%d dostępnych"
+  },
+  "dl_waiting": {
+   "one": "%d w kolejce",
+   "few": "%d w kolejce",
+   "many": "%d w kolejce",
+   "other": "%d w kolejce"
   }
  }
 }

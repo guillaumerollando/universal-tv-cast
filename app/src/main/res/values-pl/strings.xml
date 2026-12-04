@@ -320,13 +320,6 @@
     <string name="lan_sort_desc">Malejąco</string>
     <string name="style_title">Personalizacja</string>
     <string name="style_sub">Kolory, ekran oczekiwania telewizora, ikona</string>
-    <string name="pack_title">Pakiet wsparcia</string>
-    <string name="pack_body">Universal TV Cast jest darmowa, bez reklam i tak zostanie. Pakiet wsparcia dodaje kilka stylowych dodatków i pomaga studiu działać dalej.</string>
-    <string name="pack_buy">Wesprzyj · %1$s</string>
-    <string name="pack_buy_noprice">Wesprzyj</string>
-    <string name="pack_once">Jednorazowy zakup, bez subskrypcji.</string>
-    <string name="pack_thanks">Dziękujemy za wsparcie!</string>
-    <string name="pack_unavailable">Sklep nie odpowiada. Spróbuj ponownie później.</string>
     <string name="style_color">Kolor</string>
     <string name="style_oled">Prawdziwa czerń (ekrany OLED)</string>
     <string name="style_oled_sub">Całkowicie czarne tło: głębsze i trochę oszczędniejsze dla baterii.</string>
@@ -492,6 +485,31 @@
     <string name="link_tv_linked">Połączone telewizory</string>
     <string name="link_tv_sub">Dla aplikacji na Android TV lub Google TV</string>
     <string name="tv_type_app">Aplikacja Universal TV Cast na telewizorze</string>
+    <string name="dl_channel">Pobrane pliki</string>
+    <string name="dl_copying">Pobieranie… %1$d %%</string>
+    <string name="dl_converting">Lżejsza wersja… %1$d %%</string>
+    <string name="dl_ready">Gotowe do oglądania offline</string>
+    <string name="dl_title">Pobierz na telefon</string>
+    <string name="dl_original">Oryginalna jakość</string>
+    <string name="dl_original_sub">%1$s · wszystkie języki i napisy</string>
+    <string name="dl_light">Lżejsza</string>
+    <string name="dl_light_sub">%1$s · 720p, jeden język, bez wbudowanych napisów</string>
+    <string name="dl_free">Wolne miejsce: %1$s</string>
+    <string name="dl_no_space">Za mało miejsca</string>
+    <string name="dl_stop_q">Zatrzymać pobieranie?</string>
+    <string name="dl_stop">Zatrzymaj</string>
+    <string name="dl_keep_going">Kontynuuj</string>
+    <string name="dl_failed_space">Na telefonie zabrakło miejsca.</string>
+    <string name="dl_failed_network">NAS przestał odpowiadać. Spróbuj ponownie w domu.</string>
+    <string name="dl_failed_light">Ten telefon nie potrafi odchudzić tego filmu: wybierz oryginalną jakość.</string>
+    <string name="dl_retry">Spróbuj ponownie</string>
+    <string name="dl_remove">Usuń</string>
+    <string name="dl_remove_q">Usunąć z telefonu?</string>
+    <string name="dl_remove_sub">Zwolni %1$s. Wideo zostaje na NAS-ie.</string>
+    <string name="dl_next_ep">S%1$d O%2$d</string>
+    <string name="dl_season">Sezon %1$d</string>
+    <string name="home_downloads">Pobrane</string>
+    <string name="cd_download">Pobierz</string>
     <plurals name="browser_found">
         <item quantity="one">%d wideo</item>
         <item quantity="few">%d wideo</item>
@@ -515,5 +533,11 @@
         <item quantity="few">%d utwory</item>
         <item quantity="many">%d utworów</item>
         <item quantity="other">%d utworu</item>
+    </plurals>
+    <plurals name="dl_waiting">
+        <item quantity="one">%d w kolejce</item>
+        <item quantity="few">%d w kolejce</item>
+        <item quantity="many">%d w kolejce</item>
+        <item quantity="other">%d w kolejce</item>
     </plurals>
 </resources>

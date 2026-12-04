@@ -76,6 +76,7 @@ internal fun FeedRows(vod: HomeFeed.VodData, onVodSeries: (HomeFeed.Vod) -> Unit
             Spacer(Modifier.width(10.dp))
             Text(stringResource(R.string.home_lib_scanning), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        DownloadedRow(all, roots, open)
         rows.forEach { row ->
             Column {
                 LibHeader(rowTitle(row), row.items.size > ROW) { full = row }
@@ -92,6 +93,43 @@ internal fun FeedRows(vod: HomeFeed.VodData, onVodSeries: (HomeFeed.Vod) -> Unit
 }
 
 private const val ROW = 20
+
+/**
+ * « Téléchargés » : ce qui est gardé sur le téléphone (ou en train de l'être), en tête, pour le train. Un film, ou
+ * une série par carte ; un toucher ouvre sa fiche (lecture de la copie, retrait), sinon lance la copie directement.
+ */
+@Composable
+private fun DownloadedRow(all: List<Videotheque.Item>, roots: List<Videotheque.Root>, open: (HomeFeed.Item) -> Unit) {
+    val dls by com.rollandostudio.universaltvcast.data.Downloads.list.collectAsState()
+    if (dls.isEmpty()) return
+    val tiles = remember(all, roots) { Videotheque.browse(all, roots) }
+    val groups = dls.groupBy { it.series ?: it.source }.values.toList()
+    Column {
+        LibHeader(stringResource(R.string.home_downloads), false) {}
+        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(ChannelTiles.gap)) {
+            items(groups, key = { "dl" + it.first().source }) { g ->
+                val d = g.first()
+                val tile = tiles.firstOrNull { t -> t.movie?.url == d.source || t.episodes?.any { e -> e.url == d.source } == true }
+                val busy = g.firstOrNull { it.state == com.rollandostudio.universaltvcast.data.Downloads.State.RUNNING }
+                val badge = busy?.let { "${(it.fraction * 100).toInt()} %" }
+                    ?: g.count { it.done }.takeIf { d.series != null && it > 0 }?.let { "$it ↓" }
+                Box(Modifier.width(CARD_WIDTH)) {
+                    MediaCard(tile?.title ?: d.series ?: d.title, tile?.poster ?: d.poster, badge = badge,
+                        icon = if (d.series != null) Icons.Rounded.VideoLibrary else Icons.Rounded.Movie) {
+                        if (tile != null) open(HomeFeed.Lib(tile))
+                        else g.firstOrNull { it.done }?.let { x ->
+                            val w = LanStore.watched.value[x.source]
+                            TvCast.open(com.rollandostudio.universaltvcast.cast.Media(url = x.url, title = x.title, fileName = java.io.File(x.file).name,
+                                posterUrl = x.poster, backdropUrl = x.backdrop, season = x.season, episode = x.episode,
+                                startSec = if (w?.progress != null) w.pos - 5 else 0.0))
+                            Nav.tab.value = Tab.PLAYER
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 
 @Composable
 private fun rowTitle(r: HomeFeed.Row): String = when (r.kind) {
@@ -154,7 +192,8 @@ internal fun detailOf(i: HomeFeed.Item, onVodSeries: (HomeFeed.Vod) -> Unit): De
             lookup = if (f.known) com.rollandostudio.universaltvcast.lan.Catalog.parse(f.name).let { p -> p.title to (m?.year ?: p.year) } else null,
             onPlay = { openTile(t) },
             seriesInfo = if (m == null) libSeries(t) else null,
-            onEpisodes = if (m == null) ({ openTile(t) }) else null)
+            onEpisodes = if (m == null) ({ openTile(t) }) else null,
+            dlItem = m, dlTile = t.takeIf { m == null })
     }
     is HomeFeed.Vod -> {
         val mv = i.movie

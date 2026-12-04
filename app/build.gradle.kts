@@ -108,6 +108,9 @@ dependencies {
     "playImplementation"("com.google.android.play:review-ktx:2.0.2")
     implementation("androidx.fragment:fragment-ktx:1.8.6")
     implementation("androidx.media3:media3-ui:1.6.1")
+    // Téléchargement « plus léger » : le film converti sur le téléphone (720p), par la puce vidéo.
+    implementation("androidx.media3:media3-transformer:1.6.1")
+    implementation("androidx.media3:media3-effect:1.6.1")
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
 }

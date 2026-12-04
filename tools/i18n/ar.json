@@ -726,7 +726,32 @@
   "link_tv_sub": "لتطبيق تلفاز Android أو Google TV",
   "notice_sent_tv_app": "أُرسل إلى التلفاز: يُعرض هناك.",
   "tv_type_app": "تطبيق Universal TV Cast على التلفاز",
-  "search_sort_source": "حسب المصدر"
+  "search_sort_source": "حسب المصدر",
+  "dl_channel": "التنزيلات",
+  "dl_copying": "جارٍ التنزيل… %1$d %%",
+  "dl_converting": "نسخة أخف… %1$d %%",
+  "dl_ready": "جاهز للمشاهدة دون اتصال",
+  "dl_title": "تنزيل على الهاتف",
+  "dl_original": "الجودة الأصلية",
+  "dl_original_sub": "%1$s · كل اللغات والترجمات",
+  "dl_light": "أخف",
+  "dl_light_sub": "%1$s · 720p، لغة واحدة، دون ترجمات مدمجة",
+  "dl_free": "المساحة المتاحة: %1$s",
+  "dl_no_space": "لا توجد مساحة كافية",
+  "dl_stop_q": "إيقاف التنزيل؟",
+  "dl_stop": "إيقاف",
+  "dl_keep_going": "متابعة",
+  "dl_failed_space": "نفدت مساحة الهاتف.",
+  "dl_failed_network": "توقف جهاز NAS عن الاستجابة. أعد المحاولة في المنزل.",
+  "dl_failed_light": "لا يستطيع هذا الهاتف إنشاء نسخة أخف من هذا الفيلم: اختر الجودة الأصلية.",
+  "dl_retry": "إعادة المحاولة",
+  "dl_remove": "إزالة",
+  "dl_remove_q": "إزالة من الهاتف؟",
+  "dl_remove_sub": "يحرر %1$s. يبقى الفيديو على NAS.",
+  "dl_next_ep": "م%1$d ح%2$d",
+  "dl_season": "الموسم %1$d",
+  "home_downloads": "المُنزَّلة",
+  "cd_download": "تنزيل"
  },
  "plurals": {
   "browser_found": {
@@ -784,6 +809,14 @@
    "few": "%d متاحة",
    "many": "%d متاحة",
    "other": "%d متاحة"
+  },
+  "dl_waiting": {
+   "zero": "%d في الانتظار",
+   "one": "%d في الانتظار",
+   "two": "%d في الانتظار",
+   "few": "%d في الانتظار",
+   "many": "%d في الانتظار",
+   "other": "%d في الانتظار"
   }
  }
 }

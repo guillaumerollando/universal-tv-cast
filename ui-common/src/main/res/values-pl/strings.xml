@@ -55,6 +55,13 @@
     <string name="skip_credits">Pomiń napisy końcowe</string>
     <string name="settings_rate">Oceń aplikację</string>
     <string name="settings_rate_sub">Opinia pomaga innym ją znaleźć</string>
+    <string name="pack_title">Pakiet wsparcia</string>
+    <string name="pack_body">Universal TV Cast jest darmowa, bez reklam i tak zostanie. Pakiet wsparcia dodaje kilka stylowych dodatków i pomaga studiu działać dalej.</string>
+    <string name="pack_buy">Wesprzyj · %1$s</string>
+    <string name="pack_buy_noprice">Wesprzyj</string>
+    <string name="pack_once">Jednorazowy zakup, bez subskrypcji.</string>
+    <string name="pack_thanks">Dziękujemy za wsparcie!</string>
+    <string name="pack_unavailable">Sklep nie odpowiada. Spróbuj ponownie później.</string>
     <string name="fav_icon_movie">Filmy</string>
     <string name="fav_icon_series">Seriale</string>
     <string name="xtream_all">Wszystkie</string>

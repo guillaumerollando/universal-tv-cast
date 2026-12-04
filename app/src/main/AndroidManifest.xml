@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Téléchargement d'un film du NAS pour le regarder sans réseau (lancé par l'utilisateur, notification visible). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
 
     <application
         android:name=".TvCastApplication"
@@ -175,6 +178,10 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_photos_info" />
         </receiver>
+        <service
+            android:name=".download.DownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
         <service
             android:name=".ui.WidgetListService"
             android:exported="false"

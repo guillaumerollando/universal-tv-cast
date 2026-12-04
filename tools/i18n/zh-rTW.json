@@ -726,7 +726,32 @@
   "link_tv_sub": "用於 Android TV 或 Google TV 上的 App",
   "notice_sent_tv_app": "已傳送到電視：正在電視上播放。",
   "tv_type_app": "電視上的 Universal TV Cast App",
-  "search_sort_source": "依來源"
+  "search_sort_source": "依來源",
+  "dl_channel": "下載",
+  "dl_copying": "正在下載… %1$d %%",
+  "dl_converting": "正在製作輕量版… %1$d %%",
+  "dl_ready": "可離線觀看",
+  "dl_title": "下載到手機",
+  "dl_original": "原始畫質",
+  "dl_original_sub": "%1$s · 所有語言和字幕",
+  "dl_light": "輕量",
+  "dl_light_sub": "%1$s · 720p，單一語言，無內嵌字幕",
+  "dl_free": "可用空間：%1$s",
+  "dl_no_space": "空間不足",
+  "dl_stop_q": "要停止下載嗎？",
+  "dl_stop": "停止",
+  "dl_keep_going": "繼續",
+  "dl_failed_space": "手機空間已滿。",
+  "dl_failed_network": "NAS 沒有回應。請回家後再試一次。",
+  "dl_failed_light": "這支手機無法壓縮這部影片：請選擇原始畫質。",
+  "dl_retry": "重試",
+  "dl_remove": "移除",
+  "dl_remove_q": "要從手機移除嗎？",
+  "dl_remove_sub": "可釋放 %1$s。影片仍保留在 NAS 上。",
+  "dl_next_ep": "第%1$d季 第%2$d集",
+  "dl_season": "第 %1$d 季",
+  "home_downloads": "已下載",
+  "cd_download": "下載"
  },
  "plurals": {
   "browser_found": {
@@ -749,6 +774,9 @@
   },
   "detail_available": {
    "other": "可看 %d 集"
+  },
+  "dl_waiting": {
+   "other": "%d 個等待中"
   }
  }
 }

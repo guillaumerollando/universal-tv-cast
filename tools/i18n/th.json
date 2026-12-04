@@ -726,7 +726,32 @@
   "link_tv_sub": "สำหรับแอปบน Android TV หรือ Google TV",
   "notice_sent_tv_app": "ส่งไปที่ทีวีแล้ว: กำลังเล่นบนทีวี",
   "tv_type_app": "แอป Universal TV Cast บนทีวี",
-  "search_sort_source": "ตามแหล่งที่มา"
+  "search_sort_source": "ตามแหล่งที่มา",
+  "dl_channel": "ดาวน์โหลด",
+  "dl_copying": "กำลังดาวน์โหลด… %1$d %%",
+  "dl_converting": "กำลังทำเวอร์ชันเบา… %1$d %%",
+  "dl_ready": "พร้อมดูแบบออฟไลน์",
+  "dl_title": "ดาวน์โหลดลงโทรศัพท์",
+  "dl_original": "คุณภาพต้นฉบับ",
+  "dl_original_sub": "%1$s · ทุกภาษาและคำบรรยาย",
+  "dl_light": "เบากว่า",
+  "dl_light_sub": "%1$s · 720p, ภาษาเดียว, ไม่มีคำบรรยายในตัว",
+  "dl_free": "พื้นที่ว่าง: %1$s",
+  "dl_no_space": "พื้นที่ไม่พอ",
+  "dl_stop_q": "หยุดดาวน์โหลดไหม",
+  "dl_stop": "หยุด",
+  "dl_keep_going": "ทำต่อ",
+  "dl_failed_space": "โทรศัพท์พื้นที่เต็ม",
+  "dl_failed_network": "NAS ไม่ตอบสนองแล้ว ลองอีกครั้งที่บ้าน",
+  "dl_failed_light": "โทรศัพท์เครื่องนี้ทำเวอร์ชันเบาของภาพยนตร์นี้ไม่ได้ เลือกคุณภาพต้นฉบับแทน",
+  "dl_retry": "ลองอีกครั้ง",
+  "dl_remove": "นำออก",
+  "dl_remove_q": "นำออกจากโทรศัพท์ไหม",
+  "dl_remove_sub": "คืนพื้นที่ %1$s วิดีโอยังอยู่บน NAS",
+  "dl_next_ep": "S%1$d E%2$d",
+  "dl_season": "ซีซัน %1$d",
+  "home_downloads": "ดาวน์โหลดแล้ว",
+  "cd_download": "ดาวน์โหลด"
  },
  "plurals": {
   "browser_found": {
@@ -749,6 +774,9 @@
   },
   "detail_available": {
    "other": "ดูได้ %d ตอน"
+  },
+  "dl_waiting": {
+   "other": "รอ %d รายการ"
   }
  }
 }

@@ -18,13 +18,6 @@
     <string name="widget_empty">Starte ein Video oder einen Sender: Er erscheint hier.</string>
     <string name="style_title">Personalisierung</string>
     <string name="style_sub">Farben, Wartebildschirm des Fernsehers, Symbol</string>
-    <string name="pack_title">Unterstützer-Paket</string>
-    <string name="pack_body">Universal TV Cast ist kostenlos und werbefrei – und bleibt es. Das Unterstützer-Paket bringt ein paar Stil-Extras und hilft dem Studio weiterzumachen.</string>
-    <string name="pack_buy">Unterstützen · %1$s</string>
-    <string name="pack_buy_noprice">Unterstützen</string>
-    <string name="pack_once">Einmaliger Kauf, kein Abo.</string>
-    <string name="pack_thanks">Danke für deine Unterstützung!</string>
-    <string name="pack_unavailable">Der Store antwortet nicht. Versuch es später noch einmal.</string>
     <string name="style_color">Farbe</string>
     <string name="style_oled">Echtes Schwarz (OLED-Bildschirme)</string>
     <string name="style_oled_sub">Komplett schwarzer Hintergrund: tiefer und etwas akkuschonender.</string>
@@ -395,6 +388,31 @@
     <string name="search_src_videos">Meine Videos (NAS, Computer)</string>
     <string name="search_src_tv">TV-Sender (gerade)</string>
     <string name="detail_episodes">Folgen ansehen</string>
+    <string name="dl_channel">Downloads</string>
+    <string name="dl_copying">Wird geladen… %1$d %%</string>
+    <string name="dl_converting">Kleinere Fassung… %1$d %%</string>
+    <string name="dl_ready">Bereit zum Ansehen ohne Netz</string>
+    <string name="dl_title">Aufs Handy laden</string>
+    <string name="dl_original">Originalqualität</string>
+    <string name="dl_original_sub">%1$s · alle Sprachen und Untertitel</string>
+    <string name="dl_light">Kleiner</string>
+    <string name="dl_light_sub">%1$s · 720p, eine Sprache, ohne eingebaute Untertitel</string>
+    <string name="dl_free">Freier Speicher: %1$s</string>
+    <string name="dl_no_space">Nicht genug Speicher</string>
+    <string name="dl_stop_q">Download abbrechen?</string>
+    <string name="dl_stop">Abbrechen</string>
+    <string name="dl_keep_going">Weiterladen</string>
+    <string name="dl_failed_space">Auf dem Handy ist kein Platz mehr.</string>
+    <string name="dl_failed_network">Das NAS antwortet nicht mehr. Versuch es zu Hause noch einmal.</string>
+    <string name="dl_failed_light">Dieses Handy kann diesen Film nicht verkleinern: nimm die Originalqualität.</string>
+    <string name="dl_retry">Erneut versuchen</string>
+    <string name="dl_remove">Entfernen</string>
+    <string name="dl_remove_q">Vom Handy entfernen?</string>
+    <string name="dl_remove_sub">Gibt %1$s frei. Das Video bleibt auf dem NAS.</string>
+    <string name="dl_next_ep">S%1$d F%2$d</string>
+    <string name="dl_season">Staffel %1$d</string>
+    <string name="home_downloads">Heruntergeladen</string>
+    <string name="cd_download">Herunterladen</string>
     <string name="home_lib_scanning">Deine Videothek wird erstellt…</string>
     <string name="lib_show_on_home">Auf dem Startbildschirm zeigen</string>
     <string name="lib_remove_home">Vom Startbildschirm entfernen</string>
@@ -503,6 +521,10 @@
     <plurals name="browser_found">
         <item quantity="one">%d Video</item>
         <item quantity="other">%d Videos</item>
+    </plurals>
+    <plurals name="dl_waiting">
+        <item quantity="one">%d wartet</item>
+        <item quantity="other">%d warten</item>
     </plurals>
     <plurals name="iptv_count">
         <item quantity="one">%d Sender</item>

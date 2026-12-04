@@ -320,13 +320,6 @@
     <string name="lan_sort_desc">Azalan</string>
     <string name="style_title">Kişiselleştirme</string>
     <string name="style_sub">Renkler, TV bekleme ekranı, simge</string>
-    <string name="pack_title">Destek paketi</string>
-    <string name="pack_body">Universal TV Cast ücretsiz, reklamsız ve öyle kalacak. Destek paketi birkaç stil dokunuşu ekler ve stüdyonun devam etmesine yardımcı olur.</string>
-    <string name="pack_buy">Destekle · %1$s</string>
-    <string name="pack_buy_noprice">Destekle</string>
-    <string name="pack_once">Tek seferlik satın alma, abonelik yok.</string>
-    <string name="pack_thanks">Desteğin için teşekkürler!</string>
-    <string name="pack_unavailable">Mağaza yanıt vermiyor. Daha sonra tekrar dene.</string>
     <string name="style_color">Renk</string>
     <string name="style_oled">Gerçek siyah (OLED ekranlar)</string>
     <string name="style_oled_sub">Tamamen siyah arka plan: daha derin ve pile biraz daha az yük bindirir.</string>
@@ -492,6 +485,31 @@
     <string name="link_tv_linked">Bağlı TV\'ler</string>
     <string name="link_tv_sub">Android TV veya Google TV\'deki uygulama için</string>
     <string name="tv_type_app">TV\'deki Universal TV Cast uygulaması</string>
+    <string name="dl_channel">İndirilenler</string>
+    <string name="dl_copying">İndiriliyor… %%%1$d</string>
+    <string name="dl_converting">Daha hafif sürüm… %%%1$d</string>
+    <string name="dl_ready">Çevrimdışı izlemeye hazır</string>
+    <string name="dl_title">Telefona indir</string>
+    <string name="dl_original">Orijinal kalite</string>
+    <string name="dl_original_sub">%1$s · tüm diller ve altyazılar</string>
+    <string name="dl_light">Daha hafif</string>
+    <string name="dl_light_sub">%1$s · 720p, tek dil, gömülü altyazı yok</string>
+    <string name="dl_free">Boş alan: %1$s</string>
+    <string name="dl_no_space">Yeterli alan yok</string>
+    <string name="dl_stop_q">İndirme durdurulsun mu?</string>
+    <string name="dl_stop">Durdur</string>
+    <string name="dl_keep_going">Devam et</string>
+    <string name="dl_failed_space">Telefonda yer kalmadı.</string>
+    <string name="dl_failed_network">NAS yanıt vermiyor. Evde tekrar dene.</string>
+    <string name="dl_failed_light">Bu telefon bu filmi hafifletemiyor: orijinal kaliteyi seç.</string>
+    <string name="dl_retry">Tekrar dene</string>
+    <string name="dl_remove">Kaldır</string>
+    <string name="dl_remove_q">Telefondan kaldırılsın mı?</string>
+    <string name="dl_remove_sub">%1$s yer açar. Video NAS’ta kalır.</string>
+    <string name="dl_next_ep">S%1$d B%2$d</string>
+    <string name="dl_season">%1$d. sezon</string>
+    <string name="home_downloads">İndirilenler</string>
+    <string name="cd_download">İndir</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d video</item>
@@ -507,5 +525,9 @@
     <plurals name="amb_music_count">
         <item quantity="one">%d şarkı</item>
         <item quantity="other">%d şarkı</item>
+    </plurals>
+    <plurals name="dl_waiting">
+        <item quantity="one">%d bekliyor</item>
+        <item quantity="other">%d bekliyor</item>
     </plurals>
 </resources>

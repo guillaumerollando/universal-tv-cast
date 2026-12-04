@@ -3,6 +3,13 @@
 <resources>
     <string name="settings_rate">App bewerten</string>
     <string name="settings_rate_sub">Eine Bewertung hilft anderen, sie zu finden</string>
+    <string name="pack_title">Unterstützer-Paket</string>
+    <string name="pack_body">Universal TV Cast ist kostenlos und werbefrei – und bleibt es. Das Unterstützer-Paket bringt ein paar Stil-Extras und hilft dem Studio weiterzumachen.</string>
+    <string name="pack_buy">Unterstützen · %1$s</string>
+    <string name="pack_buy_noprice">Unterstützen</string>
+    <string name="pack_once">Einmaliger Kauf, kein Abo.</string>
+    <string name="pack_thanks">Danke für deine Unterstützung!</string>
+    <string name="pack_unavailable">Der Store antwortet nicht. Versuch es später noch einmal.</string>
     <string name="settings_share">App teilen</string>
     <string name="settings_share_sub">Schick sie an Freunde</string>
     <string name="tv_empty_title">Verbinde dein Handy</string>

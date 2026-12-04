@@ -726,7 +726,32 @@
   "link_tv_sub": "Pro aplikaci v televizi s Android TV nebo Google TV",
   "notice_sent_tv_app": "Odesláno do televize: přehrává se tam.",
   "tv_type_app": "Aplikace Universal TV Cast v televizi",
-  "search_sort_source": "Podle zdroje"
+  "search_sort_source": "Podle zdroje",
+  "dl_channel": "Stažené",
+  "dl_copying": "Stahování… %1$d %%",
+  "dl_converting": "Lehčí verze… %1$d %%",
+  "dl_ready": "Připraveno ke sledování offline",
+  "dl_title": "Stáhnout do telefonu",
+  "dl_original": "Původní kvalita",
+  "dl_original_sub": "%1$s · všechny jazyky a titulky",
+  "dl_light": "Lehčí",
+  "dl_light_sub": "%1$s · 720p, jeden jazyk, bez vložených titulků",
+  "dl_free": "Volné místo: %1$s",
+  "dl_no_space": "Nedostatek místa",
+  "dl_stop_q": "Zastavit stahování?",
+  "dl_stop": "Zastavit",
+  "dl_keep_going": "Pokračovat",
+  "dl_failed_space": "V telefonu došlo místo.",
+  "dl_failed_network": "NAS přestal odpovídat. Zkuste to znovu doma.",
+  "dl_failed_light": "Tento telefon neumí tento film zmenšit: zvolte původní kvalitu.",
+  "dl_retry": "Zkusit znovu",
+  "dl_remove": "Odebrat",
+  "dl_remove_q": "Odebrat z telefonu?",
+  "dl_remove_sub": "Uvolní %1$s. Video zůstane na NAS.",
+  "dl_next_ep": "S%1$d D%2$d",
+  "dl_season": "Řada %1$d",
+  "home_downloads": "Stažené",
+  "cd_download": "Stáhnout"
  },
  "plurals": {
   "browser_found": {
@@ -770,6 +795,12 @@
    "few": "%d dostupné",
    "many": "%d dostupných",
    "other": "%d dostupných"
+  },
+  "dl_waiting": {
+   "one": "%d čeká",
+   "few": "%d čekají",
+   "many": "%d čeká",
+   "other": "%d čeká"
   }
  }
 }

@@ -726,7 +726,32 @@
   "link_tv_sub": "Android TV veya Google TV'deki uygulama için",
   "notice_sent_tv_app": "TV'ye gönderildi: orada oynatılıyor.",
   "tv_type_app": "TV'deki Universal TV Cast uygulaması",
-  "search_sort_source": "Kaynağa göre"
+  "search_sort_source": "Kaynağa göre",
+  "dl_channel": "İndirilenler",
+  "dl_copying": "İndiriliyor… %%%1$d",
+  "dl_converting": "Daha hafif sürüm… %%%1$d",
+  "dl_ready": "Çevrimdışı izlemeye hazır",
+  "dl_title": "Telefona indir",
+  "dl_original": "Orijinal kalite",
+  "dl_original_sub": "%1$s · tüm diller ve altyazılar",
+  "dl_light": "Daha hafif",
+  "dl_light_sub": "%1$s · 720p, tek dil, gömülü altyazı yok",
+  "dl_free": "Boş alan: %1$s",
+  "dl_no_space": "Yeterli alan yok",
+  "dl_stop_q": "İndirme durdurulsun mu?",
+  "dl_stop": "Durdur",
+  "dl_keep_going": "Devam et",
+  "dl_failed_space": "Telefonda yer kalmadı.",
+  "dl_failed_network": "NAS yanıt vermiyor. Evde tekrar dene.",
+  "dl_failed_light": "Bu telefon bu filmi hafifletemiyor: orijinal kaliteyi seç.",
+  "dl_retry": "Tekrar dene",
+  "dl_remove": "Kaldır",
+  "dl_remove_q": "Telefondan kaldırılsın mı?",
+  "dl_remove_sub": "%1$s yer açar. Video NAS’ta kalır.",
+  "dl_next_ep": "S%1$d B%2$d",
+  "dl_season": "%1$d. sezon",
+  "home_downloads": "İndirilenler",
+  "cd_download": "İndir"
  },
  "plurals": {
   "browser_found": {
@@ -756,6 +781,10 @@
   "detail_available": {
    "one": "%d mevcut",
    "other": "%d mevcut"
+  },
+  "dl_waiting": {
+   "one": "%d bekliyor",
+   "other": "%d bekliyor"
   }
  }
 }

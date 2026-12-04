@@ -3,6 +3,13 @@
 <resources>
     <string name="settings_rate">App beoordelen</string>
     <string name="settings_rate_sub">Een review helpt anderen hem te vinden</string>
+    <string name="pack_title">Steunpakket</string>
+    <string name="pack_body">Universal TV Cast is gratis, zonder reclame, en blijft dat. Het steunpakket voegt wat stijl toe en helpt de studio verder te gaan.</string>
+    <string name="pack_buy">Steunen · %1$s</string>
+    <string name="pack_buy_noprice">Steunen</string>
+    <string name="pack_once">Eenmalige aankoop, geen abonnement.</string>
+    <string name="pack_thanks">Bedankt voor je steun!</string>
+    <string name="pack_unavailable">De winkel reageert niet. Probeer het later opnieuw.</string>
     <string name="settings_share">App delen</string>
     <string name="settings_share_sub">Stuur hem naar een vriend</string>
     <string name="tv_empty_title">Koppel je telefoon</string>

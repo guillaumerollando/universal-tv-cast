@@ -320,13 +320,6 @@
     <string name="lan_sort_desc">Descrescător</string>
     <string name="style_title">Personalizare</string>
     <string name="style_sub">Culori, ecranul de așteptare al televizorului, pictogramă</string>
-    <string name="pack_title">Pachet de susținere</string>
-    <string name="pack_body">Universal TV Cast este gratuită, fără reclame și va rămâne așa. Pachetul de susținere adaugă câteva accente de stil și ajută studioul să continue.</string>
-    <string name="pack_buy">Susține · %1$s</string>
-    <string name="pack_buy_noprice">Susține</string>
-    <string name="pack_once">Achiziție unică, fără abonament.</string>
-    <string name="pack_thanks">Mulțumim pentru sprijin!</string>
-    <string name="pack_unavailable">Magazinul nu răspunde. Încearcă din nou mai târziu.</string>
     <string name="style_color">Culoare</string>
     <string name="style_oled">Negru real (ecrane OLED)</string>
     <string name="style_oled_sub">Fundal complet negru: mai profund și puțin mai blând cu bateria.</string>
@@ -492,6 +485,31 @@
     <string name="link_tv_linked">Televizoare conectate</string>
     <string name="link_tv_sub">Pentru aplicația de pe Android TV sau Google TV</string>
     <string name="tv_type_app">Aplicația Universal TV Cast pe televizor</string>
+    <string name="dl_channel">Descărcări</string>
+    <string name="dl_copying">Se descarcă… %1$d %%</string>
+    <string name="dl_converting">Versiune mai ușoară… %1$d %%</string>
+    <string name="dl_ready">Gata de vizionat offline</string>
+    <string name="dl_title">Descarcă pe telefon</string>
+    <string name="dl_original">Calitate originală</string>
+    <string name="dl_original_sub">%1$s · toate limbile și subtitrările</string>
+    <string name="dl_light">Mai ușor</string>
+    <string name="dl_light_sub">%1$s · 720p, o limbă, fără subtitrări încorporate</string>
+    <string name="dl_free">Spațiu liber: %1$s</string>
+    <string name="dl_no_space">Spațiu insuficient</string>
+    <string name="dl_stop_q">Oprești descărcarea?</string>
+    <string name="dl_stop">Oprește</string>
+    <string name="dl_keep_going">Continuă</string>
+    <string name="dl_failed_space">Telefonul a rămas fără spațiu.</string>
+    <string name="dl_failed_network">NAS-ul nu mai răspunde. Încearcă din nou acasă.</string>
+    <string name="dl_failed_light">Acest telefon nu poate face o versiune mai ușoară a filmului: alege calitatea originală.</string>
+    <string name="dl_retry">Reîncearcă</string>
+    <string name="dl_remove">Elimină</string>
+    <string name="dl_remove_q">Elimini de pe telefon?</string>
+    <string name="dl_remove_sub">Eliberează %1$s. Videoclipul rămâne pe NAS.</string>
+    <string name="dl_next_ep">S%1$d E%2$d</string>
+    <string name="dl_season">Sezonul %1$d</string>
+    <string name="home_downloads">Descărcate</string>
+    <string name="cd_download">Descarcă</string>
     <plurals name="browser_found">
         <item quantity="one">%d videoclip</item>
         <item quantity="few">%d videoclipuri</item>
@@ -511,5 +529,10 @@
         <item quantity="one">%d piesă</item>
         <item quantity="few">%d piese</item>
         <item quantity="other">%d de piese</item>
+    </plurals>
+    <plurals name="dl_waiting">
+        <item quantity="one">%d în așteptare</item>
+        <item quantity="few">%d în așteptare</item>
+        <item quantity="other">%d în așteptare</item>
     </plurals>
 </resources>

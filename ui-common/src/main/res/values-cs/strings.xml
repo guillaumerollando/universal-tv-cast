@@ -55,6 +55,13 @@
     <string name="skip_credits">Přeskočit titulky</string>
     <string name="settings_rate">Ohodnotit aplikaci</string>
     <string name="settings_rate_sub">Hodnocení pomůže ostatním ji najít</string>
+    <string name="pack_title">Podpůrný balíček</string>
+    <string name="pack_body">Universal TV Cast je zdarma, bez reklam a tak to zůstane. Podpůrný balíček přidává stylové doplňky a pomáhá studiu pokračovat.</string>
+    <string name="pack_buy">Podpořit · %1$s</string>
+    <string name="pack_buy_noprice">Podpořit</string>
+    <string name="pack_once">Jednorázový nákup, bez předplatného.</string>
+    <string name="pack_thanks">Děkujeme za podporu!</string>
+    <string name="pack_unavailable">Obchod neodpovídá. Zkuste to později.</string>
     <string name="fav_icon_movie">Filmy</string>
     <string name="fav_icon_series">Seriály</string>
     <string name="xtream_all">Vše</string>

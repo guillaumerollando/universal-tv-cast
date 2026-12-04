@@ -55,6 +55,13 @@
     <string name="skip_credits">ข้ามเครดิต</string>
     <string name="settings_rate">ให้คะแนนแอป</string>
     <string name="settings_rate_sub">รีวิวช่วยให้คนอื่นค้นพบแอปนี้</string>
+    <string name="pack_title">แพ็กสนับสนุน</string>
+    <string name="pack_body">Universal TV Cast ใช้ฟรี ไม่มีโฆษณา และจะเป็นเช่นนี้ต่อไป แพ็กสนับสนุนเพิ่มลูกเล่นด้านสไตล์และช่วยให้สตูดิโอไปต่อได้</string>
+    <string name="pack_buy">สนับสนุน · %1$s</string>
+    <string name="pack_buy_noprice">สนับสนุน</string>
+    <string name="pack_once">ซื้อครั้งเดียว ไม่มีการสมัครสมาชิก</string>
+    <string name="pack_thanks">ขอบคุณที่สนับสนุน!</string>
+    <string name="pack_unavailable">ร้านค้าไม่ตอบสนอง ลองใหม่ภายหลัง</string>
     <string name="fav_icon_movie">ภาพยนตร์</string>
     <string name="fav_icon_series">ซีรีส์</string>
     <string name="xtream_all">ทั้งหมด</string>

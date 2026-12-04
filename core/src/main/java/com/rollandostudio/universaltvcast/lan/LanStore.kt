@@ -124,7 +124,8 @@ object LanStore {
 
     /** Retient une vidéo du réseau (et la suivante du dossier, pour « Épisode suivant »). */
     @Synchronized
-    fun remember(m: com.rollandostudio.universaltvcast.cast.Media, device: LanDevice? = null) {
+    fun remember(m0: com.rollandostudio.universaltvcast.cast.Media, device: LanDevice? = null) {
+        val m = com.rollandostudio.universaltvcast.data.Downloads.original(m0)
         loadKnown()
         known[m.url] = JSONObject().put("title", m.title)
             .put("device", device?.name ?: known[m.url]?.optString("device").orEmpty())
@@ -146,8 +147,9 @@ object LanStore {
         loadKnown()
         val o = known[url] ?: return null
         fun s(k: String) = o.optString(k).ifEmpty { null }
+        // Téléchargée : la copie du téléphone (marche aussi loin du NAS).
         return com.rollandostudio.universaltvcast.cast.Media(
-            url = url, title = o.optString("title"), mime = s("mime"), fileName = s("file"),
+            url = com.rollandostudio.universaltvcast.data.Downloads.local(url)?.url ?: url, title = o.optString("title"), mime = s("mime"), fileName = s("file"),
             posterUrl = s("poster"), backdropUrl = s("backdrop"), logoUrl = s("logo"),
             season = o.optInt("season", -1).takeIf { it >= 0 }, episode = o.optInt("episode", -1).takeIf { it >= 0 },
             nextUrl = s("next"),
@@ -164,7 +166,8 @@ object LanStore {
      * « le port répond » (certains réseaux répondent à sa place). 6 s au plus ; à appeler hors du fil principal.
      */
     fun reachable(url: String): Boolean = runCatching {
-        if (url.startsWith("content:")) Smb.open(android.net.Uri.parse(url)).exists()
+        if (com.rollandostudio.universaltvcast.data.Downloads.local(url) != null) true
+        else if (url.startsWith("content:")) Smb.open(android.net.Uri.parse(url)).exists()
         else {
             val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
             try {
@@ -175,8 +178,10 @@ object LanStore {
     }.getOrDefault(false)
 
     @Synchronized
-    fun progress(url: String, pos: Double, dur: Double, done: Boolean = false) {
-        if (!isLan(url)) return
+    fun progress(url0: String, pos: Double, dur: Double, done: Boolean = false) {
+        // Lu depuis sa copie sur le téléphone : noté pour l'original (même reprise, même « vu »).
+        val url = com.rollandostudio.universaltvcast.data.Downloads.sourceOf(url0) ?: url0
+        if (!isLan(url) && url == url0) return
         val cur = watched.value
         val w = Watch(pos, dur, done || cur[url]?.done == true && pos < 1, System.currentTimeMillis())
         storeWatched((cur - url) + (url to w))

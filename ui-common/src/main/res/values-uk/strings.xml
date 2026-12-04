@@ -55,6 +55,13 @@
     <string name="skip_credits">Пропустити титри</string>
     <string name="settings_rate">Оцінити застосунок</string>
     <string name="settings_rate_sub">Відгук допоможе іншим його знайти</string>
+    <string name="pack_title">Пакет підтримки</string>
+    <string name="pack_body">Universal TV Cast безкоштовний, без реклами і таким залишиться. Пакет підтримки додає трохи стилю й допомагає студії працювати далі.</string>
+    <string name="pack_buy">Підтримати · %1$s</string>
+    <string name="pack_buy_noprice">Підтримати</string>
+    <string name="pack_once">Разова покупка, без підписки.</string>
+    <string name="pack_thanks">Дякуємо за підтримку!</string>
+    <string name="pack_unavailable">Магазин не відповідає. Спробуйте пізніше.</string>
     <string name="fav_icon_movie">Фільми</string>
     <string name="fav_icon_series">Серіали</string>
     <string name="xtream_all">Усі</string>

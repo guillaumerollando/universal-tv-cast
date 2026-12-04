@@ -726,7 +726,32 @@
   "link_tv_sub": "Pentru aplicația de pe Android TV sau Google TV",
   "notice_sent_tv_app": "Trimis la televizor: se redă acolo.",
   "tv_type_app": "Aplicația Universal TV Cast pe televizor",
-  "search_sort_source": "După sursă"
+  "search_sort_source": "După sursă",
+  "dl_channel": "Descărcări",
+  "dl_copying": "Se descarcă… %1$d %%",
+  "dl_converting": "Versiune mai ușoară… %1$d %%",
+  "dl_ready": "Gata de vizionat offline",
+  "dl_title": "Descarcă pe telefon",
+  "dl_original": "Calitate originală",
+  "dl_original_sub": "%1$s · toate limbile și subtitrările",
+  "dl_light": "Mai ușor",
+  "dl_light_sub": "%1$s · 720p, o limbă, fără subtitrări încorporate",
+  "dl_free": "Spațiu liber: %1$s",
+  "dl_no_space": "Spațiu insuficient",
+  "dl_stop_q": "Oprești descărcarea?",
+  "dl_stop": "Oprește",
+  "dl_keep_going": "Continuă",
+  "dl_failed_space": "Telefonul a rămas fără spațiu.",
+  "dl_failed_network": "NAS-ul nu mai răspunde. Încearcă din nou acasă.",
+  "dl_failed_light": "Acest telefon nu poate face o versiune mai ușoară a filmului: alege calitatea originală.",
+  "dl_retry": "Reîncearcă",
+  "dl_remove": "Elimină",
+  "dl_remove_q": "Elimini de pe telefon?",
+  "dl_remove_sub": "Eliberează %1$s. Videoclipul rămâne pe NAS.",
+  "dl_next_ep": "S%1$d E%2$d",
+  "dl_season": "Sezonul %1$d",
+  "home_downloads": "Descărcate",
+  "cd_download": "Descarcă"
  },
  "plurals": {
   "browser_found": {
@@ -763,6 +788,11 @@
    "one": "%d disponibil",
    "few": "%d disponibile",
    "other": "%d disponibile"
+  },
+  "dl_waiting": {
+   "one": "%d în așteptare",
+   "few": "%d în așteptare",
+   "other": "%d în așteptare"
   }
  }
 }

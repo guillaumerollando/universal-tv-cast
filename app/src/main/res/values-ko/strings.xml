@@ -320,13 +320,6 @@
     <string name="lan_sort_desc">내림차순</string>
     <string name="style_title">맞춤 설정</string>
     <string name="style_sub">색상, TV 대기 화면, 아이콘</string>
-    <string name="pack_title">후원자 팩</string>
-    <string name="pack_body">Universal TV Cast는 무료이고 광고가 없으며, 앞으로도 그렇습니다. 후원자 팩은 스타일 요소를 더하고 스튜디오가 계속 이어가도록 도와줘요.</string>
-    <string name="pack_buy">후원하기 · %1$s</string>
-    <string name="pack_buy_noprice">후원하기</string>
-    <string name="pack_once">한 번만 결제하며 구독이 아니에요.</string>
-    <string name="pack_thanks">후원해 주셔서 감사합니다!</string>
-    <string name="pack_unavailable">스토어가 응답하지 않아요. 나중에 다시 시도해 주세요.</string>
     <string name="style_color">색상</string>
     <string name="style_oled">완전한 검정(OLED 화면)</string>
     <string name="style_oled_sub">배경을 완전한 검정으로: 더 깊고 배터리도 조금 아껴요.</string>
@@ -492,6 +485,31 @@
     <string name="link_tv_linked">연결된 TV</string>
     <string name="link_tv_sub">Android TV 또는 Google TV 앱용</string>
     <string name="tv_type_app">TV의 Universal TV Cast 앱</string>
+    <string name="dl_channel">다운로드</string>
+    <string name="dl_copying">다운로드 중… %1$d %%</string>
+    <string name="dl_converting">가벼운 버전 만드는 중… %1$d %%</string>
+    <string name="dl_ready">오프라인으로 볼 수 있어요</string>
+    <string name="dl_title">휴대폰에 다운로드</string>
+    <string name="dl_original">원본 화질</string>
+    <string name="dl_original_sub">%1$s · 모든 언어와 자막</string>
+    <string name="dl_light">가볍게</string>
+    <string name="dl_light_sub">%1$s · 720p, 한 가지 언어, 내장 자막 없음</string>
+    <string name="dl_free">남은 공간: %1$s</string>
+    <string name="dl_no_space">공간이 부족해요</string>
+    <string name="dl_stop_q">다운로드를 중지할까요?</string>
+    <string name="dl_stop">중지</string>
+    <string name="dl_keep_going">계속</string>
+    <string name="dl_failed_space">휴대폰 공간이 부족해요.</string>
+    <string name="dl_failed_network">NAS가 응답하지 않아요. 집에서 다시 시도하세요.</string>
+    <string name="dl_failed_light">이 휴대폰은 이 영화를 가볍게 만들 수 없어요. 원본 화질을 선택하세요.</string>
+    <string name="dl_retry">다시 시도</string>
+    <string name="dl_remove">삭제</string>
+    <string name="dl_remove_q">휴대폰에서 삭제할까요?</string>
+    <string name="dl_remove_sub">%1$s 확보. 동영상은 NAS에 남아요.</string>
+    <string name="dl_next_ep">S%1$d E%2$d</string>
+    <string name="dl_season">시즌 %1$d</string>
+    <string name="home_downloads">다운로드됨</string>
+    <string name="cd_download">다운로드</string>
     <plurals name="browser_found">
         <item quantity="other">동영상 %d개</item>
     </plurals>
@@ -503,5 +521,8 @@
     </plurals>
     <plurals name="amb_music_count">
         <item quantity="other">%d곡</item>
+    </plurals>
+    <plurals name="dl_waiting">
+        <item quantity="other">%d개 대기 중</item>
     </plurals>
 </resources>

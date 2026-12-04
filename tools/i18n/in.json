@@ -726,7 +726,32 @@
   "link_tv_sub": "Untuk aplikasi di Android TV atau Google TV Anda",
   "notice_sent_tv_app": "Dikirim ke TV: sedang diputar di sana.",
   "tv_type_app": "Aplikasi Universal TV Cast di TV",
-  "search_sort_source": "Menurut sumber"
+  "search_sort_source": "Menurut sumber",
+  "dl_channel": "Unduhan",
+  "dl_copying": "Mengunduh… %1$d %%",
+  "dl_converting": "Versi lebih ringan… %1$d %%",
+  "dl_ready": "Siap ditonton offline",
+  "dl_title": "Unduh ke ponsel",
+  "dl_original": "Kualitas asli",
+  "dl_original_sub": "%1$s · semua bahasa dan subtitel",
+  "dl_light": "Lebih ringan",
+  "dl_light_sub": "%1$s · 720p, satu bahasa, tanpa subtitel bawaan",
+  "dl_free": "Ruang kosong: %1$s",
+  "dl_no_space": "Ruang tidak cukup",
+  "dl_stop_q": "Hentikan unduhan?",
+  "dl_stop": "Hentikan",
+  "dl_keep_going": "Lanjutkan",
+  "dl_failed_space": "Ruang ponsel habis.",
+  "dl_failed_network": "NAS tidak merespons lagi. Coba lagi di rumah.",
+  "dl_failed_light": "Ponsel ini tidak bisa membuat film ini lebih ringan: pilih kualitas asli.",
+  "dl_retry": "Coba lagi",
+  "dl_remove": "Hapus",
+  "dl_remove_q": "Hapus dari ponsel?",
+  "dl_remove_sub": "Membebaskan %1$s. Video tetap ada di NAS.",
+  "dl_next_ep": "M%1$d E%2$d",
+  "dl_season": "Musim %1$d",
+  "home_downloads": "Diunduh",
+  "cd_download": "Unduh"
  },
  "plurals": {
   "browser_found": {
@@ -749,6 +774,9 @@
   },
   "detail_available": {
    "other": "%d tersedia"
+  },
+  "dl_waiting": {
+   "other": "%d menunggu"
   }
  }
 }

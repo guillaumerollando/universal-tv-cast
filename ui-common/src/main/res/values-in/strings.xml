@@ -55,6 +55,13 @@
     <string name="skip_credits">Lewati kredit</string>
     <string name="settings_rate">Beri nilai aplikasi</string>
     <string name="settings_rate_sub">Ulasan membantu orang lain menemukannya</string>
+    <string name="pack_title">Paket dukungan</string>
+    <string name="pack_body">Universal TV Cast gratis, tanpa iklan, dan akan tetap begitu. Paket dukungan menambah sentuhan gaya dan membantu studio terus berkarya.</string>
+    <string name="pack_buy">Dukung · %1$s</string>
+    <string name="pack_buy_noprice">Dukung</string>
+    <string name="pack_once">Pembelian sekali bayar, tanpa langganan.</string>
+    <string name="pack_thanks">Terima kasih atas dukungan Anda!</string>
+    <string name="pack_unavailable">Toko tidak merespons. Coba lagi nanti.</string>
     <string name="fav_icon_movie">Film</string>
     <string name="fav_icon_series">Serial</string>
     <string name="xtream_all">Semua</string>

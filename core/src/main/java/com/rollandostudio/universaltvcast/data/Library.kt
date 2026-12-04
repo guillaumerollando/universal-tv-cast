@@ -260,7 +260,9 @@ object Library {
 
     fun setContinuous(on: Boolean) { _continuous.value = on; prefs.edit().putBoolean("continuous", on).apply() }
 
-    fun addRecent(m: Media, live: Boolean = false) {
+    fun addRecent(m0: Media, live: Boolean = false) {
+        // Lu depuis sa copie téléchargée : c'est l'original qu'on retient (« Reprendre » marche aussi sans le NAS).
+        val m = Downloads.original(m0)
         // Fichiers du téléphone : pas dans « Reprendre » ; ceux du réseau (NAS, ordinateur) : oui.
         if (m.isLocal && !com.rollandostudio.universaltvcast.lan.LanStore.isLan(m.url)) return
         val r00 = Recent(m.title, m.url, m.mime, m.headers, m.pageUrl, System.currentTimeMillis(),
@@ -294,7 +296,8 @@ object Library {
     fun removeRecent(r: Recent) = removeRecent(r.key)
 
     /** Avancement de la lecture en cours (noté régulièrement), pour ne pas proposer de reprendre ce qui est fini. */
-    fun setProgress(url: String, pos: Double, dur: Double) {
+    fun setProgress(url0: String, pos: Double, dur: Double) {
+        val url = Downloads.sourceOf(url0) ?: url0
         ReviewPrompt.watched(url, pos, dur)
         com.rollandostudio.universaltvcast.lan.LanStore.progress(url, pos, dur)
         if (_recents.value.none { it.url == url }) return

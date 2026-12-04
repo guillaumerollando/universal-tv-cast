@@ -34,6 +34,7 @@ class SmbProvider : ContentProvider() {
         Localized.init(context!!)
         Tmdb.init(context!!)
         Videotheque.init(context!!)
+        com.rollandostudio.universaltvcast.data.Downloads.init(context!!)
         return true
     }
 

@@ -74,6 +74,9 @@ internal data class Detail(
     val loadSeries: (suspend () -> SeriesInfo?)? = null,
     /** Série : la liste des épisodes (bouton « Épisodes »). */
     val onEpisodes: (() -> Unit)? = null,
+    /** Vidéo du NAS (film) ou série du NAS : bouton « Télécharger » (pour la regarder sans réseau). */
+    val dlItem: com.rollandostudio.universaltvcast.lan.Videotheque.Item? = null,
+    val dlTile: com.rollandostudio.universaltvcast.lan.Videotheque.Tile? = null,
 )
 
 /** Une série vue de la fiche : [next] épisode à lancer (saison, épisode), [resume] s'il est commencé, [started] si on a déjà vu un épisode. */
@@ -202,6 +205,10 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
                         Text(stringResource(if (seen) R.string.detail_seen else R.string.detail_mark_seen))
                     }
                 }
+                // Garder sur le téléphone : le film, ou (série) le prochain épisode et la suite de la saison.
+                val scopes = d.dlTile?.let { seriesScopes(it, com.rollandostudio.universaltvcast.lan.Videotheque.nextEpisode(it, watched)) }
+                    ?: d.dlItem?.let { dlReqOf(it) }?.let { listOf(DlScope(null, listOf(it))) }.orEmpty()
+                DownloadButton(scopes)
             }
         }
     }

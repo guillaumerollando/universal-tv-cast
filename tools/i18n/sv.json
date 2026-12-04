@@ -726,7 +726,32 @@
   "link_tv_sub": "För appen på din Android TV eller Google TV",
   "notice_sent_tv_app": "Skickat till tv:n: den spelas där.",
   "tv_type_app": "Universal TV Cast-appen på tv:n",
-  "search_sort_source": "Efter källa"
+  "search_sort_source": "Efter källa",
+  "dl_channel": "Nedladdningar",
+  "dl_copying": "Laddar ned… %1$d %%",
+  "dl_converting": "Lättare version… %1$d %%",
+  "dl_ready": "Redo att se offline",
+  "dl_title": "Ladda ned till telefonen",
+  "dl_original": "Originalkvalitet",
+  "dl_original_sub": "%1$s · alla språk och undertexter",
+  "dl_light": "Lättare",
+  "dl_light_sub": "%1$s · 720p, ett språk, utan inbyggda undertexter",
+  "dl_free": "Ledigt utrymme: %1$s",
+  "dl_no_space": "Inte tillräckligt med utrymme",
+  "dl_stop_q": "Stoppa nedladdningen?",
+  "dl_stop": "Stoppa",
+  "dl_keep_going": "Fortsätt",
+  "dl_failed_space": "Telefonen fick slut på utrymme.",
+  "dl_failed_network": "NAS:en svarar inte längre. Försök igen hemma.",
+  "dl_failed_light": "Den här telefonen kan inte göra filmen lättare: välj originalkvalitet.",
+  "dl_retry": "Försök igen",
+  "dl_remove": "Ta bort",
+  "dl_remove_q": "Ta bort från telefonen?",
+  "dl_remove_sub": "Frigör %1$s. Videon finns kvar på NAS:en.",
+  "dl_next_ep": "S%1$d A%2$d",
+  "dl_season": "Säsong %1$d",
+  "home_downloads": "Nedladdat",
+  "cd_download": "Ladda ned"
  },
  "plurals": {
   "browser_found": {
@@ -756,6 +781,10 @@
   "detail_available": {
    "one": "%d tillgänglig",
    "other": "%d tillgängliga"
+  },
+  "dl_waiting": {
+   "one": "%d väntar",
+   "other": "%d väntar"
   }
  }
 }

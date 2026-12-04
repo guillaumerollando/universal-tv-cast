@@ -320,13 +320,6 @@
     <string name="lan_sort_desc">มากไปน้อย</string>
     <string name="style_title">การปรับแต่ง</string>
     <string name="style_sub">สี หน้าจอรอของทีวี ไอคอน</string>
-    <string name="pack_title">แพ็กสนับสนุน</string>
-    <string name="pack_body">Universal TV Cast ใช้ฟรี ไม่มีโฆษณา และจะเป็นเช่นนี้ต่อไป แพ็กสนับสนุนเพิ่มลูกเล่นด้านสไตล์และช่วยให้สตูดิโอไปต่อได้</string>
-    <string name="pack_buy">สนับสนุน · %1$s</string>
-    <string name="pack_buy_noprice">สนับสนุน</string>
-    <string name="pack_once">ซื้อครั้งเดียว ไม่มีการสมัครสมาชิก</string>
-    <string name="pack_thanks">ขอบคุณที่สนับสนุน!</string>
-    <string name="pack_unavailable">ร้านค้าไม่ตอบสนอง ลองใหม่ภายหลัง</string>
     <string name="style_color">สี</string>
     <string name="style_oled">ดำสนิท (หน้าจอ OLED)</string>
     <string name="style_oled_sub">พื้นหลังสีดำทั้งหมด: ดำลึกขึ้นและประหยัดแบตเตอรี่ขึ้นเล็กน้อย</string>
@@ -492,6 +485,31 @@
     <string name="link_tv_linked">ทีวีที่เชื่อมต่อ</string>
     <string name="link_tv_sub">สำหรับแอปบน Android TV หรือ Google TV</string>
     <string name="tv_type_app">แอป Universal TV Cast บนทีวี</string>
+    <string name="dl_channel">ดาวน์โหลด</string>
+    <string name="dl_copying">กำลังดาวน์โหลด… %1$d %%</string>
+    <string name="dl_converting">กำลังทำเวอร์ชันเบา… %1$d %%</string>
+    <string name="dl_ready">พร้อมดูแบบออฟไลน์</string>
+    <string name="dl_title">ดาวน์โหลดลงโทรศัพท์</string>
+    <string name="dl_original">คุณภาพต้นฉบับ</string>
+    <string name="dl_original_sub">%1$s · ทุกภาษาและคำบรรยาย</string>
+    <string name="dl_light">เบากว่า</string>
+    <string name="dl_light_sub">%1$s · 720p, ภาษาเดียว, ไม่มีคำบรรยายในตัว</string>
+    <string name="dl_free">พื้นที่ว่าง: %1$s</string>
+    <string name="dl_no_space">พื้นที่ไม่พอ</string>
+    <string name="dl_stop_q">หยุดดาวน์โหลดไหม</string>
+    <string name="dl_stop">หยุด</string>
+    <string name="dl_keep_going">ทำต่อ</string>
+    <string name="dl_failed_space">โทรศัพท์พื้นที่เต็ม</string>
+    <string name="dl_failed_network">NAS ไม่ตอบสนองแล้ว ลองอีกครั้งที่บ้าน</string>
+    <string name="dl_failed_light">โทรศัพท์เครื่องนี้ทำเวอร์ชันเบาของภาพยนตร์นี้ไม่ได้ เลือกคุณภาพต้นฉบับแทน</string>
+    <string name="dl_retry">ลองอีกครั้ง</string>
+    <string name="dl_remove">นำออก</string>
+    <string name="dl_remove_q">นำออกจากโทรศัพท์ไหม</string>
+    <string name="dl_remove_sub">คืนพื้นที่ %1$s วิดีโอยังอยู่บน NAS</string>
+    <string name="dl_next_ep">S%1$d E%2$d</string>
+    <string name="dl_season">ซีซัน %1$d</string>
+    <string name="home_downloads">ดาวน์โหลดแล้ว</string>
+    <string name="cd_download">ดาวน์โหลด</string>
     <plurals name="browser_found">
         <item quantity="other">%d วิดีโอ</item>
     </plurals>
@@ -503,5 +521,8 @@
     </plurals>
     <plurals name="amb_music_count">
         <item quantity="other">%d เพลง</item>
+    </plurals>
+    <plurals name="dl_waiting">
+        <item quantity="other">รอ %d รายการ</item>
     </plurals>
 </resources>

@@ -55,6 +55,13 @@
     <string name="skip_credits">Пропустить титры</string>
     <string name="settings_rate">Оценить приложение</string>
     <string name="settings_rate_sub">Отзыв поможет другим найти его</string>
+    <string name="pack_title">Пакет поддержки</string>
+    <string name="pack_body">Universal TV Cast бесплатна, без рекламы и такой останется. Пакет поддержки добавляет немного стиля и помогает студии работать дальше.</string>
+    <string name="pack_buy">Поддержать · %1$s</string>
+    <string name="pack_buy_noprice">Поддержать</string>
+    <string name="pack_once">Разовая покупка, без подписки.</string>
+    <string name="pack_thanks">Спасибо за поддержку!</string>
+    <string name="pack_unavailable">Магазин не отвечает. Попробуйте позже.</string>
     <string name="fav_icon_movie">Фильмы</string>
     <string name="fav_icon_series">Сериалы</string>
     <string name="xtream_all">Все</string>

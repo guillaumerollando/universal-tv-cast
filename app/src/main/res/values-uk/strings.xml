@@ -320,13 +320,6 @@
     <string name="lan_sort_desc">За спаданням</string>
     <string name="style_title">Персоналізація</string>
     <string name="style_sub">Кольори, екран очікування телевізора, значок</string>
-    <string name="pack_title">Пакет підтримки</string>
-    <string name="pack_body">Universal TV Cast безкоштовний, без реклами і таким залишиться. Пакет підтримки додає трохи стилю й допомагає студії працювати далі.</string>
-    <string name="pack_buy">Підтримати · %1$s</string>
-    <string name="pack_buy_noprice">Підтримати</string>
-    <string name="pack_once">Разова покупка, без підписки.</string>
-    <string name="pack_thanks">Дякуємо за підтримку!</string>
-    <string name="pack_unavailable">Магазин не відповідає. Спробуйте пізніше.</string>
     <string name="style_color">Колір</string>
     <string name="style_oled">Справжній чорний (екрани OLED)</string>
     <string name="style_oled_sub">Повністю чорне тло: глибше й трохи економніше для батареї.</string>
@@ -492,6 +485,31 @@
     <string name="link_tv_linked">Під’єднані телевізори</string>
     <string name="link_tv_sub">Для застосунку на Android TV або Google TV</string>
     <string name="tv_type_app">Застосунок Universal TV Cast на телевізорі</string>
+    <string name="dl_channel">Завантаження</string>
+    <string name="dl_copying">Завантаження… %1$d %%</string>
+    <string name="dl_converting">Полегшена версія… %1$d %%</string>
+    <string name="dl_ready">Можна дивитися без мережі</string>
+    <string name="dl_title">Завантажити на телефон</string>
+    <string name="dl_original">Оригінальна якість</string>
+    <string name="dl_original_sub">%1$s · усі мови й субтитри</string>
+    <string name="dl_light">Легша</string>
+    <string name="dl_light_sub">%1$s · 720p, одна мова, без вбудованих субтитрів</string>
+    <string name="dl_free">Вільно: %1$s</string>
+    <string name="dl_no_space">Недостатньо місця</string>
+    <string name="dl_stop_q">Зупинити завантаження?</string>
+    <string name="dl_stop">Зупинити</string>
+    <string name="dl_keep_going">Продовжити</string>
+    <string name="dl_failed_space">На телефоні закінчилося місце.</string>
+    <string name="dl_failed_network">NAS перестав відповідати. Спробуйте знову вдома.</string>
+    <string name="dl_failed_light">Цей телефон не може полегшити цей фільм: оберіть оригінальну якість.</string>
+    <string name="dl_retry">Повторити</string>
+    <string name="dl_remove">Видалити</string>
+    <string name="dl_remove_q">Видалити з телефона?</string>
+    <string name="dl_remove_sub">Звільнить %1$s. Відео залишиться на NAS.</string>
+    <string name="dl_next_ep">С%1$d Е%2$d</string>
+    <string name="dl_season">Сезон %1$d</string>
+    <string name="home_downloads">Завантажене</string>
+    <string name="cd_download">Завантажити</string>
     <plurals name="browser_found">
         <item quantity="one">%d відео</item>
         <item quantity="few">%d відео</item>
@@ -515,5 +533,11 @@
         <item quantity="few">%d треки</item>
         <item quantity="many">%d треків</item>
         <item quantity="other">%d треку</item>
+    </plurals>
+    <plurals name="dl_waiting">
+        <item quantity="one">%d у черзі</item>
+        <item quantity="few">%d у черзі</item>
+        <item quantity="many">%d у черзі</item>
+        <item quantity="other">%d у черзі</item>
     </plurals>
 </resources>

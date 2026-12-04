@@ -726,7 +726,32 @@
   "link_tv_sub": "Android TV・Google TV のアプリ用",
   "notice_sent_tv_app": "テレビに送りました：テレビで再生中です。",
   "tv_type_app": "テレビの Universal TV Cast アプリ",
-  "search_sort_source": "ソース別"
+  "search_sort_source": "ソース別",
+  "dl_channel": "ダウンロード",
+  "dl_copying": "ダウンロード中… %1$d %%",
+  "dl_converting": "軽量版を作成中… %1$d %%",
+  "dl_ready": "オフラインで視聴できます",
+  "dl_title": "スマホにダウンロード",
+  "dl_original": "元の画質",
+  "dl_original_sub": "%1$s · すべての言語と字幕",
+  "dl_light": "軽量",
+  "dl_light_sub": "%1$s · 720p、1言語、内蔵字幕なし",
+  "dl_free": "空き容量：%1$s",
+  "dl_no_space": "容量が足りません",
+  "dl_stop_q": "ダウンロードを停止しますか？",
+  "dl_stop": "停止",
+  "dl_keep_going": "続ける",
+  "dl_failed_space": "スマホの容量がなくなりました。",
+  "dl_failed_network": "NAS が応答しなくなりました。自宅でもう一度お試しください。",
+  "dl_failed_light": "このスマホではこの映画を軽量化できません。元の画質を選んでください。",
+  "dl_retry": "再試行",
+  "dl_remove": "削除",
+  "dl_remove_q": "スマホから削除しますか？",
+  "dl_remove_sub": "%1$s が空きます。動画は NAS に残ります。",
+  "dl_next_ep": "S%1$d E%2$d",
+  "dl_season": "シーズン %1$d",
+  "home_downloads": "ダウンロード済み",
+  "cd_download": "ダウンロード"
  },
  "plurals": {
   "browser_found": {
@@ -749,6 +774,9 @@
   },
   "detail_available": {
    "other": "視聴可能 %d話"
+  },
+  "dl_waiting": {
+   "other": "%d 件待機中"
   }
  }
 }

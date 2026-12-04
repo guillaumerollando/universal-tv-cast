@@ -55,6 +55,13 @@
     <string name="skip_credits">Hoppa över eftertexter</string>
     <string name="settings_rate">Betygsätt appen</string>
     <string name="settings_rate_sub">Ett omdöme hjälper andra att hitta den</string>
+    <string name="pack_title">Stödpaket</string>
+    <string name="pack_body">Universal TV Cast är gratis, reklamfri och kommer att förbli det. Stödpaketet ger några stilfulla extra och hjälper studion att fortsätta.</string>
+    <string name="pack_buy">Stöd · %1$s</string>
+    <string name="pack_buy_noprice">Stöd</string>
+    <string name="pack_once">Engångsköp, ingen prenumeration.</string>
+    <string name="pack_thanks">Tack för ditt stöd!</string>
+    <string name="pack_unavailable">Butiken svarar inte. Försök igen senare.</string>
     <string name="fav_icon_movie">Filmer</string>
     <string name="fav_icon_series">Serier</string>
     <string name="xtream_all">Alla</string>

@@ -320,13 +320,6 @@
     <string name="lan_sort_desc">Fallande</string>
     <string name="style_title">Anpassning</string>
     <string name="style_sub">Färger, tv:ns vänteskärm, ikon</string>
-    <string name="pack_title">Stödpaket</string>
-    <string name="pack_body">Universal TV Cast är gratis, reklamfri och kommer att förbli det. Stödpaketet ger några stilfulla extra och hjälper studion att fortsätta.</string>
-    <string name="pack_buy">Stöd · %1$s</string>
-    <string name="pack_buy_noprice">Stöd</string>
-    <string name="pack_once">Engångsköp, ingen prenumeration.</string>
-    <string name="pack_thanks">Tack för ditt stöd!</string>
-    <string name="pack_unavailable">Butiken svarar inte. Försök igen senare.</string>
     <string name="style_color">Färg</string>
     <string name="style_oled">Äkta svart (OLED-skärmar)</string>
     <string name="style_oled_sub">Helsvart bakgrund: djupare och lite snällare mot batteriet.</string>
@@ -492,6 +485,31 @@
     <string name="link_tv_linked">Kopplade tv-apparater</string>
     <string name="link_tv_sub">För appen på din Android TV eller Google TV</string>
     <string name="tv_type_app">Universal TV Cast-appen på tv:n</string>
+    <string name="dl_channel">Nedladdningar</string>
+    <string name="dl_copying">Laddar ned… %1$d %%</string>
+    <string name="dl_converting">Lättare version… %1$d %%</string>
+    <string name="dl_ready">Redo att se offline</string>
+    <string name="dl_title">Ladda ned till telefonen</string>
+    <string name="dl_original">Originalkvalitet</string>
+    <string name="dl_original_sub">%1$s · alla språk och undertexter</string>
+    <string name="dl_light">Lättare</string>
+    <string name="dl_light_sub">%1$s · 720p, ett språk, utan inbyggda undertexter</string>
+    <string name="dl_free">Ledigt utrymme: %1$s</string>
+    <string name="dl_no_space">Inte tillräckligt med utrymme</string>
+    <string name="dl_stop_q">Stoppa nedladdningen?</string>
+    <string name="dl_stop">Stoppa</string>
+    <string name="dl_keep_going">Fortsätt</string>
+    <string name="dl_failed_space">Telefonen fick slut på utrymme.</string>
+    <string name="dl_failed_network">NAS:en svarar inte längre. Försök igen hemma.</string>
+    <string name="dl_failed_light">Den här telefonen kan inte göra filmen lättare: välj originalkvalitet.</string>
+    <string name="dl_retry">Försök igen</string>
+    <string name="dl_remove">Ta bort</string>
+    <string name="dl_remove_q">Ta bort från telefonen?</string>
+    <string name="dl_remove_sub">Frigör %1$s. Videon finns kvar på NAS:en.</string>
+    <string name="dl_next_ep">S%1$d A%2$d</string>
+    <string name="dl_season">Säsong %1$d</string>
+    <string name="home_downloads">Nedladdat</string>
+    <string name="cd_download">Ladda ned</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d videor</item>
@@ -507,5 +525,9 @@
     <plurals name="amb_music_count">
         <item quantity="one">%d låt</item>
         <item quantity="other">%d låtar</item>
+    </plurals>
+    <plurals name="dl_waiting">
+        <item quantity="one">%d väntar</item>
+        <item quantity="other">%d väntar</item>
     </plurals>
 </resources>

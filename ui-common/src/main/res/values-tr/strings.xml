@@ -55,6 +55,13 @@
     <string name="skip_credits">Jeneriği atla</string>
     <string name="settings_rate">Uygulamayı puanla</string>
     <string name="settings_rate_sub">Bir yorum, başkalarının onu bulmasına yardımcı olur</string>
+    <string name="pack_title">Destek paketi</string>
+    <string name="pack_body">Universal TV Cast ücretsiz, reklamsız ve öyle kalacak. Destek paketi birkaç stil dokunuşu ekler ve stüdyonun devam etmesine yardımcı olur.</string>
+    <string name="pack_buy">Destekle · %1$s</string>
+    <string name="pack_buy_noprice">Destekle</string>
+    <string name="pack_once">Tek seferlik satın alma, abonelik yok.</string>
+    <string name="pack_thanks">Desteğin için teşekkürler!</string>
+    <string name="pack_unavailable">Mağaza yanıt vermiyor. Daha sonra tekrar dene.</string>
     <string name="fav_icon_movie">Filmler</string>
     <string name="fav_icon_series">Diziler</string>
     <string name="xtream_all">Tümü</string>

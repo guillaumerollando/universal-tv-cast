@@ -18,13 +18,6 @@
     <string name="widget_empty">Start een video of zender: die verschijnt hier.</string>
     <string name="style_title">Personalisatie</string>
     <string name="style_sub">Kleuren, wachtscherm van de tv, pictogram</string>
-    <string name="pack_title">Steunpakket</string>
-    <string name="pack_body">Universal TV Cast is gratis, zonder reclame, en blijft dat. Het steunpakket voegt wat stijl toe en helpt de studio verder te gaan.</string>
-    <string name="pack_buy">Steunen · %1$s</string>
-    <string name="pack_buy_noprice">Steunen</string>
-    <string name="pack_once">Eenmalige aankoop, geen abonnement.</string>
-    <string name="pack_thanks">Bedankt voor je steun!</string>
-    <string name="pack_unavailable">De winkel reageert niet. Probeer het later opnieuw.</string>
     <string name="style_color">Kleur</string>
     <string name="style_oled">Echt zwart (oled-schermen)</string>
     <string name="style_oled_sub">Volledig zwarte achtergrond: dieper en iets zuiniger met de batterij.</string>
@@ -395,6 +388,31 @@
     <string name="search_src_videos">Mijn video’s (NAS, computer)</string>
     <string name="search_src_tv">Tv-zenders (nu)</string>
     <string name="detail_episodes">Afleveringen bekijken</string>
+    <string name="dl_channel">Downloads</string>
+    <string name="dl_copying">Downloaden… %1$d %%</string>
+    <string name="dl_converting">Lichtere versie… %1$d %%</string>
+    <string name="dl_ready">Klaar om offline te kijken</string>
+    <string name="dl_title">Downloaden op de telefoon</string>
+    <string name="dl_original">Originele kwaliteit</string>
+    <string name="dl_original_sub">%1$s · alle talen en ondertitels</string>
+    <string name="dl_light">Lichter</string>
+    <string name="dl_light_sub">%1$s · 720p, één taal, zonder ingebouwde ondertitels</string>
+    <string name="dl_free">Vrije ruimte: %1$s</string>
+    <string name="dl_no_space">Niet genoeg ruimte</string>
+    <string name="dl_stop_q">Download stoppen?</string>
+    <string name="dl_stop">Stoppen</string>
+    <string name="dl_keep_going">Doorgaan</string>
+    <string name="dl_failed_space">De telefoon heeft geen ruimte meer.</string>
+    <string name="dl_failed_network">De NAS reageert niet meer. Probeer het thuis opnieuw.</string>
+    <string name="dl_failed_light">Deze telefoon kan deze film niet lichter maken: kies de originele kwaliteit.</string>
+    <string name="dl_retry">Opnieuw</string>
+    <string name="dl_remove">Verwijderen</string>
+    <string name="dl_remove_q">Van de telefoon verwijderen?</string>
+    <string name="dl_remove_sub">Maakt %1$s vrij. De video blijft op de NAS.</string>
+    <string name="dl_next_ep">S%1$d A%2$d</string>
+    <string name="dl_season">Seizoen %1$d</string>
+    <string name="home_downloads">Gedownload</string>
+    <string name="cd_download">Downloaden</string>
     <string name="home_lib_scanning">Je videotheek wordt opgebouwd…</string>
     <string name="lib_show_on_home">Op het startscherm tonen</string>
     <string name="lib_remove_home">Van het startscherm halen</string>
@@ -503,6 +521,10 @@
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d video\'s</item>
+    </plurals>
+    <plurals name="dl_waiting">
+        <item quantity="one">%d wacht</item>
+        <item quantity="other">%d wachten</item>
     </plurals>
     <plurals name="iptv_count">
         <item quantity="one">%d zender</item>

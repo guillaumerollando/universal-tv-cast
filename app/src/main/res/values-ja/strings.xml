@@ -320,13 +320,6 @@
     <string name="lan_sort_desc">降順</string>
     <string name="style_title">カスタマイズ</string>
     <string name="style_sub">色、テレビの待機画面、アイコン</string>
-    <string name="pack_title">サポーターパック</string>
-    <string name="pack_body">Universal TV Cast は無料で広告もなく、これからも変わりません。サポーターパックではスタイルの要素が増え、スタジオの活動を支えられます。</string>
-    <string name="pack_buy">応援する · %1$s</string>
-    <string name="pack_buy_noprice">応援する</string>
-    <string name="pack_once">1回きりの購入で、サブスクではありません。</string>
-    <string name="pack_thanks">ご支援ありがとうございます!</string>
-    <string name="pack_unavailable">ストアが応答しません。しばらくしてからもう一度お試しください。</string>
     <string name="style_color">色</string>
     <string name="style_oled">真っ黒(OLED画面向け)</string>
     <string name="style_oled_sub">背景を真っ黒にします。より深い黒で、バッテリーも少し節約できます。</string>
@@ -492,6 +485,31 @@
     <string name="link_tv_linked">つないだテレビ</string>
     <string name="link_tv_sub">Android TV・Google TV のアプリ用</string>
     <string name="tv_type_app">テレビの Universal TV Cast アプリ</string>
+    <string name="dl_channel">ダウンロード</string>
+    <string name="dl_copying">ダウンロード中… %1$d %%</string>
+    <string name="dl_converting">軽量版を作成中… %1$d %%</string>
+    <string name="dl_ready">オフラインで視聴できます</string>
+    <string name="dl_title">スマホにダウンロード</string>
+    <string name="dl_original">元の画質</string>
+    <string name="dl_original_sub">%1$s · すべての言語と字幕</string>
+    <string name="dl_light">軽量</string>
+    <string name="dl_light_sub">%1$s · 720p、1言語、内蔵字幕なし</string>
+    <string name="dl_free">空き容量：%1$s</string>
+    <string name="dl_no_space">容量が足りません</string>
+    <string name="dl_stop_q">ダウンロードを停止しますか？</string>
+    <string name="dl_stop">停止</string>
+    <string name="dl_keep_going">続ける</string>
+    <string name="dl_failed_space">スマホの容量がなくなりました。</string>
+    <string name="dl_failed_network">NAS が応答しなくなりました。自宅でもう一度お試しください。</string>
+    <string name="dl_failed_light">このスマホではこの映画を軽量化できません。元の画質を選んでください。</string>
+    <string name="dl_retry">再試行</string>
+    <string name="dl_remove">削除</string>
+    <string name="dl_remove_q">スマホから削除しますか？</string>
+    <string name="dl_remove_sub">%1$s が空きます。動画は NAS に残ります。</string>
+    <string name="dl_next_ep">S%1$d E%2$d</string>
+    <string name="dl_season">シーズン %1$d</string>
+    <string name="home_downloads">ダウンロード済み</string>
+    <string name="cd_download">ダウンロード</string>
     <plurals name="browser_found">
         <item quantity="other">%d 本の動画</item>
     </plurals>
@@ -503,5 +521,8 @@
     </plurals>
     <plurals name="amb_music_count">
         <item quantity="other">%d曲</item>
+    </plurals>
+    <plurals name="dl_waiting">
+        <item quantity="other">%d 件待機中</item>
     </plurals>
 </resources>

@@ -320,13 +320,6 @@
     <string name="lan_sort_desc">تنازلي</string>
     <string name="style_title">التخصيص</string>
     <string name="style_sub">الألوان وشاشة انتظار التلفزيون والأيقونة</string>
-    <string name="pack_title">حزمة الدعم</string>
-    <string name="pack_body">Universal TV Cast مجانية وبلا إعلانات وستبقى كذلك. تضيف حزمة الدعم لمسات أسلوبية وتساعد الاستوديو على الاستمرار.</string>
-    <string name="pack_buy">دعم · %1$s</string>
-    <string name="pack_buy_noprice">دعم</string>
-    <string name="pack_once">شراء لمرة واحدة، بدون اشتراك.</string>
-    <string name="pack_thanks">شكرًا على دعمك!</string>
-    <string name="pack_unavailable">المتجر لا يستجيب. حاول مرة أخرى لاحقًا.</string>
     <string name="style_color">اللون</string>
     <string name="style_oled">أسود حقيقي (شاشات OLED)</string>
     <string name="style_oled_sub">خلفية سوداء بالكامل: أعمق وأقل استهلاكًا للبطارية قليلًا.</string>
@@ -492,6 +485,31 @@
     <string name="link_tv_linked">أجهزة التلفاز المرتبطة</string>
     <string name="link_tv_sub">لتطبيق تلفاز Android أو Google TV</string>
     <string name="tv_type_app">تطبيق Universal TV Cast على التلفاز</string>
+    <string name="dl_channel">التنزيلات</string>
+    <string name="dl_copying">جارٍ التنزيل… %1$d %%</string>
+    <string name="dl_converting">نسخة أخف… %1$d %%</string>
+    <string name="dl_ready">جاهز للمشاهدة دون اتصال</string>
+    <string name="dl_title">تنزيل على الهاتف</string>
+    <string name="dl_original">الجودة الأصلية</string>
+    <string name="dl_original_sub">%1$s · كل اللغات والترجمات</string>
+    <string name="dl_light">أخف</string>
+    <string name="dl_light_sub">%1$s · 720p، لغة واحدة، دون ترجمات مدمجة</string>
+    <string name="dl_free">المساحة المتاحة: %1$s</string>
+    <string name="dl_no_space">لا توجد مساحة كافية</string>
+    <string name="dl_stop_q">إيقاف التنزيل؟</string>
+    <string name="dl_stop">إيقاف</string>
+    <string name="dl_keep_going">متابعة</string>
+    <string name="dl_failed_space">نفدت مساحة الهاتف.</string>
+    <string name="dl_failed_network">توقف جهاز NAS عن الاستجابة. أعد المحاولة في المنزل.</string>
+    <string name="dl_failed_light">لا يستطيع هذا الهاتف إنشاء نسخة أخف من هذا الفيلم: اختر الجودة الأصلية.</string>
+    <string name="dl_retry">إعادة المحاولة</string>
+    <string name="dl_remove">إزالة</string>
+    <string name="dl_remove_q">إزالة من الهاتف؟</string>
+    <string name="dl_remove_sub">يحرر %1$s. يبقى الفيديو على NAS.</string>
+    <string name="dl_next_ep">م%1$d ح%2$d</string>
+    <string name="dl_season">الموسم %1$d</string>
+    <string name="home_downloads">المُنزَّلة</string>
+    <string name="cd_download">تنزيل</string>
     <plurals name="browser_found">
         <item quantity="zero">%d فيديو</item>
         <item quantity="one">%d فيديو</item>
@@ -523,5 +541,13 @@
         <item quantity="few">%d مقاطع</item>
         <item quantity="many">%d مقطعًا</item>
         <item quantity="other">%d مقطع</item>
+    </plurals>
+    <plurals name="dl_waiting">
+        <item quantity="zero">%d في الانتظار</item>
+        <item quantity="one">%d في الانتظار</item>
+        <item quantity="two">%d في الانتظار</item>
+        <item quantity="few">%d في الانتظار</item>
+        <item quantity="many">%d في الانتظار</item>
+        <item quantity="other">%d في الانتظار</item>
     </plurals>
 </resources>

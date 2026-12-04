@@ -320,13 +320,6 @@
     <string name="lan_sort_desc">Giảm dần</string>
     <string name="style_title">Cá nhân hóa</string>
     <string name="style_sub">Màu sắc, màn hình chờ của TV, biểu tượng</string>
-    <string name="pack_title">Gói ủng hộ</string>
-    <string name="pack_body">Universal TV Cast miễn phí, không quảng cáo và sẽ luôn như vậy. Gói ủng hộ thêm vài nét phong cách và giúp studio tiếp tục hoạt động.</string>
-    <string name="pack_buy">Ủng hộ · %1$s</string>
-    <string name="pack_buy_noprice">Ủng hộ</string>
-    <string name="pack_once">Mua một lần, không đăng ký định kỳ.</string>
-    <string name="pack_thanks">Cảm ơn bạn đã ủng hộ!</string>
-    <string name="pack_unavailable">Cửa hàng không phản hồi. Hãy thử lại sau.</string>
     <string name="style_color">Màu</string>
     <string name="style_oled">Đen tuyền (màn hình OLED)</string>
     <string name="style_oled_sub">Nền đen hoàn toàn: sâu hơn và tiết kiệm pin hơn một chút.</string>
@@ -492,6 +485,31 @@
     <string name="link_tv_linked">TV đã kết nối</string>
     <string name="link_tv_sub">Cho ứng dụng trên Android TV hoặc Google TV</string>
     <string name="tv_type_app">Ứng dụng Universal TV Cast trên TV</string>
+    <string name="dl_channel">Tải xuống</string>
+    <string name="dl_copying">Đang tải… %1$d %%</string>
+    <string name="dl_converting">Bản nhẹ hơn… %1$d %%</string>
+    <string name="dl_ready">Sẵn sàng xem ngoại tuyến</string>
+    <string name="dl_title">Tải về điện thoại</string>
+    <string name="dl_original">Chất lượng gốc</string>
+    <string name="dl_original_sub">%1$s · mọi ngôn ngữ và phụ đề</string>
+    <string name="dl_light">Nhẹ hơn</string>
+    <string name="dl_light_sub">%1$s · 720p, một ngôn ngữ, không có phụ đề kèm</string>
+    <string name="dl_free">Dung lượng trống: %1$s</string>
+    <string name="dl_no_space">Không đủ dung lượng</string>
+    <string name="dl_stop_q">Dừng tải xuống?</string>
+    <string name="dl_stop">Dừng</string>
+    <string name="dl_keep_going">Tiếp tục</string>
+    <string name="dl_failed_space">Điện thoại đã hết dung lượng.</string>
+    <string name="dl_failed_network">NAS không còn phản hồi. Hãy thử lại khi ở nhà.</string>
+    <string name="dl_failed_light">Điện thoại này không thể làm nhẹ phim này: hãy chọn chất lượng gốc.</string>
+    <string name="dl_retry">Thử lại</string>
+    <string name="dl_remove">Gỡ</string>
+    <string name="dl_remove_q">Gỡ khỏi điện thoại?</string>
+    <string name="dl_remove_sub">Giải phóng %1$s. Video vẫn còn trên NAS.</string>
+    <string name="dl_next_ep">P%1$d T%2$d</string>
+    <string name="dl_season">Phần %1$d</string>
+    <string name="home_downloads">Đã tải</string>
+    <string name="cd_download">Tải xuống</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>
@@ -503,5 +521,8 @@
     </plurals>
     <plurals name="amb_music_count">
         <item quantity="other">%d bài</item>
+    </plurals>
+    <plurals name="dl_waiting">
+        <item quantity="other">%d đang chờ</item>
     </plurals>
 </resources>

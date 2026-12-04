@@ -55,6 +55,13 @@
     <string name="skip_credits">Bỏ qua phần giới thiệu cuối</string>
     <string name="settings_rate">Đánh giá ứng dụng</string>
     <string name="settings_rate_sub">Một đánh giá giúp người khác tìm thấy ứng dụng</string>
+    <string name="pack_title">Gói ủng hộ</string>
+    <string name="pack_body">Universal TV Cast miễn phí, không quảng cáo và sẽ luôn như vậy. Gói ủng hộ thêm vài nét phong cách và giúp studio tiếp tục hoạt động.</string>
+    <string name="pack_buy">Ủng hộ · %1$s</string>
+    <string name="pack_buy_noprice">Ủng hộ</string>
+    <string name="pack_once">Mua một lần, không đăng ký định kỳ.</string>
+    <string name="pack_thanks">Cảm ơn bạn đã ủng hộ!</string>
+    <string name="pack_unavailable">Cửa hàng không phản hồi. Hãy thử lại sau.</string>
     <string name="fav_icon_movie">Phim</string>
     <string name="fav_icon_series">Phim bộ</string>
     <string name="xtream_all">Tất cả</string>

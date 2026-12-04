@@ -361,7 +361,10 @@ object Videotheque {
     fun play(i: Item): Pair<com.rollandostudio.universaltvcast.cast.Media, LanDevice>? {
         val root = _roots.value.firstOrNull { it.key == i.root } ?: return null
         val w = LanStore.watched.value[i.url]
-        return com.rollandostudio.universaltvcast.cast.Media(url = i.url, title = i.title, mime = i.mime ?: Lan.mimeOf(i.name), fileName = i.name,
+        // Téléchargé : la copie du téléphone (plus rapide, et sans réseau).
+        val dl = com.rollandostudio.universaltvcast.data.Downloads.local(i.url)
+        return com.rollandostudio.universaltvcast.cast.Media(url = dl?.url ?: i.url, title = i.title,
+            mime = if (dl != null) Lan.mimeOf(java.io.File(dl.file).name) else i.mime ?: Lan.mimeOf(i.name), fileName = dl?.let { java.io.File(it.file).name } ?: i.name,
             posterUrl = i.poster, backdropUrl = i.backdrop, logoUrl = i.logo,
             startSec = if (w != null && w.progress != null) w.pos - 5 else 0.0) to root.device()
     }
@@ -402,9 +405,10 @@ object Videotheque {
         val medias = eps.mapIndexed { n, e ->
             val p = Catalog.parse(e.name)
             val w = watched[e.url]
-            com.rollandostudio.universaltvcast.cast.Media(url = e.url, title = "${t.title} S%02dE%02d".format(p.season ?: 1, p.episode ?: n + 1),
-                mime = e.mime ?: Lan.mimeOf(e.name), fileName = e.name, posterUrl = e.poster, backdropUrl = e.backdrop, logoUrl = e.logo,
-                season = p.season, episode = p.episode, nextUrl = eps.getOrNull(n + 1)?.url,
+            val dl = com.rollandostudio.universaltvcast.data.Downloads.local(e.url)
+            com.rollandostudio.universaltvcast.cast.Media(url = dl?.url ?: e.url, title = "${t.title} S%02dE%02d".format(p.season ?: 1, p.episode ?: n + 1),
+                mime = if (dl != null) Lan.mimeOf(java.io.File(dl.file).name) else e.mime ?: Lan.mimeOf(e.name), fileName = dl?.let { java.io.File(it.file).name } ?: e.name, posterUrl = e.poster, backdropUrl = e.backdrop, logoUrl = e.logo,
+                season = p.season, episode = p.episode, nextUrl = eps.getOrNull(n + 1)?.let { com.rollandostudio.universaltvcast.data.Downloads.local(it.url)?.url ?: it.url },
                 startSec = if (w != null && w.progress != null) w.pos - 5 else 0.0)
         }
         return Triple(medias, eps.indexOf(from).coerceAtLeast(0), root.device())

@@ -55,6 +55,13 @@
     <string name="skip_credits">क्रेडिट छोड़ें</string>
     <string name="settings_rate">ऐप को रेट करें</string>
     <string name="settings_rate_sub">आपकी समीक्षा दूसरों को इसे खोजने में मदद करती है</string>
+    <string name="pack_title">सपोर्टर पैक</string>
+    <string name="pack_body">Universal TV Cast मुफ़्त है, विज्ञापन-रहित है और ऐसा ही रहेगा। सपोर्टर पैक कुछ स्टाइल जोड़ता है और स्टूडियो को आगे बढ़ने में मदद करता है।</string>
+    <string name="pack_buy">सपोर्ट करें · %1$s</string>
+    <string name="pack_buy_noprice">सपोर्ट करें</string>
+    <string name="pack_once">एक बार की खरीद, कोई सब्सक्रिप्शन नहीं।</string>
+    <string name="pack_thanks">आपके सहयोग के लिए धन्यवाद!</string>
+    <string name="pack_unavailable">स्टोर जवाब नहीं दे रहा। बाद में फिर कोशिश करें।</string>
     <string name="fav_icon_movie">फ़िल्में</string>
     <string name="fav_icon_series">सीरीज़</string>
     <string name="xtream_all">सभी</string>

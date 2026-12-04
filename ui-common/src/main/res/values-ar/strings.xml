@@ -55,6 +55,13 @@
     <string name="skip_credits">تخطي الشارة</string>
     <string name="settings_rate">قيّم التطبيق</string>
     <string name="settings_rate_sub">يساعد تقييمك الآخرين على العثور عليه</string>
+    <string name="pack_title">حزمة الدعم</string>
+    <string name="pack_body">Universal TV Cast مجانية وبلا إعلانات وستبقى كذلك. تضيف حزمة الدعم لمسات أسلوبية وتساعد الاستوديو على الاستمرار.</string>
+    <string name="pack_buy">دعم · %1$s</string>
+    <string name="pack_buy_noprice">دعم</string>
+    <string name="pack_once">شراء لمرة واحدة، بدون اشتراك.</string>
+    <string name="pack_thanks">شكرًا على دعمك!</string>
+    <string name="pack_unavailable">المتجر لا يستجيب. حاول مرة أخرى لاحقًا.</string>
     <string name="fav_icon_movie">أفلام</string>
     <string name="fav_icon_series">مسلسلات</string>
     <string name="xtream_all">الكل</string>

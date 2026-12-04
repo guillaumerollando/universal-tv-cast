@@ -55,6 +55,13 @@
     <string name="skip_credits">エンディングをスキップ</string>
     <string name="settings_rate">アプリを評価</string>
     <string name="settings_rate_sub">レビューがほかの人に見つけてもらう助けになります</string>
+    <string name="pack_title">サポーターパック</string>
+    <string name="pack_body">Universal TV Cast は無料で広告もなく、これからも変わりません。サポーターパックではスタイルの要素が増え、スタジオの活動を支えられます。</string>
+    <string name="pack_buy">応援する · %1$s</string>
+    <string name="pack_buy_noprice">応援する</string>
+    <string name="pack_once">1回きりの購入で、サブスクではありません。</string>
+    <string name="pack_thanks">ご支援ありがとうございます!</string>
+    <string name="pack_unavailable">ストアが応答しません。しばらくしてからもう一度お試しください。</string>
     <string name="fav_icon_movie">映画</string>
     <string name="fav_icon_series">シリーズ</string>
     <string name="xtream_all">すべて</string>

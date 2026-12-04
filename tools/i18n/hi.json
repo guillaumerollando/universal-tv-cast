@@ -726,7 +726,32 @@
   "link_tv_sub": "आपके Android TV या Google TV के ऐप के लिए",
   "notice_sent_tv_app": "टीवी पर भेजा गया: वहाँ चल रहा है।",
   "tv_type_app": "टीवी पर Universal TV Cast ऐप",
-  "search_sort_source": "स्रोत के अनुसार"
+  "search_sort_source": "स्रोत के अनुसार",
+  "dl_channel": "डाउनलोड",
+  "dl_copying": "डाउनलोड हो रहा है… %1$d %%",
+  "dl_converting": "हल्का संस्करण… %1$d %%",
+  "dl_ready": "ऑफ़लाइन देखने के लिए तैयार",
+  "dl_title": "फ़ोन पर डाउनलोड करें",
+  "dl_original": "मूल गुणवत्ता",
+  "dl_original_sub": "%1$s · सभी भाषाएँ और सबटाइटल",
+  "dl_light": "हल्का",
+  "dl_light_sub": "%1$s · 720p, एक भाषा, बिना अंतर्निहित सबटाइटल",
+  "dl_free": "खाली जगह: %1$s",
+  "dl_no_space": "पर्याप्त जगह नहीं",
+  "dl_stop_q": "डाउनलोड रोकें?",
+  "dl_stop": "रोकें",
+  "dl_keep_going": "जारी रखें",
+  "dl_failed_space": "फ़ोन में जगह खत्म हो गई।",
+  "dl_failed_network": "NAS जवाब नहीं दे रहा। घर पर फिर से कोशिश करें।",
+  "dl_failed_light": "यह फ़ोन इस फ़िल्म को हल्का नहीं कर सकता: मूल गुणवत्ता चुनें।",
+  "dl_retry": "फिर से कोशिश करें",
+  "dl_remove": "हटाएँ",
+  "dl_remove_q": "फ़ोन से हटाएँ?",
+  "dl_remove_sub": "%1$s खाली होगा। वीडियो NAS पर रहेगा।",
+  "dl_next_ep": "S%1$d E%2$d",
+  "dl_season": "सीज़न %1$d",
+  "home_downloads": "डाउनलोड किए गए",
+  "cd_download": "डाउनलोड करें"
  },
  "plurals": {
   "browser_found": {
@@ -756,6 +781,10 @@
   "detail_available": {
    "one": "%d उपलब्ध",
    "other": "%d उपलब्ध"
+  },
+  "dl_waiting": {
+   "one": "%d प्रतीक्षा में",
+   "other": "%d प्रतीक्षा में"
   }
  }
 }

@@ -320,13 +320,6 @@
     <string name="lan_sort_desc">Turun</string>
     <string name="style_title">Personalisasi</string>
     <string name="style_sub">Warna, layar tunggu TV, ikon</string>
-    <string name="pack_title">Paket dukungan</string>
-    <string name="pack_body">Universal TV Cast gratis, tanpa iklan, dan akan tetap begitu. Paket dukungan menambah sentuhan gaya dan membantu studio terus berkarya.</string>
-    <string name="pack_buy">Dukung · %1$s</string>
-    <string name="pack_buy_noprice">Dukung</string>
-    <string name="pack_once">Pembelian sekali bayar, tanpa langganan.</string>
-    <string name="pack_thanks">Terima kasih atas dukungan Anda!</string>
-    <string name="pack_unavailable">Toko tidak merespons. Coba lagi nanti.</string>
     <string name="style_color">Warna</string>
     <string name="style_oled">Hitam pekat (layar OLED)</string>
     <string name="style_oled_sub">Latar belakang serba hitam: lebih pekat dan sedikit lebih hemat baterai.</string>
@@ -492,6 +485,31 @@
     <string name="link_tv_linked">TV terhubung</string>
     <string name="link_tv_sub">Untuk aplikasi di Android TV atau Google TV Anda</string>
     <string name="tv_type_app">Aplikasi Universal TV Cast di TV</string>
+    <string name="dl_channel">Unduhan</string>
+    <string name="dl_copying">Mengunduh… %1$d %%</string>
+    <string name="dl_converting">Versi lebih ringan… %1$d %%</string>
+    <string name="dl_ready">Siap ditonton offline</string>
+    <string name="dl_title">Unduh ke ponsel</string>
+    <string name="dl_original">Kualitas asli</string>
+    <string name="dl_original_sub">%1$s · semua bahasa dan subtitel</string>
+    <string name="dl_light">Lebih ringan</string>
+    <string name="dl_light_sub">%1$s · 720p, satu bahasa, tanpa subtitel bawaan</string>
+    <string name="dl_free">Ruang kosong: %1$s</string>
+    <string name="dl_no_space">Ruang tidak cukup</string>
+    <string name="dl_stop_q">Hentikan unduhan?</string>
+    <string name="dl_stop">Hentikan</string>
+    <string name="dl_keep_going">Lanjutkan</string>
+    <string name="dl_failed_space">Ruang ponsel habis.</string>
+    <string name="dl_failed_network">NAS tidak merespons lagi. Coba lagi di rumah.</string>
+    <string name="dl_failed_light">Ponsel ini tidak bisa membuat film ini lebih ringan: pilih kualitas asli.</string>
+    <string name="dl_retry">Coba lagi</string>
+    <string name="dl_remove">Hapus</string>
+    <string name="dl_remove_q">Hapus dari ponsel?</string>
+    <string name="dl_remove_sub">Membebaskan %1$s. Video tetap ada di NAS.</string>
+    <string name="dl_next_ep">M%1$d E%2$d</string>
+    <string name="dl_season">Musim %1$d</string>
+    <string name="home_downloads">Diunduh</string>
+    <string name="cd_download">Unduh</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>
@@ -503,5 +521,8 @@
     </plurals>
     <plurals name="amb_music_count">
         <item quantity="other">%d lagu</item>
+    </plurals>
+    <plurals name="dl_waiting">
+        <item quantity="other">%d menunggu</item>
     </plurals>
 </resources>

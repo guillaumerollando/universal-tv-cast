@@ -726,7 +726,32 @@
   "link_tv_sub": "Android TV 또는 Google TV 앱용",
   "notice_sent_tv_app": "TV로 보냈어요: TV에서 재생 중이에요.",
   "tv_type_app": "TV의 Universal TV Cast 앱",
-  "search_sort_source": "소스별"
+  "search_sort_source": "소스별",
+  "dl_channel": "다운로드",
+  "dl_copying": "다운로드 중… %1$d %%",
+  "dl_converting": "가벼운 버전 만드는 중… %1$d %%",
+  "dl_ready": "오프라인으로 볼 수 있어요",
+  "dl_title": "휴대폰에 다운로드",
+  "dl_original": "원본 화질",
+  "dl_original_sub": "%1$s · 모든 언어와 자막",
+  "dl_light": "가볍게",
+  "dl_light_sub": "%1$s · 720p, 한 가지 언어, 내장 자막 없음",
+  "dl_free": "남은 공간: %1$s",
+  "dl_no_space": "공간이 부족해요",
+  "dl_stop_q": "다운로드를 중지할까요?",
+  "dl_stop": "중지",
+  "dl_keep_going": "계속",
+  "dl_failed_space": "휴대폰 공간이 부족해요.",
+  "dl_failed_network": "NAS가 응답하지 않아요. 집에서 다시 시도하세요.",
+  "dl_failed_light": "이 휴대폰은 이 영화를 가볍게 만들 수 없어요. 원본 화질을 선택하세요.",
+  "dl_retry": "다시 시도",
+  "dl_remove": "삭제",
+  "dl_remove_q": "휴대폰에서 삭제할까요?",
+  "dl_remove_sub": "%1$s 확보. 동영상은 NAS에 남아요.",
+  "dl_next_ep": "S%1$d E%2$d",
+  "dl_season": "시즌 %1$d",
+  "home_downloads": "다운로드됨",
+  "cd_download": "다운로드"
  },
  "plurals": {
   "browser_found": {
@@ -749,6 +774,9 @@
   },
   "detail_available": {
    "other": "%d개 시청 가능"
+  },
+  "dl_waiting": {
+   "other": "%d개 대기 중"
   }
  }
 }

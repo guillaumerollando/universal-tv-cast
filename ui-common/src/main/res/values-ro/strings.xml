@@ -55,6 +55,13 @@
     <string name="skip_credits">Sari peste generic</string>
     <string name="settings_rate">Evaluează aplicația</string>
     <string name="settings_rate_sub">O recenzie îi ajută pe alții să o găsească</string>
+    <string name="pack_title">Pachet de susținere</string>
+    <string name="pack_body">Universal TV Cast este gratuită, fără reclame și va rămâne așa. Pachetul de susținere adaugă câteva accente de stil și ajută studioul să continue.</string>
+    <string name="pack_buy">Susține · %1$s</string>
+    <string name="pack_buy_noprice">Susține</string>
+    <string name="pack_once">Achiziție unică, fără abonament.</string>
+    <string name="pack_thanks">Mulțumim pentru sprijin!</string>
+    <string name="pack_unavailable">Magazinul nu răspunde. Încearcă din nou mai târziu.</string>
     <string name="fav_icon_movie">Filme</string>
     <string name="fav_icon_series">Seriale</string>
     <string name="xtream_all">Toate</string>

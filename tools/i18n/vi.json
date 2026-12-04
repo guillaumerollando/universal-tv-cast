@@ -726,7 +726,32 @@
   "link_tv_sub": "Cho ứng dụng trên Android TV hoặc Google TV",
   "notice_sent_tv_app": "Đã gửi tới TV: đang phát trên TV.",
   "tv_type_app": "Ứng dụng Universal TV Cast trên TV",
-  "search_sort_source": "Theo nguồn"
+  "search_sort_source": "Theo nguồn",
+  "dl_channel": "Tải xuống",
+  "dl_copying": "Đang tải… %1$d %%",
+  "dl_converting": "Bản nhẹ hơn… %1$d %%",
+  "dl_ready": "Sẵn sàng xem ngoại tuyến",
+  "dl_title": "Tải về điện thoại",
+  "dl_original": "Chất lượng gốc",
+  "dl_original_sub": "%1$s · mọi ngôn ngữ và phụ đề",
+  "dl_light": "Nhẹ hơn",
+  "dl_light_sub": "%1$s · 720p, một ngôn ngữ, không có phụ đề kèm",
+  "dl_free": "Dung lượng trống: %1$s",
+  "dl_no_space": "Không đủ dung lượng",
+  "dl_stop_q": "Dừng tải xuống?",
+  "dl_stop": "Dừng",
+  "dl_keep_going": "Tiếp tục",
+  "dl_failed_space": "Điện thoại đã hết dung lượng.",
+  "dl_failed_network": "NAS không còn phản hồi. Hãy thử lại khi ở nhà.",
+  "dl_failed_light": "Điện thoại này không thể làm nhẹ phim này: hãy chọn chất lượng gốc.",
+  "dl_retry": "Thử lại",
+  "dl_remove": "Gỡ",
+  "dl_remove_q": "Gỡ khỏi điện thoại?",
+  "dl_remove_sub": "Giải phóng %1$s. Video vẫn còn trên NAS.",
+  "dl_next_ep": "P%1$d T%2$d",
+  "dl_season": "Phần %1$d",
+  "home_downloads": "Đã tải",
+  "cd_download": "Tải xuống"
  },
  "plurals": {
   "browser_found": {
@@ -749,6 +774,9 @@
   },
   "detail_available": {
    "other": "%d tập có sẵn"
+  },
+  "dl_waiting": {
+   "other": "%d đang chờ"
   }
  }
 }

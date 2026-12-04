@@ -55,6 +55,13 @@
     <string name="skip_credits">略過片尾</string>
     <string name="settings_rate">為應用程式評分</string>
     <string name="settings_rate_sub">評論能幫助更多人發現它</string>
+    <string name="pack_title">支持者禮包</string>
+    <string name="pack_body">Universal TV Cast 免費、無廣告,並將一直如此。支持者禮包增添一些風格小功能,也幫助工作室繼續前行。</string>
+    <string name="pack_buy">支持 · %1$s</string>
+    <string name="pack_buy_noprice">支持</string>
+    <string name="pack_once">一次性購買,無需訂閱。</string>
+    <string name="pack_thanks">感謝你的支持!</string>
+    <string name="pack_unavailable">商店沒有回應,請稍後再試。</string>
     <string name="fav_icon_movie">電影</string>
     <string name="fav_icon_series">影集</string>
     <string name="xtream_all">全部</string>

@@ -163,6 +163,9 @@ object Smb {
 
     fun init(ctx: android.content.Context) { authority = ctx.packageName + ".smb" }
 
+    /** Le fichier d'une adresse de [contentUri], à lire d'un bout à l'autre par gros blocs (téléchargement). */
+    fun openForCopy(uri: Uri): jcifs.smb.SmbRandomAccessFile = jcifs.smb.SmbRandomAccessFile(open(uri), "r")
+
     /** Ouvre le fichier désigné par une adresse de [contentUri] (pour [SmbProvider]). */
     internal fun open(uri: Uri): SmbFile {
         val seg = uri.pathSegments

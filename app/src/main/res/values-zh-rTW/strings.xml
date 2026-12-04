@@ -320,13 +320,6 @@
     <string name="lan_sort_desc">遞減</string>
     <string name="style_title">個人化</string>
     <string name="style_sub">顏色、電視待機畫面、圖示</string>
-    <string name="pack_title">支持者禮包</string>
-    <string name="pack_body">Universal TV Cast 免費、無廣告,並將一直如此。支持者禮包增添一些風格小功能,也幫助工作室繼續前行。</string>
-    <string name="pack_buy">支持 · %1$s</string>
-    <string name="pack_buy_noprice">支持</string>
-    <string name="pack_once">一次性購買,無需訂閱。</string>
-    <string name="pack_thanks">感謝你的支持!</string>
-    <string name="pack_unavailable">商店沒有回應,請稍後再試。</string>
     <string name="style_color">顏色</string>
     <string name="style_oled">純黑(OLED 螢幕)</string>
     <string name="style_oled_sub">全黑背景:更深邃,也更省一點電。</string>
@@ -492,6 +485,31 @@
     <string name="link_tv_linked">已連接的電視</string>
     <string name="link_tv_sub">用於 Android TV 或 Google TV 上的 App</string>
     <string name="tv_type_app">電視上的 Universal TV Cast App</string>
+    <string name="dl_channel">下載</string>
+    <string name="dl_copying">正在下載… %1$d %%</string>
+    <string name="dl_converting">正在製作輕量版… %1$d %%</string>
+    <string name="dl_ready">可離線觀看</string>
+    <string name="dl_title">下載到手機</string>
+    <string name="dl_original">原始畫質</string>
+    <string name="dl_original_sub">%1$s · 所有語言和字幕</string>
+    <string name="dl_light">輕量</string>
+    <string name="dl_light_sub">%1$s · 720p，單一語言，無內嵌字幕</string>
+    <string name="dl_free">可用空間：%1$s</string>
+    <string name="dl_no_space">空間不足</string>
+    <string name="dl_stop_q">要停止下載嗎？</string>
+    <string name="dl_stop">停止</string>
+    <string name="dl_keep_going">繼續</string>
+    <string name="dl_failed_space">手機空間已滿。</string>
+    <string name="dl_failed_network">NAS 沒有回應。請回家後再試一次。</string>
+    <string name="dl_failed_light">這支手機無法壓縮這部影片：請選擇原始畫質。</string>
+    <string name="dl_retry">重試</string>
+    <string name="dl_remove">移除</string>
+    <string name="dl_remove_q">要從手機移除嗎？</string>
+    <string name="dl_remove_sub">可釋放 %1$s。影片仍保留在 NAS 上。</string>
+    <string name="dl_next_ep">第%1$d季 第%2$d集</string>
+    <string name="dl_season">第 %1$d 季</string>
+    <string name="home_downloads">已下載</string>
+    <string name="cd_download">下載</string>
     <plurals name="browser_found">
         <item quantity="other">%d 部影片</item>
     </plurals>
@@ -503,5 +521,8 @@
     </plurals>
     <plurals name="amb_music_count">
         <item quantity="other">%d 首</item>
+    </plurals>
+    <plurals name="dl_waiting">
+        <item quantity="other">%d 個等待中</item>
     </plurals>
 </resources>

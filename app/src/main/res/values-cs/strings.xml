@@ -320,13 +320,6 @@
     <string name="lan_sort_desc">Sestupně</string>
     <string name="style_title">Přizpůsobení</string>
     <string name="style_sub">Barvy, čekací obrazovka televize, ikona</string>
-    <string name="pack_title">Podpůrný balíček</string>
-    <string name="pack_body">Universal TV Cast je zdarma, bez reklam a tak to zůstane. Podpůrný balíček přidává stylové doplňky a pomáhá studiu pokračovat.</string>
-    <string name="pack_buy">Podpořit · %1$s</string>
-    <string name="pack_buy_noprice">Podpořit</string>
-    <string name="pack_once">Jednorázový nákup, bez předplatného.</string>
-    <string name="pack_thanks">Děkujeme za podporu!</string>
-    <string name="pack_unavailable">Obchod neodpovídá. Zkuste to později.</string>
     <string name="style_color">Barva</string>
     <string name="style_oled">Opravdová černá (displeje OLED)</string>
     <string name="style_oled_sub">Zcela černé pozadí: hlubší a o trochu šetrnější k baterii.</string>
@@ -492,6 +485,31 @@
     <string name="link_tv_linked">Propojené televize</string>
     <string name="link_tv_sub">Pro aplikaci v televizi s Android TV nebo Google TV</string>
     <string name="tv_type_app">Aplikace Universal TV Cast v televizi</string>
+    <string name="dl_channel">Stažené</string>
+    <string name="dl_copying">Stahování… %1$d %%</string>
+    <string name="dl_converting">Lehčí verze… %1$d %%</string>
+    <string name="dl_ready">Připraveno ke sledování offline</string>
+    <string name="dl_title">Stáhnout do telefonu</string>
+    <string name="dl_original">Původní kvalita</string>
+    <string name="dl_original_sub">%1$s · všechny jazyky a titulky</string>
+    <string name="dl_light">Lehčí</string>
+    <string name="dl_light_sub">%1$s · 720p, jeden jazyk, bez vložených titulků</string>
+    <string name="dl_free">Volné místo: %1$s</string>
+    <string name="dl_no_space">Nedostatek místa</string>
+    <string name="dl_stop_q">Zastavit stahování?</string>
+    <string name="dl_stop">Zastavit</string>
+    <string name="dl_keep_going">Pokračovat</string>
+    <string name="dl_failed_space">V telefonu došlo místo.</string>
+    <string name="dl_failed_network">NAS přestal odpovídat. Zkuste to znovu doma.</string>
+    <string name="dl_failed_light">Tento telefon neumí tento film zmenšit: zvolte původní kvalitu.</string>
+    <string name="dl_retry">Zkusit znovu</string>
+    <string name="dl_remove">Odebrat</string>
+    <string name="dl_remove_q">Odebrat z telefonu?</string>
+    <string name="dl_remove_sub">Uvolní %1$s. Video zůstane na NAS.</string>
+    <string name="dl_next_ep">S%1$d D%2$d</string>
+    <string name="dl_season">Řada %1$d</string>
+    <string name="home_downloads">Stažené</string>
+    <string name="cd_download">Stáhnout</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="few">%d videa</item>
@@ -515,5 +533,11 @@
         <item quantity="few">%d skladby</item>
         <item quantity="many">%d skladby</item>
         <item quantity="other">%d skladeb</item>
+    </plurals>
+    <plurals name="dl_waiting">
+        <item quantity="one">%d čeká</item>
+        <item quantity="few">%d čekají</item>
+        <item quantity="many">%d čeká</item>
+        <item quantity="other">%d čeká</item>
     </plurals>
 </resources>

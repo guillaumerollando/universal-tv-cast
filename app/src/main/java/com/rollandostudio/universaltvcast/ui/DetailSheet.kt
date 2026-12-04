@@ -82,14 +82,17 @@ internal data class SeriesInfo(val seasons: Int, val episodes: Int, val avgSec: 
 /**
  * Fiche rapide d'un film ou d'une série : une fenêtre qui monte du bas (la moitié de l'écran au plus), l'image et le
  * titre, l'année, la durée, les genres, le résumé, et un grand bouton « Lire » (ou « Reprendre à … ») sous le pouce.
- * Pas de note. Pour une vidéo du réseau : « vu / pas vu ».
+ * Note de l'annuaire. Pour une vidéo du réseau : « vu / pas vu ».
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
     val c = MaterialTheme.colorScheme
+    // L'annuaire (TMDB) : demandé à l'ouverture ; [looked] quand la réponse est là (ou qu'il n'y a rien à demander).
+    var looked by remember(d) { mutableStateOf(d.lookup == null) }
     val extra by produceState<Catalog.Overview?>(null, d) {
         value = d.lookup?.let { (t, y) -> runCatching { Catalog.overview(t, y, d.series) }.getOrNull() }
+        looked = true
     }
     val watched by LanStore.watched.collectAsState()
     val si by produceState(d.seriesInfo, d) { d.loadSeries?.let { l -> runCatching { l() }.getOrNull()?.let { value = it } } }
@@ -97,16 +100,24 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
     val year = d.year ?: extra?.year
     val genres = d.genres.ifEmpty { extra?.genres.orEmpty() }.take(3).map { genreLabel(it) }
     // Série : saisons, épisodes, durée moyenne d'un épisode (celle du serveur, sinon celle de l'annuaire).
+    // Ce qu'on a peut n'être qu'une partie de la série (3 épisodes de Game of Thrones sur le NAS) : on montre la série
+    // entière d'après l'annuaire, et combien d'épisodes sont là (« 8 saisons · 73 épisodes (3 disponibles) »).
     val seriesMeta = si?.let { info ->
         val avg = info.avgSec?.let { (it / 60).toInt() }
-        listOfNotNull(androidx.compose.ui.res.pluralStringResource(R.plurals.lan_seasons, info.seasons, info.seasons),
-            androidx.compose.ui.res.pluralStringResource(R.plurals.lan_episodes, info.episodes, info.episodes),
+        val allEps = extra?.episodes?.takeIf { it > info.episodes }
+        val allSeasons = extra?.seasons?.takeIf { allEps != null && it >= info.seasons } ?: info.seasons
+        listOfNotNull(androidx.compose.ui.res.pluralStringResource(R.plurals.lan_seasons, allSeasons, allSeasons),
+            if (allEps == null) androidx.compose.ui.res.pluralStringResource(R.plurals.lan_episodes, info.episodes, info.episodes)
+            else androidx.compose.ui.res.pluralStringResource(R.plurals.lan_episodes, allEps, allEps) + " (" +
+                androidx.compose.ui.res.pluralStringResource(R.plurals.detail_available, info.episodes, info.episodes) + ")",
             avg?.let { stringResource(R.string.detail_avg, it) } ?: extra?.runtime?.let { "≈ $it" })
     }
     val duration = if (d.series) null else d.durationSec?.takeIf { it > 60 }?.let { s ->
         val m = (s / 60).toInt(); if (m >= 60) stringResource(R.string.detail_hm, m / 60, m % 60) else stringResource(R.string.detail_m, m)
     } ?: extra?.runtime
-    val plot = d.plot?.takeIf { it.isNotBlank() } ?: extra?.description
+    // Résumé de l'annuaire d'abord (dans la langue du téléphone) ; celui de la source (souvent en anglais) sinon, et
+    // seulement une fois l'annuaire répondu, pour ne pas voir un texte anglais remplacé sous les yeux.
+    val plot = extra?.description?.takeIf { it.isNotBlank() } ?: d.plot?.takeIf { it.isNotBlank() && looked }
     // Titre dans la langue du téléphone ; s'il diffère, le logo (le titre d'origine dessiné) n'est pas montré.
     val title = extra?.title ?: d.title
     val logo = d.logo?.takeIf { extra?.title == null || extra?.title.equals(d.title, ignoreCase = true) }

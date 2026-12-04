@@ -160,7 +160,8 @@ internal fun detailOf(i: HomeFeed.Item, onVodSeries: (HomeFeed.Vod) -> Unit): De
         // « Big Buck Bunny (2008) » : l'année va sur la ligne d'infos, pas dans le titre.
         val parsed = com.rollandostudio.universaltvcast.lan.Catalog.parse(i.title)
         val sr = i.series
-        Detail(title = parsed.title.ifBlank { i.title }, year = mv?.year ?: parsed.year ?: sr?.year?.take(4)?.toIntOrNull(), image = i.poster, plot = sr?.plot,
+        Detail(title = parsed.title.ifBlank { i.title }, year = mv?.year ?: parsed.year ?: sr?.year?.take(4)?.toIntOrNull(), image = i.poster, plot = mv?.plot ?: sr?.plot,
+            durationSec = mv?.durSec?.toDouble(),
             series = mv == null, lookup = parsed.title to (mv?.year ?: parsed.year),
             onPlay = { openVod(i, onVodSeries) },
             // Série d'un service : ses épisodes sont demandés à l'ouverture de la fiche, pour lancer le premier.

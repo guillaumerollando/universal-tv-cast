@@ -239,12 +239,14 @@ object Catalog {
     /** Ce que montre la fiche d'un film ou d'une série : résumé, durée, genres, année (null si l'annuaire ne le connaît pas). */
     /** [rating] : note IMDb sur 10 ; [title] et [description] dans la langue du téléphone quand on les trouve. */
     data class Overview(val description: String?, val runtime: String?, val genres: List<String>, val year: Int?,
-                        val rating: Double?, val title: String?)
+                        val rating: Double?, val title: String?,
+                        /** Série : saisons et épisodes qui existent en tout (pas seulement ceux qu'on a). */
+                        val seasons: Int? = null, val episodes: Int? = null)
 
     suspend fun overview(title: String, year: Int?, series: Boolean): Overview? {
         if (!online || title.length < 2) return null
         if (Tmdb.enabled) (try { Tmdb.find(title, year, series) } catch (e: Tmdb.Unreachable) { return null })?.let { t ->
-            return Overview(t.overview, t.runtime?.let { "$it min" }, t.genres, year ?: t.year, t.rating, t.title)
+            return Overview(t.overview, t.runtime?.let { "$it min" }, t.genres, year ?: t.year, t.rating, t.title, t.seasons, t.episodes)
         }
         val m = lookup(title, year, series) ?: return null
         // Fiche demandée avant que le résumé ne soit gardé : on la redemande une fois.

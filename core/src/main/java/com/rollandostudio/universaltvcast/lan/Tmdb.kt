@@ -17,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * TMDB (The Movie Database) : titre, affiche, logo, fond, résumé, durée, genres et note d'un film ou d'une série, dans
  * la langue du téléphone (affiche et logo de la langue s'il y en a, sinon l'anglais). Séries : saisons, épisodes,
- * durée d'un épisode, et titre et image de chaque épisode. La clé vient de la compilation (jamais du dépôt) : sans
+ * durée d'un épisode, et titre et image de chaque épisode. La clé vient de la compilation (gradle.properties, ou local.properties) : sans
  * clé, [enabled] est faux et l'appli garde l'annuaire Cinemeta et Wikidata/Wikipédia.
  * « This product uses the TMDB API but is not endorsed or certified by TMDB » (mention dans l'appli).
  */

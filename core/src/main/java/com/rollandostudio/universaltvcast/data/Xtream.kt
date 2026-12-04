@@ -28,7 +28,9 @@ object Xtream {
     data class Category(val id: String, val name: String)
     /** [url] : adresse complète (catalogue libre) ; sinon elle se déduit du compte. */
     data class Movie(val id: String, val name: String, val poster: String?, val rating: Double?, val category: String?, val ext: String, val added: Long,
-                     val url: String? = null, val year: Int? = null)
+                     val url: String? = null, val year: Int? = null,
+                     /** Films libres : résumé (en anglais, d'Internet Archive) et durée en secondes. */
+                     val plot: String? = null, val durSec: Int? = null)
     data class Series(val id: String, val name: String, val cover: String?, val rating: Double?, val category: String?, val plot: String?, val year: String?)
     data class Episode(val id: String, val season: Int, val number: Int, val title: String, val ext: String, val image: String?, val plot: String?)
     data class SeriesInfo(val plot: String?, val backdrop: String?, val episodes: List<Episode>)
@@ -186,7 +188,8 @@ object Xtream {
             val o = a.getJSONObject(i)
             val y = o.optInt("year").takeIf { it > 0 }
             Movie(o.getString("id"), o.getString("name") + (y?.let { " ($it)" } ?: ""), o.optString("poster").ifEmpty { null }, null,
-                o.optString("category"), o.getString("url").substringAfterLast('.'), (a.length() - i).toLong(), o.getString("url"), y)
+                o.optString("category"), o.getString("url").substringAfterLast('.'), (a.length() - i).toLong(), o.getString("url"), y,
+                o.optString("plot").ifEmpty { null }, o.optInt("dur").takeIf { it > 60 })
         }
     }.getOrElse { android.util.Log.w("TvCastIptv", "catalogue libre illisible", it); emptyList() }
 

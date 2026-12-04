@@ -17,6 +17,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -59,8 +60,13 @@ fun Modifier.tvSelectable(
                         cornerRadius = CornerRadius(r + g))
                 }
                 val w = 3.dp.toPx()
-                if (border) drawRoundRect(accent.copy(alpha = t), topLeft = Offset(-w / 2, -w / 2), size = Size(size.width + w, size.height + w),
-                    cornerRadius = CornerRadius(r + w / 2), style = Stroke(w))
+                // Le liseré, en dégradé de la couleur de l'appli (plus claire en haut à gauche) : il ressort sur les
+                // affiches claires comme sombres, et reste dans les dégradés de l'appli.
+                if (border) drawRoundRect(
+                    Brush.linearGradient(listOf(androidx.compose.ui.graphics.lerp(accent, Color.White, 0.55f), accent, accent.copy(alpha = 0.85f)),
+                        start = Offset.Zero, end = Offset(size.width, size.height)),
+                    topLeft = Offset(-w / 2, -w / 2), size = Size(size.width + w, size.height + w),
+                    cornerRadius = CornerRadius(r + w / 2), style = Stroke(w), alpha = t)
             }
         }
         .onFocusChanged { val f = it.isFocused; if (f && !focused) { UiSounds.move(); onFocus?.invoke() }; if (f != focused) onFocusChange?.invoke(f); focused = f }

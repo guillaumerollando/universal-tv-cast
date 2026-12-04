@@ -14,12 +14,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.zIndex
 
 /**
- * Une vignette de rangée. Sélectionnée, elle grandit un peu avec un liseré blanc net et passe devant ses voisines ;
+ * Une vignette de rangée. Sélectionnée, elle grandit un peu, prend un liseré aux couleurs de l'appli (voir
+ * [tvSelectable]) et passe devant ses voisines ;
  * l'image du film s'affiche en grand dans le bandeau du haut de l'accueil ([Cinema]).
  * Choix de Guillaume (2026-12-04) parmi 10 propositions filmées : le « bandeau cinéma » ; les auras (couleurs de
  * l'affiche qui débordent) ont été jugées très moches, voir docs/appli-tele/propositions-selection.md.
@@ -35,8 +35,7 @@ fun TvCard(
     var focused by remember { mutableStateOf(false) }
     Box(Modifier.width(width).height(height).zIndex(if (focused) 1f else 0f)) {
         Box(modifier.matchParentSize()
-            .tvSelectable(corner = corner, glow = false, borderColor = Color.White.copy(alpha = 0.92f),
-                onFocusChange = { focused = it }, onFocus = onFocus, onClick = onClick)
+            .tvSelectable(corner = corner, onFocusChange = { focused = it }, onFocus = onFocus, onClick = onClick)
             .clip(RoundedCornerShape(corner)).background(MaterialTheme.colorScheme.surfaceContainerHigh), content = content)
     }
 }

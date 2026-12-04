@@ -77,21 +77,30 @@ fun TvApp() {
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         // Changement d'écran : fondu enchaîné, le nouvel écran arrive avec un léger zoom.
         AnimatedContent(screen, transitionSpec = {
-            (fadeIn(tween(320)) + scaleIn(tween(320), initialScale = 0.97f)) togetherWith fadeOut(tween(200))
+            val home = initialState == Screen.Home || targetState == Screen.Home
+            if (home && (initialState is Screen.Detail || targetState is Screen.Detail)) {
+                // Accueil ↔ fiche : le bandeau s'agrandit en fiche pendant que les rangées descendent (voir HomeScreen) ;
+                // l'accueil ne s'efface qu'une fois ses rangées parties.
+                if (targetState is Screen.Detail) fadeIn(tween(380, delayMillis = 140)) togetherWith fadeOut(tween(260, delayMillis = 300))
+                else fadeIn(tween(220)) togetherWith fadeOut(tween(260))
+            } else (fadeIn(tween(320)) + scaleIn(tween(320), initialScale = 0.97f)) togetherWith fadeOut(tween(200))
         }, label = "screen") { s ->
-            when (s) {
+            androidx.compose.runtime.CompositionLocalProvider(LocalScreenAnim provides this) { when (s) {
                 Screen.Home -> WithMenu(s) { HomeScreen() }
                 Screen.Channels -> WithMenu(s) { ChannelsScreen() }
                 Screen.Search -> WithMenu(s) { SearchScreen() }
                 Screen.Ambiance -> WithMenu(s) { AmbianceScreen() }
-                is Screen.Detail -> DetailScreen(s)
+                is Screen.Detail -> WithMenu(s.from) { DetailScreen(s) }
                 Screen.Settings -> WithMenu(s) { SettingsScreen() }
                 Screen.Link -> PairScreen()
                 is Screen.Folder -> WithMenu(Screen.Home) { FolderScreen(s) }
                 Screen.Player -> PlayerScreen()
                 Screen.AmbiancePlay -> AmbiancePlayScreen()
-            }
+            } }
         }
     }
     }
 }
+
+/** L'animation d'entrée et de sortie de l'écran en cours, pour qu'une partie de l'écran bouge à part (rangées de l'accueil). */
+val LocalScreenAnim = androidx.compose.runtime.compositionLocalOf<androidx.compose.animation.AnimatedVisibilityScope?> { null }

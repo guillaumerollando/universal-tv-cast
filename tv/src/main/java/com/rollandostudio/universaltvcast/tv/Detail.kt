@@ -31,6 +31,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -85,14 +88,15 @@ fun DetailScreen(s: Screen.Detail) {
     }
 
     val title = extra?.title ?: if (vod != null) parsed.title.ifBlank { i.title } else i.title
-    val image = (movie ?: firstEp)?.let { it.backdrop ?: it.poster } ?: extra?.backdrop ?: i.poster
+    // Image horizontale seulement (jamais une affiche verticale étirée), comme le bandeau de l'accueil.
+    val image = (movie ?: firstEp)?.backdrop ?: vod?.movie?.backdrop ?: extra?.backdrop
     val year = movie?.year ?: HomeFeed.year(i) ?: extra?.year
     val durSec = movie?.dur ?: vod?.movie?.durSec?.toDouble()
     val duration = if (series) null else durSec?.takeIf { it > 60 }?.let { sec ->
         val m = (sec / 60).toInt(); if (m >= 60) stringResource(R.string.detail_hm, m / 60, m % 60) else stringResource(R.string.detail_m, m)
     } ?: if (series) null else extra?.runtime
     val rating = (movie?.rating ?: i.rating ?: extra?.rating)?.let { if (it > 10) it / 10 else it }?.takeIf { it > 0 }
-    val genres = (movie?.genres ?: firstEp?.genres).orEmpty().ifEmpty { extra?.genres.orEmpty() }.take(3).map { code ->
+    val genres = (movie?.genres ?: firstEp?.genres).orEmpty().ifEmpty { extra?.genres.orEmpty() }.take(2).map { code ->
         val id = ctx.resources.getIdentifier("genre_" + code.replace("-", "").replace(" ", "").lowercase(), "string", ctx.packageName)
         if (id != 0) ctx.getString(id) else code
     }
@@ -140,25 +144,30 @@ fun DetailScreen(s: Screen.Detail) {
 
     val first = remember { FocusRequester() }
     LaunchedEffect(canPlay) { kotlinx.coroutines.delay(150); runCatching { first.requestFocus() } }
+    val bg = c.background
     Box(Modifier.fillMaxSize()) {
-        // L'image, encadrée à droite (pas en fond : le texte reste net sur un fond calme).
-        if (image != null) Box(Modifier.align(Alignment.CenterEnd).padding(end = 84.dp, bottom = 40.dp).width(360.dp).height(203.dp)
-            .clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
-            NetImage(image, Modifier.fillMaxSize(), maxSide = 1280)
+        // Le bandeau de l'accueil, agrandi à tout l'écran : l'image du film à droite, fondue dans le fond vers le texte
+        // et vers le bas. Le titre et ses infos restent à la même place qu'au-dessus des rangées.
+        androidx.compose.animation.Crossfade(image, animationSpec = androidx.compose.animation.core.tween(450), label = "detailImage") { img ->
+            if (img != null) Box(Modifier.fillMaxSize()) {
+                NetImage(img, Modifier.fillMaxSize(), maxSide = 1920, scale = androidx.compose.ui.layout.ContentScale.Crop)
+                Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0.34f to bg, 0.58f to bg.copy(alpha = 0.7f), 0.8f to bg.copy(alpha = 0.2f), 1f to Color.Transparent)))
+                Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.6f to Color.Transparent, 1f to bg)))
+            }
         }
-        Column(Modifier.align(Alignment.CenterStart).padding(start = 56.dp, bottom = 40.dp).width(if (image != null) 420.dp else 640.dp)) {
-            Text(title, style = MaterialTheme.typography.headlineLarge, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Column(Modifier.padding(start = 40.dp, top = 54.dp).width(500.dp)) {
+            Text(title, style = MaterialTheme.typography.displaySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             // La note dans un petit encadré (elle vient de l'annuaire, cité dans les réglages), puis le reste en une ligne.
-            Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (rating != null) Row(Modifier.padding(end = 14.dp).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.14f))
                     .padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Star, null, tint = Color(0xFFFFC94D), modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(5.dp))
                     Text(String.format(java.util.Locale.getDefault(), "%.1f", rating), style = MaterialTheme.typography.titleSmall, color = Color.White)
                 }
-                if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.titleMedium, color = c.onSurfaceVariant)
+                if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.titleMedium, color = c.onSurfaceVariant, maxLines = 2)
             }
-            if (plot != null) Text(plot, style = MaterialTheme.typography.bodyLarge, maxLines = 6, overflow = TextOverflow.Ellipsis,
+            if (plot != null) Text(plot, style = MaterialTheme.typography.bodyLarge, maxLines = 5, overflow = TextOverflow.Ellipsis,
                 color = c.onSurface.copy(alpha = 0.9f), modifier = Modifier.padding(top = 18.dp))
             Row(Modifier.padding(top = 30.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (canPlay) MainButton(Icons.Rounded.PlayArrow, playLabel, Modifier.focusRequester(first), onClick = onPlay)

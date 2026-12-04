@@ -119,7 +119,8 @@ fun HomeScreen() {
     }
     val feed = feedRows()
 
-    var hero by remember { mutableStateOf<Hero?>(null) }
+    var hero by remember { mutableStateOf(TvNav.homeHero) }
+    LaunchedEffect(hero) { TvNav.homeHero = hero }
     // À l'arrivée sur l'accueil (ou quand le contenu apparaît), la sélection va sur la première vignette.
     val first = remember { androidx.compose.ui.focus.FocusRequester() }
     val hasContent = resume.isNotEmpty() || favs.isNotEmpty() || channels.isNotEmpty() || feed.isNotEmpty()
@@ -151,7 +152,7 @@ fun HomeScreen() {
         LazyColumn(
             state = list,
             // Le haut de la zone des rangées s'efface en fondu : la rangée d'avant disparaît sous le titre sans bord net.
-            modifier = Modifier.fillMaxSize().padding(top = 206.dp)
+            modifier = Modifier.fillMaxSize().then(rowsMotion()).padding(top = 206.dp)
                 .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
                 .drawWithContent {
                     drawContent()
@@ -197,6 +198,25 @@ fun HomeScreen() {
 }
 
 /**
+ * Accueil ↔ fiche : en ouvrant un film, les rangées descendent hors de l'écran (le bandeau, lui, devient la fiche) ;
+ * au retour, elles remontent. Les autres changements d'écran gardent le fondu habituel.
+ */
+@OptIn(androidx.compose.animation.ExperimentalAnimationApi::class)
+@Composable
+private fun rowsMotion(): Modifier {
+    val anim = LocalScreenAnim.current ?: return Modifier
+    val toDetail = TvNav.current is Screen.Detail
+    val fromDetail = TvNav.left is Screen.Detail
+    val ease = androidx.compose.animation.core.FastOutSlowInEasing
+    return with(anim) {
+        Modifier.animateEnterExit(
+            enter = if (fromDetail) androidx.compose.animation.slideInVertically(tween(460, easing = ease)) { it } else androidx.compose.animation.EnterTransition.None,
+            exit = if (toDetail) androidx.compose.animation.slideOutVertically(tween(460, easing = ease)) { it } else androidx.compose.animation.ExitTransition.None,
+        )
+    }
+}
+
+/**
  * Défilement des applis de télé : l'élément sélectionné se cale au début (rangée en haut sous le titre, affiche à
  * gauche de sa rangée) et le reste glisse derrière lui, en douceur. Remplace le défilement par défaut, qui amène
  * seulement l'élément à l'écran (on voyait alors le bas de la rangée d'avant).
@@ -222,8 +242,8 @@ internal fun Cinema(hero: Hero?) {
     // étirée : sans image horizontale (chaîne, dossier), seulement le titre sur le dégradé de l'appli.
     val bg = MaterialTheme.colorScheme.background
     // Ce que l'annuaire ajoute (note, genres, durée, image), demandé quand la sélection s'arrête un instant sur l'élément
-    // (pas à chaque vignette survolée) ; gardé pour les retours.
-    val extras = remember { androidx.compose.runtime.mutableStateMapOf<Triple<String, Int?, Boolean>, Catalog.Overview>() }
+    // (pas à chaque vignette survolée) ; gardé tant que l'appli tourne (au retour d'une fiche, rien ne clignote).
+    val extras = heroExtras
     LaunchedEffect(hero?.lookup) {
         val l = hero?.lookup ?: return@LaunchedEffect
         if (l in extras) return@LaunchedEffect
@@ -257,6 +277,8 @@ internal fun Cinema(hero: Hero?) {
         }
     }
 }
+
+private val heroExtras = androidx.compose.runtime.mutableStateMapOf<Triple<String, Int?, Boolean>, Catalog.Overview>()
 
 /** La ligne d'infos du bandeau : la note dans son encadré, puis année · durée (ou saisons) · deux genres. */
 @Composable

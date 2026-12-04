@@ -121,7 +121,7 @@ fun SearchScreen() {
         "rating" -> { i -> i.rating?.let { r -> "★ " + String.format(java.util.Locale.getDefault(), "%.1f", if (r > 10) r / 10 else r) } }
         else -> { _ -> null }
     }
-    val open = { i: HomeFeed.Item -> TvNav.go(Screen.Detail(i)) }
+    val open = { i: HomeFeed.Item -> TvNav.go(Screen.Detail(i, Screen.Search)) }
 
     // La sélection arrive sur « Trier » (pas sur la recherche : le clavier ne s'ouvre que si on la choisit).
     val first = remember { FocusRequester() }

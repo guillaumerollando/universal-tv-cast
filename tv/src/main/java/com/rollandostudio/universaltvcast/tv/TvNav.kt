@@ -14,19 +14,25 @@ sealed class Screen {
     data object Player : Screen()
     data object AmbiancePlay : Screen()
     data object Link : Screen()
-    /** La fiche d'un film ou d'une série (accueil, recherche). */
-    data class Detail(val item: com.rollandostudio.universaltvcast.data.HomeFeed.Item) : Screen()
+    /** La fiche d'un film ou d'une série ; [from] : l'écran d'où on l'ouvre (son entrée reste allumée dans le menu). */
+    data class Detail(val item: com.rollandostudio.universaltvcast.data.HomeFeed.Item, val from: Screen = Home) : Screen()
 }
 
 /** Pile des écrans : Retour revient au précédent ; les entrées du menu repartent de l'accueil. */
 object TvNav {
     val stack = mutableStateListOf<Screen>(Screen.Home)
     val current: Screen get() = stack.last()
-    fun go(s: Screen) { if (current != s) stack.add(s) }
+    fun go(s: Screen) { if (current != s) { left = null; stack.add(s) } }
     fun menu(s: Screen) { stack.clear(); stack.add(Screen.Home); if (s != Screen.Home) stack.add(s) }
     /** Où l'on était sur l'accueil (rangée, vignette) : on y revient en sortant du lecteur ou d'une fiche. */
     var homeSpot: Pair<Int, Int>? = null
 
+    /** Le bandeau de l'accueil au moment où on l'a quitté : il est déjà là au retour (pas de titre de l'appli qui clignote). */
+    var homeHero: Hero? = null
+    /** L'écran qu'on vient de quitter par Retour : l'accueil revient de la fiche en remontant ses rangées. */
+    var left: Screen? = null
+        private set
+
     /** false : on est à l'accueil (Retour quitte l'appli). */
-    fun back(): Boolean = if (stack.size > 1) { stack.removeAt(stack.lastIndex); true } else false
+    fun back(): Boolean = if (stack.size > 1) { left = stack.removeAt(stack.lastIndex); true } else false
 }

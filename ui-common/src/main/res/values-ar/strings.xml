@@ -99,6 +99,7 @@
     <string name="about_title_tv">حول</string>
     <string name="tv_scan">امسحه بهاتفك</string>
     <string name="tv_report_sub">يفتح البريد على هاتفك جاهزًا مع معلومات التلفاز. نقرأ كل شيء ونرد.</string>
+    <string name="tv_channels_empty">لا قنوات بعد. أضف قنواتك أو قائمة قنوات على هاتفك: ستظهر هنا.</string>
     <string name="tv_link_phone">ربط هاتفي</string>
     <string name="tv_content">المحتوى</string>
     <string name="tv_free_films">مشاهدة الأفلام الحرة</string>

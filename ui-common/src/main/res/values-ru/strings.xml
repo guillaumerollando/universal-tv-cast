@@ -99,6 +99,7 @@
     <string name="about_title_tv">О приложении</string>
     <string name="tv_scan">Отсканируйте телефоном</string>
     <string name="tv_report_sub">На телефоне откроется готовое письмо с данными телевизора. Мы читаем всё и отвечаем.</string>
+    <string name="tv_channels_empty">Каналов пока нет. Добавьте каналы или список каналов на телефоне: они появятся здесь.</string>
     <string name="tv_link_phone">Подключить мой телефон</string>
     <string name="tv_content">Контент</string>
     <string name="tv_free_films">Смотреть свободные фильмы</string>

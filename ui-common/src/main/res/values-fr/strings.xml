@@ -30,6 +30,7 @@
     <string name="about_title_tv">À propos</string>
     <string name="tv_scan">Scanne avec ton téléphone</string>
     <string name="tv_report_sub">Le mail s’ouvre sur ton téléphone, tout prêt, avec les infos de la télé. On lit tout et on répond.</string>
+    <string name="tv_channels_empty">Pas encore de chaîne. Ajoute tes chaînes ou une liste de chaînes sur ton téléphone : elles arriveront ici.</string>
     <string name="tv_link_phone">Relier mon téléphone</string>
     <string name="tv_content">Contenu</string>
     <string name="tv_free_films">Voir les films libres</string>

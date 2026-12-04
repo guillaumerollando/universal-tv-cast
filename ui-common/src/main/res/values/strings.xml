@@ -30,6 +30,7 @@
     <string name="about_title_tv">About</string>
     <string name="tv_scan">Scan with your phone</string>
     <string name="tv_report_sub">Your phone’s e-mail opens, ready to send, with the TV’s details. We read everything and reply.</string>
+    <string name="tv_channels_empty">No channels yet. Add your channels or a channel list on your phone: they’ll show up here.</string>
     <string name="tv_link_phone">Link my phone</string>
     <string name="tv_content">Content</string>
     <string name="tv_free_films">See free films</string>

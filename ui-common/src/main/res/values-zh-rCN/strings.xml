@@ -99,6 +99,7 @@
     <string name="about_title_tv">关于</string>
     <string name="tv_scan">用手机扫描</string>
     <string name="tv_report_sub">手机上会打开写好的邮件，附带电视信息。我们都会阅读并回复。</string>
+    <string name="tv_channels_empty">还没有频道。在手机上添加频道或频道列表，就会出现在这里。</string>
     <string name="tv_link_phone">连接我的手机</string>
     <string name="tv_content">内容</string>
     <string name="tv_free_films">查看自由电影</string>

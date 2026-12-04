@@ -99,6 +99,7 @@
     <string name="about_title_tv">Hakkında</string>
     <string name="tv_scan">Telefonunla tara</string>
     <string name="tv_report_sub">E-posta, TV bilgileriyle hazır şekilde telefonunda açılır. Hepsini okur, yanıtlarız.</string>
+    <string name="tv_channels_empty">Henüz kanal yok. Telefonuna kanal veya kanal listesi ekle: burada görünecekler.</string>
     <string name="tv_link_phone">Telefonumu bağla</string>
     <string name="tv_content">İçerik</string>
     <string name="tv_free_films">Serbest filmleri gör</string>

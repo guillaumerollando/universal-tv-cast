@@ -30,6 +30,7 @@
     <string name="about_title_tv">Over</string>
     <string name="tv_scan">Scan met je telefoon</string>
     <string name="tv_report_sub">De mail opent op je telefoon, klaar, met de gegevens van de tv. We lezen alles en antwoorden.</string>
+    <string name="tv_channels_empty">Nog geen zenders. Voeg je zenders of een zenderlijst toe op je telefoon: ze verschijnen hier.</string>
     <string name="tv_link_phone">Mijn telefoon koppelen</string>
     <string name="tv_content">Inhoud</string>
     <string name="tv_free_films">Vrije films bekijken</string>

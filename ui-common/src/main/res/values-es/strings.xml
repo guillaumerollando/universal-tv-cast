@@ -30,6 +30,7 @@
     <string name="about_title_tv">Acerca de</string>
     <string name="tv_scan">Escanéalo con tu móvil</string>
     <string name="tv_report_sub">Se abre el correo en tu móvil, listo, con los datos de la TV. Leemos todo y respondemos.</string>
+    <string name="tv_channels_empty">Aún no hay canales. Añade tus canales o una lista de canales en tu móvil: aparecerán aquí.</string>
     <string name="tv_link_phone">Vincular mi móvil</string>
     <string name="tv_content">Contenido</string>
     <string name="tv_free_films">Ver películas libres</string>

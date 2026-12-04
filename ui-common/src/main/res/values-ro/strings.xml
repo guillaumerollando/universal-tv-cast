@@ -99,6 +99,7 @@
     <string name="about_title_tv">Despre</string>
     <string name="tv_scan">Scanează cu telefonul</string>
     <string name="tv_report_sub">Se deschide e-mailul pe telefon, gata, cu datele televizorului. Citim tot și răspundem.</string>
+    <string name="tv_channels_empty">Încă niciun canal. Adaugă canale sau o listă de canale pe telefon: vor apărea aici.</string>
     <string name="tv_link_phone">Conectează telefonul meu</string>
     <string name="tv_content">Conținut</string>
     <string name="tv_free_films">Vezi filmele libere</string>

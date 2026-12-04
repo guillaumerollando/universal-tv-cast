@@ -99,6 +99,7 @@
     <string name="about_title_tv">O aplikacji</string>
     <string name="tv_scan">Zeskanuj telefonem</string>
     <string name="tv_report_sub">Na telefonie otworzy się gotowy e-mail z danymi telewizora. Czytamy wszystko i odpowiadamy.</string>
+    <string name="tv_channels_empty">Brak kanałów. Dodaj kanały lub listę kanałów w telefonie: pojawią się tutaj.</string>
     <string name="tv_link_phone">Połącz mój telefon</string>
     <string name="tv_content">Treści</string>
     <string name="tv_free_films">Zobacz wolne filmy</string>

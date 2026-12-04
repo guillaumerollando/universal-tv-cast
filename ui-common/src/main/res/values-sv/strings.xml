@@ -99,6 +99,7 @@
     <string name="about_title_tv">Om</string>
     <string name="tv_scan">Skanna med telefonen</string>
     <string name="tv_report_sub">Mejlet öppnas i telefonen, klart, med tv:ns uppgifter. Vi läser allt och svarar.</string>
+    <string name="tv_channels_empty">Inga kanaler än. Lägg till kanaler eller en kanallista i telefonen: de dyker upp här.</string>
     <string name="tv_link_phone">Koppla min telefon</string>
     <string name="tv_content">Innehåll</string>
     <string name="tv_free_films">Visa fria filmer</string>

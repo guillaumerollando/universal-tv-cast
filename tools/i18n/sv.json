@@ -710,6 +710,7 @@
   "about_title_tv": "Om",
   "tv_scan": "Skanna med telefonen",
   "tv_report_sub": "Mejlet öppnas i telefonen, klart, med tv:ns uppgifter. Vi läser allt och svarar.",
+  "tv_channels_empty": "Inga kanaler än. Lägg till kanaler eller en kanallista i telefonen: de dyker upp här.",
   "tv_link_phone": "Koppla min telefon",
   "tv_content": "Innehåll",
   "tv_free_films": "Visa fria filmer",

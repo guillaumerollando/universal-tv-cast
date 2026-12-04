@@ -99,6 +99,7 @@
     <string name="about_title_tv">O aplikaci</string>
     <string name="tv_scan">Naskenujte telefonem</string>
     <string name="tv_report_sub">Na telefonu se otevře připravený e-mail s údaji o televizi. Čteme vše a odpovídáme.</string>
+    <string name="tv_channels_empty">Zatím žádné kanály. Přidejte kanály nebo seznam kanálů v telefonu: objeví se tady.</string>
     <string name="tv_link_phone">Propojit můj telefon</string>
     <string name="tv_content">Obsah</string>
     <string name="tv_free_films">Zobrazit volné filmy</string>

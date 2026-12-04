@@ -30,6 +30,7 @@
     <string name="about_title_tv">Über</string>
     <string name="tv_scan">Mit dem Handy scannen</string>
     <string name="tv_report_sub">Die E-Mail öffnet sich auf deinem Handy, fertig, mit den Angaben zum Fernseher. Wir lesen alles und antworten.</string>
+    <string name="tv_channels_empty">Noch keine Sender. Füge deine Sender oder eine Senderliste auf dem Handy hinzu: Sie erscheinen hier.</string>
     <string name="tv_link_phone">Mein Handy verbinden</string>
     <string name="tv_content">Inhalte</string>
     <string name="tv_free_films">Freie Filme ansehen</string>

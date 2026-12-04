@@ -99,6 +99,7 @@
     <string name="about_title_tv">परिचय</string>
     <string name="tv_scan">अपने फ़ोन से स्कैन करें</string>
     <string name="tv_report_sub">आपके फ़ोन पर ईमेल तैयार खुलता है, टीवी की जानकारी के साथ। हम सब पढ़ते हैं और जवाब देते हैं।</string>
+    <string name="tv_channels_empty">अभी कोई चैनल नहीं। अपने फ़ोन पर चैनल या चैनल सूची जोड़ें: वे यहाँ दिखेंगे।</string>
     <string name="tv_link_phone">मेरा फ़ोन जोड़ें</string>
     <string name="tv_content">सामग्री</string>
     <string name="tv_free_films">मुफ़्त फ़िल्में देखें</string>

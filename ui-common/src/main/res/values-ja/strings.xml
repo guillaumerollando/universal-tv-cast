@@ -99,6 +99,7 @@
     <string name="about_title_tv">このアプリについて</string>
     <string name="tv_scan">スマホで読み取ってください</string>
     <string name="tv_report_sub">スマホでメールが開きます（テレビの情報入り）。すべて読んで返信します。</string>
+    <string name="tv_channels_empty">まだチャンネルがありません。スマホでチャンネルやリストを追加すると、ここに表示されます。</string>
     <string name="tv_link_phone">スマホとつなぐ</string>
     <string name="tv_content">コンテンツ</string>
     <string name="tv_free_films">フリー映画を見る</string>

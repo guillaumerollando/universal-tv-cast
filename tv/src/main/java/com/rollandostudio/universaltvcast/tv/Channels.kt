@@ -20,6 +20,8 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.Icons
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
@@ -29,21 +31,40 @@ import com.rollandostudio.universaltvcast.cast.Media
 import com.rollandostudio.universaltvcast.data.Iptv
 import com.rollandostudio.universaltvcast.data.IptvStore
 
-/** Toutes les chaînes des listes du téléphone (recopiées sur la télé), en mosaïque de logos ; OK lance la chaîne. */
+/**
+ * Toutes les chaînes, en mosaïque de logos : les favorites d'abord, puis celles déjà regardées, puis celles des listes
+ * du téléphone (recopiées sur la télé) ; OK lance la chaîne. Aucune : comment en ajouter, et relier le téléphone.
+ */
+private data class Ch(val url: String, val name: String, val logo: String?, val headers: Map<String, String>, val page: String? = null)
+
 @Composable
 fun ChannelsScreen() {
     val lists by IptvStore.lists.collectAsState()
     val hidden by IptvStore.hidden.collectAsState()
     val all by produceState<List<Iptv.Channel>?>(null, lists) { value = IptvStore.allChannels() }
-    val shown = remember(all, hidden) { all?.filter { it.url !in hidden } }
+    val favs by com.rollandostudio.universaltvcast.data.Library.favChannels.collectAsState()
+    val recents by com.rollandostudio.universaltvcast.data.Library.recents.collectAsState()
+    val peers by com.rollandostudio.universaltvcast.link.TvLink.peers.collectAsState()
+    val shown = remember(all, hidden, favs, recents) {
+        all?.let { lists ->
+            (favs.map { Ch(it.url, it.name, it.logo, it.headers, it.page) } +
+                recents.filter { it.live }.map { Ch(it.url, it.channelName, it.poster, it.headers, it.pageUrl) } +
+                lists.filter { it.url !in hidden }.map { Ch(it.url, it.name, it.logo, it.headers) }).distinctBy { it.url }
+        }
+    }
     val first = remember { FocusRequester() }
-    LaunchedEffect(shown?.isNotEmpty()) { if (shown?.isNotEmpty() == true) runCatching { first.requestFocus() } }
+    LaunchedEffect(shown?.size) { if (shown != null) { kotlinx.coroutines.delay(150); runCatching { first.requestFocus() } } }
     Column(Modifier.fillMaxSize().padding(top = 54.dp)) {
         Text(stringResource(R.string.home_channels), style = MaterialTheme.typography.displaySmall, modifier = Modifier.padding(start = 40.dp))
         when {
             shown == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = MaterialTheme.colorScheme.primary) }
-            shown.isEmpty() -> Text(stringResource(R.string.tv_empty_body), style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 40.dp, top = 14.dp, end = 300.dp))
+            shown.isEmpty() -> Column(Modifier.padding(start = 40.dp, top = 14.dp, end = 300.dp)) {
+                Text(stringResource(R.string.tv_channels_empty), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // Un bouton qui reçoit la sélection (sinon le menu restait ouvert sur un écran vide).
+                if (peers.isEmpty()) Box(Modifier.padding(top = 24.dp)) {
+                    Pill(Icons.Rounded.PhoneAndroid, stringResource(R.string.tv_link_phone), Modifier.focusRequester(first)) { TvNav.go(Screen.Link) }
+                }
+            }
             else -> LazyVerticalGrid(
                 columns = GridCells.Adaptive(132.dp),
                 contentPadding = PaddingValues(start = 40.dp, end = 40.dp, top = 26.dp, bottom = 60.dp),
@@ -53,9 +74,10 @@ fun ChannelsScreen() {
                     val c = shown[i]
                     Column(Modifier.width(132.dp)) {
                         ChannelTileFor(c.name, c.logo, if (i == 0) Modifier.focusRequester(first) else Modifier) {
-                            play(Media(url = c.url, title = c.name, headers = c.headers, posterUrl = c.logo, channel = c.name))
+                            play(Media(url = c.url, title = c.name, headers = c.headers, posterUrl = c.logo, channel = c.name, pageUrl = c.page))
                         }
-                        Text(c.name, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        // Le nom sous le logo (sans logo, il est déjà écrit dans la vignette).
+                        if (c.logo != null) Text(c.name, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
                     }
                 }

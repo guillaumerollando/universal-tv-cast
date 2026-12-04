@@ -99,6 +99,7 @@
     <string name="about_title_tv">Tentang</string>
     <string name="tv_scan">Pindai dengan ponsel</string>
     <string name="tv_report_sub">Email terbuka di ponselmu, siap kirim, dengan info TV. Kami baca semua dan membalas.</string>
+    <string name="tv_channels_empty">Belum ada saluran. Tambahkan saluran atau daftar saluran di ponselmu: akan muncul di sini.</string>
     <string name="tv_link_phone">Hubungkan ponsel saya</string>
     <string name="tv_content">Konten</string>
     <string name="tv_free_films">Lihat film bebas</string>

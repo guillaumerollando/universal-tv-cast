@@ -99,6 +99,7 @@
     <string name="about_title_tv">เกี่ยวกับ</string>
     <string name="tv_scan">สแกนด้วยโทรศัพท์</string>
     <string name="tv_report_sub">อีเมลจะเปิดบนโทรศัพท์ พร้อมข้อมูลทีวี เราอ่านทุกฉบับและตอบกลับ</string>
+    <string name="tv_channels_empty">ยังไม่มีช่อง เพิ่มช่องหรือรายการช่องบนโทรศัพท์ แล้วจะแสดงที่นี่</string>
     <string name="tv_link_phone">เชื่อมต่อโทรศัพท์ของฉัน</string>
     <string name="tv_content">เนื้อหา</string>
     <string name="tv_free_films">ดูภาพยนตร์เสรี</string>

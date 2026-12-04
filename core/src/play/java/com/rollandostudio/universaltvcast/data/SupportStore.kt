@@ -70,7 +70,9 @@ object SupportStore {
             if (r.responseCode != BillingClient.BillingResponseCode.OK) return@queryPurchasesAsync
             val mine = list.filter { PRODUCT in it.products }
             // Version d'essai : l'achat d'un clic n'existe pas chez Google, on ne le retire donc pas.
-            if (mine.isEmpty()) { if (!com.rollandostudio.universaltvcast.core.BuildConfig.TEST_UNLOCK) setOwned(false) } else handle(mine)
+            // Pack venu du téléphone relié (télé, autre compte Google possible) : Google ne le connaît pas ici, on le garde.
+            val fromPhone = prefs.getBoolean("fromPhone", false)
+            if (mine.isEmpty()) { if (!com.rollandostudio.universaltvcast.core.BuildConfig.TEST_UNLOCK && !fromPhone) setOwned(false) } else handle(mine)
         }
     }
 

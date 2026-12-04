@@ -16,6 +16,8 @@ class TvApplication : Application() {
         TvCast.thisDevice = true
         TvCast.init(this)
         UiSounds.init(this)
+        // Pack soutien : celui du téléphone relié (recopié), ou acheté sur la télé (Google Play).
+        com.rollandostudio.universaltvcast.data.SupportStore.prepare(this)
         WatchNext.start(this)
         runCatching { TvLink.start(this) }
     }

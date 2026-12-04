@@ -16,6 +16,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -53,8 +54,34 @@ fun SettingsScreen() {
             Pill(if (UiSounds.on) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff,
                 stringResource(if (UiSounds.on) R.string.tv_sounds_on else R.string.tv_sounds_off)) { UiSounds.toggle(!UiSounds.on) }
         }
+        SupportSection()
         AboutSection { qr = it }
     }
     qr?.let { q -> QrDialog(q) { qr = null } }
+    }
+}
+
+/**
+ * Le pack soutien sur la télé : déjà pris (sur le téléphone relié ou ici) → merci ; sinon, l'acheter ici (Google
+ * Play de la télé). Les touches de style qu'il ouvre se règlent sur le téléphone et arrivent ici.
+ */
+@Composable
+private fun SupportSection() {
+    val owned by com.rollandostudio.universaltvcast.data.Supporter.unlocked.collectAsState()
+    val price by com.rollandostudio.universaltvcast.data.Supporter.price.collectAsState()
+    val activity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
+    var failed by remember { mutableStateOf(false) }
+    Text(stringResource(R.string.pack_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 18.dp))
+    if (owned) {
+        Text(stringResource(R.string.pack_thanks), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        return
+    }
+    Text(stringResource(R.string.pack_body), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Pill(Icons.Rounded.Favorite, price?.let { stringResource(R.string.pack_buy, it) } ?: stringResource(R.string.pack_buy_noprice)) {
+            failed = activity?.let { !com.rollandostudio.universaltvcast.data.SupportStore.buy(it) } ?: true
+        }
+        Text(stringResource(if (failed) R.string.pack_unavailable else R.string.pack_once), style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

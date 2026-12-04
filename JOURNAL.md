@@ -2221,3 +2221,16 @@ navigateur pas vérifiée en mouvement ; pas poussé.
 **Pas fait**
 - Logo TMDB dans « À propos » (texte seulement) ; page de confidentialité à écrire (TMDB) avant publication.
 - Compte TMDB propre à Contrechamp, à créer plus tard (noté dans A-faire.md).
+
+## 2026-12-04 (nuit, suite) — TMDB public, recherche, fiche
+**Fait** (commits d7142b2, 0871e3e, 41a12cf ; pas poussé ; installé sur le téléphone)
+- Clé TMDB du compte de développement Rollando Studio dans `gradle.properties` (publique, décision de Guillaume ; remplaçable par local.properties / TMDB_API_KEY). Logo TMDB dans « À propos » ; politique de confidentialité du site mise à jour (commit d43a930 du dépôt site, pas poussé).
+- Fiche : série entière d'après TMDB (« 8 saisons · 73 épisodes (3 disponibles) ») ; note dans un encadré sur l'image (sans « TMDB »), année et durée sous le titre.
+- Films libres : durée (Internet Archive, champ `dur`), titre/affiche/note/résumé TMDB en français (±1 an).
+- Recherche (téléphone) : trier (par source, ajout, nom, année, note), genres toutes sources, masquer les vus, au hasard.
+- Télé : écran Rechercher (mêmes réglages) et fiche (image encadrée, pas de fond ; « Lire » sélectionné). Vérifié sur l'émulateur tvcast-tv.
+- Année entre parenthèses reconnue avant 1930 (Caligari (1919)).
+
+**Pas fait**
+- Fiche du téléphone pas vue à l'écran (émulateur pris par l'appli télé, même paquet).
+- Télé : série d'un service (liste des épisodes), aura autour de l'image de la fiche (attend Aura.kt de dev-6c).

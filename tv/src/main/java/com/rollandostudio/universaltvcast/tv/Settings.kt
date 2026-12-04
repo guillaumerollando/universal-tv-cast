@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Movie
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,5 +40,9 @@ fun SettingsScreen() {
         Row { Pill(Icons.Rounded.PhoneAndroid, stringResource(R.string.tv_link_phone)) { TvNav.go(Screen.Link) } }
         Text(stringResource(R.string.tv_content), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 18.dp))
         Row { Pill(Icons.Rounded.Movie, stringResource(if (free) R.string.tv_free_films_on else R.string.tv_free_films)) { Xtream.setFree(!free) } }
+        Row {
+            Pill(if (UiSounds.on) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff,
+                stringResource(if (UiSounds.on) R.string.tv_sounds_on else R.string.tv_sounds_off)) { UiSounds.toggle(!UiSounds.on) }
+        }
     }
 }

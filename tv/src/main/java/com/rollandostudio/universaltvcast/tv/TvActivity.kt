@@ -29,6 +29,13 @@ class TvActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent { TvCastTheme { TvApp() } }
     }
+
+    // Une flèche de la télécommande : le déplacement de la sélection qui suit fera son petit son (voir UiSounds).
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        if (event.action == android.view.KeyEvent.ACTION_DOWN && event.keyCode in android.view.KeyEvent.KEYCODE_DPAD_UP..android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
+            UiSounds.lastArrow = android.os.SystemClock.uptimeMillis()
+        return super.dispatchKeyEvent(event)
+    }
 }
 
 /** Ce que le téléphone relié envoie : une vidéo à lire, ou ses réglages (appliqués en redémarrant l'appli). */
@@ -60,6 +67,7 @@ private fun restart(ctx: android.content.Context) {
 fun TvApp() {
     val screen = TvNav.current
     BackHandler(enabled = TvNav.stack.size > 1) {
+        UiSounds.back()
         if (screen == Screen.Player) com.rollandostudio.universaltvcast.cast.TvCast.stop()
         TvNav.back()
     }

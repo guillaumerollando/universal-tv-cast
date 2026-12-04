@@ -16,6 +16,9 @@
     <string name="tv_no_phone">Aucun pour l’instant.</string>
     <string name="tv_forget">Oublier</string>
     <string name="tv_voice">Dicter</string>
+    <string name="tv_left">Encore %1$d min</string>
+    <string name="tv_sounds_on">Sons de l’interface : activés</string>
+    <string name="tv_sounds_off">Sons de l’interface : désactivés</string>
     <string name="tv_link_phone">Relier mon téléphone</string>
     <string name="tv_content">Contenu</string>
     <string name="tv_free_films">Voir les films libres</string>

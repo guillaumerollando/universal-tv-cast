@@ -79,6 +79,9 @@
     <string name="tv_no_phone">अभी कोई नहीं।</string>
     <string name="tv_forget">भूल जाएँ</string>
     <string name="tv_voice">बोलें</string>
+    <string name="tv_left">%1$d मिनट बाकी</string>
+    <string name="tv_sounds_on">इंटरफ़ेस ध्वनियाँ: चालू</string>
+    <string name="tv_sounds_off">इंटरफ़ेस ध्वनियाँ: बंद</string>
     <string name="tv_link_phone">मेरा फ़ोन जोड़ें</string>
     <string name="tv_content">सामग्री</string>
     <string name="tv_free_films">मुफ़्त फ़िल्में देखें</string>

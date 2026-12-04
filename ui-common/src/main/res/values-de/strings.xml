@@ -16,6 +16,9 @@
     <string name="tv_no_phone">Noch keins.</string>
     <string name="tv_forget">Vergessen</string>
     <string name="tv_voice">Sprechen</string>
+    <string name="tv_left">Noch %1$d Min.</string>
+    <string name="tv_sounds_on">Bedienungstöne: an</string>
+    <string name="tv_sounds_off">Bedienungstöne: aus</string>
     <string name="tv_link_phone">Mein Handy verbinden</string>
     <string name="tv_content">Inhalte</string>
     <string name="tv_free_films">Freie Filme ansehen</string>

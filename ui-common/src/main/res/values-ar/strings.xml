@@ -79,6 +79,9 @@
     <string name="tv_no_phone">لا يوجد بعد.</string>
     <string name="tv_forget">نسيان</string>
     <string name="tv_voice">إملاء</string>
+    <string name="tv_left">متبقي %1$d د</string>
+    <string name="tv_sounds_on">أصوات الواجهة: مفعّلة</string>
+    <string name="tv_sounds_off">أصوات الواجهة: معطّلة</string>
     <string name="tv_link_phone">ربط هاتفي</string>
     <string name="tv_content">المحتوى</string>
     <string name="tv_free_films">مشاهدة الأفلام الحرة</string>

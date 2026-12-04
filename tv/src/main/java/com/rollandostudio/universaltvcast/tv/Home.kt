@@ -36,6 +36,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -71,12 +74,26 @@ import com.rollandostudio.universaltvcast.data.Xtream
 import com.rollandostudio.universaltvcast.data.orderedFavorites
 import com.rollandostudio.universaltvcast.data.resumeItems
 import com.rollandostudio.universaltvcast.lan.LanStore
+import com.rollandostudio.universaltvcast.lan.Catalog
 import com.rollandostudio.universaltvcast.lan.Videotheque
 import kotlinx.coroutines.launch
 
-/** Le haut de l'écran : titre et infos de l'élément sélectionné, et son image horizontale pour le bandeau
- *  (jamais une affiche étirée ; null : pas d'image, le titre seul). */
-data class Hero(val title: String, val sub: String? = null, val backdrop: String? = null)
+/**
+ * Le bandeau du haut de l'écran : l'élément sélectionné, comme l'en-tête de sa fiche sur le téléphone, en plus court
+ * (pas de résumé) : titre, note, année, durée ou saisons, genres. [backdrop] : son image horizontale (jamais une
+ * affiche étirée ; null : le titre seul). [lookup] : titre, année, série, pour compléter avec l'annuaire (TMDB).
+ */
+data class Hero(
+    val title: String,
+    val sub: String? = null,
+    val backdrop: String? = null,
+    val rating: Double? = null,
+    val year: Int? = null,
+    val durSec: Double? = null,
+    val genres: List<String> = emptyList(),
+    val seasons: Int? = null,
+    val lookup: Triple<String, Int?, Boolean>? = null,
+)
 
 private const val ROW_MAX = 12
 
@@ -138,7 +155,8 @@ fun HomeScreen() {
                 .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
                 .drawWithContent {
                     drawContent()
-                    drawRect(Brush.verticalGradient(0f to Color.Transparent, 26.dp.toPx() / size.height to Color.Black),
+                    drawRect(Brush.verticalGradient(0f to Color.Transparent, 16.dp.toPx() / size.height to Color.Transparent,
+                        32.dp.toPx() / size.height to Color.Black),
                         blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
                 },
             contentPadding = PaddingValues(top = 6.dp, bottom = 300.dp),
@@ -147,7 +165,7 @@ fun HomeScreen() {
             var idx = 0
             if (resume.isNotEmpty()) { val i = idx++; item(key = "resume") {
                 TvRow(stringResource(R.string.home_resume), Modifier.onFocusChanged { if (it.hasFocus) rowFocused(i) }, startAt(i)) {
-                    items(resume.take(ROW_MAX).size) { k -> val r = resume[k]; ResumeCard(r, f(i, k), onFocus = { hero = r.hero() }) { openResume(r) } }
+                    items(resume.take(ROW_MAX).size) { k -> val r = resume[k]; ResumeCard(r, f(i, k), onFocus = { hero = it }) { openResume(r) } }
                 }
             } }
             if (favs.isNotEmpty()) { val i = idx++; item(key = "favs") {
@@ -185,8 +203,13 @@ fun HomeScreen() {
  */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 private class PinStart(private val startDp: Float) : androidx.compose.foundation.gestures.BringIntoViewSpec {
-    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
-        offset - startDp * android.content.res.Resources.getSystem().displayMetrics.density
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+        val density = android.content.res.Resources.getSystem().displayMetrics.density
+        val d = offset - startDp * density
+        // La vignette sélectionnée grandit (et la précédente rétrécit) : ses bords bougent de quelques points pendant
+        // l'animation. Les suivre faisait sauter la rangée entière ; on ne défile que pour un vrai déplacement.
+        return if (kotlin.math.abs(d) < 16 * density) 0f else d
+    }
 }
 
 // ------------------------------------------------------------------ haut de l'écran
@@ -198,8 +221,18 @@ internal fun Cinema(hero: Hero?) {
     // dans le fond vers le texte et vers les rangées ; elle change en fondu enchaîné. Jamais une affiche verticale
     // étirée : sans image horizontale (chaîne, dossier), seulement le titre sur le dégradé de l'appli.
     val bg = MaterialTheme.colorScheme.background
+    // Ce que l'annuaire ajoute (note, genres, durée, image), demandé quand la sélection s'arrête un instant sur l'élément
+    // (pas à chaque vignette survolée) ; gardé pour les retours.
+    val extras = remember { androidx.compose.runtime.mutableStateMapOf<Triple<String, Int?, Boolean>, Catalog.Overview>() }
+    LaunchedEffect(hero?.lookup) {
+        val l = hero?.lookup ?: return@LaunchedEffect
+        if (l in extras) return@LaunchedEffect
+        kotlinx.coroutines.delay(300)
+        runCatching { Catalog.overview(l.first, l.second, l.third) }.getOrNull()?.let { extras[l] = it }
+    }
+    fun more(h: Hero?) = h?.lookup?.let { extras[it] }
     Box(Modifier.fillMaxWidth().height(330.dp).background(Brush.verticalGradient(0f to Color(0xFF123B37), 1f to bg)))
-    androidx.compose.animation.Crossfade(hero?.backdrop, animationSpec = tween(450), label = "backdrop") { b ->
+    androidx.compose.animation.Crossfade(hero?.let { it.backdrop ?: more(it)?.backdrop }, animationSpec = tween(450), label = "backdrop") { b ->
         if (b != null) Box(Modifier.fillMaxWidth().height(400.dp)) {
             NetImage(b, Modifier.align(Alignment.TopEnd).fillMaxHeight().aspectRatio(16f / 9f), maxSide = 1280)
             Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0.32f to bg, 0.62f to bg.copy(alpha = 0.35f), 1f to Color.Transparent)))
@@ -209,18 +242,53 @@ internal fun Cinema(hero: Hero?) {
     Box(Modifier.fillMaxWidth().height(330.dp)) {
         AnimatedContent(hero, transitionSpec = {
             (fadeIn(tween(380, delayMillis = 120)) + slideInVertically(tween(380, delayMillis = 120)) { it / 6 }) togetherWith fadeOut(tween(160))
-        }, label = "heroText", modifier = Modifier.padding(start = 40.dp, top = 54.dp, end = 360.dp)) { h ->
+        }, label = "heroText", modifier = Modifier.padding(start = 40.dp, top = 54.dp, end = 400.dp)) { h ->
             Column {
                 if (h == null) {
                     Text("UNIVERSAL", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium.copy(letterSpacing = MaterialTheme.typography.labelMedium.fontSize * 0.35f))
                     Text("TV Cast", style = MaterialTheme.typography.displaySmall)
                 } else {
-                    Text(h.title, style = MaterialTheme.typography.displaySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(more(h)?.title?.takeIf { h.lookup != null } ?: h.title, style = MaterialTheme.typography.displaySmall,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    HeroFacts(h, more(h))
                     h.sub?.let { Text(it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp)) }
                 }
             }
         }
     }
+}
+
+/** La ligne d'infos du bandeau : la note dans son encadré, puis année · durée (ou saisons) · deux genres. */
+@Composable
+private fun HeroFacts(h: Hero, more: Catalog.Overview?) {
+    val ctx = LocalContext.current
+    val rating = (h.rating ?: more?.rating)?.let { if (it > 10) it / 10 else it }?.takeIf { it > 0 }
+    val series = h.lookup?.third == true || h.seasons != null
+    val seasons = h.seasons?.let { have -> more?.seasons?.takeIf { it > have } ?: have } ?: more?.seasons?.takeIf { series }
+    val duration = if (series) null else h.durSec?.takeIf { it > 60 }?.let { sec ->
+        val m = (sec / 60).toInt(); if (m >= 60) stringResource(R.string.detail_hm, m / 60, m % 60) else stringResource(R.string.detail_m, m)
+    } ?: more?.runtime?.takeIf { !series }
+    val genres = h.genres.ifEmpty { more?.genres.orEmpty() }.take(2).map { genreName(ctx, it) }
+    val line = listOfNotNull((h.year ?: more?.year)?.toString(), seasons?.let { pluralStringResource(R.plurals.lan_seasons, it, it) },
+        duration, genres.joinToString(", ").ifEmpty { null }).joinToString("   ·   ")
+    // Ce qui arrive de l'annuaire apparaît en fondu, sans faire sauter le titre.
+    AnimatedContent(rating to line, transitionSpec = { fadeIn(tween(300)) togetherWith fadeOut(tween(120)) }, label = "facts") { (r, l) ->
+        if (r != null || l.isNotEmpty()) Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (r != null) Row(Modifier.padding(end = 14.dp).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.14f))
+                .padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Star, null, tint = Color(0xFFFFC94D), modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(5.dp))
+                Text(String.format(java.util.Locale.getDefault(), "%.1f", r), style = MaterialTheme.typography.titleSmall, color = Color.White)
+            }
+            Text(l, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/** Code de genre de l'annuaire (« Drama ») → son nom dans la langue de la télé. */
+internal fun genreName(ctx: android.content.Context, code: String): String {
+    val id = ctx.resources.getIdentifier("genre_" + code.replace("-", "").replace(" ", "").lowercase(), "string", ctx.packageName)
+    return if (id != 0) ctx.getString(id) else code
 }
 
 /** Rien encore sur la télé : relier le téléphone, ou commencer tout de suite avec les films libres. */
@@ -255,9 +323,14 @@ fun TvRow(title: String, modifier: Modifier = Modifier, startAt: Int = 0, conten
 }
 
 @Composable
-private fun ResumeCard(r: ResumeItem, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
+private fun ResumeCard(r: ResumeItem, modifier: Modifier, onFocus: (Hero) -> Unit, onClick: () -> Unit) {
+    // Bandeau : l'épisode ou le site, et ce qu'il reste à voir (« Encore 12 min »).
+    val where = resumeSub(r)
+    val left = r.recent?.takeIf { !it.done && it.dur > 60 && it.pos > 0 }?.let { ((it.dur - it.pos) / 60).toInt().coerceAtLeast(1) }
+        ?.let { stringResource(R.string.tv_left, it) }
+    val hero = Hero(cleanTitle(r.title), listOfNotNull(where, left).joinToString("   ·   ").ifEmpty { null }, r.image)
     Column(Modifier.width(220.dp)) {
-        TvCard(220.dp, 124.dp, 14.dp, modifier, onFocus = onFocus, onClick = onClick) {
+        TvCard(220.dp, 124.dp, 14.dp, modifier, onFocus = { onFocus(hero) }, onClick = onClick) {
             NetImage(r.image, Modifier.fillMaxSize())
             r.progress?.let { p ->
                 Box(Modifier.align(Alignment.BottomStart).padding(10.dp).fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.3f))) {
@@ -281,7 +354,6 @@ private fun resumeSub(r: ResumeItem): String? {
     }
 }
 
-private fun ResumeItem.hero() = Hero(cleanTitle(title), backdrop = image)
 
 /** « Big Buck Bunny (2008) » → « Big Buck Bunny » (l'année n'a rien à faire dans un titre affiché en grand). */
 fun cleanTitle(t: String): String = com.rollandostudio.universaltvcast.lan.Catalog.parse(t).title.ifBlank { t }
@@ -410,14 +482,18 @@ private fun genreName(code: String): String {
 internal fun HomeFeed.Item.hero(): Hero = when (this) {
     is HomeFeed.Lib -> {
         val m = tile.movie ?: tile.episodes?.firstOrNull()
-        val bits = listOfNotNull(m?.year?.toString(), m?.genres?.take(2)?.joinToString(" · ")?.takeIf { it.isNotEmpty() },
-            m?.rating?.let { "★ %.1f".format(it) })
-        Hero(title, bits.joinToString("  ·  ").ifEmpty { null }, m?.backdrop)
+        val series = tile.movie == null
+        // L'annuaire se cherche avec le titre tiré du fichier (comme la fiche).
+        val lookup = m?.takeIf { it.known }?.let { f -> Catalog.parse(f.name).let { p -> Triple(p.title, tile.movie?.year ?: p.year, series) } }
+        Hero(title, backdrop = m?.backdrop, rating = rating, year = m?.year, durSec = tile.movie?.dur, genres = m?.genres.orEmpty(),
+            seasons = if (series) Videotheque.facts(tile).seasons else null, lookup = lookup)
     }
     is HomeFeed.Vod -> {
         // « Big Buck Bunny (2008) » : l'année va sur la ligne d'infos, pas dans le titre (comme sur le téléphone).
-        val p = com.rollandostudio.universaltvcast.lan.Catalog.parse(title)
-        Hero(p.title.ifBlank { title }, (movie?.year ?: p.year)?.toString(), movie?.backdrop)
+        val p = Catalog.parse(title)
+        val y = movie?.year ?: p.year ?: series?.year?.take(4)?.toIntOrNull()
+        Hero(p.title.ifBlank { title }, backdrop = movie?.backdrop, rating = rating, year = y, durSec = movie?.durSec?.toDouble(),
+            lookup = p.title.takeIf { it.isNotBlank() }?.let { Triple(it, y, series != null) })
     }
 }
 

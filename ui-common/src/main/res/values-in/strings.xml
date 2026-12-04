@@ -79,6 +79,9 @@
     <string name="tv_no_phone">Belum ada.</string>
     <string name="tv_forget">Lupakan</string>
     <string name="tv_voice">Dikte</string>
+    <string name="tv_left">Sisa %1$d mnt</string>
+    <string name="tv_sounds_on">Suara antarmuka: aktif</string>
+    <string name="tv_sounds_off">Suara antarmuka: nonaktif</string>
     <string name="tv_link_phone">Hubungkan ponsel saya</string>
     <string name="tv_content">Konten</string>
     <string name="tv_free_films">Lihat film bebas</string>

@@ -79,6 +79,9 @@
     <string name="tv_no_phone">暫無。</string>
     <string name="tv_forget">忘記</string>
     <string name="tv_voice">語音</string>
+    <string name="tv_left">剩餘 %1$d 分鐘</string>
+    <string name="tv_sounds_on">介面音效：開</string>
+    <string name="tv_sounds_off">介面音效：關</string>
     <string name="tv_link_phone">連接我的手機</string>
     <string name="tv_content">內容</string>
     <string name="tv_free_films">查看自由電影</string>

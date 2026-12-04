@@ -79,6 +79,9 @@
     <string name="tv_no_phone">Inga ännu.</string>
     <string name="tv_forget">Glöm</string>
     <string name="tv_voice">Tala</string>
+    <string name="tv_left">%1$d min kvar</string>
+    <string name="tv_sounds_on">Gränssnittsljud: på</string>
+    <string name="tv_sounds_off">Gränssnittsljud: av</string>
     <string name="tv_link_phone">Koppla min telefon</string>
     <string name="tv_content">Innehåll</string>
     <string name="tv_free_films">Visa fria filmer</string>

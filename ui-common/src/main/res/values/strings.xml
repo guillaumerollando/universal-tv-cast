@@ -16,6 +16,9 @@
     <string name="tv_no_phone">None yet.</string>
     <string name="tv_forget">Forget</string>
     <string name="tv_voice">Speak</string>
+    <string name="tv_left">%1$d min left</string>
+    <string name="tv_sounds_on">Interface sounds: on</string>
+    <string name="tv_sounds_off">Interface sounds: off</string>
     <string name="tv_link_phone">Link my phone</string>
     <string name="tv_content">Content</string>
     <string name="tv_free_films">See free films</string>

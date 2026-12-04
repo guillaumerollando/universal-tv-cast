@@ -63,11 +63,11 @@ fun Modifier.tvSelectable(
                     cornerRadius = CornerRadius(r + w / 2), style = Stroke(w))
             }
         }
-        .onFocusChanged { val f = it.isFocused; if (f && !focused) onFocus?.invoke(); if (f != focused) onFocusChange?.invoke(f); focused = f }
+        .onFocusChanged { val f = it.isFocused; if (f && !focused) { UiSounds.move(); onFocus?.invoke() }; if (f != focused) onFocusChange?.invoke(f); focused = f }
         .onKeyEvent { e ->
             val k = e.nativeKeyEvent.keyCode
             if (e.type == KeyEventType.KeyUp && (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER)) {
-                onClick(); true
+                UiSounds.select(); onClick(); true
             } else false
         }
         .focusable()

@@ -16,6 +16,9 @@
     <string name="tv_no_phone">Nog geen.</string>
     <string name="tv_forget">Vergeten</string>
     <string name="tv_voice">Inspreken</string>
+    <string name="tv_left">Nog %1$d min</string>
+    <string name="tv_sounds_on">Interfacegeluiden: aan</string>
+    <string name="tv_sounds_off">Interfacegeluiden: uit</string>
     <string name="tv_link_phone">Mijn telefoon koppelen</string>
     <string name="tv_content">Inhoud</string>
     <string name="tv_free_films">Vrije films bekijken</string>

@@ -116,7 +116,7 @@ fun AmbiancePlayScreen() {
     val next = remember { FocusRequester() }
     LaunchedEffect(shown) { delay(60); runCatching { if (shown) next.requestFocus() else root.requestFocus() } }
     fun stop() { Ambiance.stopOnThisDevice(); TvNav.back() }
-    BackHandler { stop() }
+    BackHandler { UiSounds.back(); stop() }
     Box(Modifier.fillMaxSize().background(Color.Black).focusRequester(root).onPreviewKeyEvent { e ->
         if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
         poke++

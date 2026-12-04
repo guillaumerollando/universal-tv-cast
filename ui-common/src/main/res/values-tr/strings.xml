@@ -79,6 +79,9 @@
     <string name="tv_no_phone">Henüz yok.</string>
     <string name="tv_forget">Unut</string>
     <string name="tv_voice">Sesle ara</string>
+    <string name="tv_left">%1$d dk kaldı</string>
+    <string name="tv_sounds_on">Arayüz sesleri: açık</string>
+    <string name="tv_sounds_off">Arayüz sesleri: kapalı</string>
     <string name="tv_link_phone">Telefonumu bağla</string>
     <string name="tv_content">İçerik</string>
     <string name="tv_free_films">Serbest filmleri gör</string>

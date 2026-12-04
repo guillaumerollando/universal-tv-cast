@@ -15,6 +15,7 @@ class TvApplication : Application() {
         Snapshot.applyPending(this)
         TvCast.thisDevice = true
         TvCast.init(this)
+        UiSounds.init(this)
         runCatching { TvLink.start(this) }
     }
 }

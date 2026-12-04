@@ -114,8 +114,7 @@ object IptvStore {
 
     @Volatile private var logoIndex: Pair<Map<String, String>, Map<String, String>>? = null // (adresse → logo, nom → logo)
 
-    private fun fold(s: String) = java.text.Normalizer.normalize(s.lowercase(), java.text.Normalizer.Form.NFD)
-        .replace(Regex("\\p{M}+"), "").replace("+", "plus").replace(Regex("[^a-z0-9]+"), "")
+    private fun fold(s: String) = com.rollandostudio.universaltvcast.util.Text.key(s)
 
     /**
      * Le logo d'une chaîne, s'il est dans une des listes importées : même adresse de flux, sinon même nom

@@ -33,8 +33,7 @@ object Epg {
         dir = File(ctx.cacheDir, "epg").apply { mkdirs() }
     }
 
-    fun key(s: String): String = Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD)
-        .replace(Regex("\\p{M}+"), "").replace("+", "plus").replace(Regex("[^a-z0-9]+"), "")
+    fun key(s: String): String = com.rollandostudio.universaltvcast.util.Text.key(s)
 
     /** Guide découpé par pays (« …_FR1.xml.gz ») : seuls ceux du pays de la chaîne servent. */
     private val BY_COUNTRY = Regex("_([a-z]{2})\\d*\\.xml", RegexOption.IGNORE_CASE)

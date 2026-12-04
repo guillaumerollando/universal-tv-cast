@@ -116,9 +116,7 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
                 androidx.compose.ui.res.pluralStringResource(R.plurals.detail_available, info.episodes, info.episodes) + ")",
             avg?.let { stringResource(R.string.detail_avg, it) } ?: extra?.runtime?.let { "≈ $it" })
     }
-    val duration = if (d.series) null else d.durationSec?.takeIf { it > 60 }?.let { s ->
-        val m = (s / 60).toInt(); if (m >= 60) stringResource(R.string.detail_hm, m / 60, m % 60) else stringResource(R.string.detail_m, m)
-    } ?: extra?.runtime
+    val duration = (if (d.series) null else runtimeLabel(d.durationSec?.takeIf { it > 60 })) ?: extra?.runtime
     // Résumé de l'annuaire d'abord (dans la langue du téléphone) ; celui de la source (souvent en anglais) sinon, et
     // seulement une fois l'annuaire répondu, pour ne pas voir un texte anglais remplacé sous les yeux.
     val plot = extra?.description?.takeIf { it.isNotBlank() } ?: d.plot?.takeIf { it.isNotBlank() && looked }

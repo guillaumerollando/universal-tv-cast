@@ -206,8 +206,8 @@ object OpenSources {
         return out
     }
 
-    private fun fold(s: String) = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD)
-        .replace(Regex("\\p{M}+"), "").lowercase().replace(Regex("[._]+"), " ")
+    private val DOTS = Regex("[._]+")
+    private fun fold(s: String) = com.rollandostudio.universaltvcast.util.Text.fold(s).replace(DOTS, " ")
 
     /** Les vidéos du réseau dont le nom contient [query] : serveurs multimédias (ils cherchent eux-mêmes), dossiers suivis. */
     suspend fun lan(query: String): List<Hit> = withContext(Dispatchers.IO) {

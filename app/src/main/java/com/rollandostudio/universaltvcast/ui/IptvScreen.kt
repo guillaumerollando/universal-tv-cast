@@ -135,7 +135,7 @@ fun freeChannelsList(locale: java.util.Locale = java.util.Locale.getDefault()): 
     return "https://iptv-org.github.io/iptv/languages/$lang.m3u"
 }
 
-private fun fold(s: String) = Normalizer.normalize(s, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase()
+private fun fold(s: String) = com.rollandostudio.universaltvcast.util.Text.fold(s)
 
 /**
  * Toutes les chaînes, quelle que soit la liste d'où elles viennent, plus celles regardées par leur lien.

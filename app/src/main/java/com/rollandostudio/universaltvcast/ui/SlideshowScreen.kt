@@ -168,8 +168,4 @@ private fun AlbumVideoBar(s: CastState) {
     }
 }
 
-private fun clock(sec: Double): String {
-    val t = sec.toLong().coerceAtLeast(0)
-    return if (t >= 3600) String.format(java.util.Locale.ROOT, "%d:%02d:%02d", t / 3600, (t / 60) % 60, t % 60)
-    else String.format(java.util.Locale.ROOT, "%d:%02d", t / 60, t % 60)
-}
+private fun clock(sec: Double): String = com.rollandostudio.universaltvcast.util.Text.clock(sec)

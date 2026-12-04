@@ -343,15 +343,6 @@ private fun WatchOverlay(w: LanStore.Watch?, modifier: Modifier = Modifier, chec
     }
 }
 
-/** Nom du genre dans la langue de l'appli (l'annuaire le donne en anglais). */
-@Composable
-internal fun genreLabel(code: String): String {
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    val id = remember(code) {
-        ctx.resources.getIdentifier("genre_" + code.replace("-", "").replace(" ", "").lowercase(), "string", ctx.packageName)
-    }
-    return if (id != 0) stringResource(id) else code
-}
 
 /**
  * Un film : l'affiche seule par défaut (le titre y est déjà, comme sur les applis de streaming) ; le titre n'est

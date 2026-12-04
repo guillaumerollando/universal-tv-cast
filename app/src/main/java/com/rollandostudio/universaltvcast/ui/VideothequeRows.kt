@@ -62,10 +62,7 @@ internal fun FeedRows(vod: HomeFeed.VodData, onVodSeries: (HomeFeed.Vod) -> Unit
     // Autre profil (enfant : la vidéothèque de son âge) : rangées refaites.
     val profileNow by com.rollandostudio.universaltvcast.data.Profiles.current.collectAsState()
     val rows = remember(all, roots, watched, vod, profileNow) {
-        val name = { code: String ->
-            val id = ctx.resources.getIdentifier("genre_" + code.replace("-", "").replace(" ", "").lowercase(), "string", ctx.packageName)
-            if (id != 0) ctx.getString(id) else code
-        }
+        val name = { code: String -> Labels.genre(ctx, code) }
         HomeFeed.rows(Videotheque.homeRows(all, roots, watched), vod, name)
     }
     var full by remember { mutableStateOf<HomeFeed.Row?>(null) }

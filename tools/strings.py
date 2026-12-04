@@ -969,7 +969,7 @@ import json, glob, re
 
 # Trois dossiers de textes, répartis automatiquement selon le code qui cite la clé (R.string.x ou R.plurals.x) :
 #  - core/      : clés citées par le moteur (notifications, erreurs, noms des sources…) ;
-#  - ui-common/ : clés citées par l'appli de la télé (tv/), qu'elles servent aussi au téléphone ou non ;
+#  - ui-common/ : clés citées par l'appli de la télé (tv/) ou par les composants partagés (ui-common/) ;
 #  - app/       : tout le reste (écrans du téléphone).
 # Les ressources d'un module sont visibles des modules qui en dépendent (gradle.properties : nonTransitiveRClass=false).
 HERE = os.path.dirname(__file__)
@@ -980,7 +980,7 @@ def keys_in(module):
     return ks
 CORE_KEYS = keys_in("core")
 # Les genres sont cherchés par leur nom (getIdentifier("genre_…")) : la télé en a besoin aussi.
-TV_KEYS = keys_in("tv") | {"app_name"} | {k for k in S if k.startswith("genre_")}
+TV_KEYS = keys_in("tv") | keys_in("ui-common") | {"app_name"} | {k for k in S if k.startswith("genre_")}
 ROOTS = {
     "app": os.path.join(HERE, "..", "app", "src", "main", "res"),
     "core": os.path.join(HERE, "..", "core", "src", "main", "res"),

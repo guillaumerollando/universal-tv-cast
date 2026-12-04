@@ -309,8 +309,7 @@ object Ambiance {
     private var loop: Job? = null
     @Volatile private var credit: String? = null
     @Volatile private var track: String? = null
-    private fun fold(s: String) = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD)
-        .replace(Regex("\\p{M}+"), "").lowercase().filter { it.isLetterOrDigit() }
+    private fun fold(s: String) = com.rollandostudio.universaltvcast.util.Text.fold(s).filter { it.isLetterOrDigit() }
 
     // ------------------------------------------------------------------ lancement et arrêt
 

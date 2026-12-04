@@ -355,8 +355,7 @@ object Videotheque {
         return movies to shows
     }
 
-    private fun fold(s: String) = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD)
-        .replace(Regex("\\p{M}+"), "").lowercase()
+    private fun fold(s: String) = com.rollandostudio.universaltvcast.util.Text.fold(s)
 
     /** Recherche dans la vidéothèque (instantanée, sans réseau) : titre du film ou de la série, ou nom du fichier. */
     fun search(query: String, all: List<Item>, roots: List<Root>): List<Tile> {

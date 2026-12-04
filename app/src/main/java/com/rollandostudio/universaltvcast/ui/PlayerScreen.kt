@@ -814,8 +814,4 @@ private fun Empty() {
     }
 }
 
-private fun clock(sec: Double): String {
-    val s = sec.coerceAtLeast(0.0).toLong()
-    return if (s >= 3600) String.format(Locale.ROOT, "%d:%02d:%02d", s / 3600, (s / 60) % 60, s % 60)
-    else String.format(Locale.ROOT, "%d:%02d", s / 60, s % 60)
-}
+private fun clock(sec: Double): String = com.rollandostudio.universaltvcast.util.Text.clock(sec)

@@ -39,8 +39,7 @@ object Radio {
             .distinctBy { fold(it.name) }.take(40)
     }
 
-    private fun fold(s: String) = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD)
-        .replace(Regex("\\p{M}+"), "").lowercase()
+    private fun fold(s: String) = com.rollandostudio.universaltvcast.util.Text.fold(s)
 
     /**
      * L'annuaire a plusieurs serveurs ; « all » en tire un au hasard, parfois en panne : on essaie les autres avant

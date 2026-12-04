@@ -110,8 +110,7 @@ object SubtitleFinder {
     }
 
     private val STOP = setOf("the", "les", "des", "and", "une", "with", "from", "dans", "pour", "season", "saison", "part", "partie")
-    private fun words(s: String) = java.text.Normalizer.normalize(s.lowercase(Locale.ROOT), java.text.Normalizer.Form.NFD)
-        .replace(Regex("\\p{M}+"), "").split(Regex("[^a-z0-9]+")).filter { (it.length >= 4 || it.all(Char::isDigit)) && it !in STOP }.toSet()
+    private fun words(s: String) = com.rollandostudio.universaltvcast.util.Text.words(s).filter { (it.length >= 4 || it.all(Char::isDigit)) && it !in STOP }.toSet()
 
     /**
      * Le titre trouvé ressemble-t-il à celui cherché ? L'annuaire renvoie toujours quelque chose, même sans rapport

@@ -54,7 +54,7 @@ object HomeFeed {
         return VodData(movies, series)
     }
 
-    private fun fold(s: String) = Normalizer.normalize(s, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase().trim()
+    private fun fold(s: String) = com.rollandostudio.universaltvcast.util.Text.fold(s).trim()
 
     /**
      * Les rangées, dans l'ordre : ajoutés récemment, films, séries (toutes sources), genres (ceux de la vidéothèque,

@@ -85,7 +85,7 @@ internal data class VodItem(val account: Xtream.Account, val movie: Xtream.Movie
     val key get() = account.key + (movie?.id?.let { "m$it" } ?: "s${series?.id}")
 }
 
-private fun fold(s: String) = Normalizer.normalize(s, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase()
+private fun fold(s: String) = com.rollandostudio.universaltvcast.util.Text.fold(s)
 
 /**
  * Films ou séries ([kind] null : les deux) des abonnements IPTV (Xtream), en mur d'affiches comme la vidéothèque du réseau : catégories du
@@ -415,10 +415,7 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
                 everything.filter { when (k) { Xtream.Kind.MOVIES -> !isSeries(it); Xtream.Kind.SERIES -> isSeries(it); else -> true } }
             }
             // Nom d'un genre dans la langue de l'appli (« Comedy » → « Comédie »), pour le mêler aux catégories des services.
-            val gName: (String) -> String = remember(ctx) { { code: String ->
-                val id = ctx.resources.getIdentifier("genre_" + code.replace("-", "").replace(" ", "").lowercase(), "string", ctx.packageName)
-                if (id != 0) ctx.getString(id) else code
-            } }
+            val gName: (String) -> String = remember(ctx) { { code: String -> Labels.genre(ctx, code) } }
             val genres = remember(all) { com.rollandostudio.universaltvcast.data.HomeFeed.genreList(all, gName) }
             var genre by androidx.compose.runtime.saveable.rememberSaveable(kind) { mutableStateOf<String?>(null) }
             val shown = remember(all, genre, sort, desc, hideWatched, watched) {

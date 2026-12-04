@@ -329,7 +329,7 @@ internal fun Banner(backdrop: String?) {
 
 /** La ligne d'infos du bandeau : la note dans son encadré, puis année · durée (ou saisons) · deux genres. */
 @Composable
-private fun HeroFacts(h: Hero, more: Catalog.Overview?) {
+internal fun HeroFacts(h: Hero, more: Catalog.Overview?) {
     val ctx = LocalContext.current
     val rating = (h.rating ?: more?.rating)?.let { if (it > 10) it / 10 else it }?.takeIf { it > 0 }
     val series = h.lookup?.third == true || h.seasons != null

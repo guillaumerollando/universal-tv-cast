@@ -102,16 +102,6 @@ fun DetailScreen(s: Screen.Detail) {
     val title = extra?.title ?: if (vod != null) parsed.title.ifBlank { i.title } else i.title
     // Image horizontale seulement (jamais une affiche verticale étirée), comme le bandeau de l'accueil.
     val image = (movie ?: firstEp)?.backdrop ?: vod?.movie?.backdrop ?: extra?.backdrop ?: lookup?.let { (t, y) -> bannerBackdrop(t, y, series) }
-    val year = movie?.year ?: HomeFeed.year(i) ?: extra?.year
-    val durSec = movie?.dur ?: vod?.movie?.durSec?.toDouble()
-    val duration = if (series) null else durSec?.takeIf { it > 60 }?.let { sec ->
-        val m = (sec / 60).toInt(); if (m >= 60) stringResource(R.string.detail_hm, m / 60, m % 60) else stringResource(R.string.detail_m, m)
-    } ?: if (series) null else extra?.runtime
-    val rating = (movie?.rating ?: i.rating ?: extra?.rating)?.let { if (it > 10) it / 10 else it }?.takeIf { it > 0 }
-    val genres = (movie?.genres ?: firstEp?.genres).orEmpty().ifEmpty { extra?.genres.orEmpty() }.take(2).map { code ->
-        val id = ctx.resources.getIdentifier("genre_" + code.replace("-", "").replace(" ", "").lowercase(), "string", ctx.packageName)
-        if (id != 0) ctx.getString(id) else code
-    }
     // Série : ce qu'on a (saisons, épisodes) et la série entière d'après l'annuaire, sans faire croire qu'elle est courte.
     val have: Pair<Int, Int>? = when {
         lib != null && movie == null -> Videotheque.facts(lib.tile).let { it.seasons to it.episodes }
@@ -127,8 +117,8 @@ fun DetailScreen(s: Screen.Detail) {
             else pluralStringResource(R.plurals.lan_episodes, allEps, allEps) + " (" + pluralStringResource(R.plurals.detail_available, he, he) + ")",
             avgMin?.let { stringResource(R.string.detail_avg, it) } ?: extra?.runtime?.let { "≈ $it" })
     }.orEmpty()
-    val meta = (listOfNotNull(year?.toString()) + seriesMeta + listOfNotNull(duration, genres.joinToString(", ").ifEmpty { null }))
-        .joinToString("   ·   ")
+    // Deuxième ligne, sous celle du bandeau (inchangée) : ce que la fiche ajoute (épisodes, durée d'un épisode).
+    val moreMeta = seriesMeta.drop(1).joinToString("   ·   ")
     // Résumé de l'annuaire (dans la langue de la télé) ; celui de la source sinon, une fois l'annuaire répondu.
     val plot = extra?.description?.takeIf { it.isNotBlank() }
         ?: (vod?.movie?.plot ?: vod?.series?.plot)?.takeIf { it.isNotBlank() && looked }
@@ -195,16 +185,13 @@ fun DetailScreen(s: Screen.Detail) {
         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
         Column(Modifier.padding(start = 40.dp, top = 54.dp).width(500.dp)) {
             TitleArt(title, (movie ?: firstEp)?.logo ?: extra?.logo)
-            // La note dans un petit encadré (elle vient de l'annuaire, cité dans les réglages), puis le reste en une ligne.
-            Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (rating != null) Row(Modifier.padding(end = 14.dp).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.14f))
-                    .padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Star, null, tint = Color(0xFFFFC94D), modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(5.dp))
-                    Text(String.format(java.util.Locale.getDefault(), "%.1f", rating), style = MaterialTheme.typography.titleSmall, color = Color.White)
-                }
+            // La ligne d'infos du bandeau de l'accueil, telle quelle (rien ne bouge en ouvrant la fiche), puis une ligne
+            // de plus : l'âge conseillé et, pour une série, ses épisodes et leur durée.
+            HeroFacts(remember(i) { i.hero() }, extra)
+            if (more?.age != null || moreMeta.isNotEmpty()) Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 more?.age?.let { AgeBadge(it) }
-                if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.titleMedium, color = c.onSurfaceVariant, maxLines = 2)
+                if (moreMeta.isNotEmpty()) Text(moreMeta, style = MaterialTheme.typography.titleMedium, color = c.onSurfaceVariant, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis)
             }
             more?.tagline?.let { Text(it, style = MaterialTheme.typography.titleMedium.copy(fontStyle = androidx.compose.ui.text.font.FontStyle.Italic),
                 color = c.onSurface.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 16.dp)) }

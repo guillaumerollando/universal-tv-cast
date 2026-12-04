@@ -31,6 +31,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.material.icons.rounded.Movie
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.ui.graphics.Brush
@@ -79,6 +82,11 @@ fun DetailScreen(s: Screen.Detail) {
     val extra by produceState<Catalog.Overview?>(null, i) {
         value = lookup?.let { (t, y) -> runCatching { Catalog.overview(t, y, series) }.getOrNull() }
         looked = true
+    }
+    // Ce que la fiche ajoute (accroche, bande-annonce, âge conseillé, distribution), d'après l'annuaire.
+    val more by produceState<com.rollandostudio.universaltvcast.lan.Tmdb.Extras?>(null, i) {
+        val (t, y) = lookup ?: return@produceState
+        value = runCatching { com.rollandostudio.universaltvcast.lan.Tmdb.find(t, y, series)?.let { com.rollandostudio.universaltvcast.lan.Tmdb.extras(it.id, series) } }.getOrNull()
     }
     // Série d'un service : ses épisodes, demandés au service (pour lancer le premier).
     val vodEps by produceState<Pair<Xtream.SeriesInfo, List<Media>>?>(null, i) {
@@ -148,7 +156,7 @@ fun DetailScreen(s: Screen.Detail) {
         // Le fond du bandeau de l'accueil, tel quel : en ouvrant le film, l'image reste où elle était.
         Banner(image)
         Column(Modifier.padding(start = 40.dp, top = 54.dp).width(500.dp)) {
-            Text(title, style = MaterialTheme.typography.displaySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            TitleArt(title, (movie ?: firstEp)?.logo ?: extra?.logo)
             // La note dans un petit encadré (elle vient de l'annuaire, cité dans les réglages), puis le reste en une ligne.
             Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (rating != null) Row(Modifier.padding(end = 14.dp).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.14f))
@@ -157,9 +165,12 @@ fun DetailScreen(s: Screen.Detail) {
                     Spacer(Modifier.width(5.dp))
                     Text(String.format(java.util.Locale.getDefault(), "%.1f", rating), style = MaterialTheme.typography.titleSmall, color = Color.White)
                 }
+                more?.age?.let { AgeBadge(it) }
                 if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.titleMedium, color = c.onSurfaceVariant, maxLines = 2)
             }
-            if (plot != null) Text(plot, style = MaterialTheme.typography.bodyLarge, maxLines = 5, overflow = TextOverflow.Ellipsis,
+            more?.tagline?.let { Text(it, style = MaterialTheme.typography.titleMedium.copy(fontStyle = androidx.compose.ui.text.font.FontStyle.Italic),
+                color = c.onSurface.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 16.dp)) }
+            if (plot != null) Text(plot, style = MaterialTheme.typography.bodyLarge, maxLines = if (more?.cast.isNullOrEmpty()) 5 else 3, overflow = TextOverflow.Ellipsis,
                 color = c.onSurface.copy(alpha = 0.9f), modifier = Modifier.padding(top = 18.dp))
             Row(Modifier.padding(top = 30.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (canPlay) MainButton(Icons.Rounded.PlayArrow, playLabel, Modifier.focusRequester(first), onClick = onPlay)
@@ -169,6 +180,8 @@ fun DetailScreen(s: Screen.Detail) {
                         TvNav.go(Screen.Folder(f))
                     }
                 }
+                // Bande-annonce : dans l'appli YouTube de la télé (ou le navigateur, sinon).
+                more?.trailer?.takeIf { canOpenTrailer(ctx, it) }?.let { key -> Pill(Icons.Rounded.Movie, stringResource(R.string.tv_trailer)) { openTrailer(ctx, key) } }
                 if (movie != null) {
                     val seen = w?.finished == true
                     Pill(if (seen) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
@@ -177,9 +190,50 @@ fun DetailScreen(s: Screen.Detail) {
                     }
                 }
             }
+            // Distribution : réalisation ou création d'abord, puis les premiers rôles (sans sélection : rien à ouvrir).
+            more?.cast?.takeIf { it.isNotEmpty() }?.let { cast ->
+                // La rangée peut dépasser la colonne du texte (elle passe sous l'image, déjà fondue en bas).
+                Row(Modifier.padding(top = 28.dp).wrapContentWidth(Alignment.Start, unbounded = true), horizontalArrangement = Arrangement.spacedBy(16.dp)) { cast.take(7).forEach { CastFace(it) } }
+            }
         }
     }
 }
+
+/** Âge conseillé (« 12+ », ou la mention du pays : « PG-13 ») ; rien pour « tous publics ». */
+@Composable
+private fun AgeBadge(age: String) {
+    val label = age.trim().let { a -> if (a.all { it.isDigit() }) "$a+" else a }
+    if (label.uppercase() in setOf("U", "TP", "G", "0+", "AL", "ALL", "TV-G", "TV-Y")) return
+    Text(label, style = MaterialTheme.typography.titleSmall, color = Color.White, modifier = Modifier.padding(end = 14.dp)
+        .border(1.5.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 3.dp))
+}
+
+/** Une personne de la distribution : sa photo en rond, son nom, son rôle. */
+@Composable
+private fun CastFace(p: com.rollandostudio.universaltvcast.lan.Tmdb.Person) {
+    val role = when (p.role) { "director" -> stringResource(R.string.tv_director); "creator" -> stringResource(R.string.tv_creator); else -> p.role }
+    Column(Modifier.width(104.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(64.dp).clip(androidx.compose.foundation.shape.CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            contentAlignment = Alignment.Center) {
+            Text(p.name.split(' ').mapNotNull { it.firstOrNull()?.uppercase() }.take(2).joinToString(""), style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            NetImage(p.photo, Modifier.fillMaxSize(), maxSide = 200)
+        }
+        Text(p.name, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.padding(top = 6.dp))
+        role?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+    }
+}
+
+/** La bande-annonce [key] (YouTube) : l'appli YouTube de la télé, sinon le navigateur ; null si la télé n'a ni l'un ni l'autre. */
+private fun trailerIntent(ctx: android.content.Context, key: String): android.content.Intent? =
+    listOf("vnd.youtube:$key", "https://www.youtube.com/watch?v=$key")
+        .map { android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(it)) }
+        // Android TV sans navigateur a un faux (« frameworkpackagestubs ») qui dit seulement « pas d'appli » : écarté.
+        .firstOrNull { i -> ctx.packageManager.queryIntentActivities(i, 0).any { it.activityInfo.packageName != "com.android.tv.frameworkpackagestubs" } }
+
+private fun canOpenTrailer(ctx: android.content.Context, key: String) = trailerIntent(ctx, key) != null
+private fun openTrailer(ctx: android.content.Context, key: String) { trailerIntent(ctx, key)?.let { runCatching { ctx.startActivity(it) } } }
 
 /** Le grand bouton de la fiche, à la couleur de l'appli (« Lire »). */
 @Composable

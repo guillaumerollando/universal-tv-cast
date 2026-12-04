@@ -82,6 +82,9 @@
     <string name="tv_left">剩餘 %1$d 分鐘</string>
     <string name="tv_sounds_on">介面音效：開</string>
     <string name="tv_sounds_off">介面音效：關</string>
+    <string name="tv_trailer">預告片</string>
+    <string name="tv_director">導演</string>
+    <string name="tv_creator">創作者</string>
     <string name="tv_link_phone">連接我的手機</string>
     <string name="tv_content">內容</string>
     <string name="tv_free_films">查看自由電影</string>

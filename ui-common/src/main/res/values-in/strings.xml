@@ -82,6 +82,9 @@
     <string name="tv_left">Sisa %1$d mnt</string>
     <string name="tv_sounds_on">Suara antarmuka: aktif</string>
     <string name="tv_sounds_off">Suara antarmuka: nonaktif</string>
+    <string name="tv_trailer">Trailer</string>
+    <string name="tv_director">Sutradara</string>
+    <string name="tv_creator">Kreator</string>
     <string name="tv_link_phone">Hubungkan ponsel saya</string>
     <string name="tv_content">Konten</string>
     <string name="tv_free_films">Lihat film bebas</string>

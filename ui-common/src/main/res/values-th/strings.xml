@@ -82,6 +82,9 @@
     <string name="tv_left">เหลือ %1$d นาที</string>
     <string name="tv_sounds_on">เสียงอินเทอร์เฟซ: เปิด</string>
     <string name="tv_sounds_off">เสียงอินเทอร์เฟซ: ปิด</string>
+    <string name="tv_trailer">ตัวอย่าง</string>
+    <string name="tv_director">ผู้กำกับ</string>
+    <string name="tv_creator">ผู้สร้าง</string>
     <string name="tv_link_phone">เชื่อมต่อโทรศัพท์ของฉัน</string>
     <string name="tv_content">เนื้อหา</string>
     <string name="tv_free_films">ดูภาพยนตร์เสรี</string>

@@ -166,6 +166,61 @@ object Tmdb {
         return meta
     }
 
+    /** Une personne de la distribution : nom, rôle (personnage, ou « director » / « creator »), photo. */
+    data class Person(val name: String, val role: String?, val photo: String?)
+    /**
+     * Ce que la fiche de la télé ajoute : [tagline] (l'accroche), [trailer] (identifiant YouTube de la bande-annonce,
+     * dans la langue du téléphone sinon en anglais), [age] (âge conseillé dans le pays du téléphone, sinon aux
+     * États-Unis : « 12 », « PG-13 »…), [cast] (réalisation ou création d'abord, puis les premiers rôles).
+     */
+    data class Extras(val tagline: String?, val trailer: String?, val age: String?, val cast: List<Person>)
+
+    /** Les [Extras] du film ou de la série [id], demandés une fois (à l'ouverture de sa fiche) et gardés à part. */
+    suspend fun extras(id: Int, series: Boolean): Extras? {
+        if (!enabled) return null
+        load()
+        val key = "x|${if (series) "s" else "m"}|$id"
+        val o = cache[key] ?: withContext(Dispatchers.IO) {
+            gate.withPermit {
+                cache[key] ?: runCatching {
+                    val kind = if (series) "tv" else "movie"
+                    val d = get("$kind/$id?language=$locale&append_to_response=videos,credits," +
+                        (if (series) "content_ratings" else "release_dates") + "&include_video_language=$lang,en")
+                    val o = JSONObject().put("tg", d.optString("tagline"))
+                    // Bande-annonce : YouTube, « Trailer » d'abord, la langue du téléphone d'abord.
+                    val vids = d.optJSONObject("videos")?.optJSONArray("results")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty()
+                        .filter { it.optString("site") == "YouTube" && it.optString("type") in setOf("Trailer", "Teaser") }
+                    vids.sortedWith(compareBy({ it.optString("type") != "Trailer" }, { it.optString("iso_639_1") != lang }, { !it.optBoolean("official") }))
+                        .firstOrNull()?.let { o.put("yt", it.optString("key")) }
+                    // Âge conseillé : le pays du téléphone, sinon les États-Unis.
+                    val country = Locale.getDefault().country.ifEmpty { "US" }
+                    fun ageIn(c: String): String? = if (series)
+                        d.optJSONObject("content_ratings")?.optJSONArray("results")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
+                            ?.firstOrNull { it.optString("iso_3166_1") == c }?.optString("rating")?.ifEmpty { null }
+                    else d.optJSONObject("release_dates")?.optJSONArray("results")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
+                        ?.firstOrNull { it.optString("iso_3166_1") == c }?.optJSONArray("release_dates")
+                        ?.let { a -> (0 until a.length()).map { a.getJSONObject(it).optString("certification") } }?.firstOrNull { it.isNotBlank() }
+                    (ageIn(country) ?: ageIn("US"))?.let { o.put("age", it) }
+                    // Distribution : réalisation (film) ou création (série), puis les premiers rôles.
+                    val cast = JSONArray()
+                    fun person(n: String, r: String?, p: String?) = JSONObject().put("n", n).put("r", r.orEmpty()).put("p", p.orEmpty())
+                    if (series) d.optJSONArray("created_by")?.let { a -> for (i in 0 until minOf(2, a.length())) a.getJSONObject(i).let {
+                        cast.put(person(it.optString("name"), "creator", it.optString("profile_path"))) } }
+                    else d.optJSONObject("credits")?.optJSONArray("crew")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
+                        ?.filter { it.optString("job") == "Director" }?.take(2)?.forEach { cast.put(person(it.optString("name"), "director", it.optString("profile_path"))) }
+                    d.optJSONObject("credits")?.optJSONArray("cast")?.let { a -> for (i in 0 until minOf(8, a.length())) a.getJSONObject(i).let {
+                        cast.put(person(it.optString("name"), it.optString("character"), it.optString("profile_path"))) } }
+                    o.put("cast", cast)
+                    cache[key] = o; save(); o
+                }.onFailure { Log.i(TAG, "extras $id : ${it.message}") }.getOrNull()
+            }
+        } ?: return null
+        val c = o.optJSONArray("cast")
+        return Extras(o.optString("tg").ifEmpty { null }, o.optString("yt").ifEmpty { null }, o.optString("age").ifEmpty { null },
+            (0 until (c?.length() ?: 0)).map { c!!.getJSONObject(it) }.map { Person(it.optString("n"), it.optString("r").ifEmpty { null },
+                it.optString("p").ifEmpty { null }?.let { p -> IMG + "w185" + p }) })
+    }
+
     /** Titre et image d'un épisode (saison demandée une fois). */
     suspend fun episode(tvId: Int, season: Int, episode: Int): Pair<String?, String?>? {
         if (!enabled) return null

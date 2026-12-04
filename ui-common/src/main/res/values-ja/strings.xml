@@ -82,6 +82,9 @@
     <string name="tv_left">残り %1$d 分</string>
     <string name="tv_sounds_on">操作音：オン</string>
     <string name="tv_sounds_off">操作音：オフ</string>
+    <string name="tv_trailer">予告編</string>
+    <string name="tv_director">監督</string>
+    <string name="tv_creator">制作</string>
     <string name="tv_link_phone">スマホとつなぐ</string>
     <string name="tv_content">コンテンツ</string>
     <string name="tv_free_films">フリー映画を見る</string>

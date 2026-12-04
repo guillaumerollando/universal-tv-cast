@@ -36,6 +36,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.rollandostudio.universaltvcast.net.Images
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.material.icons.rounded.Star
@@ -93,6 +97,8 @@ data class Hero(
     val genres: List<String> = emptyList(),
     val seasons: Int? = null,
     val lookup: Triple<String, Int?, Boolean>? = null,
+    /** Le titre dessiné (logo officiel, image transparente), affiché à la place du texte quand il y en a un. */
+    val logo: String? = null,
 )
 
 private const val ROW_MAX = 12
@@ -263,8 +269,7 @@ internal fun Cinema(hero: Hero?) {
                     Text("UNIVERSAL", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium.copy(letterSpacing = MaterialTheme.typography.labelMedium.fontSize * 0.35f))
                     Text("TV Cast", style = MaterialTheme.typography.displaySmall)
                 } else {
-                    Text(more(h)?.title?.takeIf { h.lookup != null } ?: h.title, style = MaterialTheme.typography.displaySmall,
-                        maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    TitleArt(more(h)?.title?.takeIf { h.lookup != null } ?: h.title, h.logo ?: more(h)?.logo)
                     HeroFacts(h, more(h))
                     h.sub?.let { Text(it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp)) }
                 }
@@ -276,8 +281,24 @@ internal fun Cinema(hero: Hero?) {
 private val heroExtras = androidx.compose.runtime.mutableStateMapOf<Triple<String, Int?, Boolean>, Catalog.Overview>()
 
 private suspend fun lookupHero(l: Triple<String, Int?, Boolean>) {
-    if (l in heroExtras) return
-    runCatching { Catalog.overview(l.first, l.second, l.third) }.getOrNull()?.let { heroExtras[l] = it }
+    if (l !in heroExtras) runCatching { Catalog.overview(l.first, l.second, l.third) }.getOrNull()?.let { heroExtras[l] = it }
+    // Le logo du titre, chargé d'avance : il s'affiche d'emblée, sans passer par le texte.
+    heroExtras[l]?.logo?.let { Images.load(it, LOGO_SIDE) }
+}
+
+private const val LOGO_SIDE = 600
+
+/**
+ * Le titre en grand (bandeau, fiche) : son logo officiel quand l'annuaire en a un (comme Netflix), sinon le texte.
+ * Le logo ne remplace le texte que s'il est déjà chargé ou une fois chargé (préchargé avec les infos du bandeau).
+ */
+@Composable
+internal fun TitleArt(title: String, logo: String?) {
+    val bmp by produceState(Images.peek(logo), logo) { value = logo?.let { Images.load(it, LOGO_SIDE) } }
+    val b = bmp
+    if (b != null) androidx.compose.foundation.Image(b.asImageBitmap(), title,
+        Modifier.heightIn(max = 96.dp).widthIn(max = 420.dp), contentScale = ContentScale.Fit, alignment = Alignment.CenterStart)
+    else Text(title, style = MaterialTheme.typography.displaySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
 }
 
 /** Les infos de l'annuaire des premières vignettes de chaque rangée, demandées une à une en arrière-plan. */
@@ -533,7 +554,7 @@ internal fun HomeFeed.Item.hero(): Hero = when (this) {
         // L'annuaire se cherche avec le titre tiré du fichier (comme la fiche).
         val lookup = m?.takeIf { it.known }?.let { f -> Catalog.parse(f.name).let { p -> Triple(p.title, tile.movie?.year ?: p.year, series) } }
         Hero(title, backdrop = m?.backdrop, rating = rating, year = m?.year, durSec = tile.movie?.dur, genres = m?.genres.orEmpty(),
-            seasons = if (series) Videotheque.facts(tile).seasons else null, lookup = lookup)
+            seasons = if (series) Videotheque.facts(tile).seasons else null, lookup = lookup, logo = m?.logo)
     }
     is HomeFeed.Vod -> {
         // « Big Buck Bunny (2008) » : l'année va sur la ligne d'infos, pas dans le titre (comme sur le téléphone).

@@ -82,6 +82,9 @@
     <string name="tv_left">Còn %1$d phút</string>
     <string name="tv_sounds_on">Âm thanh giao diện: bật</string>
     <string name="tv_sounds_off">Âm thanh giao diện: tắt</string>
+    <string name="tv_trailer">Trailer</string>
+    <string name="tv_director">Đạo diễn</string>
+    <string name="tv_creator">Sáng tạo</string>
     <string name="tv_link_phone">Kết nối điện thoại của tôi</string>
     <string name="tv_content">Nội dung</string>
     <string name="tv_free_films">Xem phim tự do</string>

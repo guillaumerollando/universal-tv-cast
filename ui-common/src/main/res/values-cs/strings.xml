@@ -82,6 +82,9 @@
     <string name="tv_left">Zbývá %1$d min</string>
     <string name="tv_sounds_on">Zvuky rozhraní: zapnuto</string>
     <string name="tv_sounds_off">Zvuky rozhraní: vypnuto</string>
+    <string name="tv_trailer">Upoutávka</string>
+    <string name="tv_director">Režie</string>
+    <string name="tv_creator">Tvůrce</string>
     <string name="tv_link_phone">Propojit můj telefon</string>
     <string name="tv_content">Obsah</string>
     <string name="tv_free_films">Zobrazit volné filmy</string>

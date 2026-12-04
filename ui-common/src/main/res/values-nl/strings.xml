@@ -19,6 +19,9 @@
     <string name="tv_left">Nog %1$d min</string>
     <string name="tv_sounds_on">Interfacegeluiden: aan</string>
     <string name="tv_sounds_off">Interfacegeluiden: uit</string>
+    <string name="tv_trailer">Trailer</string>
+    <string name="tv_director">Regie</string>
+    <string name="tv_creator">Bedenker</string>
     <string name="tv_link_phone">Mijn telefoon koppelen</string>
     <string name="tv_content">Inhoud</string>
     <string name="tv_free_films">Vrije films bekijken</string>

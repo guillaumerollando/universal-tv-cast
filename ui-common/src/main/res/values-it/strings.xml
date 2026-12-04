@@ -19,6 +19,9 @@
     <string name="tv_left">Ancora %1$d min</string>
     <string name="tv_sounds_on">Suoni dell’interfaccia: attivi</string>
     <string name="tv_sounds_off">Suoni dell’interfaccia: disattivati</string>
+    <string name="tv_trailer">Trailer</string>
+    <string name="tv_director">Regia</string>
+    <string name="tv_creator">Ideatore</string>
     <string name="tv_link_phone">Collega il mio telefono</string>
     <string name="tv_content">Contenuti</string>
     <string name="tv_free_films">Guarda i film liberi</string>

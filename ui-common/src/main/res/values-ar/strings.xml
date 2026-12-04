@@ -82,6 +82,9 @@
     <string name="tv_left">متبقي %1$d د</string>
     <string name="tv_sounds_on">أصوات الواجهة: مفعّلة</string>
     <string name="tv_sounds_off">أصوات الواجهة: معطّلة</string>
+    <string name="tv_trailer">الإعلان</string>
+    <string name="tv_director">الإخراج</string>
+    <string name="tv_creator">الفكرة</string>
     <string name="tv_link_phone">ربط هاتفي</string>
     <string name="tv_content">المحتوى</string>
     <string name="tv_free_films">مشاهدة الأفلام الحرة</string>

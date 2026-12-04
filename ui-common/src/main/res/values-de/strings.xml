@@ -19,6 +19,9 @@
     <string name="tv_left">Noch %1$d Min.</string>
     <string name="tv_sounds_on">Bedienungstöne: an</string>
     <string name="tv_sounds_off">Bedienungstöne: aus</string>
+    <string name="tv_trailer">Trailer</string>
+    <string name="tv_director">Regie</string>
+    <string name="tv_creator">Idee</string>
     <string name="tv_link_phone">Mein Handy verbinden</string>
     <string name="tv_content">Inhalte</string>
     <string name="tv_free_films">Freie Filme ansehen</string>

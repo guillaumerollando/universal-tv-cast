@@ -6,6 +6,12 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
+    <!-- Bande-annonce : savoir si la télé a YouTube (ou un navigateur) avant d'afficher le bouton. -->
+    <queries>
+        <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="vnd.youtube" /></intent>
+        <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="https" /></intent>
+    </queries>
+
     <application
         android:name="com.rollandostudio.universaltvcast.tv.TvApplication"
         android:allowBackup="true"

@@ -82,6 +82,9 @@
     <string name="tv_left">Залишилося %1$d хв</string>
     <string name="tv_sounds_on">Звуки інтерфейсу: увімк.</string>
     <string name="tv_sounds_off">Звуки інтерфейсу: вимк.</string>
+    <string name="tv_trailer">Трейлер</string>
+    <string name="tv_director">Режисер</string>
+    <string name="tv_creator">Творець</string>
     <string name="tv_link_phone">Під’єднати мій телефон</string>
     <string name="tv_content">Вміст</string>
     <string name="tv_free_films">Дивитися вільні фільми</string>

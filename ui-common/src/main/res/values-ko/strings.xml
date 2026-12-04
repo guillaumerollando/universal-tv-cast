@@ -82,6 +82,9 @@
     <string name="tv_left">%1$d분 남음</string>
     <string name="tv_sounds_on">인터페이스 소리: 켜짐</string>
     <string name="tv_sounds_off">인터페이스 소리: 꺼짐</string>
+    <string name="tv_trailer">예고편</string>
+    <string name="tv_director">감독</string>
+    <string name="tv_creator">크리에이터</string>
     <string name="tv_link_phone">내 휴대폰 연결</string>
     <string name="tv_content">콘텐츠</string>
     <string name="tv_free_films">무료 영화 보기</string>

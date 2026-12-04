@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 import org.json.JSONArray
 import org.json.JSONObject
 import com.rollandostudio.universaltvcast.cast.Media
+import com.rollandostudio.universaltvcast.util.DelayedWrite
 
 data class Recent(
     val title: String, val url: String, val mime: String?, val headers: Map<String, String>, val pageUrl: String?, val time: Long,
@@ -141,7 +142,7 @@ object Library {
         prefs = ctx.getSharedPreferences("library", Context.MODE_PRIVATE)
         _recents.value = runCatching { readRecents(JSONArray(prefs.getString(Profiles.key("recents"), "[]"))) }.getOrDefault(emptyList())
         // Autre profil : son « Reprendre » à lui.
-        Profiles.onSwitch { _recents.value = runCatching { readRecents(JSONArray(prefs.getString(Profiles.key("recents"), "[]"))) }.getOrDefault(emptyList()) }
+        Profiles.onSwitch { recentsWrite.flush(); _recents.value = runCatching { readRecents(JSONArray(prefs.getString(Profiles.key("recents"), "[]"))) }.getOrDefault(emptyList()) }
         _bookmarks.value = runCatching { readBookmarks(JSONArray(prefs.getString("bookmarks", "[]"))) }.getOrDefault(emptyList())
         _adBlock.value = prefs.getBoolean("adblock", true)
         _continuous.value = prefs.getBoolean("continuous", true)
@@ -305,7 +306,8 @@ object Library {
         com.rollandostudio.universaltvcast.lan.LanStore.progress(url, pos, dur)
         if (_recents.value.none { it.url == url }) return
         _recents.value = _recents.value.map { if (it.url == url) it.copy(pos = pos, dur = dur) else it }
-        saveRecents()
+        // Pendant la lecture : en mémoire tout de suite, sur le disque au plus 30 s après (pas toutes les 15 s).
+        saveRecents(later = true)
     }
 
     /** Position où reprendre la vidéo de cette page (quelques secondes avant l'arrêt), ou 0. */
@@ -325,10 +327,11 @@ object Library {
     fun clearRecents() { _recents.value = emptyList(); saveRecents() }
 
     /** Historique au format enregistré (JSON), pour la télé reliée (voir link/Snapshot). */
-    fun recentsJson(): String = prefs.getString(Profiles.key("recents"), "[]") ?: "[]"
+    fun recentsJson(): String { flush(); return prefs.getString(Profiles.key("recents"), "[]") ?: "[]" }
 
     /** Les historiques de tous les profils (« recents », « recents:<profil> »), pour l'autre appareil. */
     fun allRecentsJson(): JSONObject = JSONObject().apply {
+        flush()
         prefs.all.forEach { (k, v) -> if ((k == "recents" || k.startsWith("recents:")) && v is String) put(k, v) }
     }
 
@@ -453,17 +456,32 @@ object Library {
     /** Appelé quand l'historique ou les favoris changent (le widget se redessine). */
     @Volatile var onChanged: (() -> Unit)? = null
 
-    private fun saveRecents() {
+    /** Avancement noté pendant la lecture, pas encore écrit (au plus 30 s). */
+    private val recentsWrite = DelayedWrite(30_000)
+
+    /** Écrit tout de suite ce qui attend (avant une sauvegarde, une recopie vers la télé). */
+    fun flush() = recentsWrite.flush()
+
+    /** [later] : avancement de la lecture, regroupé ; sinon écrit tout de suite (et remplace ce qui attendait). */
+    private fun saveRecents(later: Boolean = false) {
         onChanged?.invoke()
+        // Clé et liste prises maintenant : un changement de profil d'ici l'écriture ne les mélange pas.
+        val key = Profiles.key("recents")
+        val list = _recents.value
+        val write = { prefs.edit().putString(key, recentsJson(list)).apply() }
+        if (later) recentsWrite.later(write) else recentsWrite.now(write)
+    }
+
+    private fun recentsJson(list: List<Recent>): String {
         val arr = JSONArray()
-        for (r in _recents.value) arr.put(JSONObject().apply {
+        for (r in list) arr.put(JSONObject().apply {
             put("title", r.title); put("url", r.url); put("mime", r.mime ?: ""); put("page", r.pageUrl ?: ""); put("poster", r.poster ?: ""); put("file", r.fileName ?: "")
             put("season", r.season ?: -1); put("ep", r.episode ?: -1)
             put("pos", r.pos); put("dur", r.dur); put("done", r.done)
             put("live", r.live); put("channel", r.channel ?: ""); put("next", r.nextUrl ?: "")
             put("time", r.time); put("headers", JSONObject(r.headers as Map<*, *>))
         })
-        prefs.edit().putString(Profiles.key("recents"), arr.toString()).apply()
+        return arr.toString()
     }
 
     private fun readRecents(a: JSONArray) = (0 until a.length()).map { i ->

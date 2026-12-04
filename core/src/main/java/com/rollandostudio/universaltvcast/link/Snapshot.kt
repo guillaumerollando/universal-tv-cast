@@ -19,6 +19,8 @@ object Snapshot {
     private const val PENDING = "link-pending.json"
 
     fun export(ctx: Context): JSONObject {
+        // Ce qui attend d'être écrit (avancement de la lecture) part d'abord : la copie est à jour.
+        com.rollandostudio.universaltvcast.data.Library.flush(); LanStore.flush()
         val out = JSONObject()
         for (name in PREFS) {
             val o = JSONObject()

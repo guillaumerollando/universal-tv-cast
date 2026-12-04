@@ -2,6 +2,7 @@ package com.rollandostudio.universaltvcast.data
 
 import android.content.Context
 import android.net.Uri
+import com.rollandostudio.universaltvcast.lan.LanStore
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -28,6 +29,8 @@ object Backup {
 
     /** Écrit la sauvegarde dans [uri] (choisi par l'utilisateur). */
     fun export(ctx: Context, uri: Uri) {
+        // Ce qui attend d'être écrit (avancement de la lecture) part d'abord : la copie est à jour.
+        Library.flush(); LanStore.flush()
         ctx.contentResolver.openOutputStream(uri)?.use { raw ->
             ZipOutputStream(raw.buffered()).use { zip ->
                 zip.putNextEntry(ZipEntry("universal-tv-cast.json"))
@@ -88,6 +91,8 @@ object Backup {
             }
         } ?: throw java.io.IOException("fichier introuvable")
         if (!ok) throw BadFile()
+        // Ce qui attendait d'être écrit part avant : rien ne viendra ensuite écraser la sauvegarde restaurée.
+        Library.flush(); LanStore.flush(); Downloads.flush()
         // Seconde passe : on remplace.
         for ((name, o) in prefs) {
             val p = ctx.getSharedPreferences(name, Context.MODE_PRIVATE)

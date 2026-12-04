@@ -4,6 +4,7 @@ import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import com.rollandostudio.universaltvcast.util.DelayedWrite
 import com.rollandostudio.universaltvcast.util.JsonFileCache
 import com.rollandostudio.universaltvcast.util.entryList
 import org.json.JSONArray
@@ -38,7 +39,7 @@ object LanStore {
     fun init(ctx: Context) {
         app = ctx.applicationContext
         // Autre profil : ses « vu » à lui.
-        if (!switchHooked) { switchHooked = true; com.rollandostudio.universaltvcast.data.Profiles.onSwitch { watchLoaded = false; watched } }
+        if (!switchHooked) { switchHooked = true; com.rollandostudio.universaltvcast.data.Profiles.onSwitch { watchWrite.flush(); watchLoaded = false; watched } }
     }
     @Volatile private var switchHooked = false
 
@@ -204,12 +205,23 @@ object LanStore {
         if (!tracked) return
         val cur = watched.value
         val w = Watch(pos, dur, done || cur[url]?.done == true && pos < 1, System.currentTimeMillis())
-        storeWatched((cur - url) + (url to w))
+        // Pendant la lecture, sur le disque au plus 30 s après ; « vu » (ou ce qu'on force) tout de suite.
+        storeWatched((cur - url) + (url to w), later = !done && !force)
     }
 
-    private fun storeWatched(next: Map<String, Watch>) {
-        _watched.value = if (next.size > MAX_WATCH) next.entries.sortedBy { it.value.at }.drop(next.size - MAX_WATCH).associate { it.key to it.value } else next
-        prefs.edit().putString(com.rollandostudio.universaltvcast.data.Profiles.key("watched"), watchedJson(_watched.value)).apply()
+    /** Avancement noté pendant la lecture, pas encore écrit (au plus 30 s). */
+    private val watchWrite = DelayedWrite(30_000)
+
+    /** Écrit tout de suite ce qui attend (avant une sauvegarde, une recopie vers la télé). */
+    fun flush() = watchWrite.flush()
+
+    private fun storeWatched(next: Map<String, Watch>, later: Boolean = false) {
+        val kept = if (next.size > MAX_WATCH) next.entries.sortedBy { it.value.at }.drop(next.size - MAX_WATCH).associate { it.key to it.value } else next
+        _watched.value = kept
+        // Clé prise maintenant : un changement de profil d'ici l'écriture ne la change pas.
+        val key = com.rollandostudio.universaltvcast.data.Profiles.key("watched")
+        val write = { prefs.edit().putString(key, watchedJson(kept)).apply() }
+        if (later) watchWrite.later(write) else watchWrite.now(write)
     }
 
     private fun parseWatched(json: String): Map<String, Watch> = runCatching {
@@ -242,6 +254,7 @@ object LanStore {
 
     /** Les relevés de tous les profils (« watched », « watched:<profil> »), pour l'autre appareil. */
     fun allWatchedJson(): JSONObject = JSONObject().apply {
+        flush()
         prefs.all.forEach { (k, v) -> if ((k == "watched" || k.startsWith("watched:")) && v is String) put(k, v) }
         put(com.rollandostudio.universaltvcast.data.Profiles.key("watched"), watchedJson())
     }

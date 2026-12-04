@@ -5,6 +5,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import org.json.JSONArray
+import com.rollandostudio.universaltvcast.util.DelayedWrite
+import com.rollandostudio.universaltvcast.util.Disk
 import org.json.JSONObject
 import java.io.File
 
@@ -83,9 +85,14 @@ object Downloads {
         save()
     }
 
+    /**
+     * Avancement seul (octets) : en mémoire tout de suite, sur le disque au plus 30 s après (pas à chaque seconde) ;
+     * un changement d'état (fini, en pause, échec…) est écrit tout de suite.
+     */
     fun update(source: String, f: (Dl) -> Dl) {
-        _list.update { l -> l.map { if (it.source == source) f(it) else it } }
-        save()
+        var progressOnly = true
+        _list.update { l -> l.map { d -> if (d.source == source) f(d).also { n -> progressOnly = n.copy(bytes = d.bytes, total = d.total) == d } else d } }
+        if (progressOnly) writes.later { write() } else save()
     }
 
     /** Retire un téléchargement (fini ou non) et efface ses fichiers. */
@@ -115,8 +122,14 @@ object Downloads {
         return f
     }
 
-    @Synchronized
-    private fun save() {
+    private val writes = DelayedWrite(30_000)
+
+    private fun save() = writes.now { write() }
+
+    /** Écrit tout de suite ce qui attend. */
+    fun flush() = writes.flush()
+
+    private fun write() {
         if (!::app.isInitialized) return
         val a = JSONArray()
         _list.value.forEach { d ->
@@ -124,7 +137,7 @@ object Downloads {
                 .put("s", d.series ?: "").put("sn", d.season ?: 0).put("ep", d.episode ?: 0).put("l", d.light).put("f", d.file)
                 .put("st", d.state.name).put("by", d.bytes).put("to", d.total).put("w", d.why ?: "").put("at", d.at).put("du", d.durSec ?: 0.0).put("mi", d.mime ?: ""))
         }
-        runCatching { val tmp = File(index.path + ".tmp"); tmp.writeText(a.toString()); tmp.renameTo(index) }
+        runCatching { Disk.writeAtomic(index, a.toString()) }
     }
 
     private fun read(o: JSONObject): Dl {

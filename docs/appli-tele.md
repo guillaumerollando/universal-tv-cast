@@ -72,9 +72,10 @@ Fonctionne aussi dans la version libre (sans Google).
   dossiers du NAS, ambiances, chaînes…), Chaînes, puis les films. Le NAS s'ouvre depuis ses favoris, pas depuis
   le menu. On adapte l'appli à la télécommande, on ne la repense pas.
 - **Rangée Chaînes de l'accueil** : finit par une tuile « Toutes les chaînes », comme sur le téléphone.
-- **Effet cinéma** (validé le 2026-12-04) : l'image de l'élément sélectionné remplit le haut de l'écran, floutée et
-  fondue dans le fond, avec titre, année, durée ; elle change en fondu enchaîné d'une tuile à l'autre. Même esprit
-  que le fond de l'écran Lecture du téléphone.
+- **Aura de la sélection** (Guillaume, 2026-12-04, à la place du premier « effet cinéma », jugé très moche : une
+  affiche verticale étalée sur un écran horizontal ne marche pas) : autour de la vignette sélectionnée, ses propres
+  couleurs très floutées débordent doucement, comme le fond flouté de la lecture verticale sur le téléphone. Aucune
+  image en fond d'écran ; en haut, seulement le titre et les infos de l'élément sélectionné.
 - **Recherche** : au micro de la télécommande, ou tapée sur le téléphone relié ; jamais au clavier de la télé.
 - **Animations soignées, priorité haute** (Guillaume : « c'est ce qui apporte le dynamisme et le côté fini ») :
   sélection qui grandit et s'allume en douceur, défilement des rangées qui suit la sélection, menu qui glisse,

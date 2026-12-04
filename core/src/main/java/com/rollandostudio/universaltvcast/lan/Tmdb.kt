@@ -43,7 +43,7 @@ object Tmdb {
     private val locale: String get() = Locale.getDefault().let { l -> l.language.let { if (it == "in") "id" else it } + (l.country.takeIf { it.isNotEmpty() }?.let { "-$it" } ?: "") }
     private val lang: String get() = locale.substringBefore('-')
     /** Marque de ce qui a été fait avec TMDB dans cette langue (pour refaire ce qui ne l'a pas été). */
-    val tag: String get() = "tmdb2-$locale"
+    val tag: String get() = "tmdb3-$locale"
 
     /** Erreur de réseau (TMDB injoignable) : à distinguer de « rien trouvé » (on ne retombe pas sur l'annuaire anglais). */
     class Unreachable(cause: Throwable) : Exception(cause)
@@ -52,11 +52,11 @@ object Tmdb {
     private fun load() {
         if (loaded || !::app.isInitialized) return
         loaded = true
-        runCatching { val o = JSONObject(prefs.getString(locale, "{}")!!); o.keys().forEach { cache[it] = o.getJSONObject(it) } }
+        runCatching { val o = JSONObject(prefs.getString("v3-$locale", "{}")!!); o.keys().forEach { cache[it] = o.getJSONObject(it) } }
     }
     @Synchronized private fun save() {
         val o = JSONObject(); cache.entries.toList().takeLast(8000).forEach { (k, v) -> o.put(k, v) }
-        prefs.edit().putString(locale, o.toString()).apply()
+        prefs.edit().putString("v3-$locale", o.toString()).remove(locale).apply()
     }
 
     private fun get(path: String): JSONObject {
@@ -76,7 +76,8 @@ object Tmdb {
         if (a == null || a.length() == 0) return null
         val all = (0 until a.length()).map { a.getJSONObject(it) }
         fun of(l: String?) = all.firstOrNull { (it.optString("iso_639_1").ifEmpty { null }) == l }
-        val best = of(lang) ?: (if (noTextFirst) of(null) else null) ?: of("en") ?: all.first()
+        // Fond : sans texte d'abord (une affiche écrite ne fait pas un fond) ; affiche, logo : la langue d'abord.
+        val best = (if (noTextFirst) of(null) else null) ?: of(lang) ?: of("en") ?: all.first()
         return IMG + size + best.getString("file_path")
     }
 

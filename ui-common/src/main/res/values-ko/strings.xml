@@ -3,7 +3,6 @@
 <resources>
     <string name="tab_home">홈</string>
     <string name="home_resume">이어 보기</string>
-    <string name="cd_back">뒤로</string>
     <string name="subs_none">없음</string>
     <string name="settings_title">설정</string>
     <string name="bookmark_episode">%1$d화</string>
@@ -12,14 +11,59 @@
     <string name="home_see_all">모두 보기</string>
     <string name="home_lib_recent">최근 추가됨</string>
     <string name="home_lib_other">기타 동영상</string>
+    <string name="sources_videos">내 동영상</string>
+    <string name="action_close">닫기</string>
     <string name="home_favorites">즐겨찾기</string>
+    <string name="lan_sort">정렬</string>
+    <string name="lan_sort_name">이름</string>
+    <string name="lan_sort_recent">최근 추가</string>
+    <string name="lan_sort_year">연도</string>
+    <string name="lan_hide_watched">시청한 항목 숨기기</string>
+    <string name="genre_action">액션</string>
+    <string name="genre_adventure">모험</string>
+    <string name="genre_animation">애니메이션</string>
+    <string name="genre_biography">전기</string>
+    <string name="genre_comedy">코미디</string>
+    <string name="genre_crime">범죄</string>
+    <string name="genre_documentary">다큐멘터리</string>
+    <string name="genre_drama">드라마</string>
+    <string name="genre_family">가족</string>
+    <string name="genre_fantasy">판타지</string>
+    <string name="genre_history">역사</string>
+    <string name="genre_horror">공포</string>
+    <string name="genre_music">음악</string>
+    <string name="genre_musical">뮤지컬</string>
+    <string name="genre_mystery">미스터리</string>
+    <string name="genre_romance">로맨스</string>
+    <string name="genre_scifi">SF</string>
+    <string name="genre_sport">스포츠</string>
+    <string name="genre_thriller">스릴러</string>
+    <string name="genre_war">전쟁</string>
+    <string name="genre_western">서부</string>
+    <string name="lan_sort_rating">평점</string>
     <string name="lan_random">랜덤</string>
     <string name="skip_intro">인트로 건너뛰기</string>
     <string name="skip_recap">요약 건너뛰기</string>
     <string name="skip_credits">엔딩 크레딧 건너뛰기</string>
     <string name="fav_icon_movie">영화</string>
     <string name="fav_icon_series">시리즈</string>
+    <string name="xtream_all">전체</string>
+    <string name="free_title">무료 영화</string>
     <string name="tab_search">검색</string>
+    <string name="search_hint">영화, 시리즈, 동영상…</string>
+    <string name="search_none">찾은 항목이 없습니다.</string>
+    <string name="detail_play">재생</string>
+    <string name="detail_resume">%1$d분부터 이어 보기</string>
+    <string name="detail_seen">시청함</string>
+    <string name="detail_mark_seen">시청함으로 표시</string>
+    <string name="detail_hm">%1$d시간 %2$02d분</string>
+    <string name="detail_m">%1$d분</string>
+    <string name="detail_play_ep">S%1$d E%2$d 재생</string>
+    <string name="detail_resume_ep">S%1$d E%2$d 이어 보기</string>
+    <string name="detail_next_ep">다음: S%1$d E%2$d</string>
+    <string name="detail_avg">약 %1$d분</string>
+    <string name="detail_ep_list">에피소드</string>
+    <string name="search_src_services">내 채널 서비스</string>
     <string name="tv_empty_title">휴대폰을 연결하세요</string>
     <string name="tv_empty_body">즐겨찾기, 네트워크 폴더, 보고 있는 콘텐츠가 휴대폰 앱에서 여기로 옵니다.</string>
     <string name="tv_stuck_title">이 동영상을 여기서 재생할 수 없어요</string>
@@ -38,4 +82,14 @@
     <string name="tv_content">콘텐츠</string>
     <string name="tv_free_films">무료 영화 보기</string>
     <string name="tv_free_films_on">무료 영화: 켜짐</string>
+    <string name="search_sort_source">소스별</string>
+    <plurals name="lan_episodes">
+        <item quantity="other">%d화</item>
+    </plurals>
+    <plurals name="lan_seasons">
+        <item quantity="other">시즌 %d개</item>
+    </plurals>
+    <plurals name="detail_available">
+        <item quantity="other">%d개 시청 가능</item>
+    </plurals>
 </resources>

@@ -69,6 +69,7 @@
     <string name="link_dialog_title">Bağlantı yapıştır</string>
     <string name="action_cancel">İptal</string>
     <string name="browser_hint">Ara veya adres gir</string>
+    <string name="cd_back">Geri</string>
     <string name="cd_forward">İleri</string>
     <string name="cd_reload">Yenile</string>
     <string name="cd_clear">Temizle</string>
@@ -172,7 +173,6 @@
     <string name="lib_remove_home">Ana ekrandan kaldır</string>
     <string name="lib_on_home">İçindeki film ve diziler ana ekranda görünecek.</string>
     <string name="lib_off_home">Ana ekrandan kaldırıldı.</string>
-    <string name="sources_videos">Videolarım</string>
     <string name="sources_videos_sub">Ana ekranı film ve dizileriyle dolduran ağ klasörleri.</string>
     <string name="sources_videos_empty">Bilgisayarındaki ya da NAS’ındaki bir klasörü aç ve buraya eklemek için eve dokun.</string>
     <string name="sources_videos_add">Klasör ekle</string>
@@ -194,7 +194,6 @@
     <string name="iptv_my_lists">Kanal listelerim</string>
     <string name="iptv_hidden_title">Gizli kanallar</string>
     <string name="iptv_unhide">Yeniden göster</string>
-    <string name="action_close">Kapat</string>
     <string name="cd_fullscreen">Tam ekran</string>
     <string name="cd_fullscreen_exit">Tam ekrandan çık</string>
     <string name="phone_play_here">Bu telefonda oynat</string>
@@ -320,37 +319,10 @@
     <string name="net_help_linux">En kolayı: Ayarlar → Paylaşım → “Ortam Paylaşımı”nı aç ve klasörleri seç; bilgisayarın burada kendiliğinden görünür. (MP4 videolar yoksa: gstreamer1.0-plugins-good ve gstreamer1.0-libav yükle.)\nYa da Windows gibi: Dosyalar → klasöre sağ tık → “Yerel Ağ Paylaşımı”, ardından bir kez paylaşım parolası belirle (sudo smbpasswd -a adın).</string>
     <string name="settings_art">Film afişleri</string>
     <string name="settings_art_sub">NAS\'ınızdaki veya bilgisayarınızdaki videoların afişini ve gerçek adını gösterir. Yalnızca temizlenmiş ad aranır (Stremio kataloğu), dosya asla gönderilmez.</string>
-    <string name="lan_sort">Sırala</string>
-    <string name="lan_sort_name">Ad</string>
-    <string name="lan_sort_recent">Yeni eklenenler</string>
-    <string name="lan_sort_year">Yıl</string>
-    <string name="lan_hide_watched">İzlenenleri gizle</string>
     <string name="lan_season">Sezon %1$d</string>
     <string name="lan_watched">İzlendi</string>
     <string name="lan_other_files">Diğer dosyalar</string>
     <string name="net_unreachable">%1$s yanıt vermiyor. Açık ve aynı Wi-Fi ağında olduğundan emin ol.</string>
-    <string name="genre_action">Aksiyon</string>
-    <string name="genre_adventure">Macera</string>
-    <string name="genre_animation">Animasyon</string>
-    <string name="genre_biography">Biyografi</string>
-    <string name="genre_comedy">Komedi</string>
-    <string name="genre_crime">Suç</string>
-    <string name="genre_documentary">Belgesel</string>
-    <string name="genre_drama">Dram</string>
-    <string name="genre_family">Aile</string>
-    <string name="genre_fantasy">Fantastik</string>
-    <string name="genre_history">Tarih</string>
-    <string name="genre_horror">Korku</string>
-    <string name="genre_music">Müzik</string>
-    <string name="genre_musical">Müzikal</string>
-    <string name="genre_mystery">Gizem</string>
-    <string name="genre_romance">Romantik</string>
-    <string name="genre_scifi">Bilim kurgu</string>
-    <string name="genre_sport">Spor</string>
-    <string name="genre_thriller">Gerilim</string>
-    <string name="genre_war">Savaş</string>
-    <string name="genre_western">Western</string>
-    <string name="lan_sort_rating">Puan</string>
     <string name="lan_all">Tümü</string>
     <string name="lan_sort_asc">Artan</string>
     <string name="lan_sort_desc">Azalan</string>
@@ -446,19 +418,15 @@
     <string name="browser_tap_to_play">Başlatmak için videoya dokunun</string>
     <string name="browser_popup_blocked">Reklam penceresi engellendi</string>
     <string name="browser_popup_open">Yine de aç</string>
-    <string name="xtream_all">Tümü</string>
     <string name="xtream_loading">Katalog yükleniyor…</string>
     <string name="xtream_error">Hizmet yanıt vermiyor. Daha sonra tekrar dene.</string>
     <string name="xtream_empty">Şimdilik burada bir şey yok.</string>
     <string name="xtream_search">Başlık ara</string>
-    <string name="free_title">Özgür filmler</string>
     <string name="free_sub">Kamu malı klasikler ve açık filmler, ücretsiz ve yasal.</string>
     <string name="vod_title">Filmler ve diziler</string>
-    <string name="search_hint">Film, dizi, video…</string>
     <string name="search_empty">Ağındaki videolarda ve eklediğin kaynaklarda ara.</string>
     <string name="search_yours">Filmleriniz ve dizileriniz</string>
     <string name="search_lan">Ağınızda</string>
-    <string name="search_none">Hiçbir şey bulunamadı.</string>
     <string name="search_unavailable">Bu video şu anda kullanılamıyor.</string>
     <string name="sources_title">Kaynaklar</string>
     <string name="sources_sub">Hesap gerekmeden göz atılacak ve aranacak ücretsiz, yasal kataloglar.</string>
@@ -519,22 +487,10 @@
     <string name="amb_apply">TV\'de uygula</string>
     <string name="amb_free_hint">Bir fikir seçin, ardından TV\'de başlatın.</string>
     <string name="amb_pack_body">Destek paketiyle kendi ortamınızı oluşturun: fotoğraflarınız, radyonuz veya müziğiniz, görselleştiricileriniz, süre ve saat — ve favori ortamlarınızı kaydedin. Tek seferlik satın alma.</string>
-    <string name="detail_play">Oynat</string>
-    <string name="detail_resume">%1$d. dakikadan devam et</string>
     <string name="detail_episodes">Bölümleri gör</string>
-    <string name="detail_seen">İzlendi</string>
-    <string name="detail_mark_seen">İzlendi olarak işaretle</string>
-    <string name="detail_hm">%1$d sa %2$02d</string>
-    <string name="detail_m">%1$d dk</string>
-    <string name="detail_play_ep">Oynat S%1$d B%2$d</string>
-    <string name="detail_resume_ep">Devam et S%1$d B%2$d</string>
-    <string name="detail_next_ep">Sonraki: S%1$d B%2$d</string>
-    <string name="detail_avg">≈ %1$d dk</string>
-    <string name="detail_ep_list">Bölümler</string>
     <string name="search_filter">Şurada ara</string>
     <string name="search_all">Her yerde</string>
     <string name="search_src_videos">Videolarım (NAS, bilgisayar)</string>
-    <string name="search_src_services">Kanal hizmetlerim</string>
     <string name="search_src_tv">TV kanalları (şu an)</string>
     <string name="link_tv_title">TV bağla</string>
     <string name="link_tv_hint">Android TV\'nizde Universal TV Cast\'i açın, “Telefonumu bağla”yı seçin, ardından gösterilen kodu buraya yazın.</string>
@@ -546,7 +502,6 @@
     <string name="link_tv_linked">Bağlı TV\'ler</string>
     <string name="link_tv_sub">Android TV veya Google TV\'deki uygulama için</string>
     <string name="tv_type_app">TV\'deki Universal TV Cast uygulaması</string>
-    <string name="search_sort_source">Kaynağa göre</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d video</item>
@@ -555,10 +510,6 @@
         <item quantity="one">%d kanal</item>
         <item quantity="other">%d kanal</item>
     </plurals>
-    <plurals name="lan_episodes">
-        <item quantity="one">%d bölüm</item>
-        <item quantity="other">%d bölüm</item>
-    </plurals>
     <plurals name="style_photos_count">
         <item quantity="one">%d fotoğraf</item>
         <item quantity="other">%d fotoğraf</item>
@@ -566,13 +517,5 @@
     <plurals name="amb_music_count">
         <item quantity="one">%d şarkı</item>
         <item quantity="other">%d şarkı</item>
-    </plurals>
-    <plurals name="lan_seasons">
-        <item quantity="one">%d sezon</item>
-        <item quantity="other">%d sezon</item>
-    </plurals>
-    <plurals name="detail_available">
-        <item quantity="one">%d mevcut</item>
-        <item quantity="other">%d mevcut</item>
     </plurals>
 </resources>

@@ -69,6 +69,7 @@
     <string name="link_dialog_title">लिंक पेस्ट करें</string>
     <string name="action_cancel">रद्द करें</string>
     <string name="browser_hint">खोजें या पता लिखें</string>
+    <string name="cd_back">पीछे</string>
     <string name="cd_forward">आगे</string>
     <string name="cd_reload">रीलोड करें</string>
     <string name="cd_clear">साफ़ करें</string>
@@ -172,7 +173,6 @@
     <string name="lib_remove_home">होम स्क्रीन से हटाएँ</string>
     <string name="lib_on_home">इसकी फ़िल्में और सीरीज़ होम स्क्रीन पर दिखेंगी।</string>
     <string name="lib_off_home">होम स्क्रीन से हटाया गया।</string>
-    <string name="sources_videos">मेरे वीडियो</string>
     <string name="sources_videos_sub">नेटवर्क फ़ोल्डर जो होम स्क्रीन को अपनी फ़िल्मों और सीरीज़ से भरते हैं।</string>
     <string name="sources_videos_empty">अपने कंप्यूटर या NAS का कोई फ़ोल्डर खोलें और उसे यहाँ जोड़ने के लिए घर पर टैप करें।</string>
     <string name="sources_videos_add">फ़ोल्डर जोड़ें</string>
@@ -194,7 +194,6 @@
     <string name="iptv_my_lists">मेरी चैनल लिस्ट</string>
     <string name="iptv_hidden_title">छिपे हुए चैनल</string>
     <string name="iptv_unhide">फिर से दिखाएँ</string>
-    <string name="action_close">बंद करें</string>
     <string name="cd_fullscreen">फ़ुल स्क्रीन</string>
     <string name="cd_fullscreen_exit">फ़ुल स्क्रीन से बाहर निकलें</string>
     <string name="phone_play_here">इस फ़ोन पर चलाएँ</string>
@@ -320,37 +319,10 @@
     <string name="net_help_linux">सबसे आसान: Settings → Sharing → “Media Sharing” चालू करें और अपने फ़ोल्डर चुनें; आपका पीसी यहाँ अपने आप दिखेगा। (अगर MP4 वीडियो न दिखें: gstreamer1.0-plugins-good और gstreamer1.0-libav इंस्टॉल करें।)\nया Windows की तरह: Files → फ़ोल्डर पर राइट-क्लिक → “Local Network Share”, फिर एक बार शेयरिंग पासवर्ड सेट करें (sudo smbpasswd -a आपका_नाम)।</string>
     <string name="settings_art">फ़िल्म पोस्टर</string>
     <string name="settings_art_sub">आपके NAS या कंप्यूटर के वीडियो का पोस्टर और असली नाम दिखाता है। सिर्फ़ साफ़ किया हुआ नाम खोजा जाता है (Stremio का कैटलॉग), फ़ाइल कभी नहीं।</string>
-    <string name="lan_sort">क्रमबद्ध करें</string>
-    <string name="lan_sort_name">नाम</string>
-    <string name="lan_sort_recent">हाल ही में जोड़े गए</string>
-    <string name="lan_sort_year">वर्ष</string>
-    <string name="lan_hide_watched">देखे हुए छिपाएँ</string>
     <string name="lan_season">सीज़न %1$d</string>
     <string name="lan_watched">देखा हुआ</string>
     <string name="lan_other_files">अन्य फ़ाइलें</string>
     <string name="net_unreachable">%1$s जवाब नहीं दे रहा। जाँचें कि वह चालू है और उसी Wi-Fi पर है।</string>
-    <string name="genre_action">एक्शन</string>
-    <string name="genre_adventure">साहसिक</string>
-    <string name="genre_animation">एनिमेशन</string>
-    <string name="genre_biography">जीवनी</string>
-    <string name="genre_comedy">कॉमेडी</string>
-    <string name="genre_crime">अपराध</string>
-    <string name="genre_documentary">वृत्तचित्र</string>
-    <string name="genre_drama">ड्रामा</string>
-    <string name="genre_family">पारिवारिक</string>
-    <string name="genre_fantasy">फ़ैंटेसी</string>
-    <string name="genre_history">ऐतिहासिक</string>
-    <string name="genre_horror">हॉरर</string>
-    <string name="genre_music">संगीत</string>
-    <string name="genre_musical">संगीतमय</string>
-    <string name="genre_mystery">रहस्य</string>
-    <string name="genre_romance">रोमांस</string>
-    <string name="genre_scifi">विज्ञान कथा</string>
-    <string name="genre_sport">खेल</string>
-    <string name="genre_thriller">थ्रिलर</string>
-    <string name="genre_war">युद्ध</string>
-    <string name="genre_western">वेस्टर्न</string>
-    <string name="lan_sort_rating">रेटिंग</string>
     <string name="lan_all">सभी</string>
     <string name="lan_sort_asc">आरोही</string>
     <string name="lan_sort_desc">अवरोही</string>
@@ -446,19 +418,15 @@
     <string name="browser_tap_to_play">चलाने के लिए वीडियो पर टैप करें</string>
     <string name="browser_popup_blocked">विज्ञापन विंडो ब्लॉक की गई</string>
     <string name="browser_popup_open">फिर भी खोलें</string>
-    <string name="xtream_all">सभी</string>
     <string name="xtream_loading">कैटलॉग लोड हो रहा है…</string>
     <string name="xtream_error">सेवा जवाब नहीं दे रही। बाद में फिर कोशिश करें।</string>
     <string name="xtream_empty">अभी यहाँ कुछ नहीं है।</string>
     <string name="xtream_search">शीर्षक खोजें</string>
-    <string name="free_title">मुक्त फ़िल्में</string>
     <string name="free_sub">सार्वजनिक डोमेन की क्लासिक और ओपन फ़िल्में, मुफ़्त और कानूनी।</string>
     <string name="vod_title">फ़िल्में और सीरीज़</string>
-    <string name="search_hint">फ़िल्म, सीरीज़, वीडियो…</string>
     <string name="search_empty">अपने नेटवर्क के वीडियो और जोड़े गए स्रोतों में खोजें।</string>
     <string name="search_yours">आपकी फ़िल्में और सीरीज़</string>
     <string name="search_lan">आपके नेटवर्क पर</string>
-    <string name="search_none">कुछ नहीं मिला।</string>
     <string name="search_unavailable">यह वीडियो अभी उपलब्ध नहीं है।</string>
     <string name="sources_title">स्रोत</string>
     <string name="sources_sub">ब्राउज़ करने और खोजने के लिए मुफ़्त और कानूनी कैटलॉग, बिना अकाउंट।</string>
@@ -519,22 +487,10 @@
     <string name="amb_apply">टीवी पर लागू करें</string>
     <string name="amb_free_hint">एक आइडिया चुनें, फिर उसे टीवी पर चलाएँ।</string>
     <string name="amb_pack_body">सपोर्टर पैक से अपना माहौल खुद बनाएँ: अपनी फ़ोटो, अपना रेडियो या संगीत, विज़ुअलाइज़र, अवधि और घड़ी — और अपने पसंदीदा माहौल सहेजें। एक बार की ख़रीद।</string>
-    <string name="detail_play">चलाएँ</string>
-    <string name="detail_resume">%1$d मिनट से जारी रखें</string>
     <string name="detail_episodes">एपिसोड देखें</string>
-    <string name="detail_seen">देखा गया</string>
-    <string name="detail_mark_seen">देखा हुआ मार्क करें</string>
-    <string name="detail_hm">%1$d घं %2$02d</string>
-    <string name="detail_m">%1$d मिनट</string>
-    <string name="detail_play_ep">चलाएँ S%1$d E%2$d</string>
-    <string name="detail_resume_ep">जारी रखें S%1$d E%2$d</string>
-    <string name="detail_next_ep">अगला: S%1$d E%2$d</string>
-    <string name="detail_avg">≈ %1$d मिनट</string>
-    <string name="detail_ep_list">एपिसोड</string>
     <string name="search_filter">इसमें खोजें</string>
     <string name="search_all">हर जगह</string>
     <string name="search_src_videos">मेरे वीडियो (NAS, कंप्यूटर)</string>
-    <string name="search_src_services">मेरी चैनल सेवाएँ</string>
     <string name="search_src_tv">टीवी चैनल (अभी)</string>
     <string name="link_tv_title">टीवी जोड़ें</string>
     <string name="link_tv_hint">अपने Android टीवी पर Universal TV Cast खोलें, “मेरा फ़ोन जोड़ें” चुनें, फिर दिखाया गया कोड यहाँ लिखें।</string>
@@ -546,7 +502,6 @@
     <string name="link_tv_linked">जुड़े हुए टीवी</string>
     <string name="link_tv_sub">आपके Android TV या Google TV के ऐप के लिए</string>
     <string name="tv_type_app">टीवी पर Universal TV Cast ऐप</string>
-    <string name="search_sort_source">स्रोत के अनुसार</string>
     <plurals name="browser_found">
         <item quantity="one">%d वीडियो</item>
         <item quantity="other">%d वीडियो</item>
@@ -555,10 +510,6 @@
         <item quantity="one">%d चैनल</item>
         <item quantity="other">%d चैनल</item>
     </plurals>
-    <plurals name="lan_episodes">
-        <item quantity="one">%d एपिसोड</item>
-        <item quantity="other">%d एपिसोड</item>
-    </plurals>
     <plurals name="style_photos_count">
         <item quantity="one">%d फ़ोटो</item>
         <item quantity="other">%d फ़ोटो</item>
@@ -566,13 +517,5 @@
     <plurals name="amb_music_count">
         <item quantity="one">%d गाना</item>
         <item quantity="other">%d गाने</item>
-    </plurals>
-    <plurals name="lan_seasons">
-        <item quantity="one">%d सीज़न</item>
-        <item quantity="other">%d सीज़न</item>
-    </plurals>
-    <plurals name="detail_available">
-        <item quantity="one">%d उपलब्ध</item>
-        <item quantity="other">%d उपलब्ध</item>
     </plurals>
 </resources>

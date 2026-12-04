@@ -923,7 +923,8 @@ def keys_in(module):
         ks |= set(re.findall(r"R\.(?:string|plurals)\.(\w+)", open(kt, encoding="utf-8").read()))
     return ks
 CORE_KEYS = keys_in("core")
-TV_KEYS = keys_in("tv") | {"app_name"}
+# Les genres sont cherchés par leur nom (getIdentifier("genre_…")) : la télé en a besoin aussi.
+TV_KEYS = keys_in("tv") | {"app_name"} | {k for k in S if k.startswith("genre_")}
 ROOTS = {
     "app": os.path.join(HERE, "..", "app", "src", "main", "res"),
     "core": os.path.join(HERE, "..", "core", "src", "main", "res"),

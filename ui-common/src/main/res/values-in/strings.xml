@@ -3,7 +3,6 @@
 <resources>
     <string name="tab_home">Beranda</string>
     <string name="home_resume">Lanjutkan tontonan</string>
-    <string name="cd_back">Kembali</string>
     <string name="subs_none">Tidak ada</string>
     <string name="settings_title">Pengaturan</string>
     <string name="bookmark_episode">Ep. %1$d</string>
@@ -12,14 +11,59 @@
     <string name="home_see_all">Lihat semua</string>
     <string name="home_lib_recent">Baru ditambahkan</string>
     <string name="home_lib_other">Video lainnya</string>
+    <string name="sources_videos">Video saya</string>
+    <string name="action_close">Tutup</string>
     <string name="home_favorites">Favoritku</string>
+    <string name="lan_sort">Urutkan</string>
+    <string name="lan_sort_name">Nama</string>
+    <string name="lan_sort_recent">Baru ditambahkan</string>
+    <string name="lan_sort_year">Tahun</string>
+    <string name="lan_hide_watched">Sembunyikan yang ditonton</string>
+    <string name="genre_action">Aksi</string>
+    <string name="genre_adventure">Petualangan</string>
+    <string name="genre_animation">Animasi</string>
+    <string name="genre_biography">Biografi</string>
+    <string name="genre_comedy">Komedi</string>
+    <string name="genre_crime">Kriminal</string>
+    <string name="genre_documentary">Dokumenter</string>
+    <string name="genre_drama">Drama</string>
+    <string name="genre_family">Keluarga</string>
+    <string name="genre_fantasy">Fantasi</string>
+    <string name="genre_history">Sejarah</string>
+    <string name="genre_horror">Horor</string>
+    <string name="genre_music">Musik</string>
+    <string name="genre_musical">Musikal</string>
+    <string name="genre_mystery">Misteri</string>
+    <string name="genre_romance">Romantis</string>
+    <string name="genre_scifi">Fiksi ilmiah</string>
+    <string name="genre_sport">Olahraga</string>
+    <string name="genre_thriller">Thriller</string>
+    <string name="genre_war">Perang</string>
+    <string name="genre_western">Western</string>
+    <string name="lan_sort_rating">Rating</string>
     <string name="lan_random">Acak</string>
     <string name="skip_intro">Lewati intro</string>
     <string name="skip_recap">Lewati rangkuman</string>
     <string name="skip_credits">Lewati kredit</string>
     <string name="fav_icon_movie">Film</string>
     <string name="fav_icon_series">Serial</string>
+    <string name="xtream_all">Semua</string>
+    <string name="free_title">Film bebas</string>
     <string name="tab_search">Cari</string>
+    <string name="search_hint">Film, serial, video…</string>
+    <string name="search_none">Tidak ditemukan apa pun.</string>
+    <string name="detail_play">Putar</string>
+    <string name="detail_resume">Lanjutkan di menit %1$d</string>
+    <string name="detail_seen">Sudah ditonton</string>
+    <string name="detail_mark_seen">Tandai sudah ditonton</string>
+    <string name="detail_hm">%1$d j %2$02d</string>
+    <string name="detail_m">%1$d mnt</string>
+    <string name="detail_play_ep">Putar S%1$d E%2$d</string>
+    <string name="detail_resume_ep">Lanjutkan S%1$d E%2$d</string>
+    <string name="detail_next_ep">Berikutnya: S%1$d E%2$d</string>
+    <string name="detail_avg">≈ %1$d mnt</string>
+    <string name="detail_ep_list">Episode</string>
+    <string name="search_src_services">Layanan saluran saya</string>
     <string name="tv_empty_title">Hubungkan ponsel Anda</string>
     <string name="tv_empty_body">Favorit, folder jaringan, dan tontonan Anda datang ke sini dari aplikasi ponsel.</string>
     <string name="tv_stuck_title">Video ini tidak bisa diputar di sini</string>
@@ -38,4 +82,14 @@
     <string name="tv_content">Konten</string>
     <string name="tv_free_films">Lihat film bebas</string>
     <string name="tv_free_films_on">Film bebas: aktif</string>
+    <string name="search_sort_source">Menurut sumber</string>
+    <plurals name="lan_episodes">
+        <item quantity="other">%d episode</item>
+    </plurals>
+    <plurals name="lan_seasons">
+        <item quantity="other">%d musim</item>
+    </plurals>
+    <plurals name="detail_available">
+        <item quantity="other">%d tersedia</item>
+    </plurals>
 </resources>

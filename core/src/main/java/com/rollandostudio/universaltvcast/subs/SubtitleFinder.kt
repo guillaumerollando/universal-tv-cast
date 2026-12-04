@@ -75,9 +75,13 @@ object SubtitleFinder {
                 episode = n
             }
         }
-        val y = YEAR.findAll(title).lastOrNull()
+        var y = YEAR.findAll(title).lastOrNull()
+        // Une année écrite entre parenthèses est sûre, même ancienne : « Le Cabinet du docteur Caligari (1919) ».
+        if (y == null) Regex("[(\\[](1[89]\\d\\d)[)\\]]").findAll(base).lastOrNull()?.groupValues?.get(1)?.let { py ->
+            y = Regex("\\b$py\\b").findAll(title).lastOrNull()
+        }
         val year = y?.value?.toIntOrNull()
-        if (y != null && y.range.first > 0) title = title.substring(0, y.range.first)
+        y?.let { m -> if (m.range.first > 0) title = title.substring(0, m.range.first) }
         title = NOISE.replace(title, "").replace(Regex("\\s+"), " ").trim(' ', '-')
         return Parsed(title.ifEmpty { clean }, year, season, episode)
     }

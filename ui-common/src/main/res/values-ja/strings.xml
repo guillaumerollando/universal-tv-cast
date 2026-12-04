@@ -3,7 +3,6 @@
 <resources>
     <string name="tab_home">ホーム</string>
     <string name="home_resume">続きから見る</string>
-    <string name="cd_back">戻る</string>
     <string name="subs_none">なし</string>
     <string name="settings_title">設定</string>
     <string name="bookmark_episode">第%1$d話</string>
@@ -12,14 +11,59 @@
     <string name="home_see_all">すべて表示</string>
     <string name="home_lib_recent">最近追加</string>
     <string name="home_lib_other">その他の動画</string>
+    <string name="sources_videos">マイビデオ</string>
+    <string name="action_close">閉じる</string>
     <string name="home_favorites">お気に入り</string>
+    <string name="lan_sort">並べ替え</string>
+    <string name="lan_sort_name">名前</string>
+    <string name="lan_sort_recent">最近追加</string>
+    <string name="lan_sort_year">年</string>
+    <string name="lan_hide_watched">視聴済みを隠す</string>
+    <string name="genre_action">アクション</string>
+    <string name="genre_adventure">アドベンチャー</string>
+    <string name="genre_animation">アニメーション</string>
+    <string name="genre_biography">伝記</string>
+    <string name="genre_comedy">コメディ</string>
+    <string name="genre_crime">犯罪</string>
+    <string name="genre_documentary">ドキュメンタリー</string>
+    <string name="genre_drama">ドラマ</string>
+    <string name="genre_family">ファミリー</string>
+    <string name="genre_fantasy">ファンタジー</string>
+    <string name="genre_history">歴史</string>
+    <string name="genre_horror">ホラー</string>
+    <string name="genre_music">音楽</string>
+    <string name="genre_musical">ミュージカル</string>
+    <string name="genre_mystery">ミステリー</string>
+    <string name="genre_romance">ロマンス</string>
+    <string name="genre_scifi">SF</string>
+    <string name="genre_sport">スポーツ</string>
+    <string name="genre_thriller">スリラー</string>
+    <string name="genre_war">戦争</string>
+    <string name="genre_western">西部劇</string>
+    <string name="lan_sort_rating">評価</string>
     <string name="lan_random">おまかせ</string>
     <string name="skip_intro">イントロをスキップ</string>
     <string name="skip_recap">あらすじをスキップ</string>
     <string name="skip_credits">エンディングをスキップ</string>
     <string name="fav_icon_movie">映画</string>
     <string name="fav_icon_series">シリーズ</string>
+    <string name="xtream_all">すべて</string>
+    <string name="free_title">フリー映画</string>
     <string name="tab_search">検索</string>
+    <string name="search_hint">映画・シリーズ・動画…</string>
+    <string name="search_none">見つかりませんでした。</string>
+    <string name="detail_play">再生</string>
+    <string name="detail_resume">%1$d分から再開</string>
+    <string name="detail_seen">視聴済み</string>
+    <string name="detail_mark_seen">視聴済みにする</string>
+    <string name="detail_hm">%1$d時間%2$02d分</string>
+    <string name="detail_m">%1$d分</string>
+    <string name="detail_play_ep">S%1$d E%2$dを再生</string>
+    <string name="detail_resume_ep">S%1$d E%2$dを再開</string>
+    <string name="detail_next_ep">次へ: S%1$d E%2$d</string>
+    <string name="detail_avg">約%1$d分</string>
+    <string name="detail_ep_list">エピソード</string>
+    <string name="search_src_services">チャンネルサービス</string>
     <string name="tv_empty_title">スマホとつなぐ</string>
     <string name="tv_empty_body">お気に入り、ネットワークのフォルダ、視聴中の作品がスマホのアプリからここに届きます。</string>
     <string name="tv_stuck_title">この動画はここで再生できません</string>
@@ -38,4 +82,14 @@
     <string name="tv_content">コンテンツ</string>
     <string name="tv_free_films">フリー映画を見る</string>
     <string name="tv_free_films_on">フリー映画：オン</string>
+    <string name="search_sort_source">ソース別</string>
+    <plurals name="lan_episodes">
+        <item quantity="other">%d話</item>
+    </plurals>
+    <plurals name="lan_seasons">
+        <item quantity="other">%dシーズン</item>
+    </plurals>
+    <plurals name="detail_available">
+        <item quantity="other">視聴可能 %d話</item>
+    </plurals>
 </resources>

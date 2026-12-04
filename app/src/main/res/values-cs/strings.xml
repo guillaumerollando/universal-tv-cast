@@ -69,6 +69,7 @@
     <string name="link_dialog_title">Vložit odkaz</string>
     <string name="action_cancel">Zrušit</string>
     <string name="browser_hint">Hledat nebo zadat adresu</string>
+    <string name="cd_back">Zpět</string>
     <string name="cd_forward">Vpřed</string>
     <string name="cd_reload">Načíst znovu</string>
     <string name="cd_clear">Vymazat</string>
@@ -172,7 +173,6 @@
     <string name="lib_remove_home">Odebrat z úvodní obrazovky</string>
     <string name="lib_on_home">Jeho filmy a seriály se objeví na úvodní obrazovce.</string>
     <string name="lib_off_home">Odebráno z úvodní obrazovky.</string>
-    <string name="sources_videos">Moje videa</string>
     <string name="sources_videos_sub">Složky v síti, které plní úvodní obrazovku svými filmy a seriály.</string>
     <string name="sources_videos_empty">Otevři složku na počítači nebo NAS a klepni na domeček, aby se přidala sem.</string>
     <string name="sources_videos_add">Přidat složku</string>
@@ -194,7 +194,6 @@
     <string name="iptv_my_lists">Moje seznamy kanálů</string>
     <string name="iptv_hidden_title">Skryté kanály</string>
     <string name="iptv_unhide">Znovu zobrazit</string>
-    <string name="action_close">Zavřít</string>
     <string name="cd_fullscreen">Celá obrazovka</string>
     <string name="cd_fullscreen_exit">Ukončit celou obrazovku</string>
     <string name="phone_play_here">Přehrát v telefonu</string>
@@ -320,37 +319,10 @@
     <string name="net_help_linux">Nejjednodušší: Nastavení → Sdílení → zapni „Sdílení médií“ a vyber složky; počítač se tu objeví sám. (Chybí-li videa MP4: nainstaluj gstreamer1.0-plugins-good a gstreamer1.0-libav.)\nNebo jako ve Windows: Soubory → pravé tlačítko na složce → „Sdílení v místní síti“ a jednou nastav heslo pro sdílení (sudo smbpasswd -a tvoje_jmeno).</string>
     <string name="settings_art">Plakáty filmů</string>
     <string name="settings_art_sub">Zobrazí plakát a skutečný název videí na tvém NAS nebo počítači. Hledá se jen upravený název (katalog Stremio), nikdy soubor.</string>
-    <string name="lan_sort">Řadit</string>
-    <string name="lan_sort_name">Název</string>
-    <string name="lan_sort_recent">Nedávno přidané</string>
-    <string name="lan_sort_year">Rok</string>
-    <string name="lan_hide_watched">Skrýt zhlédnuté</string>
     <string name="lan_season">Řada %1$d</string>
     <string name="lan_watched">Zhlédnuto</string>
     <string name="lan_other_files">Ostatní soubory</string>
     <string name="net_unreachable">%1$s neodpovídá. Zkontroluj, že je zapnuté a ve stejné síti Wi-Fi.</string>
-    <string name="genre_action">Akční</string>
-    <string name="genre_adventure">Dobrodružný</string>
-    <string name="genre_animation">Animovaný</string>
-    <string name="genre_biography">Životopisný</string>
-    <string name="genre_comedy">Komedie</string>
-    <string name="genre_crime">Krimi</string>
-    <string name="genre_documentary">Dokumentární</string>
-    <string name="genre_drama">Drama</string>
-    <string name="genre_family">Rodinný</string>
-    <string name="genre_fantasy">Fantasy</string>
-    <string name="genre_history">Historický</string>
-    <string name="genre_horror">Horor</string>
-    <string name="genre_music">Hudební</string>
-    <string name="genre_musical">Muzikál</string>
-    <string name="genre_mystery">Mysteriózní</string>
-    <string name="genre_romance">Romantický</string>
-    <string name="genre_scifi">Sci-fi</string>
-    <string name="genre_sport">Sportovní</string>
-    <string name="genre_thriller">Thriller</string>
-    <string name="genre_war">Válečný</string>
-    <string name="genre_western">Western</string>
-    <string name="lan_sort_rating">Hodnocení</string>
     <string name="lan_all">Vše</string>
     <string name="lan_sort_asc">Vzestupně</string>
     <string name="lan_sort_desc">Sestupně</string>
@@ -446,19 +418,15 @@
     <string name="browser_tap_to_play">Klepněte na video pro spuštění</string>
     <string name="browser_popup_blocked">Reklamní okno zablokováno</string>
     <string name="browser_popup_open">Přesto otevřít</string>
-    <string name="xtream_all">Vše</string>
     <string name="xtream_loading">Načítání katalogu…</string>
     <string name="xtream_error">Služba neodpovídá. Zkus to později.</string>
     <string name="xtream_empty">Zatím tu nic není.</string>
     <string name="xtream_search">Hledat titul</string>
-    <string name="free_title">Volné filmy</string>
     <string name="free_sub">Klasika z volného díla a otevřené filmy, zdarma a legálně.</string>
     <string name="vod_title">Filmy a seriály</string>
-    <string name="search_hint">Film, seriál, video…</string>
     <string name="search_empty">Hledejte ve videích ve své síti a ve zdrojích, které přidáte.</string>
     <string name="search_yours">Vaše filmy a seriály</string>
     <string name="search_lan">Ve vaší síti</string>
-    <string name="search_none">Nic nenalezeno.</string>
     <string name="search_unavailable">Toto video teď není dostupné.</string>
     <string name="sources_title">Zdroje</string>
     <string name="sources_sub">Bezplatné a legální katalogy k procházení a hledání, bez účtu.</string>
@@ -519,22 +487,10 @@
     <string name="amb_apply">Použít na televizi</string>
     <string name="amb_free_hint">Vyber si nápad a spusť ho na televizi.</string>
     <string name="amb_pack_body">S balíčkem podpory si složíš vlastní atmosféru: své fotky, rádio nebo hudbu, vizualizace, délku a hodiny – a uložíš si oblíbené atmosféry. Jednorázový nákup.</string>
-    <string name="detail_play">Přehrát</string>
-    <string name="detail_resume">Pokračovat od %1$d min</string>
     <string name="detail_episodes">Zobrazit díly</string>
-    <string name="detail_seen">Zhlédnuto</string>
-    <string name="detail_mark_seen">Označit jako zhlédnuté</string>
-    <string name="detail_hm">%1$d h %2$02d</string>
-    <string name="detail_m">%1$d min</string>
-    <string name="detail_play_ep">Přehrát S%1$d E%2$d</string>
-    <string name="detail_resume_ep">Pokračovat S%1$d E%2$d</string>
-    <string name="detail_next_ep">Další: S%1$d E%2$d</string>
-    <string name="detail_avg">≈ %1$d min</string>
-    <string name="detail_ep_list">Díly</string>
     <string name="search_filter">Hledat v</string>
     <string name="search_all">Všude</string>
     <string name="search_src_videos">Moje videa (NAS, počítač)</string>
-    <string name="search_src_services">Moje služby kanálů</string>
     <string name="search_src_tv">TV kanály (právě teď)</string>
     <string name="link_tv_title">Propojit televizi</string>
     <string name="link_tv_hint">Otevři Universal TV Cast na televizi s Androidem, zvol „Propojit můj telefon“ a zadej sem zobrazený kód.</string>
@@ -546,7 +502,6 @@
     <string name="link_tv_linked">Propojené televize</string>
     <string name="link_tv_sub">Pro aplikaci v televizi s Android TV nebo Google TV</string>
     <string name="tv_type_app">Aplikace Universal TV Cast v televizi</string>
-    <string name="search_sort_source">Podle zdroje</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="few">%d videa</item>
@@ -559,12 +514,6 @@
         <item quantity="many">%d kanálu</item>
         <item quantity="other">%d kanálů</item>
     </plurals>
-    <plurals name="lan_episodes">
-        <item quantity="one">%d díl</item>
-        <item quantity="few">%d díly</item>
-        <item quantity="many">%d dílu</item>
-        <item quantity="other">%d dílů</item>
-    </plurals>
     <plurals name="style_photos_count">
         <item quantity="one">%d fotka</item>
         <item quantity="few">%d fotky</item>
@@ -576,17 +525,5 @@
         <item quantity="few">%d skladby</item>
         <item quantity="many">%d skladby</item>
         <item quantity="other">%d skladeb</item>
-    </plurals>
-    <plurals name="lan_seasons">
-        <item quantity="one">%d řada</item>
-        <item quantity="few">%d řady</item>
-        <item quantity="many">%d řady</item>
-        <item quantity="other">%d řad</item>
-    </plurals>
-    <plurals name="detail_available">
-        <item quantity="one">%d dostupná</item>
-        <item quantity="few">%d dostupné</item>
-        <item quantity="many">%d dostupných</item>
-        <item quantity="other">%d dostupných</item>
     </plurals>
 </resources>

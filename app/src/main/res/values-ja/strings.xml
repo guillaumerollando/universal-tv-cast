@@ -69,6 +69,7 @@
     <string name="link_dialog_title">リンクを貼り付け</string>
     <string name="action_cancel">キャンセル</string>
     <string name="browser_hint">検索またはアドレス</string>
+    <string name="cd_back">戻る</string>
     <string name="cd_forward">進む</string>
     <string name="cd_reload">再読み込み</string>
     <string name="cd_clear">クリア</string>
@@ -172,7 +173,6 @@
     <string name="lib_remove_home">ホーム画面から外す</string>
     <string name="lib_on_home">この中の映画とシリーズがホーム画面に表示されます。</string>
     <string name="lib_off_home">ホーム画面から外しました。</string>
-    <string name="sources_videos">マイビデオ</string>
     <string name="sources_videos_sub">映画やシリーズでホーム画面を埋めるネットワーク上のフォルダ。</string>
     <string name="sources_videos_empty">パソコンやNASのフォルダを開き、家のアイコンをタップするとここに追加されます。</string>
     <string name="sources_videos_add">フォルダを追加</string>
@@ -194,7 +194,6 @@
     <string name="iptv_my_lists">マイチャンネルリスト</string>
     <string name="iptv_hidden_title">非表示のチャンネル</string>
     <string name="iptv_unhide">再表示</string>
-    <string name="action_close">閉じる</string>
     <string name="cd_fullscreen">全画面</string>
     <string name="cd_fullscreen_exit">全画面を終了</string>
     <string name="phone_play_here">このスマホで再生</string>
@@ -320,37 +319,10 @@
     <string name="net_help_linux">いちばん簡単：設定 → 共有 → 「メディア共有」をオンにしてフォルダーを選ぶと、PCがここに自動で表示されます。（MP4動画が出ない場合：gstreamer1.0-plugins-good と gstreamer1.0-libav をインストール。）\nまたはWindowsと同じように：ファイル → フォルダーを右クリック → 「ローカルネットワーク共有」、共有用パスワードを一度設定します（sudo smbpasswd -a ユーザー名）。</string>
     <string name="settings_art">映画のポスター</string>
     <string name="settings_art_sub">NASやパソコン内の動画のポスターと正式なタイトルを表示します。検索されるのは整えたタイトルだけ(Stremioのカタログ)で、ファイルは送られません。</string>
-    <string name="lan_sort">並べ替え</string>
-    <string name="lan_sort_name">名前</string>
-    <string name="lan_sort_recent">最近追加</string>
-    <string name="lan_sort_year">年</string>
-    <string name="lan_hide_watched">視聴済みを隠す</string>
     <string name="lan_season">シーズン%1$d</string>
     <string name="lan_watched">視聴済み</string>
     <string name="lan_other_files">その他のファイル</string>
     <string name="net_unreachable">%1$s が応答しません。電源が入っていて、同じWi-Fiにつながっているか確認してください。</string>
-    <string name="genre_action">アクション</string>
-    <string name="genre_adventure">アドベンチャー</string>
-    <string name="genre_animation">アニメーション</string>
-    <string name="genre_biography">伝記</string>
-    <string name="genre_comedy">コメディ</string>
-    <string name="genre_crime">犯罪</string>
-    <string name="genre_documentary">ドキュメンタリー</string>
-    <string name="genre_drama">ドラマ</string>
-    <string name="genre_family">ファミリー</string>
-    <string name="genre_fantasy">ファンタジー</string>
-    <string name="genre_history">歴史</string>
-    <string name="genre_horror">ホラー</string>
-    <string name="genre_music">音楽</string>
-    <string name="genre_musical">ミュージカル</string>
-    <string name="genre_mystery">ミステリー</string>
-    <string name="genre_romance">ロマンス</string>
-    <string name="genre_scifi">SF</string>
-    <string name="genre_sport">スポーツ</string>
-    <string name="genre_thriller">スリラー</string>
-    <string name="genre_war">戦争</string>
-    <string name="genre_western">西部劇</string>
-    <string name="lan_sort_rating">評価</string>
     <string name="lan_all">すべて</string>
     <string name="lan_sort_asc">昇順</string>
     <string name="lan_sort_desc">降順</string>
@@ -446,19 +418,15 @@
     <string name="browser_tap_to_play">動画をタップして再生</string>
     <string name="browser_popup_blocked">広告ウィンドウをブロックしました</string>
     <string name="browser_popup_open">それでも開く</string>
-    <string name="xtream_all">すべて</string>
     <string name="xtream_loading">カタログを読み込み中…</string>
     <string name="xtream_error">サービスが応答しません。後でもう一度お試しください。</string>
     <string name="xtream_empty">まだ何もありません。</string>
     <string name="xtream_search">タイトルを検索</string>
-    <string name="free_title">フリー映画</string>
     <string name="free_sub">パブリックドメインの名作とオープン映画。無料・合法。</string>
     <string name="vod_title">映画・シリーズ</string>
-    <string name="search_hint">映画・シリーズ・動画…</string>
     <string name="search_empty">ネットワーク内の動画と追加したソースを検索します。</string>
     <string name="search_yours">あなたの映画・シリーズ</string>
     <string name="search_lan">ネットワーク上</string>
-    <string name="search_none">見つかりませんでした。</string>
     <string name="search_unavailable">この動画は現在再生できません。</string>
     <string name="sources_title">ソース</string>
     <string name="sources_sub">アカウント不要で閲覧・検索できる無料で合法なカタログ。</string>
@@ -519,22 +487,10 @@
     <string name="amb_apply">テレビに反映</string>
     <string name="amb_free_hint">アイデアを選んで、テレビで開始しましょう。</string>
     <string name="amb_pack_body">サポーターパックで自分だけのアンビエンスを：写真、ラジオや音楽、ビジュアライザー、表示時間と時計を選び、お気に入りを保存できます。買い切りです。</string>
-    <string name="detail_play">再生</string>
-    <string name="detail_resume">%1$d分から再開</string>
     <string name="detail_episodes">エピソードを見る</string>
-    <string name="detail_seen">視聴済み</string>
-    <string name="detail_mark_seen">視聴済みにする</string>
-    <string name="detail_hm">%1$d時間%2$02d分</string>
-    <string name="detail_m">%1$d分</string>
-    <string name="detail_play_ep">S%1$d E%2$dを再生</string>
-    <string name="detail_resume_ep">S%1$d E%2$dを再開</string>
-    <string name="detail_next_ep">次へ: S%1$d E%2$d</string>
-    <string name="detail_avg">約%1$d分</string>
-    <string name="detail_ep_list">エピソード</string>
     <string name="search_filter">検索対象</string>
     <string name="search_all">すべて</string>
     <string name="search_src_videos">マイビデオ(NAS・パソコン)</string>
-    <string name="search_src_services">チャンネルサービス</string>
     <string name="search_src_tv">テレビチャンネル(放送中)</string>
     <string name="link_tv_title">テレビとつなぐ</string>
     <string name="link_tv_hint">Android TV で Universal TV Cast を開き「スマホとつなぐ」を選んで、表示されたコードをここに入力してください。</string>
@@ -546,26 +502,16 @@
     <string name="link_tv_linked">つないだテレビ</string>
     <string name="link_tv_sub">Android TV・Google TV のアプリ用</string>
     <string name="tv_type_app">テレビの Universal TV Cast アプリ</string>
-    <string name="search_sort_source">ソース別</string>
     <plurals name="browser_found">
         <item quantity="other">%d 本の動画</item>
     </plurals>
     <plurals name="iptv_count">
         <item quantity="other">%d チャンネル</item>
     </plurals>
-    <plurals name="lan_episodes">
-        <item quantity="other">%d話</item>
-    </plurals>
     <plurals name="style_photos_count">
         <item quantity="other">%d枚</item>
     </plurals>
     <plurals name="amb_music_count">
         <item quantity="other">%d曲</item>
-    </plurals>
-    <plurals name="lan_seasons">
-        <item quantity="other">%dシーズン</item>
-    </plurals>
-    <plurals name="detail_available">
-        <item quantity="other">視聴可能 %d話</item>
     </plurals>
 </resources>

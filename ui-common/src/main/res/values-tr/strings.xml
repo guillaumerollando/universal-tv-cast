@@ -3,7 +3,6 @@
 <resources>
     <string name="tab_home">Ana sayfa</string>
     <string name="home_resume">Kaldığın yerden devam et</string>
-    <string name="cd_back">Geri</string>
     <string name="subs_none">Yok</string>
     <string name="settings_title">Ayarlar</string>
     <string name="bookmark_episode">Bl. %1$d</string>
@@ -12,14 +11,59 @@
     <string name="home_see_all">Tümünü gör</string>
     <string name="home_lib_recent">Son eklenenler</string>
     <string name="home_lib_other">Diğer videolar</string>
+    <string name="sources_videos">Videolarım</string>
+    <string name="action_close">Kapat</string>
     <string name="home_favorites">Favorilerim</string>
+    <string name="lan_sort">Sırala</string>
+    <string name="lan_sort_name">Ad</string>
+    <string name="lan_sort_recent">Yeni eklenenler</string>
+    <string name="lan_sort_year">Yıl</string>
+    <string name="lan_hide_watched">İzlenenleri gizle</string>
+    <string name="genre_action">Aksiyon</string>
+    <string name="genre_adventure">Macera</string>
+    <string name="genre_animation">Animasyon</string>
+    <string name="genre_biography">Biyografi</string>
+    <string name="genre_comedy">Komedi</string>
+    <string name="genre_crime">Suç</string>
+    <string name="genre_documentary">Belgesel</string>
+    <string name="genre_drama">Dram</string>
+    <string name="genre_family">Aile</string>
+    <string name="genre_fantasy">Fantastik</string>
+    <string name="genre_history">Tarih</string>
+    <string name="genre_horror">Korku</string>
+    <string name="genre_music">Müzik</string>
+    <string name="genre_musical">Müzikal</string>
+    <string name="genre_mystery">Gizem</string>
+    <string name="genre_romance">Romantik</string>
+    <string name="genre_scifi">Bilim kurgu</string>
+    <string name="genre_sport">Spor</string>
+    <string name="genre_thriller">Gerilim</string>
+    <string name="genre_war">Savaş</string>
+    <string name="genre_western">Western</string>
+    <string name="lan_sort_rating">Puan</string>
     <string name="lan_random">Rastgele</string>
     <string name="skip_intro">Girişi atla</string>
     <string name="skip_recap">Özeti atla</string>
     <string name="skip_credits">Jeneriği atla</string>
     <string name="fav_icon_movie">Filmler</string>
     <string name="fav_icon_series">Diziler</string>
+    <string name="xtream_all">Tümü</string>
+    <string name="free_title">Özgür filmler</string>
     <string name="tab_search">Ara</string>
+    <string name="search_hint">Film, dizi, video…</string>
+    <string name="search_none">Hiçbir şey bulunamadı.</string>
+    <string name="detail_play">Oynat</string>
+    <string name="detail_resume">%1$d. dakikadan devam et</string>
+    <string name="detail_seen">İzlendi</string>
+    <string name="detail_mark_seen">İzlendi olarak işaretle</string>
+    <string name="detail_hm">%1$d sa %2$02d</string>
+    <string name="detail_m">%1$d dk</string>
+    <string name="detail_play_ep">Oynat S%1$d B%2$d</string>
+    <string name="detail_resume_ep">Devam et S%1$d B%2$d</string>
+    <string name="detail_next_ep">Sonraki: S%1$d B%2$d</string>
+    <string name="detail_avg">≈ %1$d dk</string>
+    <string name="detail_ep_list">Bölümler</string>
+    <string name="search_src_services">Kanal hizmetlerim</string>
     <string name="tv_empty_title">Telefonunuzu bağlayın</string>
     <string name="tv_empty_body">Favorileriniz, ağ klasörleriniz ve izledikleriniz telefon uygulamasından buraya gelir.</string>
     <string name="tv_stuck_title">Bu video burada oynatılamıyor</string>
@@ -38,4 +82,17 @@
     <string name="tv_content">İçerik</string>
     <string name="tv_free_films">Serbest filmleri gör</string>
     <string name="tv_free_films_on">Serbest filmler: açık</string>
+    <string name="search_sort_source">Kaynağa göre</string>
+    <plurals name="lan_episodes">
+        <item quantity="one">%d bölüm</item>
+        <item quantity="other">%d bölüm</item>
+    </plurals>
+    <plurals name="lan_seasons">
+        <item quantity="one">%d sezon</item>
+        <item quantity="other">%d sezon</item>
+    </plurals>
+    <plurals name="detail_available">
+        <item quantity="one">%d mevcut</item>
+        <item quantity="other">%d mevcut</item>
+    </plurals>
 </resources>

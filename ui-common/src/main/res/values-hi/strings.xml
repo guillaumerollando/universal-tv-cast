@@ -3,7 +3,6 @@
 <resources>
     <string name="tab_home">होम</string>
     <string name="home_resume">जहाँ छोड़ा था, वहीं से देखें</string>
-    <string name="cd_back">पीछे</string>
     <string name="subs_none">कोई नहीं</string>
     <string name="settings_title">सेटिंग</string>
     <string name="bookmark_episode">एपि. %1$d</string>
@@ -12,14 +11,59 @@
     <string name="home_see_all">सभी देखें</string>
     <string name="home_lib_recent">हाल ही में जोड़े गए</string>
     <string name="home_lib_other">अन्य वीडियो</string>
+    <string name="sources_videos">मेरे वीडियो</string>
+    <string name="action_close">बंद करें</string>
     <string name="home_favorites">मेरे पसंदीदा</string>
+    <string name="lan_sort">क्रमबद्ध करें</string>
+    <string name="lan_sort_name">नाम</string>
+    <string name="lan_sort_recent">हाल ही में जोड़े गए</string>
+    <string name="lan_sort_year">वर्ष</string>
+    <string name="lan_hide_watched">देखे हुए छिपाएँ</string>
+    <string name="genre_action">एक्शन</string>
+    <string name="genre_adventure">साहसिक</string>
+    <string name="genre_animation">एनिमेशन</string>
+    <string name="genre_biography">जीवनी</string>
+    <string name="genre_comedy">कॉमेडी</string>
+    <string name="genre_crime">अपराध</string>
+    <string name="genre_documentary">वृत्तचित्र</string>
+    <string name="genre_drama">ड्रामा</string>
+    <string name="genre_family">पारिवारिक</string>
+    <string name="genre_fantasy">फ़ैंटेसी</string>
+    <string name="genre_history">ऐतिहासिक</string>
+    <string name="genre_horror">हॉरर</string>
+    <string name="genre_music">संगीत</string>
+    <string name="genre_musical">संगीतमय</string>
+    <string name="genre_mystery">रहस्य</string>
+    <string name="genre_romance">रोमांस</string>
+    <string name="genre_scifi">विज्ञान कथा</string>
+    <string name="genre_sport">खेल</string>
+    <string name="genre_thriller">थ्रिलर</string>
+    <string name="genre_war">युद्ध</string>
+    <string name="genre_western">वेस्टर्न</string>
+    <string name="lan_sort_rating">रेटिंग</string>
     <string name="lan_random">कोई भी</string>
     <string name="skip_intro">इंट्रो छोड़ें</string>
     <string name="skip_recap">सारांश छोड़ें</string>
     <string name="skip_credits">क्रेडिट छोड़ें</string>
     <string name="fav_icon_movie">फ़िल्में</string>
     <string name="fav_icon_series">सीरीज़</string>
+    <string name="xtream_all">सभी</string>
+    <string name="free_title">मुक्त फ़िल्में</string>
     <string name="tab_search">खोजें</string>
+    <string name="search_hint">फ़िल्म, सीरीज़, वीडियो…</string>
+    <string name="search_none">कुछ नहीं मिला।</string>
+    <string name="detail_play">चलाएँ</string>
+    <string name="detail_resume">%1$d मिनट से जारी रखें</string>
+    <string name="detail_seen">देखा गया</string>
+    <string name="detail_mark_seen">देखा हुआ मार्क करें</string>
+    <string name="detail_hm">%1$d घं %2$02d</string>
+    <string name="detail_m">%1$d मिनट</string>
+    <string name="detail_play_ep">चलाएँ S%1$d E%2$d</string>
+    <string name="detail_resume_ep">जारी रखें S%1$d E%2$d</string>
+    <string name="detail_next_ep">अगला: S%1$d E%2$d</string>
+    <string name="detail_avg">≈ %1$d मिनट</string>
+    <string name="detail_ep_list">एपिसोड</string>
+    <string name="search_src_services">मेरी चैनल सेवाएँ</string>
     <string name="tv_empty_title">अपना फ़ोन जोड़ें</string>
     <string name="tv_empty_body">आपके पसंदीदा, नेटवर्क फ़ोल्डर और जो आप देखते हैं, वह फ़ोन ऐप से यहाँ आता है।</string>
     <string name="tv_stuck_title">मैं यह वीडियो यहाँ नहीं चला पा रहा</string>
@@ -38,4 +82,17 @@
     <string name="tv_content">सामग्री</string>
     <string name="tv_free_films">मुफ़्त फ़िल्में देखें</string>
     <string name="tv_free_films_on">मुफ़्त फ़िल्में: चालू</string>
+    <string name="search_sort_source">स्रोत के अनुसार</string>
+    <plurals name="lan_episodes">
+        <item quantity="one">%d एपिसोड</item>
+        <item quantity="other">%d एपिसोड</item>
+    </plurals>
+    <plurals name="lan_seasons">
+        <item quantity="one">%d सीज़न</item>
+        <item quantity="other">%d सीज़न</item>
+    </plurals>
+    <plurals name="detail_available">
+        <item quantity="one">%d उपलब्ध</item>
+        <item quantity="other">%d उपलब्ध</item>
+    </plurals>
 </resources>

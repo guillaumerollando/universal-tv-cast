@@ -69,6 +69,7 @@
     <string name="link_dialog_title">Klistra in en länk</string>
     <string name="action_cancel">Avbryt</string>
     <string name="browser_hint">Sök eller ange adress</string>
+    <string name="cd_back">Tillbaka</string>
     <string name="cd_forward">Framåt</string>
     <string name="cd_reload">Läs in igen</string>
     <string name="cd_clear">Rensa</string>
@@ -172,7 +173,6 @@
     <string name="lib_remove_home">Ta bort från startskärmen</string>
     <string name="lib_on_home">Dess filmer och serier visas på startskärmen.</string>
     <string name="lib_off_home">Borttagen från startskärmen.</string>
-    <string name="sources_videos">Mina videor</string>
     <string name="sources_videos_sub">Nätverksmappar som fyller startskärmen med sina filmer och serier.</string>
     <string name="sources_videos_empty">Öppna en mapp på din dator eller NAS och tryck på huset för att lägga till den här.</string>
     <string name="sources_videos_add">Lägg till en mapp</string>
@@ -194,7 +194,6 @@
     <string name="iptv_my_lists">Mina kanallistor</string>
     <string name="iptv_hidden_title">Dolda kanaler</string>
     <string name="iptv_unhide">Visa igen</string>
-    <string name="action_close">Stäng</string>
     <string name="cd_fullscreen">Helskärm</string>
     <string name="cd_fullscreen_exit">Avsluta helskärm</string>
     <string name="phone_play_here">Spela på den här telefonen</string>
@@ -320,37 +319,10 @@
     <string name="net_help_linux">Enklast: Inställningar → Delning → slå på ”Mediadelning” och välj mappar; datorn dyker upp här av sig själv. (Saknas MP4-videor: installera gstreamer1.0-plugins-good och gstreamer1.0-libav.)\nEller som i Windows: Filer → högerklicka på mappen → ”Delning i lokalt nätverk”, och ange ett delningslösenord en gång (sudo smbpasswd -a ditt_namn).</string>
     <string name="settings_art">Filmaffischer</string>
     <string name="settings_art_sub">Visar affisch och riktig titel för videor på din NAS eller dator. Bara den rensade titeln slås upp (Stremios katalog), aldrig filen.</string>
-    <string name="lan_sort">Sortera</string>
-    <string name="lan_sort_name">Namn</string>
-    <string name="lan_sort_recent">Nyligen tillagda</string>
-    <string name="lan_sort_year">År</string>
-    <string name="lan_hide_watched">Dölj sedda</string>
     <string name="lan_season">Säsong %1$d</string>
     <string name="lan_watched">Sedd</string>
     <string name="lan_other_files">Andra filer</string>
     <string name="net_unreachable">%1$s svarar inte. Kontrollera att den är på och i samma wifi.</string>
-    <string name="genre_action">Action</string>
-    <string name="genre_adventure">Äventyr</string>
-    <string name="genre_animation">Animerat</string>
-    <string name="genre_biography">Biografi</string>
-    <string name="genre_comedy">Komedi</string>
-    <string name="genre_crime">Kriminal</string>
-    <string name="genre_documentary">Dokumentär</string>
-    <string name="genre_drama">Drama</string>
-    <string name="genre_family">Familj</string>
-    <string name="genre_fantasy">Fantasy</string>
-    <string name="genre_history">Historia</string>
-    <string name="genre_horror">Skräck</string>
-    <string name="genre_music">Musik</string>
-    <string name="genre_musical">Musikal</string>
-    <string name="genre_mystery">Mysterium</string>
-    <string name="genre_romance">Romantik</string>
-    <string name="genre_scifi">Science fiction</string>
-    <string name="genre_sport">Sport</string>
-    <string name="genre_thriller">Thriller</string>
-    <string name="genre_war">Krig</string>
-    <string name="genre_western">Western</string>
-    <string name="lan_sort_rating">Betyg</string>
     <string name="lan_all">Alla</string>
     <string name="lan_sort_asc">Stigande</string>
     <string name="lan_sort_desc">Fallande</string>
@@ -446,19 +418,15 @@
     <string name="browser_tap_to_play">Tryck på videon för att starta den</string>
     <string name="browser_popup_blocked">Annonsfönster blockerat</string>
     <string name="browser_popup_open">Öppna ändå</string>
-    <string name="xtream_all">Alla</string>
     <string name="xtream_loading">Läser in katalogen…</string>
     <string name="xtream_error">Tjänsten svarar inte. Försök igen senare.</string>
     <string name="xtream_empty">Inget här än.</string>
     <string name="xtream_search">Sök en titel</string>
-    <string name="free_title">Fria filmer</string>
     <string name="free_sub">Klassiker i allmän egendom och öppna filmer, gratis och lagligt.</string>
     <string name="vod_title">Filmer &amp; serier</string>
-    <string name="search_hint">Film, serie, video…</string>
     <string name="search_empty">Sök bland videor i ditt nätverk och i källorna du lägger till.</string>
     <string name="search_yours">Dina filmer och serier</string>
     <string name="search_lan">I ditt nätverk</string>
-    <string name="search_none">Inget hittades.</string>
     <string name="search_unavailable">Den här videon är inte tillgänglig just nu.</string>
     <string name="sources_title">Källor</string>
     <string name="sources_sub">Gratis och lagliga kataloger att utforska och söka i, utan konto.</string>
@@ -519,22 +487,10 @@
     <string name="amb_apply">Använd på tv:n</string>
     <string name="amb_free_hint">Välj en idé och starta den på tv:n.</string>
     <string name="amb_pack_body">Med supporterpaketet skapar du din egen stämning: dina foton, din radio eller musik, dina visualiseringar, tiden och klockan – och sparar dina favoriter. Engångsköp.</string>
-    <string name="detail_play">Spela</string>
-    <string name="detail_resume">Fortsätt vid %1$d min</string>
     <string name="detail_episodes">Visa avsnitt</string>
-    <string name="detail_seen">Sedd</string>
-    <string name="detail_mark_seen">Markera som sedd</string>
-    <string name="detail_hm">%1$d h %2$02d</string>
-    <string name="detail_m">%1$d min</string>
-    <string name="detail_play_ep">Spela S%1$d A%2$d</string>
-    <string name="detail_resume_ep">Fortsätt S%1$d A%2$d</string>
-    <string name="detail_next_ep">Nästa: S%1$d A%2$d</string>
-    <string name="detail_avg">≈ %1$d min</string>
-    <string name="detail_ep_list">Avsnitt</string>
     <string name="search_filter">Sök i</string>
     <string name="search_all">Överallt</string>
     <string name="search_src_videos">Mina videor (NAS, dator)</string>
-    <string name="search_src_services">Mina kanaltjänster</string>
     <string name="search_src_tv">TV-kanaler (just nu)</string>
     <string name="link_tv_title">Koppla en tv</string>
     <string name="link_tv_hint">Öppna Universal TV Cast på din Android-tv, välj ”Koppla min telefon” och skriv koden som visas här.</string>
@@ -546,7 +502,6 @@
     <string name="link_tv_linked">Kopplade tv-apparater</string>
     <string name="link_tv_sub">För appen på din Android TV eller Google TV</string>
     <string name="tv_type_app">Universal TV Cast-appen på tv:n</string>
-    <string name="search_sort_source">Efter källa</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d videor</item>
@@ -555,10 +510,6 @@
         <item quantity="one">%d kanal</item>
         <item quantity="other">%d kanaler</item>
     </plurals>
-    <plurals name="lan_episodes">
-        <item quantity="one">%d avsnitt</item>
-        <item quantity="other">%d avsnitt</item>
-    </plurals>
     <plurals name="style_photos_count">
         <item quantity="one">%d foto</item>
         <item quantity="other">%d foton</item>
@@ -566,13 +517,5 @@
     <plurals name="amb_music_count">
         <item quantity="one">%d låt</item>
         <item quantity="other">%d låtar</item>
-    </plurals>
-    <plurals name="lan_seasons">
-        <item quantity="one">%d säsong</item>
-        <item quantity="other">%d säsonger</item>
-    </plurals>
-    <plurals name="detail_available">
-        <item quantity="one">%d tillgänglig</item>
-        <item quantity="other">%d tillgängliga</item>
     </plurals>
 </resources>

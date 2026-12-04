@@ -69,6 +69,7 @@
     <string name="link_dialog_title">لصق رابط</string>
     <string name="action_cancel">إلغاء</string>
     <string name="browser_hint">ابحث أو أدخل عنوانًا</string>
+    <string name="cd_back">رجوع</string>
     <string name="cd_forward">تقدّم</string>
     <string name="cd_reload">إعادة التحميل</string>
     <string name="cd_clear">مسح</string>
@@ -172,7 +173,6 @@
     <string name="lib_remove_home">إزالة من الشاشة الرئيسية</string>
     <string name="lib_on_home">ستظهر أفلامه ومسلسلاته في الشاشة الرئيسية.</string>
     <string name="lib_off_home">أُزيل من الشاشة الرئيسية.</string>
-    <string name="sources_videos">فيديوهاتي</string>
     <string name="sources_videos_sub">مجلدات الشبكة التي تملأ الشاشة الرئيسية بأفلامها ومسلسلاتها.</string>
     <string name="sources_videos_empty">افتح مجلدًا في حاسوبك أو جهاز NAS واضغط على المنزل لإضافته هنا.</string>
     <string name="sources_videos_add">إضافة مجلد</string>
@@ -194,7 +194,6 @@
     <string name="iptv_my_lists">قوائم قنواتي</string>
     <string name="iptv_hidden_title">القنوات المخفية</string>
     <string name="iptv_unhide">إظهار مجددًا</string>
-    <string name="action_close">إغلاق</string>
     <string name="cd_fullscreen">ملء الشاشة</string>
     <string name="cd_fullscreen_exit">الخروج من ملء الشاشة</string>
     <string name="phone_play_here">التشغيل على هذا الهاتف</string>
@@ -320,37 +319,10 @@
     <string name="net_help_linux">الأسهل: الإعدادات ← المشاركة ← فعّل «مشاركة الوسائط» واختر مجلداتك؛ سيظهر حاسوبك هنا تلقائيًا. (إذا غابت مقاطع MP4: ثبّت gstreamer1.0-plugins-good و gstreamer1.0-libav.)\nأو مثل ويندوز: الملفات ← انقر بزر الفأرة الأيمن على المجلد ← «مشاركة الشبكة المحلية»، ثم عيّن كلمة مرور للمشاركة مرة واحدة (sudo smbpasswd -a اسمك).</string>
     <string name="settings_art">ملصقات الأفلام</string>
     <string name="settings_art_sub">يعرض ملصق الفيديوهات واسمها الحقيقي على جهاز NAS أو الكمبيوتر. يتم البحث عن العنوان المنظَّف فقط (فهرس Stremio) وليس الملف أبدًا.</string>
-    <string name="lan_sort">ترتيب</string>
-    <string name="lan_sort_name">الاسم</string>
-    <string name="lan_sort_recent">المضافة حديثًا</string>
-    <string name="lan_sort_year">السنة</string>
-    <string name="lan_hide_watched">إخفاء ما تمت مشاهدته</string>
     <string name="lan_season">الموسم %1$d</string>
     <string name="lan_watched">تمت المشاهدة</string>
     <string name="lan_other_files">ملفات أخرى</string>
     <string name="net_unreachable">%1$s لا يستجيب. تأكد من أنه يعمل وعلى شبكة Wi-Fi نفسها.</string>
-    <string name="genre_action">أكشن</string>
-    <string name="genre_adventure">مغامرة</string>
-    <string name="genre_animation">رسوم متحركة</string>
-    <string name="genre_biography">سيرة ذاتية</string>
-    <string name="genre_comedy">كوميديا</string>
-    <string name="genre_crime">جريمة</string>
-    <string name="genre_documentary">وثائقي</string>
-    <string name="genre_drama">دراما</string>
-    <string name="genre_family">عائلي</string>
-    <string name="genre_fantasy">فانتازيا</string>
-    <string name="genre_history">تاريخي</string>
-    <string name="genre_horror">رعب</string>
-    <string name="genre_music">موسيقى</string>
-    <string name="genre_musical">موسيقي استعراضي</string>
-    <string name="genre_mystery">غموض</string>
-    <string name="genre_romance">رومانسي</string>
-    <string name="genre_scifi">خيال علمي</string>
-    <string name="genre_sport">رياضة</string>
-    <string name="genre_thriller">إثارة</string>
-    <string name="genre_war">حرب</string>
-    <string name="genre_western">غربي</string>
-    <string name="lan_sort_rating">التقييم</string>
     <string name="lan_all">الكل</string>
     <string name="lan_sort_asc">تصاعدي</string>
     <string name="lan_sort_desc">تنازلي</string>
@@ -446,19 +418,15 @@
     <string name="browser_tap_to_play">المس الفيديو لتشغيله</string>
     <string name="browser_popup_blocked">تم حظر نافذة إعلانية</string>
     <string name="browser_popup_open">افتح على أي حال</string>
-    <string name="xtream_all">الكل</string>
     <string name="xtream_loading">جارٍ تحميل الكتالوج…</string>
     <string name="xtream_error">الخدمة لا تستجيب. حاول لاحقًا.</string>
     <string name="xtream_empty">لا شيء هنا حاليًا.</string>
     <string name="xtream_search">ابحث عن عنوان</string>
-    <string name="free_title">أفلام حرة</string>
     <string name="free_sub">كلاسيكيات من الملك العام وأفلام مفتوحة، مجانية وقانونية.</string>
     <string name="vod_title">أفلام ومسلسلات</string>
-    <string name="search_hint">فيلم، مسلسل، فيديو…</string>
     <string name="search_empty">ابحث في فيديوهات شبكتك وفي المصادر التي تضيفها.</string>
     <string name="search_yours">أفلامك ومسلسلاتك</string>
     <string name="search_lan">على شبكتك</string>
-    <string name="search_none">لم يُعثر على شيء.</string>
     <string name="search_unavailable">هذا الفيديو غير متاح حاليًا.</string>
     <string name="sources_title">المصادر</string>
     <string name="sources_sub">كتالوجات مجانية وقانونية للتصفح والبحث، بلا حساب.</string>
@@ -519,22 +487,10 @@
     <string name="amb_apply">تطبيق على التلفاز</string>
     <string name="amb_free_hint">اختر فكرة، ثم شغّلها على التلفاز.</string>
     <string name="amb_pack_body">مع حزمة الدعم، أنشئ أجواءك الخاصة: صورك، إذاعتك أو موسيقاك، المؤثرات المرئية، المدة والساعة، واحفظ أجواءك المفضلة. شراء لمرة واحدة.</string>
-    <string name="detail_play">تشغيل</string>
-    <string name="detail_resume">استئناف عند الدقيقة %1$d</string>
     <string name="detail_episodes">عرض الحلقات</string>
-    <string name="detail_seen">تمت المشاهدة</string>
-    <string name="detail_mark_seen">تعليم كمُشاهَد</string>
-    <string name="detail_hm">%1$d س %2$02d</string>
-    <string name="detail_m">%1$d د</string>
-    <string name="detail_play_ep">تشغيل م%1$d ح%2$d</string>
-    <string name="detail_resume_ep">استئناف م%1$d ح%2$d</string>
-    <string name="detail_next_ep">التالي: م%1$d ح%2$d</string>
-    <string name="detail_avg">≈ %1$d د</string>
-    <string name="detail_ep_list">الحلقات</string>
     <string name="search_filter">البحث في</string>
     <string name="search_all">في كل مكان</string>
     <string name="search_src_videos">فيديوهاتي (NAS، حاسوب)</string>
-    <string name="search_src_services">خدمات القنوات الخاصة بي</string>
     <string name="search_src_tv">قنوات التلفاز (الآن)</string>
     <string name="link_tv_title">ربط تلفاز</string>
     <string name="link_tv_hint">افتح Universal TV Cast على تلفاز Android، واختر «ربط هاتفي»، ثم اكتب هنا الرمز الظاهر.</string>
@@ -546,7 +502,6 @@
     <string name="link_tv_linked">أجهزة التلفاز المرتبطة</string>
     <string name="link_tv_sub">لتطبيق تلفاز Android أو Google TV</string>
     <string name="tv_type_app">تطبيق Universal TV Cast على التلفاز</string>
-    <string name="search_sort_source">حسب المصدر</string>
     <plurals name="browser_found">
         <item quantity="zero">%d فيديو</item>
         <item quantity="one">%d فيديو</item>
@@ -563,14 +518,6 @@
         <item quantity="many">%d قناة</item>
         <item quantity="other">%d قناة</item>
     </plurals>
-    <plurals name="lan_episodes">
-        <item quantity="zero">%d حلقة</item>
-        <item quantity="one">حلقة واحدة</item>
-        <item quantity="two">حلقتان</item>
-        <item quantity="few">%d حلقات</item>
-        <item quantity="many">%d حلقة</item>
-        <item quantity="other">%d حلقة</item>
-    </plurals>
     <plurals name="style_photos_count">
         <item quantity="zero">%d صورة</item>
         <item quantity="one">صورة واحدة</item>
@@ -586,21 +533,5 @@
         <item quantity="few">%d مقاطع</item>
         <item quantity="many">%d مقطعًا</item>
         <item quantity="other">%d مقطع</item>
-    </plurals>
-    <plurals name="lan_seasons">
-        <item quantity="zero">%d موسم</item>
-        <item quantity="one">موسم واحد</item>
-        <item quantity="two">موسمان</item>
-        <item quantity="few">%d مواسم</item>
-        <item quantity="many">%d موسمًا</item>
-        <item quantity="other">%d موسم</item>
-    </plurals>
-    <plurals name="detail_available">
-        <item quantity="zero">%d متاحة</item>
-        <item quantity="one">%d متاحة</item>
-        <item quantity="two">%d متاحة</item>
-        <item quantity="few">%d متاحة</item>
-        <item quantity="many">%d متاحة</item>
-        <item quantity="other">%d متاحة</item>
     </plurals>
 </resources>

@@ -3,7 +3,6 @@
 <resources>
     <string name="tab_home">Hem</string>
     <string name="home_resume">Fortsätt där du slutade</string>
-    <string name="cd_back">Tillbaka</string>
     <string name="subs_none">Inga</string>
     <string name="settings_title">Inställningar</string>
     <string name="bookmark_episode">Avs. %1$d</string>
@@ -12,14 +11,59 @@
     <string name="home_see_all">Visa alla</string>
     <string name="home_lib_recent">Nyligen tillagda</string>
     <string name="home_lib_other">Andra videor</string>
+    <string name="sources_videos">Mina videor</string>
+    <string name="action_close">Stäng</string>
     <string name="home_favorites">Mina favoriter</string>
+    <string name="lan_sort">Sortera</string>
+    <string name="lan_sort_name">Namn</string>
+    <string name="lan_sort_recent">Nyligen tillagda</string>
+    <string name="lan_sort_year">År</string>
+    <string name="lan_hide_watched">Dölj sedda</string>
+    <string name="genre_action">Action</string>
+    <string name="genre_adventure">Äventyr</string>
+    <string name="genre_animation">Animerat</string>
+    <string name="genre_biography">Biografi</string>
+    <string name="genre_comedy">Komedi</string>
+    <string name="genre_crime">Kriminal</string>
+    <string name="genre_documentary">Dokumentär</string>
+    <string name="genre_drama">Drama</string>
+    <string name="genre_family">Familj</string>
+    <string name="genre_fantasy">Fantasy</string>
+    <string name="genre_history">Historia</string>
+    <string name="genre_horror">Skräck</string>
+    <string name="genre_music">Musik</string>
+    <string name="genre_musical">Musikal</string>
+    <string name="genre_mystery">Mysterium</string>
+    <string name="genre_romance">Romantik</string>
+    <string name="genre_scifi">Science fiction</string>
+    <string name="genre_sport">Sport</string>
+    <string name="genre_thriller">Thriller</string>
+    <string name="genre_war">Krig</string>
+    <string name="genre_western">Western</string>
+    <string name="lan_sort_rating">Betyg</string>
     <string name="lan_random">Slumpa</string>
     <string name="skip_intro">Hoppa över intro</string>
     <string name="skip_recap">Hoppa över sammanfattning</string>
     <string name="skip_credits">Hoppa över eftertexter</string>
     <string name="fav_icon_movie">Filmer</string>
     <string name="fav_icon_series">Serier</string>
+    <string name="xtream_all">Alla</string>
+    <string name="free_title">Fria filmer</string>
     <string name="tab_search">Sök</string>
+    <string name="search_hint">Film, serie, video…</string>
+    <string name="search_none">Inget hittades.</string>
+    <string name="detail_play">Spela</string>
+    <string name="detail_resume">Fortsätt vid %1$d min</string>
+    <string name="detail_seen">Sedd</string>
+    <string name="detail_mark_seen">Markera som sedd</string>
+    <string name="detail_hm">%1$d h %2$02d</string>
+    <string name="detail_m">%1$d min</string>
+    <string name="detail_play_ep">Spela S%1$d A%2$d</string>
+    <string name="detail_resume_ep">Fortsätt S%1$d A%2$d</string>
+    <string name="detail_next_ep">Nästa: S%1$d A%2$d</string>
+    <string name="detail_avg">≈ %1$d min</string>
+    <string name="detail_ep_list">Avsnitt</string>
+    <string name="search_src_services">Mina kanaltjänster</string>
     <string name="tv_empty_title">Koppla din telefon</string>
     <string name="tv_empty_body">Dina favoriter, dina nätverksmappar och det du tittar på kommer hit från appen i telefonen.</string>
     <string name="tv_stuck_title">Jag kan inte spela upp videon här</string>
@@ -38,4 +82,17 @@
     <string name="tv_content">Innehåll</string>
     <string name="tv_free_films">Visa fria filmer</string>
     <string name="tv_free_films_on">Fria filmer: på</string>
+    <string name="search_sort_source">Efter källa</string>
+    <plurals name="lan_episodes">
+        <item quantity="one">%d avsnitt</item>
+        <item quantity="other">%d avsnitt</item>
+    </plurals>
+    <plurals name="lan_seasons">
+        <item quantity="one">%d säsong</item>
+        <item quantity="other">%d säsonger</item>
+    </plurals>
+    <plurals name="detail_available">
+        <item quantity="one">%d tillgänglig</item>
+        <item quantity="other">%d tillgängliga</item>
+    </plurals>
 </resources>

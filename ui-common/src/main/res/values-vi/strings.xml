@@ -3,7 +3,6 @@
 <resources>
     <string name="tab_home">Trang chủ</string>
     <string name="home_resume">Xem tiếp</string>
-    <string name="cd_back">Quay lại</string>
     <string name="subs_none">Không có</string>
     <string name="settings_title">Cài đặt</string>
     <string name="bookmark_episode">Tập %1$d</string>
@@ -12,14 +11,59 @@
     <string name="home_see_all">Xem tất cả</string>
     <string name="home_lib_recent">Mới thêm</string>
     <string name="home_lib_other">Video khác</string>
+    <string name="sources_videos">Video của tôi</string>
+    <string name="action_close">Đóng</string>
     <string name="home_favorites">Mục yêu thích</string>
+    <string name="lan_sort">Sắp xếp</string>
+    <string name="lan_sort_name">Tên</string>
+    <string name="lan_sort_recent">Mới thêm</string>
+    <string name="lan_sort_year">Năm</string>
+    <string name="lan_hide_watched">Ẩn phim đã xem</string>
+    <string name="genre_action">Hành động</string>
+    <string name="genre_adventure">Phiêu lưu</string>
+    <string name="genre_animation">Hoạt hình</string>
+    <string name="genre_biography">Tiểu sử</string>
+    <string name="genre_comedy">Hài</string>
+    <string name="genre_crime">Hình sự</string>
+    <string name="genre_documentary">Tài liệu</string>
+    <string name="genre_drama">Chính kịch</string>
+    <string name="genre_family">Gia đình</string>
+    <string name="genre_fantasy">Giả tưởng</string>
+    <string name="genre_history">Lịch sử</string>
+    <string name="genre_horror">Kinh dị</string>
+    <string name="genre_music">Âm nhạc</string>
+    <string name="genre_musical">Nhạc kịch</string>
+    <string name="genre_mystery">Bí ẩn</string>
+    <string name="genre_romance">Lãng mạn</string>
+    <string name="genre_scifi">Khoa học viễn tưởng</string>
+    <string name="genre_sport">Thể thao</string>
+    <string name="genre_thriller">Giật gân</string>
+    <string name="genre_war">Chiến tranh</string>
+    <string name="genre_western">Miền Tây</string>
+    <string name="lan_sort_rating">Điểm</string>
     <string name="lan_random">Ngẫu nhiên</string>
     <string name="skip_intro">Bỏ qua đoạn mở đầu</string>
     <string name="skip_recap">Bỏ qua phần tóm tắt</string>
     <string name="skip_credits">Bỏ qua phần giới thiệu cuối</string>
     <string name="fav_icon_movie">Phim</string>
     <string name="fav_icon_series">Phim bộ</string>
+    <string name="xtream_all">Tất cả</string>
+    <string name="free_title">Phim tự do</string>
     <string name="tab_search">Tìm kiếm</string>
+    <string name="search_hint">Phim, loạt phim, video…</string>
+    <string name="search_none">Không tìm thấy gì.</string>
+    <string name="detail_play">Phát</string>
+    <string name="detail_resume">Tiếp tục ở phút %1$d</string>
+    <string name="detail_seen">Đã xem</string>
+    <string name="detail_mark_seen">Đánh dấu đã xem</string>
+    <string name="detail_hm">%1$d giờ %2$02d</string>
+    <string name="detail_m">%1$d phút</string>
+    <string name="detail_play_ep">Phát M%1$d T%2$d</string>
+    <string name="detail_resume_ep">Tiếp tục M%1$d T%2$d</string>
+    <string name="detail_next_ep">Tiếp theo: M%1$d T%2$d</string>
+    <string name="detail_avg">≈ %1$d phút</string>
+    <string name="detail_ep_list">Các tập</string>
+    <string name="search_src_services">Dịch vụ kênh của tôi</string>
     <string name="tv_empty_title">Kết nối điện thoại của bạn</string>
     <string name="tv_empty_body">Mục yêu thích, thư mục mạng và những gì bạn xem sẽ đến đây từ ứng dụng trên điện thoại.</string>
     <string name="tv_stuck_title">Không phát được video này ở đây</string>
@@ -38,4 +82,14 @@
     <string name="tv_content">Nội dung</string>
     <string name="tv_free_films">Xem phim tự do</string>
     <string name="tv_free_films_on">Phim tự do: bật</string>
+    <string name="search_sort_source">Theo nguồn</string>
+    <plurals name="lan_episodes">
+        <item quantity="other">%d tập</item>
+    </plurals>
+    <plurals name="lan_seasons">
+        <item quantity="other">%d mùa</item>
+    </plurals>
+    <plurals name="detail_available">
+        <item quantity="other">%d tập có sẵn</item>
+    </plurals>
 </resources>

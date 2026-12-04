@@ -43,6 +43,12 @@ class SubtitleFinderTest {
         assertEquals(false, SubtitleFinder.parse("Some Film - 2019 1080p.mkv").isSeries)
     }
 
+    @Test fun oldYearInParentheses() {
+        SubtitleFinder.parse("Le Cabinet du docteur Caligari (1919)").let { assertEquals("Le Cabinet du docteur Caligari", it.title); assertEquals(1919, it.year) }
+        // Sans parenthèses, un nombre ancien reste dans le titre (« 1917 » est un film).
+        SubtitleFinder.parse("1917 (2019)").let { assertEquals("1917", it.title); assertEquals(2019, it.year) }
+    }
+
     @Test fun languageCodes() {
         assertEquals("en", SubtitleFinder.norm("eng")); assertEquals("fr", SubtitleFinder.norm("fre"))
         assertEquals("fr", SubtitleFinder.norm("fra")); assertEquals("pt-BR", SubtitleFinder.norm("pob"))

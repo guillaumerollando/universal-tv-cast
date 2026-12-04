@@ -3,7 +3,6 @@
 <resources>
     <string name="tab_home">首頁</string>
     <string name="home_resume">繼續觀看</string>
-    <string name="cd_back">上一頁</string>
     <string name="subs_none">無</string>
     <string name="settings_title">設定</string>
     <string name="bookmark_episode">第 %1$d 集</string>
@@ -12,14 +11,59 @@
     <string name="home_see_all">查看全部</string>
     <string name="home_lib_recent">最近新增</string>
     <string name="home_lib_other">其他影片</string>
+    <string name="sources_videos">我的影片</string>
+    <string name="action_close">關閉</string>
     <string name="home_favorites">我的最愛</string>
+    <string name="lan_sort">排序</string>
+    <string name="lan_sort_name">名稱</string>
+    <string name="lan_sort_recent">最近新增</string>
+    <string name="lan_sort_year">年份</string>
+    <string name="lan_hide_watched">隱藏已看</string>
+    <string name="genre_action">動作</string>
+    <string name="genre_adventure">冒險</string>
+    <string name="genre_animation">動畫</string>
+    <string name="genre_biography">傳記</string>
+    <string name="genre_comedy">喜劇</string>
+    <string name="genre_crime">犯罪</string>
+    <string name="genre_documentary">紀錄片</string>
+    <string name="genre_drama">劇情</string>
+    <string name="genre_family">家庭</string>
+    <string name="genre_fantasy">奇幻</string>
+    <string name="genre_history">歷史</string>
+    <string name="genre_horror">恐怖</string>
+    <string name="genre_music">音樂</string>
+    <string name="genre_musical">歌舞</string>
+    <string name="genre_mystery">懸疑</string>
+    <string name="genre_romance">愛情</string>
+    <string name="genre_scifi">科幻</string>
+    <string name="genre_sport">運動</string>
+    <string name="genre_thriller">驚悚</string>
+    <string name="genre_war">戰爭</string>
+    <string name="genre_western">西部</string>
+    <string name="lan_sort_rating">評分</string>
     <string name="lan_random">隨機</string>
     <string name="skip_intro">略過片頭</string>
     <string name="skip_recap">略過前情提要</string>
     <string name="skip_credits">略過片尾</string>
     <string name="fav_icon_movie">電影</string>
     <string name="fav_icon_series">影集</string>
+    <string name="xtream_all">全部</string>
+    <string name="free_title">免費電影</string>
     <string name="tab_search">搜尋</string>
+    <string name="search_hint">電影、影集、影片…</string>
+    <string name="search_none">找不到任何內容。</string>
+    <string name="detail_play">播放</string>
+    <string name="detail_resume">從第 %1$d 分鐘繼續</string>
+    <string name="detail_seen">已看</string>
+    <string name="detail_mark_seen">標記為已看</string>
+    <string name="detail_hm">%1$d 小時 %2$02d 分</string>
+    <string name="detail_m">%1$d 分鐘</string>
+    <string name="detail_play_ep">播放 S%1$d E%2$d</string>
+    <string name="detail_resume_ep">繼續 S%1$d E%2$d</string>
+    <string name="detail_next_ep">下一集:S%1$d E%2$d</string>
+    <string name="detail_avg">約 %1$d 分鐘</string>
+    <string name="detail_ep_list">集數</string>
+    <string name="search_src_services">我的頻道服務</string>
     <string name="tv_empty_title">連接你的手機</string>
     <string name="tv_empty_body">你的收藏、網路資料夾和正在看的內容會從手機 App 來到這裡。</string>
     <string name="tv_stuck_title">無法在這裡播放這部影片</string>
@@ -38,4 +82,14 @@
     <string name="tv_content">內容</string>
     <string name="tv_free_films">查看自由電影</string>
     <string name="tv_free_films_on">自由電影：已開啟</string>
+    <string name="search_sort_source">依來源</string>
+    <plurals name="lan_episodes">
+        <item quantity="other">%d 集</item>
+    </plurals>
+    <plurals name="lan_seasons">
+        <item quantity="other">%d 季</item>
+    </plurals>
+    <plurals name="detail_available">
+        <item quantity="other">可看 %d 集</item>
+    </plurals>
 </resources>

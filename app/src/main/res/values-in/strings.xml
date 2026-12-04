@@ -69,6 +69,7 @@
     <string name="link_dialog_title">Tempel link</string>
     <string name="action_cancel">Batal</string>
     <string name="browser_hint">Cari atau ketik alamat</string>
+    <string name="cd_back">Kembali</string>
     <string name="cd_forward">Maju</string>
     <string name="cd_reload">Muat ulang</string>
     <string name="cd_clear">Hapus</string>
@@ -172,7 +173,6 @@
     <string name="lib_remove_home">Hapus dari layar utama</string>
     <string name="lib_on_home">Film dan serinya akan muncul di layar utama.</string>
     <string name="lib_off_home">Dihapus dari layar utama.</string>
-    <string name="sources_videos">Video saya</string>
     <string name="sources_videos_sub">Folder jaringan yang mengisi layar utama dengan film dan serinya.</string>
     <string name="sources_videos_empty">Buka folder di komputer atau NAS-mu lalu ketuk rumah untuk menambahkannya di sini.</string>
     <string name="sources_videos_add">Tambah folder</string>
@@ -194,7 +194,6 @@
     <string name="iptv_my_lists">Daftar saluran saya</string>
     <string name="iptv_hidden_title">Saluran tersembunyi</string>
     <string name="iptv_unhide">Tampilkan lagi</string>
-    <string name="action_close">Tutup</string>
     <string name="cd_fullscreen">Layar penuh</string>
     <string name="cd_fullscreen_exit">Keluar dari layar penuh</string>
     <string name="phone_play_here">Putar di ponsel ini</string>
@@ -320,37 +319,10 @@
     <string name="net_help_linux">Paling mudah: Pengaturan → Berbagi → aktifkan “Berbagi Media” dan pilih folder; PC kamu muncul di sini dengan sendirinya. (Jika video MP4 tidak muncul: pasang gstreamer1.0-plugins-good dan gstreamer1.0-libav.)\nAtau seperti Windows: Berkas → klik kanan folder → “Berbagi Jaringan Lokal”, lalu atur sandi berbagi sekali (sudo smbpasswd -a nama_kamu).</string>
     <string name="settings_art">Poster film</string>
     <string name="settings_art_sub">Menampilkan poster dan judul asli video di NAS atau komputer Anda. Hanya judul yang sudah dibersihkan yang dicari (katalog Stremio), bukan filenya.</string>
-    <string name="lan_sort">Urutkan</string>
-    <string name="lan_sort_name">Nama</string>
-    <string name="lan_sort_recent">Baru ditambahkan</string>
-    <string name="lan_sort_year">Tahun</string>
-    <string name="lan_hide_watched">Sembunyikan yang ditonton</string>
     <string name="lan_season">Musim %1$d</string>
     <string name="lan_watched">Ditonton</string>
     <string name="lan_other_files">File lain</string>
     <string name="net_unreachable">%1$s tidak merespons. Pastikan perangkat menyala dan di Wi-Fi yang sama.</string>
-    <string name="genre_action">Aksi</string>
-    <string name="genre_adventure">Petualangan</string>
-    <string name="genre_animation">Animasi</string>
-    <string name="genre_biography">Biografi</string>
-    <string name="genre_comedy">Komedi</string>
-    <string name="genre_crime">Kriminal</string>
-    <string name="genre_documentary">Dokumenter</string>
-    <string name="genre_drama">Drama</string>
-    <string name="genre_family">Keluarga</string>
-    <string name="genre_fantasy">Fantasi</string>
-    <string name="genre_history">Sejarah</string>
-    <string name="genre_horror">Horor</string>
-    <string name="genre_music">Musik</string>
-    <string name="genre_musical">Musikal</string>
-    <string name="genre_mystery">Misteri</string>
-    <string name="genre_romance">Romantis</string>
-    <string name="genre_scifi">Fiksi ilmiah</string>
-    <string name="genre_sport">Olahraga</string>
-    <string name="genre_thriller">Thriller</string>
-    <string name="genre_war">Perang</string>
-    <string name="genre_western">Western</string>
-    <string name="lan_sort_rating">Rating</string>
     <string name="lan_all">Semua</string>
     <string name="lan_sort_asc">Naik</string>
     <string name="lan_sort_desc">Turun</string>
@@ -446,19 +418,15 @@
     <string name="browser_tap_to_play">Ketuk video untuk memutarnya</string>
     <string name="browser_popup_blocked">Jendela iklan diblokir</string>
     <string name="browser_popup_open">Tetap buka</string>
-    <string name="xtream_all">Semua</string>
     <string name="xtream_loading">Memuat katalog…</string>
     <string name="xtream_error">Layanan tidak merespons. Coba lagi nanti.</string>
     <string name="xtream_empty">Belum ada apa-apa di sini.</string>
     <string name="xtream_search">Cari judul</string>
-    <string name="free_title">Film bebas</string>
     <string name="free_sub">Film klasik domain publik dan film terbuka, gratis dan legal.</string>
     <string name="vod_title">Film &amp; serial</string>
-    <string name="search_hint">Film, serial, video…</string>
     <string name="search_empty">Cari di video jaringan Anda dan di sumber yang Anda tambahkan.</string>
     <string name="search_yours">Film dan serial Anda</string>
     <string name="search_lan">Di jaringan Anda</string>
-    <string name="search_none">Tidak ditemukan apa pun.</string>
     <string name="search_unavailable">Video ini tidak tersedia saat ini.</string>
     <string name="sources_title">Sumber</string>
     <string name="sources_sub">Katalog gratis dan legal untuk dijelajahi dan dicari, tanpa akun.</string>
@@ -519,22 +487,10 @@
     <string name="amb_apply">Terapkan di TV</string>
     <string name="amb_free_hint">Pilih satu ide, lalu putar di TV.</string>
     <string name="amb_pack_body">Dengan paket dukungan, susun suasana Anda sendiri: foto, radio atau musik, visualizer, durasi dan jam — dan simpan suasana favorit Anda. Sekali beli.</string>
-    <string name="detail_play">Putar</string>
-    <string name="detail_resume">Lanjutkan di menit %1$d</string>
     <string name="detail_episodes">Lihat episode</string>
-    <string name="detail_seen">Sudah ditonton</string>
-    <string name="detail_mark_seen">Tandai sudah ditonton</string>
-    <string name="detail_hm">%1$d j %2$02d</string>
-    <string name="detail_m">%1$d mnt</string>
-    <string name="detail_play_ep">Putar S%1$d E%2$d</string>
-    <string name="detail_resume_ep">Lanjutkan S%1$d E%2$d</string>
-    <string name="detail_next_ep">Berikutnya: S%1$d E%2$d</string>
-    <string name="detail_avg">≈ %1$d mnt</string>
-    <string name="detail_ep_list">Episode</string>
     <string name="search_filter">Cari di</string>
     <string name="search_all">Di mana saja</string>
     <string name="search_src_videos">Video saya (NAS, komputer)</string>
-    <string name="search_src_services">Layanan saluran saya</string>
     <string name="search_src_tv">Saluran TV (sekarang)</string>
     <string name="link_tv_title">Hubungkan TV</string>
     <string name="link_tv_hint">Buka Universal TV Cast di TV Android, pilih “Hubungkan ponsel saya”, lalu ketik kode yang tampil di sini.</string>
@@ -546,26 +502,16 @@
     <string name="link_tv_linked">TV terhubung</string>
     <string name="link_tv_sub">Untuk aplikasi di Android TV atau Google TV Anda</string>
     <string name="tv_type_app">Aplikasi Universal TV Cast di TV</string>
-    <string name="search_sort_source">Menurut sumber</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>
     <plurals name="iptv_count">
         <item quantity="other">%d saluran</item>
     </plurals>
-    <plurals name="lan_episodes">
-        <item quantity="other">%d episode</item>
-    </plurals>
     <plurals name="style_photos_count">
         <item quantity="other">%d foto</item>
     </plurals>
     <plurals name="amb_music_count">
         <item quantity="other">%d lagu</item>
-    </plurals>
-    <plurals name="lan_seasons">
-        <item quantity="other">%d musim</item>
-    </plurals>
-    <plurals name="detail_available">
-        <item quantity="other">%d tersedia</item>
     </plurals>
 </resources>

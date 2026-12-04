@@ -69,6 +69,7 @@
     <string name="link_dialog_title">Вставити посилання</string>
     <string name="action_cancel">Скасувати</string>
     <string name="browser_hint">Пошук або адреса</string>
+    <string name="cd_back">Назад</string>
     <string name="cd_forward">Вперед</string>
     <string name="cd_reload">Оновити</string>
     <string name="cd_clear">Очистити</string>
@@ -172,7 +173,6 @@
     <string name="lib_remove_home">Прибрати з головного екрана</string>
     <string name="lib_on_home">Його фільми й серіали з’являться на головному екрані.</string>
     <string name="lib_off_home">Прибрано з головного екрана.</string>
-    <string name="sources_videos">Мої відео</string>
     <string name="sources_videos_sub">Мережеві теки, що наповнюють головний екран своїми фільмами й серіалами.</string>
     <string name="sources_videos_empty">Відкрий теку на комп’ютері чи NAS і торкнися будиночка, щоб додати її сюди.</string>
     <string name="sources_videos_add">Додати теку</string>
@@ -194,7 +194,6 @@
     <string name="iptv_my_lists">Мої списки каналів</string>
     <string name="iptv_hidden_title">Приховані канали</string>
     <string name="iptv_unhide">Показати знову</string>
-    <string name="action_close">Закрити</string>
     <string name="cd_fullscreen">На весь екран</string>
     <string name="cd_fullscreen_exit">Вийти з повноекранного режиму</string>
     <string name="phone_play_here">Грати на телефоні</string>
@@ -320,37 +319,10 @@
     <string name="net_help_linux">Найпростіше: Налаштування → Спільний доступ → увімкніть «Спільний доступ до медіа» й виберіть теки; комп’ютер з’явиться тут сам. (Якщо немає відео MP4: установіть gstreamer1.0-plugins-good і gstreamer1.0-libav.)\nАбо як у Windows: Файли → правий клік на теці → «Спільний доступ у локальній мережі», потім один раз задайте пароль (sudo smbpasswd -a ваше_ім’я).</string>
     <string name="settings_art">Постери фільмів</string>
     <string name="settings_art_sub">Показує постер і справжню назву відео на вашому NAS або комп’ютері. Шукається лише очищена назва (каталог Stremio), але не файл.</string>
-    <string name="lan_sort">Сортування</string>
-    <string name="lan_sort_name">Назва</string>
-    <string name="lan_sort_recent">Нещодавно додані</string>
-    <string name="lan_sort_year">Рік</string>
-    <string name="lan_hide_watched">Сховати переглянуті</string>
     <string name="lan_season">Сезон %1$d</string>
     <string name="lan_watched">Переглянуто</string>
     <string name="lan_other_files">Інші файли</string>
     <string name="net_unreachable">%1$s не відповідає. Перевірте, що пристрій увімкнено й він у тій самій мережі Wi-Fi.</string>
-    <string name="genre_action">Бойовик</string>
-    <string name="genre_adventure">Пригоди</string>
-    <string name="genre_animation">Анімація</string>
-    <string name="genre_biography">Біографія</string>
-    <string name="genre_comedy">Комедія</string>
-    <string name="genre_crime">Кримінал</string>
-    <string name="genre_documentary">Документальний</string>
-    <string name="genre_drama">Драма</string>
-    <string name="genre_family">Сімейний</string>
-    <string name="genre_fantasy">Фентезі</string>
-    <string name="genre_history">Історичний</string>
-    <string name="genre_horror">Жахи</string>
-    <string name="genre_music">Музика</string>
-    <string name="genre_musical">Мюзикл</string>
-    <string name="genre_mystery">Детектив</string>
-    <string name="genre_romance">Мелодрама</string>
-    <string name="genre_scifi">Фантастика</string>
-    <string name="genre_sport">Спорт</string>
-    <string name="genre_thriller">Трилер</string>
-    <string name="genre_war">Воєнний</string>
-    <string name="genre_western">Вестерн</string>
-    <string name="lan_sort_rating">Рейтинг</string>
     <string name="lan_all">Усі</string>
     <string name="lan_sort_asc">За зростанням</string>
     <string name="lan_sort_desc">За спаданням</string>
@@ -446,19 +418,15 @@
     <string name="browser_tap_to_play">Торкніться відео, щоб запустити</string>
     <string name="browser_popup_blocked">Рекламне вікно заблоковано</string>
     <string name="browser_popup_open">Усе одно відкрити</string>
-    <string name="xtream_all">Усі</string>
     <string name="xtream_loading">Завантаження каталогу…</string>
     <string name="xtream_error">Сервіс не відповідає. Спробуй пізніше.</string>
     <string name="xtream_empty">Поки що тут нічого немає.</string>
     <string name="xtream_search">Шукати назву</string>
-    <string name="free_title">Вільні фільми</string>
     <string name="free_sub">Класика в суспільному надбанні та відкриті фільми, безкоштовно й легально.</string>
     <string name="vod_title">Фільми та серіали</string>
-    <string name="search_hint">Фільм, серіал, відео…</string>
     <string name="search_empty">Пошук у відео твоєї мережі та в доданих джерелах.</string>
     <string name="search_yours">Твої фільми та серіали</string>
     <string name="search_lan">У твоїй мережі</string>
-    <string name="search_none">Нічого не знайдено.</string>
     <string name="search_unavailable">Це відео зараз недоступне.</string>
     <string name="sources_title">Джерела</string>
     <string name="sources_sub">Безкоштовні легальні каталоги для перегляду й пошуку, без облікового запису.</string>
@@ -519,22 +487,10 @@
     <string name="amb_apply">Застосувати на телевізорі</string>
     <string name="amb_free_hint">Обери ідею й запусти її на телевізорі.</string>
     <string name="amb_pack_body">З пакетом підтримки ти створиш власну атмосферу: свої фото, радіо чи музику, візуалізації, тривалість і годинник — і збережеш улюблені атмосфери. Разова покупка.</string>
-    <string name="detail_play">Дивитися</string>
-    <string name="detail_resume">Продовжити з %1$d хв</string>
     <string name="detail_episodes">Дивитися серії</string>
-    <string name="detail_seen">Переглянуто</string>
-    <string name="detail_mark_seen">Позначити переглянутим</string>
-    <string name="detail_hm">%1$d год %2$02d</string>
-    <string name="detail_m">%1$d хв</string>
-    <string name="detail_play_ep">Дивитися S%1$d E%2$d</string>
-    <string name="detail_resume_ep">Продовжити S%1$d E%2$d</string>
-    <string name="detail_next_ep">Далі: S%1$d E%2$d</string>
-    <string name="detail_avg">≈ %1$d хв</string>
-    <string name="detail_ep_list">Серії</string>
     <string name="search_filter">Шукати в</string>
     <string name="search_all">Усюди</string>
     <string name="search_src_videos">Мої відео (NAS, комп’ютер)</string>
-    <string name="search_src_services">Мої сервіси каналів</string>
     <string name="search_src_tv">ТБ-канали (зараз)</string>
     <string name="link_tv_title">Під’єднати телевізор</string>
     <string name="link_tv_hint">Відкрий Universal TV Cast на Android TV, вибери «Під’єднати мій телефон» і введи тут показаний код.</string>
@@ -546,7 +502,6 @@
     <string name="link_tv_linked">Під’єднані телевізори</string>
     <string name="link_tv_sub">Для застосунку на Android TV або Google TV</string>
     <string name="tv_type_app">Застосунок Universal TV Cast на телевізорі</string>
-    <string name="search_sort_source">За джерелом</string>
     <plurals name="browser_found">
         <item quantity="one">%d відео</item>
         <item quantity="few">%d відео</item>
@@ -559,12 +514,6 @@
         <item quantity="many">%d каналів</item>
         <item quantity="other">%d каналу</item>
     </plurals>
-    <plurals name="lan_episodes">
-        <item quantity="one">%d серія</item>
-        <item quantity="few">%d серії</item>
-        <item quantity="many">%d серій</item>
-        <item quantity="other">%d серії</item>
-    </plurals>
     <plurals name="style_photos_count">
         <item quantity="one">%d фото</item>
         <item quantity="few">%d фото</item>
@@ -576,17 +525,5 @@
         <item quantity="few">%d треки</item>
         <item quantity="many">%d треків</item>
         <item quantity="other">%d треку</item>
-    </plurals>
-    <plurals name="lan_seasons">
-        <item quantity="one">%d сезон</item>
-        <item quantity="few">%d сезони</item>
-        <item quantity="many">%d сезонів</item>
-        <item quantity="other">%d сезону</item>
-    </plurals>
-    <plurals name="detail_available">
-        <item quantity="one">%d доступна</item>
-        <item quantity="few">%d доступні</item>
-        <item quantity="many">%d доступно</item>
-        <item quantity="other">%d доступно</item>
     </plurals>
 </resources>

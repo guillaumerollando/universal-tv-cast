@@ -69,6 +69,7 @@
     <string name="link_dialog_title">วางลิงก์</string>
     <string name="action_cancel">ยกเลิก</string>
     <string name="browser_hint">ค้นหาหรือป้อนที่อยู่</string>
+    <string name="cd_back">ย้อนกลับ</string>
     <string name="cd_forward">ไปข้างหน้า</string>
     <string name="cd_reload">โหลดซ้ำ</string>
     <string name="cd_clear">ล้าง</string>
@@ -172,7 +173,6 @@
     <string name="lib_remove_home">นำออกจากหน้าหลัก</string>
     <string name="lib_on_home">ภาพยนตร์และซีรีส์ในนี้จะแสดงบนหน้าหลัก</string>
     <string name="lib_off_home">นำออกจากหน้าหลักแล้ว</string>
-    <string name="sources_videos">วิดีโอของฉัน</string>
     <string name="sources_videos_sub">โฟลเดอร์ในเครือข่ายที่เติมหน้าหลักด้วยภาพยนตร์และซีรีส์</string>
     <string name="sources_videos_empty">เปิดโฟลเดอร์ในคอมพิวเตอร์หรือ NAS แล้วแตะรูปบ้านเพื่อเพิ่มที่นี่</string>
     <string name="sources_videos_add">เพิ่มโฟลเดอร์</string>
@@ -194,7 +194,6 @@
     <string name="iptv_my_lists">รายการช่องของฉัน</string>
     <string name="iptv_hidden_title">ช่องที่ซ่อนไว้</string>
     <string name="iptv_unhide">แสดงอีกครั้ง</string>
-    <string name="action_close">ปิด</string>
     <string name="cd_fullscreen">เต็มหน้าจอ</string>
     <string name="cd_fullscreen_exit">ออกจากโหมดเต็มหน้าจอ</string>
     <string name="phone_play_here">เล่นบนโทรศัพท์เครื่องนี้</string>
@@ -320,37 +319,10 @@
     <string name="net_help_linux">ง่ายที่สุด: การตั้งค่า → การแบ่งปัน → เปิด “การแบ่งปันสื่อ” แล้วเลือกโฟลเดอร์ พีซีจะปรากฏที่นี่เอง (ถ้าไม่เห็นวิดีโอ MP4: ติดตั้ง gstreamer1.0-plugins-good และ gstreamer1.0-libav)\nหรือแบบ Windows: Files → คลิกขวาที่โฟลเดอร์ → “Local Network Share” แล้วตั้งรหัสผ่านสำหรับแชร์หนึ่งครั้ง (sudo smbpasswd -a ชื่อของคุณ)</string>
     <string name="settings_art">โปสเตอร์ภาพยนตร์</string>
     <string name="settings_art_sub">แสดงโปสเตอร์และชื่อจริงของวิดีโอบน NAS หรือคอมพิวเตอร์ของคุณ ค้นหาเฉพาะชื่อที่จัดระเบียบแล้ว (แค็ตตาล็อกของ Stremio) ไม่เคยส่งไฟล์</string>
-    <string name="lan_sort">เรียงลำดับ</string>
-    <string name="lan_sort_name">ชื่อ</string>
-    <string name="lan_sort_recent">เพิ่มล่าสุด</string>
-    <string name="lan_sort_year">ปี</string>
-    <string name="lan_hide_watched">ซ่อนที่ดูแล้ว</string>
     <string name="lan_season">ซีซัน %1$d</string>
     <string name="lan_watched">ดูแล้ว</string>
     <string name="lan_other_files">ไฟล์อื่น</string>
     <string name="net_unreachable">%1$s ไม่ตอบสนอง ตรวจสอบว่าเปิดอยู่และอยู่ใน Wi-Fi เดียวกัน</string>
-    <string name="genre_action">แอ็กชัน</string>
-    <string name="genre_adventure">ผจญภัย</string>
-    <string name="genre_animation">แอนิเมชัน</string>
-    <string name="genre_biography">ชีวประวัติ</string>
-    <string name="genre_comedy">ตลก</string>
-    <string name="genre_crime">อาชญากรรม</string>
-    <string name="genre_documentary">สารคดี</string>
-    <string name="genre_drama">ดราม่า</string>
-    <string name="genre_family">ครอบครัว</string>
-    <string name="genre_fantasy">แฟนตาซี</string>
-    <string name="genre_history">ประวัติศาสตร์</string>
-    <string name="genre_horror">สยองขวัญ</string>
-    <string name="genre_music">ดนตรี</string>
-    <string name="genre_musical">มิวสิคัล</string>
-    <string name="genre_mystery">ลึกลับ</string>
-    <string name="genre_romance">โรแมนติก</string>
-    <string name="genre_scifi">ไซไฟ</string>
-    <string name="genre_sport">กีฬา</string>
-    <string name="genre_thriller">ระทึกขวัญ</string>
-    <string name="genre_war">สงคราม</string>
-    <string name="genre_western">คาวบอย</string>
-    <string name="lan_sort_rating">คะแนน</string>
     <string name="lan_all">ทั้งหมด</string>
     <string name="lan_sort_asc">น้อยไปมาก</string>
     <string name="lan_sort_desc">มากไปน้อย</string>
@@ -446,19 +418,15 @@
     <string name="browser_tap_to_play">แตะวิดีโอเพื่อเริ่มเล่น</string>
     <string name="browser_popup_blocked">บล็อกหน้าต่างโฆษณาแล้ว</string>
     <string name="browser_popup_open">เปิดต่อไป</string>
-    <string name="xtream_all">ทั้งหมด</string>
     <string name="xtream_loading">กำลังโหลดแคตตาล็อก…</string>
     <string name="xtream_error">บริการไม่ตอบสนอง ลองใหม่ภายหลัง</string>
     <string name="xtream_empty">ยังไม่มีอะไรที่นี่</string>
     <string name="xtream_search">ค้นหาชื่อเรื่อง</string>
-    <string name="free_title">ภาพยนตร์เสรี</string>
     <string name="free_sub">ภาพยนตร์คลาสสิกสาธารณสมบัติและภาพยนตร์เปิด ฟรีและถูกกฎหมาย</string>
     <string name="vod_title">ภาพยนตร์และซีรีส์</string>
-    <string name="search_hint">ภาพยนตร์ ซีรีส์ วิดีโอ…</string>
     <string name="search_empty">ค้นหาในวิดีโอบนเครือข่ายของคุณและแหล่งที่คุณเพิ่ม</string>
     <string name="search_yours">ภาพยนตร์และซีรีส์ของคุณ</string>
     <string name="search_lan">บนเครือข่ายของคุณ</string>
-    <string name="search_none">ไม่พบสิ่งใด</string>
     <string name="search_unavailable">วิดีโอนี้ไม่พร้อมใช้งานในขณะนี้</string>
     <string name="sources_title">แหล่งที่มา</string>
     <string name="sources_sub">แคตตาล็อกฟรีและถูกกฎหมายให้เลือกดูและค้นหา ไม่ต้องมีบัญชี</string>
@@ -519,22 +487,10 @@
     <string name="amb_apply">ใช้กับทีวี</string>
     <string name="amb_free_hint">เลือกไอเดีย แล้วเริ่มบนทีวี</string>
     <string name="amb_pack_body">ด้วยแพ็กสนับสนุน คุณสร้างบรรยากาศของคุณเองได้: รูปภาพ วิทยุหรือเพลง ภาพเคลื่อนไหวตามเพลง ระยะเวลาและนาฬิกา และบันทึกบรรยากาศที่ชอบได้ ซื้อครั้งเดียว</string>
-    <string name="detail_play">เล่น</string>
-    <string name="detail_resume">เล่นต่อที่นาทีที่ %1$d</string>
     <string name="detail_episodes">ดูตอน</string>
-    <string name="detail_seen">ดูแล้ว</string>
-    <string name="detail_mark_seen">ทำเครื่องหมายว่าดูแล้ว</string>
-    <string name="detail_hm">%1$d ชม. %2$02d</string>
-    <string name="detail_m">%1$d นาที</string>
-    <string name="detail_play_ep">เล่น S%1$d E%2$d</string>
-    <string name="detail_resume_ep">เล่นต่อ S%1$d E%2$d</string>
-    <string name="detail_next_ep">ถัดไป: S%1$d E%2$d</string>
-    <string name="detail_avg">≈ %1$d นาที</string>
-    <string name="detail_ep_list">ตอน</string>
     <string name="search_filter">ค้นหาใน</string>
     <string name="search_all">ทุกที่</string>
     <string name="search_src_videos">วิดีโอของฉัน (NAS, คอมพิวเตอร์)</string>
-    <string name="search_src_services">บริการช่องของฉัน</string>
     <string name="search_src_tv">ช่องทีวี (ตอนนี้)</string>
     <string name="link_tv_title">เชื่อมต่อทีวี</string>
     <string name="link_tv_hint">เปิด Universal TV Cast บนทีวี Android เลือก “เชื่อมต่อโทรศัพท์ของฉัน” แล้วพิมพ์รหัสที่แสดงที่นี่</string>
@@ -546,26 +502,16 @@
     <string name="link_tv_linked">ทีวีที่เชื่อมต่อ</string>
     <string name="link_tv_sub">สำหรับแอปบน Android TV หรือ Google TV</string>
     <string name="tv_type_app">แอป Universal TV Cast บนทีวี</string>
-    <string name="search_sort_source">ตามแหล่งที่มา</string>
     <plurals name="browser_found">
         <item quantity="other">%d วิดีโอ</item>
     </plurals>
     <plurals name="iptv_count">
         <item quantity="other">%d ช่อง</item>
     </plurals>
-    <plurals name="lan_episodes">
-        <item quantity="other">%d ตอน</item>
-    </plurals>
     <plurals name="style_photos_count">
         <item quantity="other">%d รูป</item>
     </plurals>
     <plurals name="amb_music_count">
         <item quantity="other">%d เพลง</item>
-    </plurals>
-    <plurals name="lan_seasons">
-        <item quantity="other">%d ซีซัน</item>
-    </plurals>
-    <plurals name="detail_available">
-        <item quantity="other">ดูได้ %d ตอน</item>
     </plurals>
 </resources>

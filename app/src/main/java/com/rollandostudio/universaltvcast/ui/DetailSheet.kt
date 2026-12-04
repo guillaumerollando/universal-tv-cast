@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -60,7 +61,7 @@ internal data class Detail(
     val logo: String? = null,
     val genres: List<String> = emptyList(),
     val durationSec: Double? = null,
-    /** Note sur 10 (« ★ 8,8 TMDB », ou IMDb sans TMDB : on sait d'où elle vient). */
+    /** Note sur 10 (encadré sur l'image ; la source, TMDB, est citée dans « À propos »). */
     val rating: Double? = null,
     val plot: String? = null,
     val series: Boolean = false,
@@ -121,7 +122,9 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
     // Titre dans la langue du téléphone ; s'il diffère, le logo (le titre d'origine dessiné) n'est pas montré.
     val title = extra?.title ?: d.title
     val logo = d.logo?.takeIf { extra?.title == null || extra?.title.equals(d.title, ignoreCase = true) }
-    val rating = (d.rating ?: extra?.rating)?.takeIf { it > 0 }
+    val rating = (d.rating ?: extra?.rating)?.let { if (it > 10) it / 10 else it }?.takeIf { it > 0 }
+    // Sur l'image, sous le titre : année, puis la durée (film) ou les saisons (série).
+    val onImage = (listOfNotNull(year?.toString()) + listOfNotNull(if (d.series) seriesMeta?.firstOrNull() else duration)).joinToString("  ·  ")
     var open by remember { mutableStateOf(false) }
     val maxH = (LocalConfiguration.current.screenHeightDp * 0.62f).dp
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -138,12 +141,23 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
                     if (!logoOk || logo == null) Text(title, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold,
                         shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.6f), blurRadius = 12f)), maxLines = 2,
                         overflow = TextOverflow.Ellipsis)
+                    // Sous le titre, sur l'image : l'année et la durée (ou les saisons), en petit.
+                    if (onImage.isNotEmpty()) Text(onImage, style = MaterialTheme.typography.labelLarge.copy(
+                        shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.7f), blurRadius = 10f)),
+                        color = c.onSurface.copy(alpha = 0.85f), modifier = Modifier.padding(top = 2.dp))
+                }
+                // La note, dans un petit encadré en haut à droite de l'image (elle vient de l'annuaire, cité dans « À propos »).
+                if (rating != null) Row(Modifier.align(Alignment.TopEnd).padding(12.dp).clip(RoundedCornerShape(10.dp))
+                    .background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 9.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Star, null, tint = Color(0xFFFFC94D), modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(String.format(java.util.Locale.getDefault(), "%.1f", rating), style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                        color = Color.White)
                 }
             }
             Column(Modifier.padding(horizontal = 18.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val note = rating?.let { "★ " + String.format(java.util.Locale.getDefault(), "%.1f", it) + if (com.rollandostudio.universaltvcast.lan.Tmdb.enabled) " TMDB" else " IMDb" }
-                val meta = (listOfNotNull(year?.toString()) + seriesMeta.orEmpty() + listOfNotNull(duration, note, genres.joinToString(", ").ifEmpty { null }))
-                    .joinToString("  ·  ")
+                // Sous l'image : les épisodes de la série, puis les genres ; le reste est déjà sur l'image.
+                val meta = (seriesMeta.orEmpty().drop(1) + listOfNotNull(genres.joinToString(", ").ifEmpty { null })).joinToString("  ·  ")
                 if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
                 // Résumé : quatre lignes, le reste d'un toucher.
                 if (plot != null) Text(plot, style = MaterialTheme.typography.bodyMedium, maxLines = if (open) 30 else 4,

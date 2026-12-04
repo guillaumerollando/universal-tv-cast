@@ -69,6 +69,7 @@
     <string name="link_dialog_title">Wklej link</string>
     <string name="action_cancel">Anuluj</string>
     <string name="browser_hint">Wyszukaj lub wpisz adres</string>
+    <string name="cd_back">Wstecz</string>
     <string name="cd_forward">Dalej</string>
     <string name="cd_reload">Odśwież</string>
     <string name="cd_clear">Wyczyść</string>
@@ -172,7 +173,6 @@
     <string name="lib_remove_home">Usuń z ekranu głównego</string>
     <string name="lib_on_home">Jego filmy i seriale pojawią się na ekranie głównym.</string>
     <string name="lib_off_home">Usunięto z ekranu głównego.</string>
-    <string name="sources_videos">Moje filmy</string>
     <string name="sources_videos_sub">Foldery sieciowe, które wypełniają ekran główny swoimi filmami i serialami.</string>
     <string name="sources_videos_empty">Otwórz folder na komputerze lub NAS i dotknij domku, aby go tu dodać.</string>
     <string name="sources_videos_add">Dodaj folder</string>
@@ -194,7 +194,6 @@
     <string name="iptv_my_lists">Moje listy kanałów</string>
     <string name="iptv_hidden_title">Ukryte kanały</string>
     <string name="iptv_unhide">Pokaż ponownie</string>
-    <string name="action_close">Zamknij</string>
     <string name="cd_fullscreen">Pełny ekran</string>
     <string name="cd_fullscreen_exit">Zamknij pełny ekran</string>
     <string name="phone_play_here">Odtwórz na telefonie</string>
@@ -320,37 +319,10 @@
     <string name="net_help_linux">Najprościej: Ustawienia → Udostępnianie → włącz „Udostępnianie multimediów” i wybierz foldery; komputer pojawi się tu sam. (Jeśli brakuje filmów MP4: zainstaluj gstreamer1.0-plugins-good i gstreamer1.0-libav.)\nAlbo jak w Windows: Pliki → prawy przycisk na folderze → „Udostępnianie w sieci lokalnej”, potem raz ustaw hasło udostępniania (sudo smbpasswd -a twoja_nazwa).</string>
     <string name="settings_art">Plakaty filmów</string>
     <string name="settings_art_sub">Pokazuje plakat i prawdziwy tytuł filmów z Twojego NAS-a lub komputera. Wyszukiwany jest tylko oczyszczony tytuł (katalog Stremio), nigdy plik.</string>
-    <string name="lan_sort">Sortuj</string>
-    <string name="lan_sort_name">Nazwa</string>
-    <string name="lan_sort_recent">Ostatnio dodane</string>
-    <string name="lan_sort_year">Rok</string>
-    <string name="lan_hide_watched">Ukryj obejrzane</string>
     <string name="lan_season">Sezon %1$d</string>
     <string name="lan_watched">Obejrzane</string>
     <string name="lan_other_files">Inne pliki</string>
     <string name="net_unreachable">%1$s nie odpowiada. Sprawdź, czy jest włączone i w tej samej sieci Wi-Fi.</string>
-    <string name="genre_action">Akcja</string>
-    <string name="genre_adventure">Przygodowy</string>
-    <string name="genre_animation">Animacja</string>
-    <string name="genre_biography">Biograficzny</string>
-    <string name="genre_comedy">Komedia</string>
-    <string name="genre_crime">Kryminał</string>
-    <string name="genre_documentary">Dokumentalny</string>
-    <string name="genre_drama">Dramat</string>
-    <string name="genre_family">Familijny</string>
-    <string name="genre_fantasy">Fantasy</string>
-    <string name="genre_history">Historyczny</string>
-    <string name="genre_horror">Horror</string>
-    <string name="genre_music">Muzyczny</string>
-    <string name="genre_musical">Musical</string>
-    <string name="genre_mystery">Tajemnica</string>
-    <string name="genre_romance">Romans</string>
-    <string name="genre_scifi">Sci-fi</string>
-    <string name="genre_sport">Sportowy</string>
-    <string name="genre_thriller">Thriller</string>
-    <string name="genre_war">Wojenny</string>
-    <string name="genre_western">Western</string>
-    <string name="lan_sort_rating">Ocena</string>
     <string name="lan_all">Wszystkie</string>
     <string name="lan_sort_asc">Rosnąco</string>
     <string name="lan_sort_desc">Malejąco</string>
@@ -446,19 +418,15 @@
     <string name="browser_tap_to_play">Stuknij wideo, aby je uruchomić</string>
     <string name="browser_popup_blocked">Zablokowano okno z reklamą</string>
     <string name="browser_popup_open">Otwórz mimo to</string>
-    <string name="xtream_all">Wszystkie</string>
     <string name="xtream_loading">Wczytywanie katalogu…</string>
     <string name="xtream_error">Serwis nie odpowiada. Spróbuj później.</string>
     <string name="xtream_empty">Na razie nic tu nie ma.</string>
     <string name="xtream_search">Szukaj tytułu</string>
-    <string name="free_title">Wolne filmy</string>
     <string name="free_sub">Klasyka z domeny publicznej i otwarte filmy, za darmo i legalnie.</string>
     <string name="vod_title">Filmy i seriale</string>
-    <string name="search_hint">Film, serial, wideo…</string>
     <string name="search_empty">Szukaj w filmach ze swojej sieci i w dodanych źródłach.</string>
     <string name="search_yours">Twoje filmy i seriale</string>
     <string name="search_lan">W Twojej sieci</string>
-    <string name="search_none">Nic nie znaleziono.</string>
     <string name="search_unavailable">Ten film nie jest teraz dostępny.</string>
     <string name="sources_title">Źródła</string>
     <string name="sources_sub">Darmowe i legalne katalogi do przeglądania i wyszukiwania, bez konta.</string>
@@ -519,22 +487,10 @@
     <string name="amb_apply">Zastosuj na telewizorze</string>
     <string name="amb_free_hint">Wybierz pomysł i uruchom go na telewizorze.</string>
     <string name="amb_pack_body">Z pakietem wsparcia skomponujesz własny nastrój: swoje zdjęcia, radio lub muzykę, wizualizacje, czas i zegar – i zapiszesz ulubione nastroje. Jednorazowy zakup.</string>
-    <string name="detail_play">Odtwórz</string>
-    <string name="detail_resume">Wznów od %1$d min</string>
     <string name="detail_episodes">Zobacz odcinki</string>
-    <string name="detail_seen">Obejrzane</string>
-    <string name="detail_mark_seen">Oznacz jako obejrzane</string>
-    <string name="detail_hm">%1$d godz. %2$02d</string>
-    <string name="detail_m">%1$d min</string>
-    <string name="detail_play_ep">Odtwórz S%1$d E%2$d</string>
-    <string name="detail_resume_ep">Wznów S%1$d E%2$d</string>
-    <string name="detail_next_ep">Następny: S%1$d E%2$d</string>
-    <string name="detail_avg">≈ %1$d min</string>
-    <string name="detail_ep_list">Odcinki</string>
     <string name="search_filter">Szukaj w</string>
     <string name="search_all">Wszędzie</string>
     <string name="search_src_videos">Moje filmy (NAS, komputer)</string>
-    <string name="search_src_services">Moje serwisy kanałów</string>
     <string name="search_src_tv">Kanały TV (teraz)</string>
     <string name="link_tv_title">Połącz telewizor</string>
     <string name="link_tv_hint">Otwórz Universal TV Cast na telewizorze z Androidem, wybierz „Połącz mój telefon” i wpisz tu wyświetlony kod.</string>
@@ -546,7 +502,6 @@
     <string name="link_tv_linked">Połączone telewizory</string>
     <string name="link_tv_sub">Dla aplikacji na Android TV lub Google TV</string>
     <string name="tv_type_app">Aplikacja Universal TV Cast na telewizorze</string>
-    <string name="search_sort_source">Według źródła</string>
     <plurals name="browser_found">
         <item quantity="one">%d wideo</item>
         <item quantity="few">%d wideo</item>
@@ -559,12 +514,6 @@
         <item quantity="many">%d kanałów</item>
         <item quantity="other">%d kanału</item>
     </plurals>
-    <plurals name="lan_episodes">
-        <item quantity="one">%d odcinek</item>
-        <item quantity="few">%d odcinki</item>
-        <item quantity="many">%d odcinków</item>
-        <item quantity="other">%d odcinka</item>
-    </plurals>
     <plurals name="style_photos_count">
         <item quantity="one">%d zdjęcie</item>
         <item quantity="few">%d zdjęcia</item>
@@ -576,17 +525,5 @@
         <item quantity="few">%d utwory</item>
         <item quantity="many">%d utworów</item>
         <item quantity="other">%d utworu</item>
-    </plurals>
-    <plurals name="lan_seasons">
-        <item quantity="one">%d sezon</item>
-        <item quantity="few">%d sezony</item>
-        <item quantity="many">%d sezonów</item>
-        <item quantity="other">%d sezonu</item>
-    </plurals>
-    <plurals name="detail_available">
-        <item quantity="one">%d dostępny</item>
-        <item quantity="few">%d dostępne</item>
-        <item quantity="many">%d dostępnych</item>
-        <item quantity="other">%d dostępnych</item>
     </plurals>
 </resources>

@@ -69,6 +69,7 @@
     <string name="link_dialog_title">Dán liên kết</string>
     <string name="action_cancel">Hủy</string>
     <string name="browser_hint">Tìm kiếm hoặc nhập địa chỉ</string>
+    <string name="cd_back">Quay lại</string>
     <string name="cd_forward">Tiếp</string>
     <string name="cd_reload">Tải lại</string>
     <string name="cd_clear">Xóa</string>
@@ -172,7 +173,6 @@
     <string name="lib_remove_home">Gỡ khỏi màn hình chính</string>
     <string name="lib_on_home">Phim và loạt phim trong đó sẽ hiện trên màn hình chính.</string>
     <string name="lib_off_home">Đã gỡ khỏi màn hình chính.</string>
-    <string name="sources_videos">Video của tôi</string>
     <string name="sources_videos_sub">Các thư mục mạng đưa phim và loạt phim lên màn hình chính.</string>
     <string name="sources_videos_empty">Mở một thư mục trên máy tính hoặc NAS rồi chạm vào ngôi nhà để thêm vào đây.</string>
     <string name="sources_videos_add">Thêm thư mục</string>
@@ -194,7 +194,6 @@
     <string name="iptv_my_lists">Danh sách kênh của tôi</string>
     <string name="iptv_hidden_title">Kênh đã ẩn</string>
     <string name="iptv_unhide">Hiện lại</string>
-    <string name="action_close">Đóng</string>
     <string name="cd_fullscreen">Toàn màn hình</string>
     <string name="cd_fullscreen_exit">Thoát toàn màn hình</string>
     <string name="phone_play_here">Phát trên điện thoại này</string>
@@ -320,37 +319,10 @@
     <string name="net_help_linux">Dễ nhất: Cài đặt → Chia sẻ → bật “Chia sẻ đa phương tiện” và chọn thư mục; máy tính sẽ tự hiện ở đây. (Nếu thiếu video MP4: cài gstreamer1.0-plugins-good và gstreamer1.0-libav.)\nHoặc như Windows: Tệp → nhấp chuột phải vào thư mục → “Chia sẻ mạng cục bộ”, rồi đặt mật khẩu chia sẻ một lần (sudo smbpasswd -a ten_ban).</string>
     <string name="settings_art">Áp phích phim</string>
     <string name="settings_art_sub">Hiển thị áp phích và tên thật của video trên NAS hoặc máy tính của bạn. Chỉ tìm tên đã làm sạch (danh mục của Stremio), không bao giờ gửi tệp.</string>
-    <string name="lan_sort">Sắp xếp</string>
-    <string name="lan_sort_name">Tên</string>
-    <string name="lan_sort_recent">Mới thêm</string>
-    <string name="lan_sort_year">Năm</string>
-    <string name="lan_hide_watched">Ẩn phim đã xem</string>
     <string name="lan_season">Mùa %1$d</string>
     <string name="lan_watched">Đã xem</string>
     <string name="lan_other_files">Tệp khác</string>
     <string name="net_unreachable">%1$s không phản hồi. Hãy kiểm tra thiết bị đang bật và cùng mạng Wi-Fi.</string>
-    <string name="genre_action">Hành động</string>
-    <string name="genre_adventure">Phiêu lưu</string>
-    <string name="genre_animation">Hoạt hình</string>
-    <string name="genre_biography">Tiểu sử</string>
-    <string name="genre_comedy">Hài</string>
-    <string name="genre_crime">Hình sự</string>
-    <string name="genre_documentary">Tài liệu</string>
-    <string name="genre_drama">Chính kịch</string>
-    <string name="genre_family">Gia đình</string>
-    <string name="genre_fantasy">Giả tưởng</string>
-    <string name="genre_history">Lịch sử</string>
-    <string name="genre_horror">Kinh dị</string>
-    <string name="genre_music">Âm nhạc</string>
-    <string name="genre_musical">Nhạc kịch</string>
-    <string name="genre_mystery">Bí ẩn</string>
-    <string name="genre_romance">Lãng mạn</string>
-    <string name="genre_scifi">Khoa học viễn tưởng</string>
-    <string name="genre_sport">Thể thao</string>
-    <string name="genre_thriller">Giật gân</string>
-    <string name="genre_war">Chiến tranh</string>
-    <string name="genre_western">Miền Tây</string>
-    <string name="lan_sort_rating">Điểm</string>
     <string name="lan_all">Tất cả</string>
     <string name="lan_sort_asc">Tăng dần</string>
     <string name="lan_sort_desc">Giảm dần</string>
@@ -446,19 +418,15 @@
     <string name="browser_tap_to_play">Chạm vào video để phát</string>
     <string name="browser_popup_blocked">Đã chặn cửa sổ quảng cáo</string>
     <string name="browser_popup_open">Vẫn mở</string>
-    <string name="xtream_all">Tất cả</string>
     <string name="xtream_loading">Đang tải danh mục…</string>
     <string name="xtream_error">Dịch vụ không phản hồi. Hãy thử lại sau.</string>
     <string name="xtream_empty">Chưa có gì ở đây.</string>
     <string name="xtream_search">Tìm tên phim</string>
-    <string name="free_title">Phim tự do</string>
     <string name="free_sub">Phim kinh điển phạm vi công cộng và phim mở, miễn phí và hợp pháp.</string>
     <string name="vod_title">Phim &amp; loạt phim</string>
-    <string name="search_hint">Phim, loạt phim, video…</string>
     <string name="search_empty">Tìm trong video trên mạng của bạn và trong các nguồn bạn thêm.</string>
     <string name="search_yours">Phim và loạt phim của bạn</string>
     <string name="search_lan">Trên mạng của bạn</string>
-    <string name="search_none">Không tìm thấy gì.</string>
     <string name="search_unavailable">Video này hiện không khả dụng.</string>
     <string name="sources_title">Nguồn</string>
     <string name="sources_sub">Danh mục miễn phí, hợp pháp để duyệt và tìm, không cần tài khoản.</string>
@@ -519,22 +487,10 @@
     <string name="amb_apply">Áp dụng trên TV</string>
     <string name="amb_free_hint">Chọn một ý tưởng rồi phát trên TV.</string>
     <string name="amb_pack_body">Với gói ủng hộ, bạn tự tạo không gian của mình: ảnh, radio hoặc nhạc, hiệu ứng hình ảnh, thời lượng và đồng hồ — và lưu những không gian yêu thích. Mua một lần.</string>
-    <string name="detail_play">Phát</string>
-    <string name="detail_resume">Tiếp tục ở phút %1$d</string>
     <string name="detail_episodes">Xem các tập</string>
-    <string name="detail_seen">Đã xem</string>
-    <string name="detail_mark_seen">Đánh dấu đã xem</string>
-    <string name="detail_hm">%1$d giờ %2$02d</string>
-    <string name="detail_m">%1$d phút</string>
-    <string name="detail_play_ep">Phát M%1$d T%2$d</string>
-    <string name="detail_resume_ep">Tiếp tục M%1$d T%2$d</string>
-    <string name="detail_next_ep">Tiếp theo: M%1$d T%2$d</string>
-    <string name="detail_avg">≈ %1$d phút</string>
-    <string name="detail_ep_list">Các tập</string>
     <string name="search_filter">Tìm trong</string>
     <string name="search_all">Mọi nơi</string>
     <string name="search_src_videos">Video của tôi (NAS, máy tính)</string>
-    <string name="search_src_services">Dịch vụ kênh của tôi</string>
     <string name="search_src_tv">Kênh TV (đang phát)</string>
     <string name="link_tv_title">Kết nối TV</string>
     <string name="link_tv_hint">Mở Universal TV Cast trên TV Android, chọn “Kết nối điện thoại của tôi”, rồi nhập mã hiển thị vào đây.</string>
@@ -546,26 +502,16 @@
     <string name="link_tv_linked">TV đã kết nối</string>
     <string name="link_tv_sub">Cho ứng dụng trên Android TV hoặc Google TV</string>
     <string name="tv_type_app">Ứng dụng Universal TV Cast trên TV</string>
-    <string name="search_sort_source">Theo nguồn</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>
     <plurals name="iptv_count">
         <item quantity="other">%d kênh</item>
     </plurals>
-    <plurals name="lan_episodes">
-        <item quantity="other">%d tập</item>
-    </plurals>
     <plurals name="style_photos_count">
         <item quantity="other">%d ảnh</item>
     </plurals>
     <plurals name="amb_music_count">
         <item quantity="other">%d bài</item>
-    </plurals>
-    <plurals name="lan_seasons">
-        <item quantity="other">%d mùa</item>
-    </plurals>
-    <plurals name="detail_available">
-        <item quantity="other">%d tập có sẵn</item>
     </plurals>
 </resources>

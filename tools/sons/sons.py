@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Fabrique les sons de l'interface de l'appli télé (Python seul, sans bibliothèque).
 
-Trois ambiances à départager, toutes douces et « éthérées » comme les dégradés de l'appli :
-  verre   : petites cloches de verre, claires, avec une longue traîne d'écho ;
-  souffle : notes feutrées dans un voile d'air, très diffuses ;
-  goutte  : gouttes d'eau accordées, rondes, dans un écho de grotte.
+Ambiances douces et « éthérées » comme les dégradés de l'appli. Guillaume a choisi le souffle (notes feutrées dans un
+voile d'air) ; variantes autour : feutre (une octave plus bas), accord (pas de mélodie), brise (plus bref).
+Écartées : verre (cloches claires) et goutte (gouttes d'eau).
 Chaque ambiance : `move` (passer d'une vignette à l'autre, très court et discret), `select` (OK : deux notes qui
 montent), `back` (retour : deux notes qui descendent).
 
@@ -167,29 +166,50 @@ def souffle(kind):
     return finish(reverb(x, 1.8, 0.6, 0.5), 0.42 if kind == "select" else 0.32)
 
 
-def goutte(kind):
-    def drop(freq, sec, decay):
-        # la hauteur glisse un peu vers le haut au début, comme une goutte qui tombe dans l'eau
-        n = int(sec * RATE)
-        e = env(n, 0.002, decay)
-        out = [0.0] * n
-        ph = 0.0
-        for i in range(n):
-            t = i / RATE
-            f = freq * (1 + 0.35 * math.exp(-t / 0.012))
-            ph += 2 * math.pi * f / RATE
-            out[i] = (math.sin(ph) + 0.18 * math.sin(2 * ph)) * e[i]
-        return out
+def feutre(kind):
+    """Le souffle une octave plus bas, sans reflet aigu, attaques plus lentes : plus chaud, moins « tintant »."""
     if kind == "move":
-        return finish(reverb(drop(hz("C#6"), 0.4, 0.05), 1.0, 0.4), 0.22)
-    notes = ("F#5", "C#6") if kind == "select" else ("C#6", "F#5")
+        x = tone(hz("A4"), 0.5, SOFT, 0.02, 0.08)
+        mix(x, air(0.4, 0.02, 0.07, 1000), 0.0, 0.08)
+        return finish(reverb(x, 1.4, 0.55, 0.55), 0.2)
+    notes = ("D4", "A4") if kind == "select" else ("A4", "D4")
     x = silence(0.0)
-    mix(x, drop(hz(notes[0]), 1.0, 0.12), 0.0, 0.8)
-    mix(x, drop(hz(notes[1]), 1.2, 0.16), 0.085, 1.0)
-    return finish(reverb(x, 1.6, 0.5), 0.42 if kind == "select" else 0.32)
+    mix(x, tone(hz(notes[0]), 1.6, SOFT, 0.05, 0.35), 0.0, 0.7)
+    mix(x, tone(hz(notes[1]), 1.8, SOFT, 0.05, 0.45), 0.09, 1.0)
+    mix(x, air(1.2, 0.08, 0.3, 900), 0.0, 0.08)
+    return finish(reverb(x, 1.8, 0.6, 0.55), 0.42 if kind == "select" else 0.32)
 
 
-STYLES = {"verre": verre, "souffle": souffle, "goutte": goutte}
+def accord(kind):
+    """Pas de mélodie : OK fait éclore un accord doux (deux notes ensemble) ; Retour, le même, plus bas et plus court."""
+    if kind == "move":
+        x = tone(hz("F#5"), 0.5, SOFT, 0.015, 0.07)
+        mix(x, air(0.4, 0.02, 0.07, 1100), 0.0, 0.08)
+        return finish(reverb(x, 1.4, 0.55, 0.55), 0.18)
+    root = hz("D5") if kind == "select" else hz("A4")
+    x = silence(0.0)
+    for ratio, g in ((1, 1.0), (1.5, 0.7), (2, 0.18)):
+        mix(x, tone(root * ratio, 1.8, SOFT, 0.06, 0.45 if kind == "select" else 0.3), 0.0, g)
+    mix(x, air(1.2, 0.1, 0.3, 1000), 0.0, 0.08)
+    return finish(reverb(x, 1.8, 0.6, 0.55), 0.4 if kind == "select" else 0.3)
+
+
+def brise(kind):
+    """Le souffle en plus bref : intervalle plus petit (une quarte), notes presque ensemble, traîne plus courte."""
+    if kind == "move":
+        x = tone(hz("G5"), 0.4, SOFT, 0.015, 0.06)
+        mix(x, air(0.3, 0.02, 0.06, 1200), 0.0, 0.08)
+        return finish(reverb(x, 1.1, 0.45, 0.5), 0.18)
+    notes = ("D5", "G5") if kind == "select" else ("G5", "D5")
+    x = silence(0.0)
+    mix(x, tone(hz(notes[0]), 1.0, SOFT, 0.03, 0.25), 0.0, 0.75)
+    mix(x, tone(hz(notes[1]), 1.1, SOFT, 0.03, 0.3), 0.045, 1.0)
+    mix(x, air(0.8, 0.06, 0.2, 1000), 0.0, 0.07)
+    return finish(reverb(x, 1.3, 0.5, 0.5), 0.38 if kind == "select" else 0.28)
+
+
+# Choix de Guillaume (2026-12-04) : le souffle ; variantes autour de lui (verre et goutte écartés, laissés pour mémoire).
+STYLES = {"souffle": souffle, "feutre": feutre, "accord": accord, "brise": brise}
 
 
 def main(out):

@@ -5,6 +5,9 @@ import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -286,46 +289,65 @@ object Videotheque {
             _items.value = _items.value.map { patch[it.url] ?: it }
             patch.clear()
         }
-        for (i in todo) {
-            asked += i.url
-            // Fiche « .nfo » : le bon film (identifiant), cherché sous son titre et son année plutôt que le nom du fichier.
-            val nfo = i.nfo?.let { Nfo.read(app, it) }
-            val name = nfo?.title?.let { t -> nfo.year?.let { "$t ($it)" } ?: t } ?: i.name
-            if (nfo?.hasId == true) runCatching {
-                val p = Catalog.parse(i.name)
-                Tmdb.pin(nfo.tmdb, nfo.imdb, false, listOf(p.title to p.year, p.title to nfo.year, Catalog.parse(name).let { it.title to it.year }))
+        // Par lots de 4 en parallèle (le réseau en laisse passer 4 à la fois) ; les réponses sont appliquées dans l'ordre.
+        for (batch in todo.chunked(BATCH)) {
+            val got = coroutineScope { batch.map { async { movie(it) } }.awaitAll() }
+            for ((i, item) in batch.zip(got)) {
+                patch[i.url] = item ?: continue
+                if (++done % 25 == 0) { publish(); writeItems(_items.value) }
             }
-            val info = runCatching { Catalog.info(name, asSeries = false) }.getOrNull() ?: continue
-            // Rien obtenu (réseau coupé) pour un film déjà reconnu : on garde ce qu'on savait, on réessaiera.
-            if (info.poster == null && i.known && i.lp == null) continue
-            val local = runCatching { Localized.title(info.imdb) }.getOrNull()
-            patch[i.url] = i.copy(title = nfo?.title ?: local ?: info.title, year = nfo?.year ?: info.year,
-                poster = i.lp ?: info.poster, backdrop = i.lb ?: info.backdrop, logo = i.ll ?: info.logo,
-                genres = info.genres, rating = info.rating, known = info.poster != null || i.lp != null || !Catalog.online, imdb = info.imdb ?: nfo?.imdb,
-                // Pas trouvé (ou réseau coupé) : sans marque, il sera réessayé à la prochaine ouverture.
-                lang = Localized.tag.takeIf { info.poster != null })
-            if (++done % 25 == 0) { publish(); writeItems(_items.value) }
         }
-        for ((_, eps) in shows) {
-            eps.forEach { asked += it.url }
-            val f = eps.first()
-            // « tvshow.nfo » dans le dossier de la série : la bonne série, retenue aussi sous les noms de ses fichiers.
-            val nfo = f.nfo?.let { Nfo.read(app, it) }
-            val folder = f.seriesTitle ?: f.title
-            val name = nfo?.title?.let { t -> nfo.year?.let { "$t ($it)" } ?: t } ?: folder
-            if (nfo?.hasId == true) runCatching {
-                val names = (listOf(folder, name) + eps.map { it.name }.distinct().take(50)).map { Catalog.parse(it).let { p -> p.title to p.year } }
-                Tmdb.pin(nfo.tmdb, nfo.imdb, true, names.distinct())
+        for (batch in shows.values.chunked(BATCH)) {
+            val got = coroutineScope { batch.map { async { show(it) } }.awaitAll() }
+            for (eps in got) {
+                eps?.forEach { patch[it.url] = it } ?: continue
+                if (++done % 10 == 0) publish()
             }
-            val info = runCatching { Catalog.series(name) }.getOrNull()
-            if (info == null && f.known && f.lp == null) continue
-            val local = runCatching { Localized.title(info?.imdb) }.getOrNull()
-            for (e in eps) patch[e.url] = e.copy(seriesTitle = nfo?.title ?: local ?: info?.title ?: folder,
-                poster = e.lp ?: info?.poster, backdrop = e.lb ?: info?.backdrop, logo = e.ll ?: info?.logo,
-                known = info?.poster != null || e.lp != null || !Catalog.online, imdb = info?.imdb ?: nfo?.imdb, lang = Localized.tag.takeIf { info?.poster != null })
-            if (++done % 10 == 0) publish()
         }
         publish()
+    }
+
+    private const val BATCH = 4
+
+    /** Un film : sa fiche (affiche, titre dans la langue…) ; null : rien de neuf (on garde ce qu'on savait). */
+    private suspend fun movie(i: Item): Item? {
+        asked += i.url
+        // Fiche « .nfo » : le bon film (identifiant), cherché sous son titre et son année plutôt que le nom du fichier.
+        val nfo = i.nfo?.let { Nfo.read(app, it) }
+        val name = nfo?.title?.let { t -> nfo.year?.let { "$t ($it)" } ?: t } ?: i.name
+        if (nfo?.hasId == true) runCatching {
+            val p = Catalog.parse(i.name)
+            Tmdb.pin(nfo.tmdb, nfo.imdb, false, listOf(p.title to p.year, p.title to nfo.year, Catalog.parse(name).let { it.title to it.year }))
+        }
+        val info = runCatching { Catalog.info(name, asSeries = false) }.getOrNull() ?: return null
+        // Rien obtenu (réseau coupé) pour un film déjà reconnu : on garde ce qu'on savait, on réessaiera.
+        if (info.poster == null && i.known && i.lp == null) return null
+        val local = runCatching { Localized.title(info.imdb) }.getOrNull()
+        return i.copy(title = nfo?.title ?: local ?: info.title, year = nfo?.year ?: info.year,
+            poster = i.lp ?: info.poster, backdrop = i.lb ?: info.backdrop, logo = i.ll ?: info.logo,
+            genres = info.genres, rating = info.rating, known = info.poster != null || i.lp != null || !Catalog.online, imdb = info.imdb ?: nfo?.imdb,
+            // Pas trouvé (ou réseau coupé) : sans marque, il sera réessayé à la prochaine ouverture.
+            lang = Localized.tag.takeIf { info.poster != null })
+    }
+
+    /** Une série (tous ses épisodes) : une seule demande, d'après le nom de son dossier ; null : rien de neuf. */
+    private suspend fun show(eps: List<Item>): List<Item>? {
+        eps.forEach { asked += it.url }
+        val f = eps.first()
+        // « tvshow.nfo » dans le dossier de la série : la bonne série, retenue aussi sous les noms de ses fichiers.
+        val nfo = f.nfo?.let { Nfo.read(app, it) }
+        val folder = f.seriesTitle ?: f.title
+        val name = nfo?.title?.let { t -> nfo.year?.let { "$t ($it)" } ?: t } ?: folder
+        if (nfo?.hasId == true) runCatching {
+            val names = (listOf(folder, name) + eps.map { it.name }.distinct().take(50)).map { Catalog.parse(it).let { p -> p.title to p.year } }
+            Tmdb.pin(nfo.tmdb, nfo.imdb, true, names.distinct())
+        }
+        val info = runCatching { Catalog.series(name) }.getOrNull()
+        if (info == null && f.known && f.lp == null) return null
+        val local = runCatching { Localized.title(info?.imdb) }.getOrNull()
+        return eps.map { e -> e.copy(seriesTitle = nfo?.title ?: local ?: info?.title ?: folder,
+            poster = e.lp ?: info?.poster, backdrop = e.lb ?: info?.backdrop, logo = e.ll ?: info?.logo,
+            known = info?.poster != null || e.lp != null || !Catalog.online, imdb = info?.imdb ?: nfo?.imdb, lang = Localized.tag.takeIf { info?.poster != null }) }
     }
 
     // ------------------------------------------------------------------ rangées de l'accueil (téléphone et télé)

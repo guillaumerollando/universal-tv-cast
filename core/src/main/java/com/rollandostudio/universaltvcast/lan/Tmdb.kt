@@ -105,35 +105,65 @@ object Tmdb {
                         (y?.let { if (series) "&first_air_date_year=$it" else "&year=$it" } ?: "")).optJSONArray("results")
                     // Avec l'année d'abord ; sans, si rien (année du fichier parfois fausse d'un an).
                     val res = search(year)?.takeIf { it.length() > 0 } ?: if (year != null) search(null) else null
-                    val o = JSONObject()
                     val hit = res?.takeIf { it.length() > 0 }?.getJSONObject(0)
-                    if (hit != null) {
-                        val id = hit.getInt("id")
-                        val d = get("$kind/$id?language=$locale&append_to_response=images,external_ids&include_image_language=$lang,null,en")
-                        o.put("id", id).put("tv", series)
-                            .put("title", d.optString(if (series) "name" else "title").ifEmpty { hit.optString(if (series) "name" else "title") })
-                            .put("year", d.optString(if (series) "first_air_date" else "release_date").take(4))
-                            .put("overview", d.optString("overview"))
-                            .put("rating", d.optDouble("vote_average", 0.0))
-                            .put("imdb", d.optJSONObject("external_ids")?.optString("imdb_id").orEmpty())
-                            .put("genres", JSONArray((0 until (d.optJSONArray("genres")?.length() ?: 0))
-                                .mapNotNull { GENRES[d.getJSONArray("genres").getJSONObject(it).getInt("id")] }.distinct()))
-                        val img = d.optJSONObject("images")
-                        // Affiche : celle de la recherche est déjà celle de la langue ; sinon la meilleure des images.
-                        (hit.optString("poster_path").ifEmpty { null }?.let { IMG + "w500" + it } ?: pick(img?.optJSONArray("posters"), "w500"))?.let { o.put("poster", it) }
-                        (pick(img?.optJSONArray("backdrops"), "w1280", noTextFirst = true)
-                            ?: d.optString("backdrop_path").ifEmpty { null }?.let { IMG + "w1280" + it })?.let { o.put("backdrop", it) }
-                        pick(img?.optJSONArray("logos"), "w500")?.let { o.put("logo", it) }
-                        if (series) {
-                            o.put("seasons", d.optInt("number_of_seasons")).put("episodes", d.optInt("number_of_episodes"))
-                            d.optJSONArray("episode_run_time")?.takeIf { it.length() > 0 }?.let { o.put("runtime", it.getInt(0)) }
-                        } else d.optInt("runtime").takeIf { it > 0 }?.let { o.put("runtime", it) }
-                    }
+                    val o = hit?.let { sheet(series, it.getInt("id"), it.optString("poster_path").ifEmpty { null }) } ?: JSONObject()
                     cache[key] = o; save()
                     o.toMeta()
                 }.getOrElse { Log.i(TAG, "« $title » : ${it.message}"); throw Unreachable(it) }
             }
         }
+    }
+
+    /** Fiche complète du film ou de la série [id] ([searchPoster] : l'affiche de la recherche, déjà dans la langue). */
+    private fun sheet(series: Boolean, id: Int, searchPoster: String?): JSONObject {
+        val kind = if (series) "tv" else "movie"
+        val o = JSONObject()
+        val d = get("$kind/$id?language=$locale&append_to_response=images,external_ids&include_image_language=$lang,null,en")
+        o.put("id", id).put("tv", series)
+            .put("title", d.optString(if (series) "name" else "title"))
+            .put("year", d.optString(if (series) "first_air_date" else "release_date").take(4))
+            .put("overview", d.optString("overview"))
+            .put("rating", d.optDouble("vote_average", 0.0))
+            .put("imdb", d.optJSONObject("external_ids")?.optString("imdb_id").orEmpty())
+            .put("genres", JSONArray((0 until (d.optJSONArray("genres")?.length() ?: 0))
+                .mapNotNull { GENRES[d.getJSONArray("genres").getJSONObject(it).getInt("id")] }.distinct()))
+        val img = d.optJSONObject("images")
+        // Affiche : celle de la recherche (ou de la fiche) est déjà celle de la langue ; sinon la meilleure des images.
+        ((searchPoster ?: d.optString("poster_path").ifEmpty { null })?.let { IMG + "w500" + it }
+            ?: pick(img?.optJSONArray("posters"), "w500"))?.let { o.put("poster", it) }
+        (pick(img?.optJSONArray("backdrops"), "w1280", noTextFirst = true)
+            ?: d.optString("backdrop_path").ifEmpty { null }?.let { IMG + "w1280" + it })?.let { o.put("backdrop", it) }
+        pick(img?.optJSONArray("logos"), "w500")?.let { o.put("logo", it) }
+        if (series) {
+            o.put("seasons", d.optInt("number_of_seasons")).put("episodes", d.optInt("number_of_episodes"))
+            d.optJSONArray("episode_run_time")?.takeIf { it.length() > 0 }?.let { o.put("runtime", it.getInt(0)) }
+        } else d.optInt("runtime").takeIf { it > 0 }?.let { o.put("runtime", it) }
+        return o
+    }
+
+    /**
+     * Le film ou la série désigné sans ambiguïté par une fiche « .nfo » (identifiant TMDB ou IMDb) : retenu pour
+     * tous les [names] (titre et année sous lesquels l'appli le cherchera ensuite, aussi avec l'année trouvée), au
+     * lieu de ce que la recherche par titre aurait choisi. Déjà fait : rien de plus.
+     */
+    suspend fun pin(tmdbId: Int?, imdb: String?, series: Boolean, names: List<Pair<String, Int?>>): Meta? {
+        if (!enabled || (tmdbId == null && imdb == null)) return null
+        load()
+        val mark = "id|${if (series) "s" else "m"}|${tmdbId ?: imdb}"
+        val o = cache[mark] ?: withContext(Dispatchers.IO) {
+            gate.withPermit {
+                cache[mark] ?: runCatching {
+                    val id = tmdbId ?: get("find/$imdb?external_source=imdb_id").optJSONArray(if (series) "tv_results" else "movie_results")
+                        ?.takeIf { it.length() > 0 }?.getJSONObject(0)?.getInt("id")
+                    val o = id?.let { sheet(series, it, null) } ?: JSONObject()
+                    cache[mark] = o; o
+                }.onFailure { Log.i(TAG, "fiche $tmdbId $imdb : ${it.message}") }.getOrNull()
+            }
+        } ?: return null
+        val meta = o.toMeta() ?: return null
+        for ((t, y) in names) for (yy in setOf(y, meta.year)) if (t.length >= 2) cache[keyOf(t, yy, series)] = o
+        save()
+        return meta
     }
 
     /** Titre et image d'un épisode (saison demandée une fois). */

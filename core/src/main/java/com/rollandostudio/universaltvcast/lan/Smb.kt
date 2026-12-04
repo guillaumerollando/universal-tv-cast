@@ -129,8 +129,11 @@ object Smb {
             .sortedWith(Lan.ORDER)
     }
 
-    /** Contenu d'un dossier ([ref] : « partage/dossier/sous-dossier »). Seuls les dossiers et les médias sont gardés. */
-    fun list(d: LanDevice, ref: String): List<LanEntry> = try {
+    /**
+     * Contenu d'un dossier ([ref] : « partage/dossier/sous-dossier »). Seuls les dossiers et les médias sont gardés,
+     * et les fiches « .nfo » (Kodi, Jellyfin…) quand [sidecars] : la vidéothèque s'en sert, le navigateur ne les montre pas.
+     */
+    fun list(d: LanDevice, ref: String, sidecars: Boolean = false): List<LanEntry> = try {
         val parts = ref.split('/').filter { it.isNotEmpty() }
         val dir = file(contextFor(d.host, d.port), d.host, d.port, parts.first(), parts.drop(1), dir = true)
         dir.listFiles().mapNotNull { f ->
@@ -139,7 +142,8 @@ object Smb {
             val date = runCatching { f.lastModified() }.getOrNull()?.takeIf { it > 0 }
             if (f.isDirectory) LanEntry(name = name, folder = true, ref = "$ref/$name", device = d, date = date)
             else {
-                val kind = Lan.kindOf(null, name).takeIf { it != LanEntry.Kind.OTHER } ?: return@mapNotNull null
+                val kind = Lan.kindOf(null, name).takeIf { it != LanEntry.Kind.OTHER || (sidecars && name.endsWith(".nfo", true)) }
+                    ?: return@mapNotNull null
                 LanEntry(name = name, folder = false, ref = "$ref/$name", kind = kind, mime = Lan.mimeOf(name),
                     size = runCatching { f.length() }.getOrNull(), device = d, date = date)
             }

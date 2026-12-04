@@ -40,7 +40,14 @@ object Videotheque {
         val imdb: String? = null, val lang: String? = null,
         /** Durée (s), quand le serveur la donne. */
         val dur: Double? = null,
-    )
+        /**
+         * Ce que le propriétaire a rangé à côté sur le NAS (adresses « content:// ») : fiche « .nfo », affiche, fond,
+         * logo. Ses images passent avant celles de l'annuaire, sa fiche dit de quel film il s'agit.
+         */
+        val nfo: String? = null, val lp: String? = null, val lb: String? = null, val ll: String? = null,
+    ) {
+        val local: List<String?> get() = listOf(nfo, lp, lb, ll)
+    }
 
     private lateinit var app: Context
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -135,7 +142,12 @@ object Videotheque {
                     val found = runCatching { walk(root) }.onFailure { Log.i(TAG, "dossier ${root.title} illisible : ${it.message}") }.getOrNull()
                     // Appareil éteint ou hors de la maison : on garde ce qu'on savait de lui.
                     if (found == null) { next += _items.value.filter { it.root == root.key }; continue }
-                    next += found.map { f -> old[f.url]?.copy(date = f.date, dur = f.dur ?: old[f.url]?.dur) ?: f }
+                    next += found.map { f ->
+                        val o = old[f.url] ?: return@map f
+                        // Fiche ou image posée (ou retirée) depuis : à refaire.
+                        if (o.local != f.local) o.copy(date = f.date, dur = f.dur ?: o.dur, nfo = f.nfo, lp = f.lp, lb = f.lb, ll = f.ll, lang = null)
+                        else o.copy(date = f.date, dur = f.dur ?: o.dur)
+                    }
                 }
                 _items.value = next.toList()
                 // Affiches et genres des vidéos nouvelles, par paquets (l'accueil se remplit au fur et à mesure).
@@ -168,13 +180,21 @@ object Videotheque {
         val queue = ArrayDeque<Pair<String, List<Pair<String, String>>>>()
         queue += root.ref to listOf(root.title to root.ref)
         var listed = 0
+        // Fiches et images de chaque dossier parcouru (nom en minuscules → adresse), pour les films et les séries.
+        val share = d.kind == LanDevice.Kind.SHARE
+        val side = HashMap<String, Map<String, String>>()
         while (queue.isNotEmpty() && out.size < 30_000 && listed < 20_000) {
             val (ref, parents) = queue.removeFirst()
             val entries = runCatching {
                 if (d.kind == LanDevice.Kind.MEDIA_SERVER) MediaServers.browse(d, ref.ifEmpty { "0" })
-                else if (ref.isEmpty()) Smb.shares(d) else Smb.list(d, ref)
+                else if (ref.isEmpty()) Smb.shares(d) else Smb.list(d, ref, sidecars = true)
             }.getOrElse { if (listed == 0) throw it else emptyList() }
             listed++
+            val here = if (!share) emptyMap() else entries.filter { !it.folder && (it.kind == LanEntry.Kind.PHOTO || it.name.endsWith(".nfo", true)) }
+                .associate { e -> e.name.lowercase() to Smb.contentUri(d, e.ref).toString().let { u -> e.date?.let { "$u?t=$it" } ?: u } }
+            side[ref] = here
+            // Un dossier qui ne contient qu'un film : ses « poster.jpg », « movie.nfo »… sont à lui.
+            val alone = entries.count { !it.folder && it.kind == LanEntry.Kind.VIDEO && !NOT_FILM.containsMatchIn(it.name) } == 1
             for (e in entries) {
                 if (e.folder) {
                     if (parents.size < 12 && !SKIP_DIR.containsMatchIn(e.name)) queue += e.ref to (parents + (e.name to e.ref))
@@ -191,11 +211,21 @@ object Videotheque {
                     if (SEASON_DIR.containsMatchIn(parent.first) && parents.size >= 2) parents[parents.size - 2] else parent
                 } else null
                 val url = if (d.kind == LanDevice.Kind.SHARE) Smb.contentUri(d, e.ref).toString() else e.ref
+                // Conventions de Kodi et Jellyfin : « Film-poster.jpg » ou « poster.jpg » (film seul dans son dossier),
+                // « tvshow.nfo » et « poster.jpg » dans le dossier de la série.
+                val base = e.name.substringBeforeLast('.').lowercase()
+                val own = if (p.isEpisode) side[seriesDir?.second].orEmpty() else here
+                fun art(vararg names: String): String? = names.firstNotNullOfOrNull { n ->
+                    val mine = if (p.isEpisode) null else listOf("jpg", "png", "webp").firstNotNullOfOrNull { x -> own["$base-$n.$x"] }
+                    mine ?: if (p.isEpisode || alone) listOf("jpg", "png", "webp").firstNotNullOfOrNull { x -> own["$n.$x"] } else null
+                }
+                val nfo = if (p.isEpisode) own["tvshow.nfo"] else here["$base.nfo"] ?: if (alone) here["movie.nfo"] else null
                 out += Item(url, e.ref, e.name, root.key, e.mime, e.date,
                     series = if (p.isEpisode) p.title.lowercase() else null, seriesRef = seriesDir?.second,
                     seriesTitle = seriesDir?.first ?: if (p.isEpisode) p.title else null,
                     title = p.title, year = p.year, poster = null, backdrop = null, logo = null, genres = emptyList(), rating = null,
-                    known = false, dur = e.duration)
+                    known = false, dur = e.duration, nfo = nfo, lp = art("poster", "folder", "cover"),
+                    lb = art("fanart", "backdrop", "landscape"), ll = art("clearlogo", "logo"))
             }
         }
         Log.i(TAG, "${root.title} : ${out.size} vidéos ($listed dossiers)")
@@ -221,24 +251,41 @@ object Videotheque {
         }
         for (i in todo) {
             asked += i.url
-            val info = runCatching { Catalog.info(i.name, asSeries = false) }.getOrNull() ?: continue
+            // Fiche « .nfo » : le bon film (identifiant), cherché sous son titre et son année plutôt que le nom du fichier.
+            val nfo = i.nfo?.let { Nfo.read(app, it) }
+            val name = nfo?.title?.let { t -> nfo.year?.let { "$t ($it)" } ?: t } ?: i.name
+            if (nfo?.hasId == true) runCatching {
+                val p = Catalog.parse(i.name)
+                Tmdb.pin(nfo.tmdb, nfo.imdb, false, listOf(p.title to p.year, p.title to nfo.year, Catalog.parse(name).let { it.title to it.year }))
+            }
+            val info = runCatching { Catalog.info(name, asSeries = false) }.getOrNull() ?: continue
             // Rien obtenu (réseau coupé) pour un film déjà reconnu : on garde ce qu'on savait, on réessaiera.
-            if (info.poster == null && i.known) continue
+            if (info.poster == null && i.known && i.lp == null) continue
             val local = runCatching { Localized.title(info.imdb) }.getOrNull()
-            patch[i.url] = i.copy(title = local ?: info.title, year = info.year, poster = info.poster, backdrop = info.backdrop, logo = info.logo,
-                genres = info.genres, rating = info.rating, known = info.poster != null || !Catalog.online, imdb = info.imdb,
+            patch[i.url] = i.copy(title = nfo?.title ?: local ?: info.title, year = nfo?.year ?: info.year,
+                poster = i.lp ?: info.poster, backdrop = i.lb ?: info.backdrop, logo = i.ll ?: info.logo,
+                genres = info.genres, rating = info.rating, known = info.poster != null || i.lp != null || !Catalog.online, imdb = info.imdb ?: nfo?.imdb,
                 // Pas trouvé (ou réseau coupé) : sans marque, il sera réessayé à la prochaine ouverture.
                 lang = Localized.tag.takeIf { info.poster != null })
             if (++done % 25 == 0) { publish(); writeItems(_items.value) }
         }
         for ((_, eps) in shows) {
             eps.forEach { asked += it.url }
-            val name = eps.first().seriesTitle ?: eps.first().title
+            val f = eps.first()
+            // « tvshow.nfo » dans le dossier de la série : la bonne série, retenue aussi sous les noms de ses fichiers.
+            val nfo = f.nfo?.let { Nfo.read(app, it) }
+            val folder = f.seriesTitle ?: f.title
+            val name = nfo?.title?.let { t -> nfo.year?.let { "$t ($it)" } ?: t } ?: folder
+            if (nfo?.hasId == true) runCatching {
+                val names = (listOf(folder, name) + eps.map { it.name }.distinct().take(50)).map { Catalog.parse(it).let { p -> p.title to p.year } }
+                Tmdb.pin(nfo.tmdb, nfo.imdb, true, names.distinct())
+            }
             val info = runCatching { Catalog.series(name) }.getOrNull()
-            if (info == null && eps.first().known) continue
+            if (info == null && f.known && f.lp == null) continue
             val local = runCatching { Localized.title(info?.imdb) }.getOrNull()
-            for (e in eps) patch[e.url] = e.copy(seriesTitle = local ?: info?.title ?: name, poster = info?.poster, backdrop = info?.backdrop,
-                logo = info?.logo, known = info?.poster != null || !Catalog.online, imdb = info?.imdb, lang = Localized.tag.takeIf { info?.poster != null })
+            for (e in eps) patch[e.url] = e.copy(seriesTitle = nfo?.title ?: local ?: info?.title ?: folder,
+                poster = e.lp ?: info?.poster, backdrop = e.lb ?: info?.backdrop, logo = e.ll ?: info?.logo,
+                known = info?.poster != null || e.lp != null || !Catalog.online, imdb = info?.imdb ?: nfo?.imdb, lang = Localized.tag.takeIf { info?.poster != null })
             if (++done % 10 == 0) publish()
         }
         publish()
@@ -381,7 +428,8 @@ object Videotheque {
             Item(o.getString("u"), o.getString("r"), o.getString("n"), o.getString("root"), s("m"), o.optLong("d").takeIf { it > 0 },
                 s("s"), s("sr"), s("st"), o.getString("t"), o.optInt("y").takeIf { it > 0 }, s("p"), s("b"), s("l"),
                 o.optJSONArray("g")?.let { g -> (0 until g.length()).map { g.getString(it) } } ?: emptyList(),
-                o.optDouble("ra").takeIf { !it.isNaN() }, o.optBoolean("k"), s("im"), s("lg"), o.optDouble("du").takeIf { !it.isNaN() })
+                o.optDouble("ra").takeIf { !it.isNaN() }, o.optBoolean("k"), s("im"), s("lg"), o.optDouble("du").takeIf { !it.isNaN() },
+                s("nf"), s("lp"), s("lb"), s("ll"))
         } }.also { list -> list.filter { it.known || it.poster != null }.forEach { asked += it.url } }
     }.getOrDefault(emptyList())
 
@@ -396,6 +444,7 @@ object Videotheque {
             i.poster?.let { o.put("p", it) }; i.backdrop?.let { o.put("b", it) }; i.logo?.let { o.put("l", it) }
             if (i.genres.isNotEmpty()) o.put("g", JSONArray(i.genres)); i.rating?.let { o.put("ra", it) }
             i.imdb?.let { o.put("im", it) }; i.lang?.let { o.put("lg", it) }; i.dur?.let { o.put("du", it) }
+            i.nfo?.let { o.put("nf", it) }; i.lp?.let { o.put("lp", it) }; i.lb?.let { o.put("lb", it) }; i.ll?.let { o.put("ll", it) }
             a.put(o)
         }
         runCatching { val tmp = File(file.path + ".tmp"); tmp.writeText(a.toString()); tmp.renameTo(file) }

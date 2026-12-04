@@ -25,7 +25,10 @@ object Images {
     @Volatile private var dir: java.io.File? = null
     private const val DISK_MAX = 30L * 1024 * 1024
 
+    @Volatile private var app: android.content.Context? = null
+
     fun init(ctx: android.content.Context) {
+        app = ctx.applicationContext
         if (dir != null) return
         dir = java.io.File(ctx.cacheDir, "images").apply { mkdirs() }
         // Ménage au démarrage : on garde les plus récemment utilisées.
@@ -59,10 +62,15 @@ object Images {
         // Erreur passagère (serveur occupé, réseau lent) : on réessaiera plus tard ; seule une vraie absence est retenue.
         var transient = false
         val bmp = runCatching {
-            val f = gate(url).withPermit { Http.fetch(url, emptyMap(), connectTimeout = 8000) }
-            // Image supprimée chez Imgur : il renvoie une image « n'existe plus » à la place ; on la traite comme absente.
-            if (f.finalUrl.contains("imgur.com/removed")) return@runCatching null
-            val bytes = f.bytes
+            // Image rangée sur le NAS à côté du film (« poster.jpg ») : lue par le partage, comme la vidéo.
+            val bytes = if (url.startsWith("content:")) gate(url).withPermit {
+                app!!.contentResolver.openInputStream(android.net.Uri.parse(url))!!.use { it.readBytes() }
+            } else {
+                val f = gate(url).withPermit { Http.fetch(url, emptyMap(), connectTimeout = 8000) }
+                // Image supprimée chez Imgur : il renvoie une image « n'existe plus » à la place ; on la traite comme absente.
+                if (f.finalUrl.contains("imgur.com/removed")) return@runCatching null
+                f.bytes
+            }
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
             var sample = 1

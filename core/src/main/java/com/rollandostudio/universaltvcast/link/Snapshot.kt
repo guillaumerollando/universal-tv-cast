@@ -76,6 +76,8 @@ object Snapshot {
             val o = snap.optJSONObject(name) ?: continue
             // L'historique de la télé n'est pas remplacé : il est fusionné avec celui du téléphone (le plus récent gagne).
             val tvRecents = if (name == "library") ctx.getSharedPreferences(name, Context.MODE_PRIVATE).getString("recents", null) else null
+            // De même pour ce qui a été vu, et où l'on en est : la télé garde ce qu'elle a vu elle-même.
+            val tvWatched = if (name == "lan") ctx.getSharedPreferences(name, Context.MODE_PRIVATE).getString("watched", null) else null
             val e = ctx.getSharedPreferences(name, Context.MODE_PRIVATE).edit()
             // Les mots de passe déjà enregistrés sur la télé restent ; le reste est remplacé par celui du téléphone.
             val keepPw = ctx.getSharedPreferences(name, Context.MODE_PRIVATE).all.filterKeys { it.startsWith("pw:") }
@@ -95,6 +97,7 @@ object Snapshot {
             if (tvRecents != null) o.optJSONObject("recents")?.optString("s")?.let { phone ->
                 e.putString("recents", mergeJson(tvRecents, phone))
             }
+            if (tvWatched != null) e.putString("watched", LanStore.mergeWatchedJson(tvWatched, o.optJSONObject("watched")?.optString("s")))
             e.commit()
         }
         snap.optJSONObject("files")?.let { files ->

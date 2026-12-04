@@ -94,7 +94,8 @@ object LanStore {
     // ------------------------------------------------------------------ vu, commencé, et vidéos lancées
 
     /** Où l'on en est d'une vidéo du réseau (pour la mosaïque : barre d'avancement, « vu »). */
-    data class Watch(val pos: Double, val dur: Double, val done: Boolean) {
+    /** [at] : quand (ms), pour fusionner avec l'autre appareil (téléphone ↔ télé) ; 0 : avant qu'on le note. */
+    data class Watch(val pos: Double, val dur: Double, val done: Boolean, val at: Long = 0L) {
         val finished: Boolean get() = done || (dur > 60 && pos >= dur - minOf(300.0, dur * 0.08))
         val progress: Float? get() = if (dur > 0 && pos >= 30 && !finished) (pos / dur).toFloat() else null
     }
@@ -105,10 +106,7 @@ object LanStore {
     val watched: kotlinx.coroutines.flow.StateFlow<Map<String, Watch>> get() {
         if (!watchLoaded) {
             watchLoaded = true
-            _watched.value = runCatching {
-                val o = JSONObject(prefs.getString("watched", "{}")!!)
-                o.keys().asSequence().associateWith { k -> o.getJSONArray(k).let { Watch(it.getDouble(0), it.getDouble(1), it.getBoolean(2)) } }
-            }.getOrDefault(emptyMap())
+            _watched.value = parseWatched(prefs.getString("watched", "{}")!!)
         }
         return _watched
     }
@@ -180,12 +178,47 @@ object LanStore {
     fun progress(url: String, pos: Double, dur: Double, done: Boolean = false) {
         if (!isLan(url)) return
         val cur = watched.value
-        val w = Watch(pos, dur, done || cur[url]?.done == true && pos < 1)
-        val next = (cur - url) + (url to w)
-        _watched.value = if (next.size > MAX_WATCH) next.entries.drop(next.size - MAX_WATCH).associate { it.key to it.value } else next
+        val w = Watch(pos, dur, done || cur[url]?.done == true && pos < 1, System.currentTimeMillis())
+        storeWatched((cur - url) + (url to w))
+    }
+
+    private fun storeWatched(next: Map<String, Watch>) {
+        _watched.value = if (next.size > MAX_WATCH) next.entries.sortedBy { it.value.at }.drop(next.size - MAX_WATCH).associate { it.key to it.value } else next
+        prefs.edit().putString("watched", watchedJson(_watched.value)).apply()
+    }
+
+    private fun parseWatched(json: String): Map<String, Watch> = runCatching {
+        val o = JSONObject(json)
+        o.keys().asSequence().associateWith { k -> o.getJSONArray(k).let { Watch(it.getDouble(0), it.getDouble(1), it.getBoolean(2), it.optLong(3)) } }
+    }.getOrDefault(emptyMap())
+
+    private fun watchedJson(m: Map<String, Watch>): String {
         val o = JSONObject()
-        _watched.value.forEach { (k, v) -> o.put(k, org.json.JSONArray().put(v.pos).put(v.dur).put(v.done)) }
-        prefs.edit().putString("watched", o.toString()).apply()
+        m.forEach { (k, v) -> o.put(k, org.json.JSONArray().put(v.pos).put(v.dur).put(v.done).put(v.at)) }
+        return o.toString()
+    }
+
+    /** Où l'on en est de chaque vidéo, à envoyer à l'autre appareil. */
+    fun watchedJson(): String = watchedJson(watched.value)
+
+    /**
+     * Deux relevés (celui de la télé, celui du téléphone) en un : par vidéo, le plus récent gagne. Sans date (relevés
+     * d'avant), « vu » l'emporte, puis le plus avancé.
+     */
+    fun mergeWatchedJson(a: String?, b: String?): String {
+        val x = parseWatched(a ?: "{}"); val y = parseWatched(b ?: "{}")
+        val out = HashMap(x)
+        y.forEach { (k, w) ->
+            val c = x[k]
+            if (c == null || w.at > c.at || (w.at == c.at && ((w.done && !c.done) || (w.done == c.done && w.pos > c.pos)))) out[k] = w
+        }
+        return watchedJson(out)
+    }
+
+    /** Téléphone : ce que la télé a vu (et où elle en est) rejoint le relevé du téléphone. */
+    @Synchronized
+    fun mergeWatched(json: String) {
+        storeWatched(parseWatched(mergeWatchedJson(watchedJson(), json)))
     }
 
     fun finished(url: String) { val w = watched.value[url]; progress(url, w?.pos ?: 0.0, w?.dur ?: 0.0, done = true) }

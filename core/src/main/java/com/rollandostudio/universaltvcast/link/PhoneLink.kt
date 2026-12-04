@@ -148,6 +148,8 @@ object PhoneLink {
     suspend fun sync(tv: Tv): Boolean {
         val r = request(tv, JSONObject().put("t", "sync").put("snap", Snapshot.export(app))) ?: return false
         r.optString("recents").takeIf { it.startsWith("[") }?.let { com.rollandostudio.universaltvcast.data.Library.mergeRecents(it) }
+        // Ce qui a été vu sur la télé (et où elle en est) : la reprise et « vu » valent aussi sur le téléphone.
+        r.optString("watched").takeIf { it.startsWith("{") }?.let { com.rollandostudio.universaltvcast.lan.LanStore.mergeWatched(it) }
         return r.optBoolean("ok")
     }
     suspend fun play(tv: Tv, m: Media): Boolean = send(tv, JSONObject().put("t", "play").put("media", MediaJson.write(m)))

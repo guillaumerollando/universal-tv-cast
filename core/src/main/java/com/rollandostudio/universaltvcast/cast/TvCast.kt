@@ -1037,7 +1037,7 @@ object TvCast {
             CastControl.Sub("$base/sub/$subVersion/subtitles.vtt", chosen?.name ?: "Sous-titres", null)
         }
         startOffset = 0.0
-        CastControl.load(r, url, mime, m.title, m.posterUrl, sub, start, live = s.isHls && hlsDuration <= 0.0, autoplay = !paused)
+        CastControl.load(r, url, mime, m.title, m.posterUrl?.takeIf { it.startsWith("http") }, sub, start, live = s.isHls && hlsDuration <= 0.0, autoplay = !paused)
         castTime = System.currentTimeMillis()
         CastService.start(app)
         _state.update { it.copy(phase = if (paused) Phase.PAUSED else Phase.BUFFERING, position = start) }

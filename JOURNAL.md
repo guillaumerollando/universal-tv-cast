@@ -2343,3 +2343,24 @@ même identifiant d'appli). Remis aussitôt en version téléphone (`adb install
 - **`librtmp-jni.so` n'est pas aligné sur 16 Ko** : Google refuse la mise en ligne (téléphone et télé). Décision de
   Guillaume : retirer la lecture RTMP ou recompiler la bibliothèque.
 - Pas d'essai sur une vraie télé ; bande-annonce (YouTube) non testée.
+
+## 2026-12-04 (midi) — Téléchargement et profils de la famille
+**Fait**
+- Télécharger un film ou des épisodes du NAS (fiche → bouton ↓) : qualité d'origine (copie par blocs de 1 Mo, reprise
+  après coupure) ou « plus léger » (converti sur le téléphone par Media3 Transformer : 720p, H.265 sinon H.264, AAC
+  stéréo, langue du téléphone). Tailles et place libre affichées avant. Service au premier plan (dataSync), rangée
+  « Téléchargés » en tête de l'accueil. La copie est lue à la place du NAS ; reprise, « vu » et « Reprendre » restent
+  ceux de l'original. Essayé sur émulateur avec le faux NAS : version légère (1080p 80 Mo → 720p 33 Mo), copie
+  d'origine, saison de 7 épisodes, lecture NAS coupé, retrait. Commit e16223f.
+- Profils (Réglages → Profil) : chacun son « Reprendre » et ses « vu », fusionnés par profil avec la télé. Profil
+  enfant (6/10/12/16 ans) : vidéothèque de son âge seulement, le plus strict des classifications du pays et des
+  États-Unis (la française met presque tout en « tous publics »), âge inconnu caché ; ni favoris, ni chaînes, ni
+  services. Essayé sur émulateur. Commit 166c0b9.
+- Appli Play : 7,3 → 7,5 Mo.
+
+**Pas fait / à faire**
+- Télé : ligne « Profil » et accueil enfant (demandé à la session télé, API donnée).
+- Version légère : sans les sous-titres intégrés (le convertisseur ne les garde pas).
+- Profil enfant sans code : on peut repasser au profil principal librement.
+- Play Console : déclarer le service au premier plan « dataSync » (téléchargement lancé par l'utilisateur).
+- RTMP (bibliothèque refusée par Play, pages de 16 Ko) : retrait conseillé, en attente de l'accord de Guillaume.

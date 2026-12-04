@@ -138,6 +138,7 @@ S = {
 "tv_linked_phones": ["Linked phones", "Téléphones reliés", "Móviles vinculados", "Verbundene Handys", "Telefoni collegati", "Gekoppelde telefoons", "Celulares conectados"],
 "tv_no_phone": ["None yet.", "Aucun pour l’instant.", "Ninguno por ahora.", "Noch keins.", "Nessuno per ora.", "Nog geen.", "Nenhum por enquanto."],
 "tv_forget": ["Forget", "Oublier", "Olvidar", "Vergessen", "Dimentica", "Vergeten", "Esquecer"],
+"tv_voice": ["Speak", "Dicter", "Dictar", "Sprechen", "Detta", "Inspreken", "Falar"],
 "tv_link_phone": ["Link my phone", "Relier mon téléphone", "Vincular mi móvil", "Mein Handy verbinden", "Collega il mio telefono", "Mijn telefoon koppelen", "Conectar meu celular"],
 "tv_content": ["Content", "Contenu", "Contenido", "Inhalte", "Contenuti", "Inhoud", "Conteúdo"],
 "tv_free_films": ["See free films", "Voir les films libres", "Ver películas libres", "Freie Filme ansehen", "Guarda i film liberi", "Vrije films bekijken", "Ver filmes livres"],

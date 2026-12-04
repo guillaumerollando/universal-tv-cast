@@ -1,6 +1,11 @@
 package com.rollandostudio.universaltvcast.tv
 
+import android.content.Intent
+import android.speech.RecognizerIntent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +30,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.Casino
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.VideoLibrary
@@ -49,6 +55,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -120,13 +127,39 @@ fun SearchScreen() {
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(150); runCatching { first.requestFocus() } }
     val keyboard = LocalSoftwareKeyboardController.current
+    // Dire ce qu'on cherche : la reconnaissance vocale de la télé (Google), si elle en a une.
+    val speech = remember { Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM) }
+    val canSpeak = remember { speech.resolveActivity(ctx.packageManager) != null }
+    val listen = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let { query = it }
+    }
     Column(Modifier.fillMaxSize().padding(top = 40.dp)) {
         Row(Modifier.padding(start = 40.dp, end = 40.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(stringResource(R.string.tab_search), style = MaterialTheme.typography.displaySmall)
-            OutlinedTextField(query, { query = it }, singleLine = true, modifier = Modifier.width(460.dp),
-                placeholder = { Text(stringResource(R.string.search_hint)) }, leadingIcon = { Icon(Icons.Rounded.Search, null) },
-                shape = RoundedCornerShape(28.dp), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }))
+            // Le champ est un bouton : passer dessus n'ouvre pas le clavier, OK l'ouvre ; « Rechercher » ou Retour le referme.
+            var editing by remember { mutableStateOf(false) }
+            val field = remember { FocusRequester() }
+            val box = remember { FocusRequester() }
+            var refocus by remember { mutableStateOf(false) }  // après « Rechercher », la sélection revient sur le champ
+            var had by remember { mutableStateOf(false) }  // le champ a eu le focus : le perdre le referme
+            if (editing) {
+                LaunchedEffect(Unit) { runCatching { field.requestFocus() }; keyboard?.show() }
+                OutlinedTextField(query, { query = it }, singleLine = true,
+                    modifier = Modifier.width(460.dp).focusRequester(field).onFocusChanged { if (it.isFocused) had = true else if (had) { had = false; editing = false } },
+                    placeholder = { Text(stringResource(R.string.search_hint)) }, leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                    shape = RoundedCornerShape(28.dp), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { keyboard?.hide(); had = false; refocus = true; editing = false }))
+            } else {
+                LaunchedEffect(Unit) { if (refocus) { refocus = false; runCatching { box.requestFocus() } } }
+                Row(Modifier.width(460.dp).height(56.dp).focusRequester(box).tvSelectable(corner = 28.dp, scale = 1.03f) { editing = true }
+                    .clip(RoundedCornerShape(28.dp)).border(1.dp, c.outline, RoundedCornerShape(28.dp)).padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Icon(Icons.Rounded.Search, null, tint = c.onSurfaceVariant)
+                    Text(query.ifEmpty { stringResource(R.string.search_hint) }, color = if (query.isEmpty()) c.onSurfaceVariant else c.onSurface,
+                        style = MaterialTheme.typography.bodyLarge, maxLines = 1)
+                }
+            }
+            if (canSpeak) Chip(Icons.Rounded.Mic, stringResource(R.string.tv_voice), false) { runCatching { listen.launch(speech) } }
         }
         // Les réglages, en une rangée (flèches comme dans un dossier du téléphone : ↓ croissant, ↑ décroissant) : trier, masquer les vus, au hasard, films ou séries, puis les genres.
         LazyRow(contentPadding = PaddingValues(start = 40.dp, end = 40.dp, top = 20.dp, bottom = 8.dp),

@@ -126,7 +126,9 @@ fun DetailScreen(s: Screen.Detail) {
     // Le bouton principal : ce qu'il lance, et ce qu'il dit.
     val next = lib?.tile?.takeIf { movie == null }?.let { Videotheque.nextEpisode(it, watched) }
     val nextP = next?.let { Catalog.parse(it.name) }
-    val w = movie?.let { watched[it.url] }
+    // Ce qui a été vu et où l'on en est : film du NAS, et aussi film d'un service ou film libre (même suivi).
+    val watchUrl = movie?.url ?: vod?.movie?.let { Xtream.movieUrl(vod.account, it) }
+    val w = watchUrl?.let { watched[it] }
     val resumeMin = w?.progress?.let { (w.pos / 60).toInt() }?.takeIf { it >= 1 }
     val started = lib?.tile?.episodes.orEmpty().any { watched[it.url]?.let { x -> x.finished || x.progress != null } == true }
     val vodFirst = vodEps?.first?.episodes?.firstOrNull()
@@ -170,7 +172,11 @@ fun DetailScreen(s: Screen.Detail) {
     val canPlay = !(vod?.series != null && vodEps == null)
     val onPlay = {
         val eps = vodEps
-        if (vod?.series != null && eps != null) play(eps.second[0]) else playFeed(i)
+        val vm = vod?.movie
+        if (vod?.series != null && eps != null) play(eps.second[0])
+        // Film d'un service commencé : on le reprend là où on s'était arrêté.
+        else if (vm != null && w?.progress != null) play(Xtream.movieMedia(vod.account, vm).copy(startSec = (w.pos - 5).coerceAtLeast(0.0)))
+        else playFeed(i)
     }
 
     val first = remember { FocusRequester() }
@@ -209,11 +215,11 @@ fun DetailScreen(s: Screen.Detail) {
                 }
                 // Bande-annonce : dans l'appli YouTube de la télé (ou le navigateur, sinon).
                 more?.trailer?.takeIf { canOpenTrailer(ctx, it) }?.let { key -> Pill(Icons.Rounded.Movie, stringResource(R.string.tv_trailer)) { openTrailer(ctx, key) } }
-                if (movie != null) {
+                if (watchUrl != null) {
                     val seen = w?.finished == true
                     Pill(if (seen) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
                         stringResource(if (seen) R.string.detail_seen else R.string.detail_mark_seen)) {
-                        if (seen) LanStore.progress(movie.url, 0.0, w?.dur ?: 0.0, done = false) else LanStore.finished(movie.url)
+                        if (seen) LanStore.progress(watchUrl, 0.0, w?.dur ?: 0.0, done = false) else LanStore.finished(watchUrl)
                     }
                 }
             }

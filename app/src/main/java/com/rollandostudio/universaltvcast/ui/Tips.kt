@@ -84,31 +84,16 @@ fun BackgroundTip(s: CastState) {
     val (key, pkg) = target
     val name = Background.appLabel(context, pkg)
     val c = MaterialTheme.colorScheme
-    Card(colors = CardDefaults.cardColors(containerColor = c.tertiaryContainer), shape = RoundedCornerShape(20.dp)) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.BatteryAlert, null, tint = c.onTertiaryContainer)
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    stringResource(if (key == "self") R.string.tip_self_title else R.string.tip_source_title, name),
-                    style = MaterialTheme.typography.titleSmall, color = c.onTertiaryContainer,
-                )
-            }
-            Spacer(Modifier.height(6.dp))
-            Text(
-                stringResource(if (key == "self") R.string.tip_self_body else R.string.tip_source_body, name) + " " +
-                    stringResource(Background.howTo()),
-                style = MaterialTheme.typography.bodyMedium, color = c.onTertiaryContainer,
-            )
-            Spacer(Modifier.height(8.dp))
-            // Boutons l'un sous l'autre : le libellé (« Ouvrir les réglages de … ») est long sur un petit écran.
-            FilledTonalButton(onClick = { Background.openSettings(context, pkg) }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.action_source_settings, name), maxLines = 2,
-                    textAlign = TextAlign.Center)
-            }
-            TextButton(onClick = { Library.dismissTip(key) }, modifier = Modifier.align(Alignment.End)) {
-                Text(stringResource(R.string.action_dont_show))
-            }
+    InfoCard(
+        stringResource(if (key == "self") R.string.tip_self_title else R.string.tip_source_title, name),
+        stringResource(if (key == "self") R.string.tip_self_body else R.string.tip_source_body, name) + " " + stringResource(Background.howTo()),
+        Icons.Rounded.BatteryAlert, Tone.Advice,
+    ) {
+        // Boutons l'un sous l'autre : le libellé (« Ouvrir les réglages de … ») est long sur un petit écran.
+        BigButton(stringResource(R.string.action_source_settings, name), kind = ButtonKind.Tonal,
+            onClick = { Background.openSettings(context, pkg) })
+        TextButton(onClick = { Library.dismissTip(key) }, modifier = Modifier.align(Alignment.End)) {
+            Text(stringResource(R.string.action_dont_show))
         }
     }
 }
@@ -139,22 +124,12 @@ fun NotificationTip() {
     ) { granted -> asked = true; if (!granted) Library.dismissTip("notif") }
     if (asked) return
     val c = MaterialTheme.colorScheme
-    Card(colors = CardDefaults.cardColors(containerColor = c.secondaryContainer), shape = RoundedCornerShape(20.dp)) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.SettingsRemote, null, tint = c.onSecondaryContainer)
-                Spacer(Modifier.width(10.dp))
-                Text(stringResource(R.string.tip_notif_title), style = MaterialTheme.typography.titleSmall, color = c.onSecondaryContainer)
-            }
-            Spacer(Modifier.height(6.dp))
-            Text(stringResource(R.string.tip_notif_body), style = MaterialTheme.typography.bodyMedium, color = c.onSecondaryContainer)
-            Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { Library.dismissTip("notif") }) { Text(stringResource(R.string.action_no_thanks)) }
-                Spacer(Modifier.width(8.dp))
-                FilledTonalButton(onClick = { ask.launch(android.Manifest.permission.POST_NOTIFICATIONS) }) {
-                    Text(stringResource(R.string.action_notif_allow))
-                }
+    InfoCard(stringResource(R.string.tip_notif_title), stringResource(R.string.tip_notif_body), Icons.Rounded.SettingsRemote, Tone.Info) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { Library.dismissTip("notif") }) { Text(stringResource(R.string.action_no_thanks)) }
+            Spacer(Modifier.width(Gaps.stack))
+            FilledTonalButton(onClick = { ask.launch(android.Manifest.permission.POST_NOTIFICATIONS) }) {
+                Text(stringResource(R.string.action_notif_allow))
             }
         }
     }
@@ -180,26 +155,14 @@ fun HelpSheet(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val state by TvCast.state.collectAsState()
     // Toujours ouvert en grand : déplier une réponse ne fait plus redescendre le panneau.
-    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, modifier = Modifier.statusBarsPadding()) {
-        val list = rememberLazyListState()
-        LazyColumn(Modifier.sheetScroll(list), state = list, contentPadding = PaddingValues(bottom = 32.dp)) {
-            item {
-                Text(stringResource(R.string.help_title), style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp).semantics { heading() })
-            }
-            item { TroubleshootingSection(state, onDismiss) }
-            item {
-                Column(Modifier.padding(horizontal = 24.dp, vertical = 12.dp)) {
-                    Text(stringResource(R.string.help_report_hint), style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.height(8.dp))
-                    FilledTonalButton(onClick = { Report.send(context, state) }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                        Icon(Icons.Rounded.BugReport, null)
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.help_report))
-                    }
-                }
+    AppSheet(onDismiss, title = stringResource(R.string.help_title), full = true) {
+        item { TroubleshootingSection(state, onDismiss) }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(Gaps.stack)) {
+                Text(stringResource(R.string.help_report_hint), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                BigButton(stringResource(R.string.help_report), icon = Icons.Rounded.BugReport, kind = ButtonKind.Tonal,
+                    onClick = { Report.send(context, state) })
             }
         }
     }
@@ -208,7 +171,7 @@ fun HelpSheet(onDismiss: () -> Unit) {
 /** Les problèmes courants : l'explication, puis ce que l'appli constate et de quoi agir tout de suite. */
 @Composable
 fun TroubleshootingSection(state: CastState, onClose: () -> Unit = {}) {
-    Column(Modifier.padding(horizontal = 24.dp)) {
+    Column {
         Text(stringResource(R.string.help_section), style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(vertical = 8.dp).semantics { heading() })
         HELP.forEach { h ->
@@ -246,8 +209,8 @@ private fun DiagPanel(d: Diag, s: CastState, onClose: () -> Unit) {
     val context = LocalContext.current
     val c = MaterialTheme.colorScheme
     val embed by Library.embedSubs.collectAsState()
-    Card(colors = CardDefaults.cardColors(containerColor = c.surfaceContainerHigh), shape = RoundedCornerShape(16.dp)) {
-        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    InfoCard(title = null) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             when (d) {
                 Diag.TV -> {
                     val ip = Net.localIp()
@@ -353,11 +316,6 @@ private fun ActionRow(content: @Composable () -> Unit) {
 
 @Composable
 private fun SwitchLine(label: String, on: Boolean, onChange: (Boolean) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().toggleable(on, role = Role.Switch, onValueChange = onChange),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        Switch(checked = on, onCheckedChange = null)
-    }
+    // Le même interrupteur que dans les réglages ; sa marge intérieure tombe sur celle de la carte.
+    SwitchSetting(label, null, on, modifier = Modifier.bleed(16.dp), onChange = onChange)
 }

@@ -323,7 +323,7 @@ fun PlayerScreen(state: CastState, onChooseTv: () -> Unit) {
             enabled = !nextLoading,
             modifier = Modifier.fillMaxWidth().height(52.dp),
         ) {
-            if (nextLoading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+            if (nextLoading) InlineSpinner()
             else Icon(Icons.Rounded.SkipNext, null)
             Spacer(Modifier.width(10.dp))
             Text(stringResource(if (nextLoading) R.string.next_episode_loading else R.string.next_episode))

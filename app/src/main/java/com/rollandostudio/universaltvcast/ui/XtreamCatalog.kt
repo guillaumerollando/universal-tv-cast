@@ -234,7 +234,7 @@ internal fun SeriesSheet(a: Xtream.Account, s: Xtream.Series, onDismiss: () -> U
             Spacer(Modifier.height(12.dp))
             val r = info
             when {
-                r == null -> Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                r == null -> LoadingBlock()
                 r.isFailure || r.getOrNull()!!.episodes.isEmpty() -> Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.xtream_error), color = c.onSurfaceVariant, textAlign = TextAlign.Center)
                     TextButton(onClick = { attempt++ }) { Text(stringResource(R.string.web_retry)) }
@@ -589,7 +589,7 @@ private fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<Op
         if (!ia.isNullOrEmpty()) hits("Internet Archive", ia!!)
         when {
             sections.any { it == null } -> item(span = full) {
-                Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(28.dp)) }
+                LoadingBlock()
             }
             sections.all { it.isNullOrEmpty() } && libHits.isEmpty() -> item(span = full) {
                 Text(tNone, color = c.onSurfaceVariant, textAlign = TextAlign.Center,
@@ -653,7 +653,7 @@ internal fun SourcesSheet(onDismiss: () -> Unit) {
                             Text(stringResource(R.string.sources_videos), style = MaterialTheme.typography.titleSmall, color = c.primary)
                             Text(stringResource(R.string.sources_videos_sub), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
                         }
-                        if (scanning) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                        if (scanning) InlineSpinner()
                         else if (roots.isNotEmpty()) TextButton(onClick = { Videotheque.refresh(force = true) }) {
                             Text(stringResource(R.string.sources_videos_refresh))
                         }

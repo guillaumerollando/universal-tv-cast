@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -41,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.rollandostudio.universaltvcast.R
@@ -66,12 +69,13 @@ internal fun ProfileSettingsRow(onOpen: () -> Unit) {
     val all by Profiles.all.collectAsState()
     val now by Profiles.current.collectAsState()
     val p = all.firstOrNull { it.id == now }
+    // Comme les autres réglages, avec la pastille du profil à la place de l'icône.
     ListItem(
         headlineContent = { Text(stringResource(R.string.profile_title)) },
         supportingContent = { Text(if (all.isEmpty()) stringResource(R.string.profile_sub_none) else p?.name ?: stringResource(R.string.profile_main)) },
         leadingContent = { ProfileDot(p, 26) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.clickable(onClick = onOpen),
+        modifier = Modifier.selectable(false, role = Role.Button, onClick = onOpen),
     )
 }
 
@@ -84,36 +88,26 @@ internal fun ProfilesSheet(onDismiss: () -> Unit) {
     var editing by remember { mutableStateOf<Profiles.Profile?>(null) }
     var adding by remember { mutableStateOf(false) }
     if (adding || editing != null) ProfileDialog(editing) { adding = false; editing = null }
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.padding(bottom = 24.dp)) {
-            Text(stringResource(R.string.profile_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
+    AppSheet(onDismiss, title = stringResource(R.string.profile_title), edgeToEdge = true, gap = 0.dp) {
+        item(key = "explain") {
             Text(stringResource(R.string.profile_explain), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 24.dp).padding(bottom = 8.dp))
-            @Composable
-            fun row(p: Profiles.Profile?) {
-                val id = p?.id ?: Profiles.MAIN
-                ListItem(
-                    headlineContent = { Text(p?.name ?: stringResource(R.string.profile_main)) },
-                    supportingContent = p?.maxAge?.let { { Text(stringResource(R.string.profile_kid_until, it)) } },
-                    leadingContent = { ProfileDot(p) },
-                    trailingContent = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (id == now) Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.primary)
-                            if (p != null) IconButton(onClick = { editing = p }) { Icon(Icons.Rounded.Edit, stringResource(R.string.profile_edit)) }
-                        }
-                    },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.padding(horizontal = 8.dp).clickable { Profiles.switchTo(id); onDismiss() },
-                )
-            }
-            row(null)
-            all.forEach { row(it) }
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.profile_add)) },
-                leadingContent = { Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Add, null, tint = MaterialTheme.colorScheme.primary) } },
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                modifier = Modifier.padding(horizontal = 8.dp).clickable { adding = true },
-            )
+                modifier = Modifier.padding(horizontal = 16.dp).padding(top = 4.dp, bottom = 8.dp))
+        }
+        items(listOf<Profiles.Profile?>(null) + all, key = { it?.id ?: Profiles.MAIN }) { p ->
+            val id = p?.id ?: Profiles.MAIN
+            SettingRow(p?.name ?: stringResource(R.string.profile_main), sub = p?.maxAge?.let { stringResource(R.string.profile_kid_until, it) },
+                leading = { ProfileDot(p) },
+                trailing = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (id == now) Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.primary)
+                        if (p != null) IconButton(onClick = { editing = p }) { Icon(Icons.Rounded.Edit, stringResource(R.string.profile_edit)) }
+                    }
+                }) { Profiles.switchTo(id); onDismiss() }
+        }
+        item(key = "add") {
+            SettingRow(stringResource(R.string.profile_add), leading = {
+                Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Add, null, tint = MaterialTheme.colorScheme.primary) }
+            }) { adding = true }
         }
     }
 }
@@ -127,11 +121,11 @@ private fun ProfileDialog(p: Profiles.Profile?, close: () -> Unit) {
     var unknown by remember { mutableStateOf(p?.showUnknown == true) }
     var confirmDelete by remember { mutableStateOf(false) }
     if (confirmDelete && p != null) {
-        AlertDialog(onDismissRequest = { confirmDelete = false },
-            title = { Text(stringResource(R.string.profile_delete_q, p.name)) },
-            text = { Text(stringResource(R.string.profile_delete_sub)) },
-            confirmButton = { TextButton(onClick = { Profiles.remove(p.id); confirmDelete = false; close() }) { Text(stringResource(R.string.profile_delete)) } },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.action_cancel)) } })
+        // Rouge comme le bouton qui a ouvert la question : on supprime.
+        ConfirmDialog(stringResource(R.string.profile_delete_q, p.name), stringResource(R.string.profile_delete_sub),
+            confirm = stringResource(R.string.profile_delete), onDismiss = { confirmDelete = false }, destructive = true) {
+            Profiles.remove(p.id); close()
+        }
         return
     }
     AlertDialog(onDismissRequest = close,
@@ -148,7 +142,7 @@ private fun ProfileDialog(p: Profiles.Profile?, close: () -> Unit) {
                     Switch(kid, { kid = it })
                 }
                 @OptIn(ExperimentalLayoutApi::class)
-                if (kid) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (kid) FlowRow(horizontalArrangement = Arrangement.spacedBy(Gaps.chip)) {
                     AGES.forEach { a -> FilterChip(selected = age == a, onClick = { age = a }, label = { Text(stringResource(R.string.profile_age_n, a)) }) }
                 }
                 // Vidéos dont l'âge est inconnu (vidéos perso, fichiers non reconnus) : cachées, sauf si on les permet.

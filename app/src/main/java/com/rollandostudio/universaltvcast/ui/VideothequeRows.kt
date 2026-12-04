@@ -6,8 +6,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -79,20 +82,16 @@ internal fun FeedRows(vod: HomeFeed.VodData, onVodSeries: (HomeFeed.Vod) -> Unit
     var detail by remember { mutableStateOf<Detail?>(null) }
     val open = { i: HomeFeed.Item -> detail = detailOf(i, onVodSeries) }
     detail?.let { d -> DetailSheet(d) { detail = null } }
-    Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        if (rows.isEmpty() && scanning && roots.any { it.on }) Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-            Spacer(Modifier.width(10.dp))
-            Text(stringResource(R.string.home_lib_scanning), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+    Column(verticalArrangement = Arrangement.spacedBy(Gaps.section)) {
+        if (rows.isEmpty() && scanning && roots.any { it.on }) LoadingBlock(stringResource(R.string.home_lib_scanning))
         DownloadedRow(all, roots, open)
         rows.forEach { row ->
             Column {
-                LibHeader(rowTitle(row), row.items.size > ROW) { full = row }
+                SectionTitle(rowTitle(row), action = stringResource(R.string.home_see_all).takeIf { row.items.size > ROW }) { full = row }
                 LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
                     items(row.items.take(ROW), key = { it.key }) { t -> Box(Modifier.width(CARD_WIDTH)) { FeedCard(t) { open(t) } } }
                     if (row.items.size > ROW) item(key = "all") {
-                        SeeAllTile(stringResource(R.string.home_see_all), Modifier.width(CARD_WIDTH).aspectRatio(2f / 3f), 12.dp) { full = row }
+                        SeeAllTile(stringResource(R.string.home_see_all), Modifier.width(CARD_WIDTH).aspectRatio(2f / 3f), Radius.tile) { full = row }
                     }
                 }
             }
@@ -125,7 +124,7 @@ private fun DownloadedRow(all: List<Videotheque.Item>, roots: List<Videotheque.R
     }
     if (groups.isEmpty()) return
     Column {
-        LibHeader(stringResource(R.string.home_downloads), false) {}
+        SectionTitle(stringResource(R.string.home_downloads))
         LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
             items(groups, key = { "dl" + it.first().source }) { g ->
                 val d = g.first()
@@ -161,14 +160,6 @@ private fun rowTitle(r: HomeFeed.Row): String = when (r.kind) {
     HomeFeed.Kind.OTHER -> stringResource(R.string.home_lib_other)
 }
 
-@Composable
-private fun LibHeader(title: String, more: Boolean, onMore: () -> Unit) {
-    Row(Modifier.padding(start = 16.dp, end = 4.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-        if (more) TextButton(onClick = onMore) { Text(stringResource(R.string.home_see_all)) }
-    }
-}
-
 /** Une série (de la vidéothèque ou d'un service) plutôt qu'un film. */
 internal fun isSeries(i: HomeFeed.Item) = (i as? HomeFeed.Lib)?.tile?.episodes != null || (i as? HomeFeed.Vod)?.series != null
 
@@ -197,12 +188,10 @@ private fun FeedGrid(row: HomeFeed.Row, onVodSeries: (HomeFeed.Vod) -> Unit, onC
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(Modifier.statusBarsPadding()) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(4.dp)) {
-                    IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.cd_back)) }
-                    Text(rowTitle(row), style = MaterialTheme.typography.titleLarge)
-                }
+                ScreenHeader(rowTitle(row), onBack = onClose)
                 // Mêmes écarts que partout ([Tiles]) ; la fiche s'ouvre par-dessus la grille (le retour y ramène).
-                LazyVerticalGrid(GridCells.Adaptive(Tiles.poster), contentPadding = PaddingValues(start = Tiles.edge, end = Tiles.edge, top = 4.dp, bottom = 16.dp),
+                LazyVerticalGrid(GridCells.Adaptive(Tiles.poster), contentPadding = PaddingValues(start = Tiles.edge, end = Tiles.edge, top = 4.dp,
+                    bottom = 16.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
                     horizontalArrangement = Arrangement.spacedBy(Tiles.gap), verticalArrangement = Arrangement.spacedBy(Tiles.gap)) {
                     items(row.items, key = { it.key }) { t -> FeedCard(t) { open(t) } }
                 }

@@ -225,26 +225,20 @@ internal fun LanFolderView(
         }
         // « Au hasard » (un film pas encore vu, parmi ceux affichés) et les genres présents dans le dossier.
         if (!episodesMode && videos0.size >= 2) item(span = full, key = "chips") {
-            LazyRow(Modifier.bleed(Tiles.edge), contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            LazyRow(Modifier.bleed(Tiles.edge), contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Gaps.chip),
+                verticalAlignment = Alignment.CenterVertically) {
                 item {
-                    AssistChip(
-                        onClick = {
-                            val pool = videos.filter { watched[it.url]?.finished != true }.ifEmpty { videos }
-                            pool.randomOrNull()?.let(play)
-                        },
-                        label = { Text(stringResource(R.string.lan_random)) },
-                        leadingIcon = { Icon(Icons.Rounded.Casino, null, Modifier.size(18.dp)) },
-                    )
+                    Pill(stringResource(R.string.lan_random), false, icon = Icons.Rounded.Casino) {
+                        val pool = videos.filter { watched[it.url]?.finished != true }.ifEmpty { videos }
+                        pool.randomOrNull()?.let(play)
+                    }
                 }
                 if (genres.size >= 2) {
-                    item {
-                        FilterChip(selected = genre == null, onClick = { genre = null },
-                            label = { Text(stringResource(R.string.lan_all)) })
-                    }
+                    item { PillDivider() }
+                    item { Pill(stringResource(R.string.lan_all), genre == null) { genre = null } }
                     items(genres.size) { i ->
                         val g = genres[i]
-                        FilterChip(selected = genre == g, onClick = { genre = if (genre == g) null else g },
-                            label = { Text(genreLabel(g)) })
+                        Pill(genreLabel(g), genre == g) { genre = if (genre == g) null else g }
                     }
                 }
             }
@@ -308,54 +302,6 @@ private val LanEntry.url: String
 /** Adresse de lecture d'une vidéo (celle que l'historique et « vu » retiennent). */
 internal fun lanUrl(e: LanEntry): String = e.url
 
-@Composable
-private fun PosterArt(poster: String?, local: String?, fallback: String, icon: ImageVector, modifier: Modifier) {
-    val c = MaterialTheme.colorScheme
-    Box(modifier.clip(RoundedCornerShape(12.dp))
-        .background(Brush.verticalGradient(listOf(c.surfaceContainerHighest, c.surfaceContainerHigh)))) {
-        // En attendant l'affiche (ou sans affiche) : une jaquette sobre avec le titre.
-        Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(icon, null, tint = c.primary.copy(alpha = 0.8f), modifier = Modifier.size(30.dp))
-            Spacer(Modifier.height(8.dp))
-            Text(fallback, style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant, textAlign = TextAlign.Center,
-                maxLines = 4, overflow = TextOverflow.Ellipsis)
-        }
-        when {
-            local?.startsWith("/") == true -> FileImage(local, Modifier.fillMaxSize())
-            local != null -> LocalImage(local, Modifier.fillMaxSize(), side = 400)
-            poster != null -> RemoteImage(poster, Modifier.fillMaxSize(), maxSide = 400)
-        }
-    }
-}
-
-/** Jaquette déjà réduite et rangée dans le cache de l'appli. */
-@Composable
-private fun FileImage(path: String, modifier: Modifier) {
-    val img by produceState<ImageBitmap?>(null, path) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            runCatching { android.graphics.BitmapFactory.decodeFile(path)?.asImageBitmap() }.getOrNull()
-        }
-    }
-    AnimatedVisibility(img != null, modifier = modifier, enter = fadeIn()) {
-        img?.let { Image(it, null, contentScale = ContentScale.Crop) }
-    }
-}
-
-@Composable
-private fun WatchOverlay(w: LanStore.Watch?, modifier: Modifier = Modifier, checkAtStart: Boolean = false) {
-    val c = MaterialTheme.colorScheme
-    Box(modifier) {
-        w?.progress?.let { p ->
-            Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(4.dp).background(Color.Black.copy(alpha = 0.5f))) {
-                Box(Modifier.fillMaxWidth(p).height(4.dp).background(c.primary))
-            }
-        }
-        if (w?.finished == true) Box(
-            Modifier.align(if (checkAtStart) Alignment.TopStart else Alignment.TopEnd).padding(6.dp).size(22.dp).clip(CircleShape).background(c.primary),
-            contentAlignment = Alignment.Center,
-        ) { Icon(Icons.Rounded.Check, stringResource(R.string.lan_watched), tint = c.onPrimary, modifier = Modifier.size(15.dp)) }
-    }
-}
 
 
 /**
@@ -365,32 +311,17 @@ private fun WatchOverlay(w: LanStore.Watch?, modifier: Modifier = Modifier, chec
  */
 @Composable
 private fun PosterTile(v: LanEntry, info: Catalog.Info, local: String?, w: LanStore.Watch?, details: Boolean, badge: String?, onClick: () -> Unit) {
-    val c = MaterialTheme.colorScheme
     val desc = listOfNotNull(info.title, info.year?.toString(), info.rating?.let { Labels.rating(it) }).joinToString(", ")
-    Column(Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).semantics { contentDescription = desc }) {
-        Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f)) {
-            PosterArt(info.poster ?: v.thumb, local, info.title, Icons.Rounded.Movie, Modifier.fillMaxSize())
-            WatchOverlay(w, Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)), checkAtStart = badge != null && !details)
-            if (badge != null && !details) Text(
-                badge, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
-                color = Color.White,
-                modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).clip(RoundedCornerShape(8.dp))
-                    .background(Color.Black.copy(alpha = 0.62f)).padding(horizontal = 7.dp, vertical = 2.dp),
-            )
-        }
-        if (details) {
-            Spacer(Modifier.height(6.dp))
-            Text(info.title, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            val sub = listOfNotNull(info.year?.toString(), info.rating?.let { Labels.rating(it) })
-            if (sub.isNotEmpty()) Text(sub.joinToString("  ·  "), style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant)
-        }
-    }
+    MediaCard(info.title, info.poster ?: v.thumb, local = local, badge = badge.takeIf { !details },
+        progress = w?.progress, seen = w?.finished == true,
+        below = info.title.takeIf { details },
+        belowSub = listOfNotNull(info.year?.toString(), info.rating?.let { Labels.rating(it) }).joinToString("  ·  ").ifEmpty { null },
+        description = desc, onClick = onClick)
 }
 
 /** Dossier en tuile : l'affiche de la série ou du film quand on la reconnaît, sinon une jaquette « dossier ». */
 @Composable
 private fun FolderPoster(f: LanEntry, parents: List<String>, details: Boolean = false, onClick: () -> Unit) {
-    val c = MaterialTheme.colorScheme
     val season = SEASON.find(f.name.trim())
     val art by produceState<Catalog.Info?>(null, f.ref) {
         value = when {
@@ -402,28 +333,17 @@ private fun FolderPoster(f: LanEntry, parents: List<String>, details: Boolean = 
         }
     }
     val title = if (season != null) f.name else art?.title ?: f.name
-    Column(Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).semantics { contentDescription = title }) {
-        Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f)) {
-            PosterArt(art?.poster, null, f.name, Icons.Rounded.Folder, Modifier.fillMaxSize())
-            // Petite étiquette « dossier » sur une affiche, pour la distinguer d'un film.
-            if (art?.poster != null) Box(
-                Modifier.align(Alignment.TopStart).padding(6.dp).size(22.dp).clip(RoundedCornerShape(6.dp)).background(c.surface.copy(alpha = 0.85f)),
-                contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Rounded.Folder, null, tint = c.primary, modifier = Modifier.size(14.dp)) }
-        }
-        // Sous l'affiche : le nom, sauf sur une affiche reconnue (le titre y est) ; toujours pour une saison.
-        if (details || season != null || art?.poster == null) {
-            Spacer(Modifier.height(6.dp))
-            Text(title, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        }
-    }
+    // Sous l'affiche : le nom, sauf sur une affiche reconnue (le titre y est) ; toujours pour une saison. Petite
+    // étiquette « dossier » sur une affiche, pour la distinguer d'un film.
+    MediaCard(f.name, art?.poster, icon = Icons.Rounded.Folder, marker = Icons.Rounded.Folder.takeIf { art?.poster != null },
+        below = title.takeIf { details || season != null || art?.poster == null }, description = title, onClick = onClick)
 }
 
 @Composable
 private fun SeriesHeader(info: Catalog.Info?, local: String?) {
     info ?: return
     Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        PosterArt(info.poster, local, info.title, Icons.Rounded.Movie, Modifier.width(92.dp).aspectRatio(2f / 3f))
+        MediaArt(info.title, info.poster, Modifier.width(92.dp).aspectRatio(2f / 3f), local = local)
         Spacer(Modifier.width(14.dp))
         Text(info.title, style = MaterialTheme.typography.headlineSmall, maxLines = 3, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).semantics { heading() })
@@ -434,7 +354,7 @@ private fun SeriesHeader(info: Catalog.Info?, local: String?) {
 @Composable
 private fun SeasonHeader(title: String, count: Int?, seen: Int, open: Boolean, onToggle: () -> Unit) {
     val c = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(14.dp)).background(c.surfaceContainerHigh)
+    Row(Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(Radius.row)).background(c.surfaceContainerHigh)
         .clickable(onClick = onToggle).padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
@@ -444,7 +364,7 @@ private fun SeasonHeader(title: String, count: Int?, seen: Int, open: Boolean, o
                 else pluralStringResource(R.plurals.lan_episodes, count, count),
                 style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
         }
-        if (count == null) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+        if (count == null) InlineSpinner()
         else Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, tint = c.onSurfaceVariant)
     }
 }
@@ -453,11 +373,12 @@ private fun SeasonHeader(title: String, count: Int?, seen: Int, open: Boolean, o
 private fun EpisodeRow(v: LanEntry, info: Catalog.Info, local: String?, w: LanStore.Watch?, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
     val label = info.episode?.let { n -> info.episodeTitle?.let { "$n. $it" } ?: "S%02dE%02d".format(info.season ?: 0, n) } ?: info.title
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(vertical = 4.dp),
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.tile)).clickable(onClick = onClick).padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(140.dp).aspectRatio(16f / 9f)) {
-            PosterArt(info.still ?: v.thumb, local, "", Icons.Rounded.Movie, Modifier.fillMaxSize())
-            WatchOverlay(w, Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)))
+            MediaArt("", info.still ?: v.thumb, Modifier.fillMaxSize(), wide = true, local = local)
+            w?.progress?.let { ProgressStrip(it, Modifier.align(Alignment.BottomStart).padding(6.dp)) }
+            if (w?.finished == true) SeenMark(Modifier.align(Alignment.TopEnd))
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {

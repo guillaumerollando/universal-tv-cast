@@ -70,6 +70,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.NavigationBar
@@ -510,7 +511,7 @@ private fun TvChip(name: String?, searching: Boolean, casting: Boolean, onClick:
         modifier = Modifier.height(40.dp).semantics { contentDescription = "$cd : $label" },
     ) {
         Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (searching && name == null) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+            if (searching && name == null) InlineSpinner()
             else Icon(Icons.Rounded.Tv, null, Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
             Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -522,124 +523,82 @@ private fun TvChip(name: String?, searching: Boolean, casting: Boolean, onClick:
 
 
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TvSheet(onDismiss: () -> Unit) {
     val state by TvCast.state.collectAsState()
     // À chaque ouverture, l'état des télés est revu (une télé allumée depuis ne reste pas « éteinte ? »).
     LaunchedEffect(Unit) { TvCast.discover() }
-    ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.statusBarsPadding()) {
-        Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp)) {
-            Text(stringResource(R.string.tv_sheet_title), style = MaterialTheme.typography.titleLarge)
-            Spacer(Modifier.height(12.dp))
-            // Télés reliées qui ont l'appli (Android TV / Google TV), en tête : elles lisent les vidéos elles-mêmes.
-            val found by PhoneLink.found.collectAsState()
-            val linked by PhoneLink.linked.collectAsState()
-            val appSel by PhoneLink.selected.collectAsState()
-            val apps = found.filter { f -> linked.any { it.id == f.id } }
-            apps.forEach { tv ->
-                val selected = appSel == tv.id
-                ListItem(
-                    headlineContent = { Text(tv.name) },
-                    supportingContent = { Text(stringResource(R.string.tv_type_app)) },
-                    leadingContent = { Icon(Icons.Rounded.Tv, null, tint = MaterialTheme.colorScheme.primary) },
-                    trailingContent = { RadioButton(selected = selected, onClick = null) },
-                    colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                    modifier = Modifier.padding(vertical = 3.dp).selectable(selected = selected, role = Role.RadioButton) {
-                        TvCast.disconnect(); PhoneLink.select(tv.id); onDismiss()
-                    },
-                )
+    // Télés reliées qui ont l'appli (Android TV / Google TV), en tête : elles lisent les vidéos elles-mêmes.
+    val found by PhoneLink.found.collectAsState()
+    val linked by PhoneLink.linked.collectAsState()
+    val appSel by PhoneLink.selected.collectAsState()
+    val apps = found.filter { f -> linked.any { it.id == f.id } }
+    var manual by rememberSaveable { mutableStateOf(false) }
+    var ip by rememberSaveable { mutableStateOf("") }
+    val ipOk = Regex("^\\d{1,3}(\\.\\d{1,3}){3}$").matches(ip.trim())
+    AppSheet(onDismiss, title = stringResource(R.string.tv_sheet_title), gap = Gaps.chip) {
+        items(apps, key = { "app" + it.id }) { tv ->
+            TvRow(tv.name, stringResource(R.string.tv_type_app), selected = appSel == tv.id, app = true) {
+                TvCast.disconnect(); PhoneLink.select(tv.id); onDismiss()
             }
-            if (state.renderers.isEmpty() && apps.isEmpty()) {
-                Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (state.searching) {
-                        CircularProgressIndicator()
-                        Spacer(Modifier.height(12.dp))
-                        Text(stringResource(R.string.tv_searching), style = MaterialTheme.typography.bodyLarge)
-                    } else {
-                        Icon(Icons.Rounded.WifiFind, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.primary)
-                        Spacer(Modifier.height(8.dp))
-                        Text(stringResource(R.string.tv_none_title), style = MaterialTheme.typography.titleMedium)
-                        Spacer(Modifier.height(4.dp))
-                        Text(stringResource(R.string.tv_none_body), style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+        }
+        if (state.renderers.isEmpty() && apps.isEmpty()) item(key = "none") {
+            if (state.searching) LoadingBlock(stringResource(R.string.tv_searching), inset = 0.dp)
+            else EmptyState(Icons.Rounded.WifiFind, stringResource(R.string.tv_none_title), stringResource(R.string.tv_none_body),
+                Modifier.padding(vertical = 16.dp))
+        }
+        items(state.renderers, key = { it.udn }) { r ->
+            val selected = r.udn == state.renderer?.udn
+            // La télé où la vidéo passe en ce moment répond, par définition.
+            val asleep = !r.awake && !(selected && state.active && !state.onPhone)
+            TvRow(r.name, listOfNotNull(
+                if (asleep) stringResource(R.string.tv_asleep) else null,
+                stringResource(if (r.cast) R.string.tv_type_cast else R.string.tv_type_dlna),
+                r.model?.takeIf { it != r.name },
+            ).joinToString(" · "), selected) { PhoneLink.select(null); TvCast.chooseTv(r); onDismiss() }
+        }
+        item(key = "actions") {
+            Column(Modifier.padding(top = Gaps.chip), verticalArrangement = Arrangement.spacedBy(Gaps.stack)) {
+                state.renderer?.let { tv ->
+                    BigButton(stringResource(R.string.tv_disconnect, tv.name), icon = Icons.Rounded.LinkOff, kind = ButtonKind.Outlined,
+                        onClick = { TvCast.disconnect(); onDismiss() })
                 }
-            } else {
-                LazyColumn {
-                    items(state.renderers, key = { it.udn }) { r ->
-                        val selected = r.udn == state.renderer?.udn
-                        // La télé où la vidéo passe en ce moment répond, par définition.
-                        val asleep = !r.awake && !(selected && state.active && !state.onPhone)
-                        ListItem(
-                            headlineContent = { Text(r.name) },
-                            supportingContent = {
-                                Text(
-                                    listOfNotNull(
-                                        if (asleep) stringResource(R.string.tv_asleep) else null,
-                                        stringResource(if (r.cast) R.string.tv_type_cast else R.string.tv_type_dlna),
-                                        r.model?.takeIf { it != r.name },
-                                    ).joinToString(" · ")
-                                )
-                            },
-                            leadingContent = { Icon(Icons.Rounded.Tv, null) },
-                            trailingContent = { RadioButton(selected = selected, onClick = null) },
-                            colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                            modifier = Modifier
-                                .padding(vertical = 3.dp)
-                                .selectable(selected = selected, role = Role.RadioButton) {
-                                    PhoneLink.select(null); TvCast.chooseTv(r); onDismiss()
-                                },
-                        )
-                    }
-                }
-            }
-            Spacer(Modifier.height(12.dp))
-            if (state.renderer != null) {
-                OutlinedButton(
-                    onClick = { TvCast.disconnect(); onDismiss() },
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                ) {
-                    Icon(Icons.Rounded.LinkOff, null)
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.tv_disconnect, state.renderer!!.name), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                Spacer(Modifier.height(8.dp))
-            }
-            FilledTonalButton(onClick = { TvCast.discover() }, enabled = !state.searching, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                Icon(Icons.Rounded.Refresh, null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(if (state.searching) R.string.tv_searching else R.string.tv_search_again))
-            }
-            var manual by rememberSaveable { mutableStateOf(false) }
-            var ip by rememberSaveable { mutableStateOf("") }
-            val ipOk = Regex("^\\d{1,3}(\\.\\d{1,3}){3}$").matches(ip.trim())
-            if (!manual) {
-                TextButton(onClick = { manual = true }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                BigButton(stringResource(if (state.searching) R.string.tv_searching else R.string.tv_search_again), icon = Icons.Rounded.Refresh,
+                    kind = ButtonKind.Tonal, enabled = !state.searching, onClick = { TvCast.discover() })
+                if (!manual) TextButton(onClick = { manual = true }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.tv_add_ip))
-                }
-            } else {
-                Spacer(Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = ip, onValueChange = { ip = it }, singleLine = true,
-                    label = { Text(stringResource(R.string.tv_ip_label)) },
-                    placeholder = { Text("192.168.1.20") },
-                    supportingText = { Text(stringResource(R.string.tv_ip_help)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { if (ipOk) TvCast.addByIp(ip) }),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                FilledTonalButton(
-                    onClick = { TvCast.addByIp(ip) }, enabled = ipOk && !state.searching,
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                ) { Text(stringResource(R.string.action_add)) }
-                state.notice?.takeIf { it.res == CoreR.string.err_ip_not_found }?.let { n ->
-                    Spacer(Modifier.height(8.dp))
-                    Text(stringResource(n.res, n.arg ?: ""), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                } else {
+                    OutlinedTextField(
+                        value = ip, onValueChange = { ip = it }, singleLine = true,
+                        label = { Text(stringResource(R.string.tv_ip_label)) },
+                        placeholder = { Text("192.168.1.20") },
+                        supportingText = { Text(stringResource(R.string.tv_ip_help)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { if (ipOk) TvCast.addByIp(ip) }),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    BigButton(stringResource(R.string.action_add), kind = ButtonKind.Tonal, enabled = ipOk && !state.searching,
+                        onClick = { TvCast.addByIp(ip) })
+                    state.notice?.takeIf { it.res == CoreR.string.err_ip_not_found }?.let { n ->
+                        Text(stringResource(n.res, n.arg ?: ""), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                    }
                 }
             }
         }
     }
+}
+
+/** Une télé de la liste : son nom, son type, le choix en cours. [app] : télé qui a l'appli (icône d'accent). */
+@Composable
+private fun TvRow(name: String, sub: String, selected: Boolean, app: Boolean = false, onClick: () -> Unit) {
+    ListItem(
+        headlineContent = { Text(name) },
+        supportingContent = { Text(sub) },
+        leadingContent = { Icon(Icons.Rounded.Tv, null, tint = if (app) MaterialTheme.colorScheme.primary else LocalContentColor.current) },
+        trailingContent = { RadioButton(selected = selected, onClick = null) },
+        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        modifier = Modifier.clip(RoundedCornerShape(Radius.row)).selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+    )
 }
 
 @Composable
@@ -688,7 +647,7 @@ private fun LinkDialog(onDismiss: () -> Unit) {
                 )
                 when {
                     busy -> Row(verticalAlignment = Alignment.CenterVertically) {
-                        CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                        InlineSpinner()
                         Spacer(Modifier.width(10.dp))
                         Text(stringResource(R.string.iptv_loading), style = MaterialTheme.typography.bodyMedium)
                     }
@@ -716,44 +675,20 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
     if (showLink) LinkTvSheet(onDismiss = { showLink = false })
     var showProfiles by remember { mutableStateOf(false) }
     if (showProfiles) ProfilesSheet(onDismiss = { showProfiles = false })
-    ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.statusBarsPadding()) {
-        val list = rememberLazyListState()
-        LazyColumn(Modifier.sheetScroll(list), state = list, contentPadding = PaddingValues(start = 8.dp, end = 8.dp, bottom = 32.dp)) {
-            item {
-                Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-            }
+    AppSheet(onDismiss, title = stringResource(R.string.settings_title), edgeToEdge = true, gap = 0.dp) {
             item {
                 // Personnalisation (pack soutien) : en tête, c'est la seule chose « jolie » des réglages.
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.style_title)) },
-                    supportingContent = { Text(stringResource(R.string.style_sub)) },
-                    leadingContent = { Icon(Icons.Rounded.Palette, null, tint = MaterialTheme.colorScheme.primary) },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.selectable(false, role = Role.Button) { showStyle = true },
-                )
+                SettingRow(stringResource(R.string.style_title), sub = stringResource(R.string.style_sub), icon = Icons.Rounded.Palette) { showStyle = true }
             }
             // Profils de la famille : chacun son « Reprendre » ; un profil enfant ne voit que ce qui est de son âge.
             item { ProfileSettingsRow { showProfiles = true } }
             item {
                 // Sources : ce que l'appli parcourt et cherche (sources ouvertes, abonnements, réseau).
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.sources_title)) },
-                    supportingContent = { Text(stringResource(R.string.sources_settings_sub)) },
-                    leadingContent = { Icon(Icons.Rounded.VideoLibrary, null, tint = MaterialTheme.colorScheme.primary) },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.selectable(false, role = Role.Button) { onDismiss(); Nav.sources.value = true },
-                )
+                SettingRow(stringResource(R.string.sources_title), sub = stringResource(R.string.sources_settings_sub), icon = Icons.Rounded.VideoLibrary) { onDismiss(); Nav.sources.value = true }
             }
             item {
                 // Appli de la télé (Android TV / Google TV) : la relier pour qu'elle reçoive favoris, réseau et vidéos.
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.link_tv_title)) },
-                    supportingContent = { Text(stringResource(R.string.link_tv_sub)) },
-                    leadingContent = { Icon(Icons.Rounded.Tv, null, tint = MaterialTheme.colorScheme.primary) },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.selectable(false, role = Role.Button) { showLink = true },
-                )
+                SettingRow(stringResource(R.string.link_tv_title), sub = stringResource(R.string.link_tv_sub), icon = Icons.Rounded.Tv) { showLink = true }
             }
             item {
                 SwitchRow(stringResource(R.string.settings_adblock), stringResource(R.string.settings_adblock_sub), adBlock) {
@@ -766,11 +701,7 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
                 }
             }
             item {
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.settings_clear)) },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.selectable(false, role = Role.Button) { Library.clearRecents() },
-                )
+                SettingRow(stringResource(R.string.settings_clear)) { Library.clearRecents() }
             }
             item { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
             item {
@@ -813,30 +744,18 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
                 // Partager l'appli (standard des applis du studio) : la feuille de partage d'Android, avec le lien du store.
                 val text = stringResource(R.string.share_text, BuildConfig.SHARE_URL)
                 val title = stringResource(R.string.settings_share)
-                ListItem(
-                    headlineContent = { Text(title) },
-                    supportingContent = { Text(stringResource(R.string.settings_share_sub)) },
-                    leadingContent = { Icon(Icons.Rounded.Share, null) },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.selectable(false, role = Role.Button) {
-                        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-                        runCatching { context.startActivity(Intent.createChooser(send, title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                    },
-                )
+                SettingRow(title, sub = stringResource(R.string.settings_share_sub), icon = Icons.Rounded.Share) {
+                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+                    runCatching { context.startActivity(Intent.createChooser(send, title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                }
             }
             // Noter l'appli (version Play) : toujours accessible ici, juste après « Partager ».
             if (StoreReview.AVAILABLE) item {
                 val act = LocalActivity.current
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.settings_rate)) },
-                    supportingContent = { Text(stringResource(R.string.settings_rate_sub)) },
-                    leadingContent = { Icon(Icons.Rounded.StarRate, null) },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.selectable(false, role = Role.Button) { act?.let { StoreReview.openStore(it) } },
-                )
+                SettingRow(stringResource(R.string.settings_rate), sub = stringResource(R.string.settings_rate_sub), icon = Icons.Rounded.StarRate) { act?.let { StoreReview.openStore(it) } }
             }
             item {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(Gaps.stack)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(painterResource(CoreR.drawable.ic_logo), null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.width(12.dp))
@@ -868,8 +787,8 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
                     Unit
                 }
                 Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp)
-                        .clip(RoundedCornerShape(24.dp))
+                    Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp)
+                        .clip(RoundedCornerShape(Radius.panel))
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f))
                         .clickable(role = Role.Button, onClick = open)
                         .padding(vertical = 22.dp, horizontal = 16.dp),
@@ -887,18 +806,11 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
                 }
             }
         }
-    }
 }
 
 @Composable
 private fun SwitchRow(title: String, sub: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    ListItem(
-        headlineContent = { Text(title) },
-        supportingContent = { Text(sub) },
-        trailingContent = { Switch(checked = checked, onCheckedChange = null) },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.selectable(checked, role = Role.Switch) { onChange(!checked) },
-    )
+    SwitchSetting(title, sub, checked, onChange = onChange)
 }
 
 /**
@@ -957,20 +869,8 @@ private fun BackupRows() {
     }
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> restoreUri = uri }
     val date = remember { java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date()) }
-    ListItem(
-        headlineContent = { Text(stringResource(R.string.backup_save)) },
-        supportingContent = { Text(stringResource(R.string.backup_save_sub)) },
-        leadingContent = { Icon(Icons.Rounded.Save, null) },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.selectable(false, role = Role.Button) { save.launch("universal-tv-cast-$date.zip") },
-    )
-    ListItem(
-        headlineContent = { Text(stringResource(R.string.backup_restore)) },
-        supportingContent = { Text(stringResource(R.string.backup_restore_sub)) },
-        leadingContent = { Icon(Icons.Rounded.Restore, null) },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.selectable(false, role = Role.Button) { open.launch(arrayOf("application/zip", "application/octet-stream")) },
-    )
+    SettingRow(stringResource(R.string.backup_save), sub = stringResource(R.string.backup_save_sub), icon = Icons.Rounded.Save) { save.launch("universal-tv-cast-$date.zip") }
+    SettingRow(stringResource(R.string.backup_restore), sub = stringResource(R.string.backup_restore_sub), icon = Icons.Rounded.Restore) { open.launch(arrayOf("application/zip", "application/octet-stream")) }
     restoreUri?.let { uri ->
         AlertDialog(
             onDismissRequest = { restoreUri = null },

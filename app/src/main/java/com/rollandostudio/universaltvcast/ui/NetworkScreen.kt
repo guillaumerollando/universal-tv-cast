@@ -361,7 +361,7 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
                             // Même titre de rubrique que l'accueil.
                             SectionTitle(stringResource(R.string.net_found), Modifier.weight(1f), inset = 0.dp)
                             if (scanning) {
-                                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                                InlineSpinner()
                                 Spacer(Modifier.width(8.dp))
                                 Text(stringResource(R.string.net_searching), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
                             }
@@ -411,7 +411,7 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
                 }
             } else {
                 when {
-                    loading -> Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                    loading -> LoadingBlock()
                     error != null -> Text(error!!, color = c.error, modifier = Modifier.padding(16.dp))
                     entries?.isEmpty() == true -> Text(stringResource(R.string.net_empty_folder), color = c.onSurfaceVariant, modifier = Modifier.padding(16.dp))
                     else -> Column {
@@ -603,7 +603,7 @@ private fun LoginDialog(d: LanDevice, onDismiss: () -> Unit, onDone: () -> Unit)
         },
         confirmButton = {
             TextButton(onClick = ::submit, enabled = !busy && user.isNotBlank()) {
-                if (busy) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp) else Text(stringResource(R.string.net_login))
+                if (busy) InlineSpinner() else Text(stringResource(R.string.net_login))
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
@@ -650,7 +650,7 @@ private fun AddDialog(onDismiss: () -> Unit, onFound: (LanDevice) -> Unit) {
         },
         confirmButton = {
             TextButton(onClick = ::submit, enabled = !busy && address.isNotBlank()) {
-                if (busy) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp) else Text(stringResource(R.string.action_ok))
+                if (busy) InlineSpinner() else Text(stringResource(R.string.action_ok))
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },

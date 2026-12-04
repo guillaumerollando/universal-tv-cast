@@ -583,7 +583,7 @@ fun AmbiancePlayer(state: CastState) {
             Box {
                 AssistChip(onClick = { open = true }, enabled = !busyRadio,
                     leadingIcon = {
-                        if (busyRadio) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                        if (busyRadio) InlineSpinner()
                         else Icon(Icons.Rounded.Radio, null, Modifier.size(16.dp))
                     },
                     label = { Text(stringResource(R.string.amb_pick_radio)) })
@@ -593,7 +593,7 @@ fun AmbiancePlayer(state: CastState) {
                     }
                     val list = choices
                     if (list == null) Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(Modifier.size(24.dp))
+                        InlineSpinner()
                     } else list.forEach { st ->
                         val on = st.url == Ambiance.currentRadioUrl
                         DropdownMenuItem(
@@ -701,7 +701,7 @@ private fun RadioPickerDialog(onDismiss: () -> Unit) {
                 if (query.trim().length < 2 && mine.isNotEmpty())
                     Text(stringResource(R.string.amb_my_radios), style = MaterialTheme.typography.titleSmall, color = c.primary)
                 LazyColumn(Modifier.fillMaxWidth().height(260.dp)) {
-                    if (found == null) item { Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(24.dp)) } }
+                    if (found == null) item { LoadingBlock() }
                     items(list.size) { i ->
                         val st = list[i]
                         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { pick(st) }.padding(horizontal = 8.dp, vertical = 10.dp),
@@ -807,7 +807,7 @@ private fun PreviewButton(url: String) {
     val c = MaterialTheme.colorScheme
     IconButton(onClick = { RadioPreview.toggle(url) }) {
         when {
-            loading == url -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+            loading == url -> InlineSpinner()
             playing == url -> Icon(Icons.Rounded.Stop, stringResource(R.string.amb_preview_stop), tint = c.primary)
             else -> Icon(Icons.Rounded.PlayArrow, stringResource(R.string.amb_preview))
         }
@@ -824,7 +824,7 @@ private fun StylePreviewButton(m: Ambiance.Mood) {
     DisposableEffect(Unit) { onDispose { RadioPreview.stop() } }
     TextButton(onClick = { RadioPreview.toggleStyle(key, m) }) {
         when {
-            loading == key -> CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+            loading == key -> InlineSpinner()
             playing == key -> Icon(Icons.Rounded.Stop, null, Modifier.size(18.dp), tint = c.primary)
             else -> Icon(Icons.Rounded.PlayArrow, null, Modifier.size(18.dp))
         }

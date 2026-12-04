@@ -229,7 +229,7 @@ fun ScheduleSheet(key: GuideKey, logo: String?, onDismiss: () -> Unit) {
         }
         val all = progs
         when {
-            all == null -> Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            all == null -> LoadingBlock()
             all.isEmpty() -> Text(stringResource(R.string.epg_none_channel), color = c.onSurfaceVariant,
                 modifier = Modifier.padding(24.dp).navigationBarsPadding())
             else -> {

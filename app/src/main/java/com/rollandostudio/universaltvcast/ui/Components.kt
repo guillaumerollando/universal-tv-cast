@@ -145,10 +145,12 @@ internal fun ScreenHeader(
 @Composable
 internal fun AppSheetFrame(
     onDismiss: () -> Unit,
-    sheetState: SheetState = rememberModalBottomSheetState(),
+    /** Ouverte d'emblée en entier (pas d'arrêt à mi-hauteur). */
+    full: Boolean = false,
     dragHandle: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = full)
     if (dragHandle) ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, modifier = Modifier.statusBarsPadding(),
         content = content)
     else ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, modifier = Modifier.statusBarsPadding(),
@@ -157,22 +159,21 @@ internal fun AppSheetFrame(
 
 /**
  * Fenêtre glissante ordinaire : une liste qui défile (sans fermer la fenêtre par erreur, voir [sheetScroll]), les
- * mêmes marges partout, le titre en tête. [edgeToEdge] : sans marges sur les côtés (rangées de réglages, qui ont les
- * leurs) ; le titre garde alors la marge commune.
+ * mêmes marges partout, le titre en tête. [edgeToEdge] : pour des rangées qui ont leur propre marge intérieure
+ * (ListItem : 16 dp) ; leur texte tombe alors sur la même marge que le titre.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AppSheet(
     onDismiss: () -> Unit,
     title: String? = null,
-    sheetState: SheetState = rememberModalBottomSheetState(),
+    full: Boolean = false,
     edgeToEdge: Boolean = false,
     gap: Dp = Sheet.gap,
     content: LazyListScope.() -> Unit,
 ) {
-    AppSheetFrame(onDismiss, sheetState) {
+    AppSheetFrame(onDismiss, full) {
         val list = rememberLazyListState()
-        val side = if (edgeToEdge) 0.dp else Sheet.edge
+        val side = if (edgeToEdge) Sheet.edge - 16.dp else Sheet.edge
         LazyColumn(Modifier.sheetScroll(list), state = list,
             contentPadding = PaddingValues(start = side, end = side, bottom = Sheet.bottom),
             verticalArrangement = Arrangement.spacedBy(gap)) {
@@ -230,13 +231,15 @@ internal fun SettingRow(
     sub: String? = null,
     icon: ImageVector? = null,
     modifier: Modifier = Modifier,
+    /** À la place de l'icône (pastille d'un profil). */
+    leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
     ListItem(
         headlineContent = { Text(title) },
         supportingContent = sub?.let { { Text(it) } },
-        leadingContent = icon?.let { { Icon(it, null, tint = MaterialTheme.colorScheme.primary) } },
+        leadingContent = leading ?: icon?.let { { Icon(it, null, tint = MaterialTheme.colorScheme.primary) } },
         trailingContent = trailing,
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = if (onClick != null) modifier.selectable(false, role = Role.Button, onClick = onClick) else modifier,
@@ -351,10 +354,10 @@ internal fun EmptyState(
 
 /** Petite phrase à la place d'un contenu absent (« Aucune chaîne trouvée »), à la marge de l'écran. */
 @Composable
-internal fun EmptyText(text: String, modifier: Modifier = Modifier, error: Boolean = false) {
+internal fun EmptyText(text: String, modifier: Modifier = Modifier, error: Boolean = false, inset: Dp = Screen.edge) {
     Text(text, style = MaterialTheme.typography.bodyMedium,
         color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier.padding(horizontal = Screen.edge, vertical = 12.dp))
+        modifier = modifier.padding(horizontal = inset, vertical = 12.dp))
 }
 
 /** Un échec de chargement, et de quoi réessayer. */
@@ -373,11 +376,14 @@ internal fun InlineSpinner(modifier: Modifier = Modifier, color: Color = Color.U
     else CircularProgressIndicator(modifier.size(IconSize.small), strokeWidth = 2.dp, color = color)
 }
 
-/** Chargement d'un bloc : la petite roue et ce qu'on attend (« Recherche des télés… »), ou la roue seule, centrée. */
+/**
+ * Chargement d'un bloc : la petite roue et ce qu'on attend (« Recherche des télés… »), ou la roue seule, centrée.
+ * [inset] : marge à gauche (0 dans une fenêtre ou un bloc qui a déjà la sienne).
+ */
 @Composable
-internal fun LoadingBlock(label: String? = null, modifier: Modifier = Modifier) {
+internal fun LoadingBlock(label: String? = null, modifier: Modifier = Modifier, inset: Dp = Screen.edge) {
     if (label == null) Box(modifier.fillMaxWidth().padding(vertical = 32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-    else Row(modifier.fillMaxWidth().padding(horizontal = Screen.edge, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+    else Row(modifier.fillMaxWidth().padding(horizontal = inset, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         InlineSpinner()
         Spacer(Modifier.width(12.dp))
         Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

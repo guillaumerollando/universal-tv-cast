@@ -69,3 +69,16 @@ fun RemoteImage(
         img?.let { Image(it, contentDescription = null, contentScale = contentScale, alignment = alignment) }
     }
 }
+
+/** Jaquette déjà réduite et rangée dans le cache de l'appli. */
+@Composable
+internal fun FileImage(path: String, modifier: Modifier) {
+    val img by produceState<ImageBitmap?>(null, path) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { android.graphics.BitmapFactory.decodeFile(path)?.asImageBitmap() }.getOrNull()
+        }
+    }
+    AnimatedVisibility(img != null, modifier = modifier, enter = fadeIn()) {
+        img?.let { Image(it, null, contentScale = ContentScale.Crop) }
+    }
+}

@@ -12,7 +12,9 @@ import com.rollandostudio.universaltvcast.link.TvLink
 class TvApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        Snapshot.applyPending(this)
+        // La vidéothèque a lu ses dossiers avant nous (elle démarre avec le moteur) : on les lui fait relire, sinon un
+        // dossier de NAS reçu du téléphone n'était lu qu'au lancement suivant.
+        if (Snapshot.applyPending(this)) com.rollandostudio.universaltvcast.lan.Videotheque.init(this)
         TvCast.thisDevice = true
         TvCast.init(this)
         UiSounds.init(this)

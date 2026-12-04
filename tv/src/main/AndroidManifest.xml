@@ -5,6 +5,8 @@
     <uses-feature android:name="android.software.leanback" android:required="true" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- Les permissions réseau font supposer le Wi-Fi : beaucoup de télés sont en Ethernet, sans Wi-Fi. -->
+    <uses-feature android:name="android.hardware.wifi" android:required="false" />
 
     <!-- Bande-annonce : savoir si la télé a YouTube (ou un navigateur) avant d'afficher le bouton. -->
     <queries>

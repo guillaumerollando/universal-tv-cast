@@ -53,7 +53,19 @@ SERIES = {
     "Le Bureau des légendes": {"Saison 1": [f"Le.Bureau.des.Legendes.S01E{e:02d}" for e in range(1, 3)]},
     "The Mandalorian": {"Season 1": [f"The Mandalorian S01E{e:02d}" for e in range(1, 4)]},
 }
+# FAKE_STORE=1 : seulement des films libres (Blender Foundation, CC BY), pour les captures du Play Store : aucune
+# marque ni œuvre protégée à l'écran.
+if os.environ.get("FAKE_STORE"):
+    # Titres que l'annuaire reconnaît sans erreur. Courts (moins de 15 min : l'appli les écarterait comme des extraits) :
+    # le NAS n'annonce pas leur durée, l'appli prend celle de l'annuaire.
+    STORE_DUR = {"Big Buck Bunny (2008)": "0:09:56", "Sintel (2010)": "0:14:48", "Tears of Steel (2012)": "0:12:14",
+                 "Elephants Dream (2006)": "0:10:54", "Cosmos Laundromat (2015)": "0:12:10", "Sprite Fright (2021)": "0:10:29",
+                 "Agent 327 Operation Barbershop (2017)": "0:03:51"}
+    FILMS = list(STORE_DUR)
+    SERIES = {}
 PERSO = ["Vacances Bretagne 2023", "Anniversaire de Léa", "Mariage Julie et Tom", "Spectacle de fin d'année", "Rando dans les Alpes"]
+if os.environ.get("FAKE_STORE"):
+    PERSO = []
 
 random.seed(4)
 NODES = {}  # id -> (title, parent, kind 'c'|'v', extra)
@@ -76,7 +88,8 @@ add("recycle", "#recycle", "0", "c")
 n = 0
 for i, f in enumerate(FILMS):
     n += 1
-    add(f"v{n}", f, "films", "v", size=random.randint(1_400, 9_000) * 1024 * 1024, dur="1:5%d:00" % random.randint(0, 9),
+    add(f"v{n}", f, "films", "v", size=random.randint(1_400, 9_000) * 1024 * 1024,
+        dur=None if os.environ.get("FAKE_STORE") else "1:5%d:00" % random.randint(0, 9),
         date=date(2 if i < 4 else random.randint(10, 700)))
 n += 1; add(f"v{n}", "Inception.2010.sample", "films", "v", size=30 * 1024 * 1024, dur="0:01:00", date=date(1))
 n += 1; add(f"v{n}", "Dune Part Two - Trailer", "films", "v", size=200 * 1024 * 1024, dur="0:02:30", date=date(1))
@@ -113,7 +126,7 @@ def didl(pid):
         else:
             out.append(f'<item id="{k}" parentID="{html.escape(pid)}" restricted="1"><dc:title>{t}</dc:title>'
                        f'<upnp:class>object.item.videoItem</upnp:class><dc:date>{ex["date"]}</dc:date>'
-                       f'<res protocolInfo="http-get:*:video/mp4:*" size="{ex["size"]}" duration="{ex["dur"]}.000">{BASE}/media/{k}.mp4</res></item>')
+                       f'<res protocolInfo="http-get:*:video/mp4:*" size="{ex["size"]}"{f' duration="{ex["dur"]}.000"' if ex["dur"] else ""}>{BASE}/media/{k}.mp4</res></item>')
     out.append("</DIDL-Lite>")
     return "".join(out)
 

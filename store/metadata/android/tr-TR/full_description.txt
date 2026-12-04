@@ -1,46 +1,46 @@
 TV'nizin kontrolünü geri alın.
 
-Telefonunuz, TV'niz ve arada hiçbir şey. Universal TV Cast; videoları, canlı TV kanallarını, fotoğraflarınızı ve ev ağınızdaki filmleri akıllı TV'nize gönderir. Reklam yok, yansıtmak için ücretli duvar yok.
+Telefonunuz, TV'niz ve arada hiçbir şey. Universal TV Cast; web videolarını, NAS'ınızdaki filmleri, canlı kanalları ve fotoğraflarınızı TV'nize gönderir. Reklam yok, hesap yok, yansıtmak için ödeme yok.
 
-Ücretsiz. Reklamsız. Hesap gerekmez. Açık kaynak.
+Reklamsız. Hesap gerekmez. İzleme yok. Açık kaynak.
 
-★ Gerçekten ücretsiz ve reklamsız
-Reklam yok, yansıtmadan önce açılır pencere yok, video süresi sınırı yok, abonelik yok, kayıt yok. Temel olan her şey ücretsiz. Kod açık kaynaklıdır (GPL-3.0) ve GitHub'da herkese açıktır: uygulamanın ne yaptığını herkes kontrol edebilir. İzleme yok, analiz yok.
+★ Gerçekten reklamsız
+Yansıtmadan önce açılır pencere yok, süre sınırı yok, abonelik yok, kayıt yok. Kod açık kaynaklıdır (GPL-3.0) ve GitHub'da herkese açıktır: uygulamanın ne yaptığını herkes kontrol edebilir. Analiz yok.
 
 ★ Neredeyse her TV ile çalışır
-Akıllı TV'lerin çoğu DLNA / UPnP'yi anlar; Google Cast cihazları da desteklenir. Uygulama açık olan TV'leri kendisi bulur. Yakında TV yok mu? Video telefonunuzda, tam ekran ya da küçük bir yüzen pencerede oynatılır.
+DLNA / UPnP (akıllı TV'lerin çoğu) ve Google Cast. Uygulama açık olan TV'leri kendisi bulur. Yakında TV yok mu? Video telefonunuzda, tam ekran ya da küçük bir pencerede oynatılır.
+
+★ Sinema tadında kitaplığınız
+NAS, modem veya bilgisayardaki filmler ve diziler (Windows, Mac, Linux paylaşılan klasörleri, DLNA sunucuları) bir afiş duvarı olarak. Sezonlara göre sıralanmış diziler, izlendi işaretleri ve ilerleme çubukları, sıradaki bölüm hazır. Telefonunuza hiçbir şey kopyalanmaz… siz istemedikçe: tren yolculuğu için NAS'ınızdan bir filmi ya da bir sezonu orijinal kalitede veya daha hafif bir sürümde indirin.
+
+★ Hemen izlenecek filmler
+Ücretsiz filmlerden oluşan bir katalog (Blender Foundation, kamu malı klasikler), ayrıca PeerTube ve Internet Archive'ın açık koleksiyonları. Tek bir arama hepsini kapsar: filmleriniz, ağınız ve bu kaynaklar.
 
 ★ Web videoları, doğrudan TV'ye
-Yerleşik tarayıcıda bir site açın: uygulama sayfadaki videoyu bulur ve TV'ye gönderir. Tarayıcıdaki açılır pencereler ve reklamlar engellenir. Birçok TV'nin okuyamadığı yayınlar (HLS, DASH) anında tek ve temiz bir akışa dönüştürülür.
+Yerleşik tarayıcıda bir site açın: uygulama videoyu bulur ve TV'ye gönderir. Reklamlar ve açılır pencereler engellenir. Birçok TV'nin zorlandığı yayınlar (HLS, DASH) anında birleştirilir.
 
-★ Canlı TV kanalları
-Ülkenizdeki ücretsiz kanallarla başlayın veya kendi kanal listenizi ekleyin. Yayın akışı ("Şimdi yayında" ve kanal başına program tablosu), hızlı kanal değiştirme ve canlı yayını duraklatma.
+★ Canlı kanallar
+Ülkenizdeki ücretsiz kanallar ya da filmleri ve dizileriyle birlikte kendi listeniz (M3U, Xtream). Yayın akışı, hızlı kanal değiştirme, canlı yayını duraklatma. Uygulama hiçbir kanal ve ücretli film sağlamaz.
 
-★ Ev ağınız
-NAS, modem veya bilgisayardaki filmler ve diziler: paylaşılan klasörler (Windows, Mac, Linux, NAS) ve DLNA medya sunucuları otomatik olarak bulunur. Videolarınız bir afiş duvarı olarak görünür; diziler sezona göre sıralanır, izlendi işaretleri ve ilerleme çubuklarıyla. Telefona hiçbir şey kopyalanmaz.
-
-★ Fotoğraflarınız ve videolarınız
-Tatil fotoğrafları büyük ekranda, slayt gösterisi olarak ya da tek tek.
-
-★ Kaldığınız yerden devam edin
-"Kaldığın yerden devam et" durduğunuz dakikayı hatırlar ve sonraki bölüm hazır bekler. İstediğiniz ad, simge ve renkle favoriler, ana ekran widget'ları.
+★ Tüm aile
+Kişi başına bir profil: herkesin kendi "Devam et"i ve izlediği videolar. Çocuk profili: yalnızca yaşına uygun filmler.
 
 ★ Gerçek bir kumanda
-Oynat, duraklat, ±10 sn, ilerleme çubuğu, telefon tuşlarıyla TV sesi, bildirimde kontroller. Zamanlaması ayarlanabilen altyazılar (SRT, VTT, ASS), ses dili seçimi.
+Oynat, duraklat, ±10 sn, ilerleme çubuğu, telefonun tuşlarıyla TV ses düzeyi, bildirimde kontroller. Gecikme ayarlı altyazılar (SRT, VTT, ASS), ses dili, atlanabilir girişler.
 
-★ Diğer uygulamalardan
-Başka bir uygulamadaki video bağlantısını "Birlikte aç" veya "Paylaş" ile gönderin, doğrudan TV'ye gitsin.
+★ Dahası
+Fotoğraflarınız ve videolarınız slayt gösterisi olarak, diğer uygulamalardan "Birlikte aç" veya "Paylaş", favoriler ve ana ekran widget'ları.
 
-★ Ambiyans: TV'niz canlı bir çerçeveye dönüşür
-Saat ve arka planda bir radyoyla akıp giden serbest lisanslı güzel fotoğraflar ya da müziğe göre dans eden görselleştiriciler (kutup ışıkları, synthwave, kaleydoskop…). Tek dokunuşla hazır bir fikir seçin: ormanlar ve ambient, şehirler ve caz, görselleştiricilerle 90'lar rap'i, manzaralar ve reggae…
+★ Ambiyans: TV'nizi canlı bir çerçeveye dönüştürün
+Saat ve arka planda bir radyoyla serbest lisanslı güzel fotoğraflar ya da müziğe göre dans eden görselleştiriciler (kutup ışıkları, synthwave, kaleydoskop…).
 
-★ İsteğe bağlı destek paketi
-Önemli hiçbir şey ona bağlı değil: uygulama eksiksiz ve ücretsiz kalır. Desteklemek isterseniz, tek seferlik bir satın alma eğlenceli ekstraların kilidini açar: kendi Ambiyansınızı oluşturma (fotoğraflarınız, radyonuz ya da müziğiniz, görselleştiricileriniz ve onu saklama), vurgu renkleri, OLED siyahı, TV bekleme ekranları, uygulama simgeleri.
+★ İsteğe bağlı Destek paketi
+İşe yarayan hiçbir şey ona bağlı değil: uygulama eksiksiz kalır. Tek seferlik bir satın alma ekstraların kilidini açar: kendi Ambiyansınız, vurgu renkleri, OLED için gerçek siyah, TV bekleme ekranları, uygulama simgeleri.
 
 Sorular
-• Ücretli yayın hizmetleri (film ve dizi abonelikleri)? Bu hizmetler videolarını korur (DRM): hiçbir yansıtma uygulaması onları DLNA TV'ye gönderemez. Uygulama sessizce başarısız olmak yerine bunu size dürüstçe söyler.
-• TV'm görünmüyor mu? Açık olduğunu ve telefonla aynı Wi-Fi ağında olduğunu kontrol edin. TV'yi IP adresiyle de ekleyebilirsiniz.
-• Bir video TV'de oynatılmıyor mu? Bazı TV'ler her biçimi okuyamaz (HEVC, AV1, bazı ses kodekleri). Bu durumda video telefonda oynatılır.
+• Ücretli film ve dizi hizmetleri? Videolarını korurlar (DRM): hiçbir yansıtma uygulaması onları DLNA TV'ye gönderemez. Uygulama bunu size dürüstçe söyler.
+• TV'm görünmüyor mu? Açık olduğunu ve telefonla aynı Wi-Fi ağında olduğunu kontrol edin ya da TV'yi IP adresiyle ekleyin.
+• Bir video TV'de oynatılmıyor mu? Bazı TV'ler her biçimi oynatamaz (HEVC, AV1, bazı ses biçimleri). Bu durumda video telefonda oynatılır.
 
 Rollando Studio tarafından yapıldı. Basit, verimli, kaliteli.
 Universal TV Cast bağımsız bir uygulamadır; TV üreticileriyle veya ziyaret ettiğiniz sitelerle bir bağlantısı yoktur. Oynattığınız içerikten siz sorumlusunuz.

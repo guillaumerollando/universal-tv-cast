@@ -1,46 +1,46 @@
 Giành lại quyền điều khiển TV của bạn.
 
-Điện thoại của bạn, TV của bạn, không gì ở giữa. Universal TV Cast gửi video, kênh TV trực tiếp, ảnh của bạn và phim trong mạng gia đình lên smart TV, không quảng cáo và không có gì phải trả phí để truyền.
+Điện thoại của bạn, TV của bạn, không gì ở giữa. Universal TV Cast gửi video trên web, phim từ NAS của bạn, kênh trực tiếp và ảnh của bạn lên TV. Không quảng cáo, không cần tài khoản, không phải trả gì để truyền.
 
-Miễn phí. Không quảng cáo. Không cần tài khoản. Mã nguồn mở.
+Không quảng cáo. Không cần tài khoản. Không theo dõi. Mã nguồn mở.
 
-★ Miễn phí, không quảng cáo, thật sự
-Không quảng cáo, không cửa sổ bật lên trước khi truyền, không giới hạn độ dài video, không gói thuê bao, không cần đăng ký. Mọi thứ thiết yếu đều miễn phí. Mã nguồn mở (GPL-3.0) và công khai trên GitHub: ai cũng có thể kiểm tra ứng dụng làm gì. Không theo dõi, không thu thập thống kê.
+★ Thật sự không quảng cáo
+Không cửa sổ bật lên trước mỗi lần truyền, không giới hạn thời gian, không gói thuê bao, không cần đăng ký. Mã nguồn mở (GPL-3.0) và công khai trên GitHub: ai cũng có thể kiểm tra ứng dụng làm gì. Không thu thập thống kê.
 
 ★ Dùng được với hầu hết TV
-Phần lớn smart TV hiểu DLNA / UPnP, và các thiết bị Google Cast cũng được hỗ trợ. Ứng dụng tự tìm các TV đang bật. Không có TV gần đó? Video sẽ phát trên điện thoại, toàn màn hình hoặc trong một cửa sổ nổi nhỏ.
+DLNA / UPnP (phần lớn smart TV) và Google Cast. Ứng dụng tự tìm các TV đang bật. Không có TV gần đó? Video sẽ phát trên điện thoại, toàn màn hình hoặc trong một cửa sổ nhỏ.
+
+★ Thư viện của bạn, như ở rạp phim
+Phim lẻ và phim bộ từ NAS, router hoặc máy tính (thư mục chia sẻ Windows, Mac, Linux, máy chủ DLNA) hiện thành một bức tường áp phích. Phim bộ xếp theo mùa, dấu đã xem và thanh tiến trình, tập tiếp theo đã sẵn sàng. Không có gì bị sao chép vào điện thoại… trừ khi bạn muốn: tải một bộ phim hoặc cả một mùa từ NAS để xem trên tàu, ở chất lượng gốc hoặc bản nhẹ hơn.
+
+★ Phim để xem ngay
+Một kho phim miễn phí (Blender Foundation, phim kinh điển thuộc phạm vi công cộng), cùng các bộ sưu tập mở của PeerTube và Internet Archive. Một lần tìm kiếm bao quát tất cả: phim của bạn, mạng của bạn và các nguồn này.
 
 ★ Video trên web, thẳng lên TV
-Mở một trang web trong trình duyệt tích hợp: ứng dụng nhận ra video trên trang và gửi lên TV. Cửa sổ bật lên và quảng cáo trong trình duyệt đều bị chặn. Các luồng mà nhiều TV không đọc được (HLS, DASH) được ghép lại ngay lập tức thành một luồng duy nhất, gọn gàng.
+Mở một trang web trong trình duyệt tích hợp: ứng dụng nhận ra video và gửi lên TV. Quảng cáo và cửa sổ bật lên đều bị chặn. Các luồng mà nhiều TV khó phát (HLS, DASH) được ghép lại ngay lập tức.
 
-★ Kênh TV trực tiếp
-Bắt đầu với các kênh miễn phí ở quốc gia của bạn, hoặc thêm danh sách kênh của riêng bạn. Lịch phát sóng ("Đang phát" và bảng theo từng kênh), chuyển kênh nhanh và tạm dừng truyền hình trực tiếp.
+★ Kênh trực tiếp
+Các kênh miễn phí của nước bạn, hoặc danh sách của riêng bạn (M3U, Xtream) kèm phim lẻ và phim bộ của nó. Lịch phát sóng, chuyển kênh nhanh, tạm dừng truyền hình trực tiếp. Ứng dụng không cung cấp kênh nào và không có phim trả phí.
 
-★ Mạng gia đình của bạn
-Phim lẻ và phim bộ trên NAS, bộ định tuyến hoặc máy tính: thư mục chia sẻ (Windows, Mac, Linux, NAS) và máy chủ đa phương tiện DLNA được tự động tìm thấy. Video của bạn hiển thị thành bức tường áp phích, phim bộ xếp theo mùa, có đánh dấu đã xem và thanh tiến trình. Không có gì bị sao chép vào điện thoại.
+★ Cả gia đình
+Mỗi người một hồ sơ: ai cũng có “Xem tiếp” và danh sách video đã xem riêng. Hồ sơ trẻ em: chỉ có phim phù hợp với độ tuổi.
 
-★ Ảnh và video của bạn
-Ảnh đi du lịch trên màn hình lớn, dạng trình chiếu hoặc từng ảnh một.
+★ Một chiếc điều khiển thực thụ
+Phát, tạm dừng, ±10 giây, thanh tua, âm lượng TV bằng nút của điện thoại, điều khiển ngay trong thông báo. Phụ đề (SRT, VTT, ASS) chỉnh được độ trễ, ngôn ngữ âm thanh, bỏ qua đoạn mở đầu.
 
-★ Xem tiếp từ chỗ đã dừng
-"Xem tiếp" nhớ phút bạn đã dừng, và tập tiếp theo đã sẵn sàng. Mục yêu thích với tên, biểu tượng và màu sắc tùy ý, cùng tiện ích trên màn hình chính.
+★ Và còn nữa
+Ảnh và video của bạn dưới dạng trình chiếu, “Mở bằng” hoặc “Chia sẻ” từ ứng dụng khác, mục yêu thích và tiện ích trên màn hình chính.
 
-★ Điều khiển thực thụ
-Phát, tạm dừng, ±10 giây, thanh tua, chỉnh âm lượng TV bằng nút của điện thoại, điều khiển trong thông báo. Phụ đề (SRT, VTT, ASS) có chỉnh lệch thời gian, chọn ngôn ngữ âm thanh.
-
-★ Từ ứng dụng khác
-Dùng "Mở bằng" hoặc "Chia sẻ" một liên kết video từ ứng dụng khác, và video sẽ lên TV.
-
-★ Không khí: biến TV của bạn thành một khung tranh sống động
-Những bức ảnh đẹp có giấy phép tự do lần lượt trôi qua cùng đồng hồ và radio làm nền, hoặc trình hiển thị nhạc nhảy múa theo âm nhạc (cực quang, synthwave, kính vạn hoa…). Chọn một ý tưởng có sẵn chỉ với một chạm: rừng và ambient, thành phố và jazz, rap thập niên 90 với trình hiển thị nhạc, phong cảnh và reggae…
+★ Không khí: biến TV thành khung ảnh sống động
+Những bức ảnh đẹp có giấy phép tự do cùng giờ và đài radio phát nền, hoặc các trình hiển thị nhạc nhảy múa theo điệu nhạc (cực quang, synthwave, kính vạn hoa…).
 
 ★ Gói ủng hộ, nếu bạn muốn
-Không có tính năng quan trọng nào phụ thuộc vào gói này: ứng dụng vẫn đầy đủ và miễn phí. Nếu muốn ủng hộ, một lần mua duy nhất sẽ mở khóa các tiện ích vui: tự tạo Không khí của riêng bạn (ảnh của bạn, radio hoặc nhạc của bạn, trình hiển thị nhạc của bạn, và lưu lại), màu nhấn, đen OLED, màn hình chờ cho TV, biểu tượng ứng dụng.
+Không có tính năng hữu ích nào phụ thuộc vào gói này: ứng dụng vẫn đầy đủ. Mua một lần duy nhất để mở khóa các tiện ích thêm: Không khí của riêng bạn, màu nhấn, đen tuyền cho OLED, màn hình chờ cho TV, biểu tượng ứng dụng.
 
 Câu hỏi
-• Các dịch vụ xem phim trả phí (gói thuê bao phim lẻ và phim bộ)? Họ bảo vệ video của mình (DRM): không ứng dụng truyền nào có thể gửi chúng lên TV DLNA. Ứng dụng sẽ nói thẳng với bạn thay vì lặng lẽ thất bại.
-• TV của tôi không hiện ra? Hãy kiểm tra TV đã bật và dùng cùng mạng Wi-Fi với điện thoại. Bạn cũng có thể thêm TV bằng địa chỉ IP.
-• Một video không phát được trên TV? Một số TV không đọc được mọi định dạng (HEVC, AV1, một số codec âm thanh). Khi đó video sẽ phát trên điện thoại.
+• Các dịch vụ phim lẻ và phim bộ trả phí? Họ bảo vệ video của mình (DRM): không ứng dụng truyền nào có thể gửi chúng lên TV DLNA. Ứng dụng sẽ nói thẳng với bạn điều đó.
+• TV của tôi không hiện ra? Hãy kiểm tra TV đã bật và dùng cùng mạng Wi-Fi với điện thoại, hoặc thêm TV bằng địa chỉ IP.
+• Một video không phát được trên TV? Một số TV không phát được mọi định dạng (HEVC, AV1, một số định dạng âm thanh). Khi đó video sẽ phát trên điện thoại.
 
 Được tạo bởi Rollando Studio. Đơn giản, hiệu quả, chất lượng.
 Universal TV Cast là ứng dụng độc lập, không liên kết với các nhà sản xuất TV hay các trang web bạn truy cập. Bạn chịu trách nhiệm về nội dung mình phát.

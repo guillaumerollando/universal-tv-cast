@@ -1,45 +1,45 @@
 Reprends le contrôle de ta télé.
 
-Ton téléphone, ta télé, rien entre les deux. Universal TV Cast envoie sur ta télé les vidéos, les chaînes en direct, tes photos et les films de ton réseau, sans pub et sans rien de payant pour caster.
+Ton téléphone, ta télé, rien entre les deux. Universal TV Cast envoie sur ta télé les vidéos du web, les films de ton NAS, les chaînes en direct et tes photos. Pas de pub, pas de compte, rien de payant pour caster.
 
-Gratuite. Sans pub. Sans compte. Open source.
+Sans pub. Sans compte. Sans pistage. Open source.
 
-★ Gratuite et sans pub, vraiment
-Pas de pub, pas de fenêtre avant chaque envoi, pas de limite de durée, pas d'abonnement, pas d'inscription. Tout l'essentiel est gratuit. Le code est open source (GPL-3.0) et public sur GitHub : chacun peut vérifier ce que fait l'appli. Aucun pistage, aucune mesure d'audience.
+★ Vraiment sans pub
+Pas de fenêtre avant chaque envoi, pas de limite de durée, pas d'abonnement, pas d'inscription. Le code est open source (GPL-3.0) et public sur GitHub : chacun peut vérifier ce que fait l'appli. Aucune mesure d'audience.
 
 ★ Marche avec presque toutes les télés
-La plupart des télés connectées comprennent le DLNA / UPnP, et les appareils Google Cast sont pris en charge. L'appli trouve toute seule les télés allumées. Pas de télé à côté ? La vidéo se lit sur le téléphone, en plein écran ou dans une petite fenêtre.
+DLNA / UPnP (la plupart des télés connectées) et Google Cast. L'appli trouve toute seule les télés allumées. Pas de télé à côté ? La vidéo se lit sur le téléphone, en plein écran ou en petite fenêtre.
+
+★ Ta vidéothèque, comme au cinéma
+Films et séries d'un NAS, d'une box ou d'un ordinateur (dossiers partagés Windows, Mac, Linux, serveurs DLNA) en mur d'affiches. Séries rangées par saison, vu et barre d'avancement, épisode suivant prêt. Rien n'est copié sur le téléphone… sauf si tu veux : télécharge un film ou une saison de ton NAS pour le train, en qualité d'origine ou en version plus légère.
+
+★ Des films à regarder tout de suite
+Un catalogue de films libres (Blender Foundation, grands classiques du domaine public), plus PeerTube et les collections libres d'Internet Archive. Une seule recherche fouille tout : tes films, ton réseau et ces sources.
 
 ★ Les vidéos du web, direct sur la télé
-Ouvre un site dans le navigateur intégré : l'appli repère la vidéo de la page et l'envoie sur la télé. Les fenêtres surgissantes et les pubs du navigateur sont bloquées. Les flux que beaucoup de télés lisent mal (HLS, DASH) sont recollés à la volée en un seul flux propre.
+Ouvre un site dans le navigateur intégré : l'appli repère la vidéo et l'envoie sur la télé. Pubs et fenêtres surgissantes bloquées. Les flux que beaucoup de télés lisent mal (HLS, DASH) sont recollés à la volée.
 
 ★ Les chaînes en direct
-Commence avec les chaînes gratuites de ton pays, ou ajoute ta propre liste de chaînes. Guide des programmes (« En ce moment » et grille par chaîne), zapping rapide, pause du direct.
+Chaînes gratuites de ton pays, ou ta propre liste (M3U, Xtream) avec ses films et séries. Guide des programmes, zapping rapide, pause du direct. L'appli ne fournit aucune chaîne ni aucun film payant.
 
-★ Ton réseau à la maison
-Films et séries sur un NAS, une box ou un ordinateur : dossiers partagés (Windows, Mac, Linux, NAS) et serveurs multimédias DLNA trouvés tout seuls. Tes vidéos s'affichent en mur d'affiches, les séries rangées par saison, avec vu et barre d'avancement. Rien n'est copié sur le téléphone.
-
-★ Tes photos et vidéos
-Les photos des vacances sur grand écran, en diaporama ou une par une.
-
-★ Reprends où tu t'étais arrêté
-« Reprendre » garde la minute où tu t'es arrêté, et l'épisode suivant est prêt. Favoris avec nom, icône et couleur à ton goût, widgets sur l'écran d'accueil.
+★ Toute la famille
+Un profil par personne : chacun son « Reprendre » et ses vidéos vues. Profil enfant : seulement les films de son âge.
 
 ★ Une vraie télécommande
-Lecture, pause, ±10 s, barre de lecture, volume de la télé avec les boutons du téléphone, commandes dans la notification. Sous-titres (SRT, VTT, ASS) avec décalage, choix de la langue audio.
+Lecture, ±10 s, barre de lecture, volume de la télé avec les boutons du téléphone, commandes dans la notification. Sous-titres (SRT, VTT, ASS) avec décalage, langue audio, génériques à sauter.
 
-★ Depuis les autres applis
-« Ouvrir avec » ou « Partager » un lien vidéo depuis une autre appli, et il part sur la télé.
+★ Et aussi
+Tes photos et vidéos en diaporama, « Ouvrir avec » ou « Partager » depuis les autres applis, favoris et widgets sur l'écran d'accueil.
 
 ★ Ambiance : ta télé devient un cadre vivant
-De belles photos libres qui défilent avec l'heure et une radio en fond, ou des visualiseurs qui dansent sur la musique (aurore boréale, synthwave, kaléidoscope…). Choisis une idée toute faite d'un toucher : forêts et ambient, villes et jazz, rap des années 90 en visualiseurs, paysages et reggae…
+De belles photos libres avec l'heure et une radio en fond, ou des visualiseurs qui dansent sur la musique (aurore boréale, synthwave, kaléidoscope…).
 
 ★ Pack soutien, si tu veux
-Rien d'utile n'en dépend : l'appli reste entière et gratuite. Si tu veux la soutenir, un achat unique ouvre les petits plus : composer ta propre Ambiance (tes photos, ta radio ou ta musique, tes visualiseurs, et la garder), couleurs d'accent, noir intégral OLED, écrans d'attente de la télé, icônes de l'appli.
+Rien d'utile n'en dépend : l'appli reste entière. Un achat unique ouvre les petits plus : ta propre Ambiance, couleurs d'accent, noir intégral OLED, écrans d'attente de la télé, icônes de l'appli.
 
 Questions
-• Les services payants de films et séries ? Ils protègent leurs vidéos (DRM) : aucune appli de cast ne peut les envoyer sur une télé DLNA. L'appli te le dit franchement au lieu d'échouer sans rien dire.
-• Ma télé n'apparaît pas ? Vérifie qu'elle est allumée et sur le même Wi-Fi que le téléphone. Tu peux aussi l'ajouter par son adresse IP.
+• Les services payants de films et séries ? Ils protègent leurs vidéos (DRM) : aucune appli de cast ne peut les envoyer sur une télé DLNA. L'appli te le dit franchement.
+• Ma télé n'apparaît pas ? Vérifie qu'elle est allumée et sur le même Wi-Fi que le téléphone, ou ajoute-la par son adresse IP.
 • Une vidéo ne se lit pas sur la télé ? Certaines télés ne lisent pas tous les formats (HEVC, AV1, certains sons). Elle se lit alors sur le téléphone.
 
 Fait par Rollando Studio. Simple, efficace, de qualité.

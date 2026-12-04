@@ -1,46 +1,46 @@
 Získej zpět kontrolu nad svou televizí.
 
-Tvůj telefon, tvoje televize, nic mezi tím. Universal TV Cast posílá na tvou chytrou televizi videa, živé TV kanály, tvoje fotky i filmy z domácí sítě – bez reklam a bez placení za odesílání.
+Tvůj telefon, tvoje televize, nic mezi tím. Universal TV Cast posílá na televizi videa z webu, filmy z tvého NAS, živé kanály i tvoje fotky. Bez reklam, bez účtu a za odesílání nic neplatíš.
 
-Zdarma. Bez reklam. Bez účtu. Open source.
+Bez reklam. Bez účtu. Bez sledování. Open source.
 
-★ Zdarma a bez reklam, opravdu
-Žádné reklamy, žádná vyskakovací okna před odesláním, žádný limit délky videa, žádné předplatné, žádná registrace. Vše podstatné je zdarma. Kód je open source (GPL-3.0) a veřejně dostupný na GitHub: kdokoli si může ověřit, co aplikace dělá. Žádné sledování, žádná analytika.
+★ Opravdu bez reklam
+Žádné vyskakovací okno před odesláním, žádný časový limit, žádné předplatné, žádná registrace. Kód je open source (GPL-3.0) a veřejně dostupný na GitHubu: kdokoli si může ověřit, co aplikace dělá. Žádná analytika.
 
 ★ Funguje s téměř každou televizí
-Většina chytrých televizí rozumí DLNA / UPnP a podporována jsou i zařízení Google Cast. Aplikace sama najde zapnuté televize. Žádná televize poblíž? Video se přehraje v telefonu, na celou obrazovku nebo v malém plovoucím okně.
+DLNA / UPnP (většina chytrých televizí) a Google Cast. Aplikace sama najde zapnuté televize. Žádná televize poblíž? Video se přehraje v telefonu, na celou obrazovku nebo v malém okně.
+
+★ Tvoje knihovna jako v kině
+Filmy a seriály z NAS, routeru nebo počítače (sdílené složky Windows, Mac, Linux, servery DLNA) jako stěna plakátů. Seriály rozdělené podle sérií, značky zhlédnutí a ukazatele průběhu, další díl připravený. Do telefonu se nic nekopíruje… pokud nechceš: stáhni si z NAS film nebo celou sérii na cestu vlakem, v původní kvalitě nebo v lehčí verzi.
+
+★ Filmy ke zhlédnutí hned teď
+Katalog bezplatných filmů (Blender Foundation, klasika ve volném dílu) a k tomu otevřené sbírky PeerTube a Internet Archive. Jedno hledání pokryje vše: tvoje filmy, tvou síť i tyto zdroje.
 
 ★ Videa z webu přímo na televizi
-Otevři web ve vestavěném prohlížeči: aplikace na stránce najde video a pošle ho na televizi. Vyskakovací okna a reklamy v prohlížeči jsou blokované. Streamy, které mnoho televizí neumí přečíst (HLS, DASH), se za běhu složí do jednoho čistého streamu.
+Otevři web ve vestavěném prohlížeči: aplikace najde video a pošle ho na televizi. Reklamy a vyskakovací okna jsou blokované. Streamy, se kterými si mnoho televizí neporadí (HLS, DASH), se skládají za běhu.
 
-★ Živé TV kanály
-Začni s bezplatnými kanály ze své země, nebo přidej vlastní seznam kanálů. TV program („Právě běží“ a přehled pro každý kanál), rychlé přepínání a pozastavení živého vysílání.
+★ Živé kanály
+Bezplatné kanály z tvé země nebo vlastní seznam (M3U, Xtream) i s jeho filmy a seriály. TV program, rychlé přepínání kanálů, pozastavení živého vysílání. Aplikace neposkytuje žádné kanály ani placené filmy.
 
-★ Tvoje domácí síť
-Filmy a seriály na NAS, routeru nebo počítači: sdílené složky (Windows, Mac, Linux, NAS) a mediální servery DLNA se najdou automaticky. Videa se zobrazí jako stěna plakátů, seriály seřazené podle řad, se značkou zhlédnutí a ukazatelem průběhu. Nic se do telefonu nekopíruje.
+★ Celá rodina
+Jeden profil na osobu: každý má své „Pokračovat“ a svá zhlédnutá videa. Dětský profil: jen filmy pro jejich věk.
 
-★ Tvoje fotky a videa
-Fotky z dovolené na velké obrazovce, jako prezentace nebo jedna po druhé.
+★ Opravdový ovladač
+Přehrát, pozastavit, ±10 s, posuvník, hlasitost televize tlačítky telefonu, ovládání v oznámení. Titulky (SRT, VTT, ASS) s posunem, jazyk zvuku, přeskakování úvodů.
 
-★ Pokračuj tam, kde jsi skončil
-„Pokračovat“ si pamatuje minutu, kde jsi přestal, a další díl je hned připravený. Oblíbené s vlastním názvem, ikonou a barvou, widgety na domovské obrazovce.
+★ A ještě
+Tvoje fotky a videa jako prezentace, „Otevřít v aplikaci“ nebo „Sdílet“ z jiných aplikací, oblíbené a widgety na plochu.
 
-★ Skutečný ovladač
-Přehrát, pauza, ±10 s, posuvník, hlasitost televize tlačítky telefonu, ovládání v oznámení. Titulky (SRT, VTT, ASS) s posunem časování, volba jazyka zvuku.
+★ Atmosféra: udělej z televize živý rám
+Krásné fotky s volnou licencí s časem a rádiem v pozadí, nebo vizualizéry tančící do hudby (polární záře, synthwave, kaleidoskop…).
 
-★ Z jiných aplikací
-Použij „Otevřít v aplikaci“ nebo „Sdílet“ u odkazu na video v jiné aplikaci a video se pošle rovnou na televizi.
-
-★ Atmosféra: z televize se stane živý obraz
-Krásné fotky s volnou licencí, které plynou s časem a rádiem v pozadí, nebo vizualizéry tančící do rytmu hudby (polární záře, synthwave, kaleidoskop…). Vyber si hotový nápad jedním klepnutím: lesy a ambient, města a jazz, rap 90. let s vizualizéry, krajiny a reggae…
-
-★ Podpůrný balíček, pokud chceš
-Nic důležitého na něm nezávisí: aplikace zůstává úplná a zdarma. Pokud ji chceš podpořit, jednorázový nákup odemkne zábavné doplňky: skládání vlastní Atmosféry (tvé fotky, tvé rádio nebo hudba, tvé vizualizéry a možnost si ji uložit), barvy zvýraznění, černou pro OLED, klidové obrazovky pro televizi a ikony aplikace.
+★ Balíček podpory, pokud chceš
+Nic užitečného na něm nezávisí: aplikace zůstává úplná. Jednorázový nákup odemkne doplňky: vlastní Atmosféru, barvy zvýraznění, opravdovou černou pro OLED, klidové obrazovky pro televizi, ikony aplikace.
 
 Otázky
-• Placené streamovací služby (předplatné filmů a seriálů)? Svá videa chrání (DRM): žádná aplikace pro odesílání je nemůže poslat na televizi DLNA. Aplikace ti to řekne na rovinu, místo aby potichu selhala.
-• Moje televize se nezobrazuje? Zkontroluj, že je zapnutá a ve stejné síti Wi-Fi jako telefon. Můžeš ji také přidat podle IP adresy.
-• Video se na televizi nepřehraje? Některé televize nečtou všechny formáty (HEVC, AV1, některé zvukové kodeky). Pak se přehraje v telefonu.
+• Placené služby s filmy a seriály? Svá videa chrání (DRM): žádná aplikace pro odesílání je nemůže poslat na televizi DLNA. Aplikace ti to řekne na rovinu.
+• Moje televize se nezobrazuje? Zkontroluj, že je zapnutá a ve stejné síti Wi-Fi jako telefon, nebo ji přidej podle IP adresy.
+• Video se na televizi nepřehraje? Některé televize nečtou všechny formáty (HEVC, AV1, některé zvukové formáty). Pak se přehraje v telefonu.
 
 Vytvořilo Rollando Studio. Jednoduše, účinně, kvalitně.
 Universal TV Cast je nezávislá aplikace bez vazby na výrobce televizí nebo weby, které navštěvuješ. Za přehrávaný obsah odpovídáš ty.

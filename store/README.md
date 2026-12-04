@@ -48,8 +48,17 @@ commencer » ont été retirés (« Ne plus proposer ») pour ne montrer aucune 
   intégré : répondre « oui » à l'accès à Internet non filtré).
 - **Public cible** : 13 ans et plus.
 - **Annonces** : non.
+- **Service au premier plan** : déclarer `dataSync` (téléchargement d'un film du NAS lancé par l'utilisateur, avec
+  sa notification) et `mediaPlayback` (lecture et relais vers la télé). Vidéo de démonstration possible demandée.
 
 ## Encore à faire avant la publication
+
+Fait le 2026-12-04 : fiche réécrite (fr-FR, en-US, puis les 22 autres langues) pour la version actuelle : films libres,
+PeerTube et Internet Archive, recherche unique, téléchargement depuis le NAS, profils et profil enfant, listes Xtream
+avec films et séries (« l'appli ne fournit aucune chaîne ni aucun film payant »), génériques à sauter. Plus de mot de
+prix dans la description courte (« Gratuite / Free » est signalé par la Console). Captures refaites sur l'interface
+actuelle. Pages légales en ligne (vérifié : https://guillaumerollando.github.io/universal-tv-cast/confidentialite répond).
+Lecture RTMP retirée : plus de bibliothèque native non alignée sur 16 Ko.
 
 Fait le 2026-11-30 : fiches cs, ro, ru, uk au tutoiement (comme l'appli) ; captures Ambiance réduites à une seule (la télé) ; pages légales écrites (`~/Dev/site/universal-tv-cast/`, à mettre en ligne) ; clé d'envoi créée
 (`~/Dev/Infra/projets/universal-tv-cast.md`) ; mot « torrent » retiré de l'interface (examen Google).

@@ -1,46 +1,46 @@
 Neem de controle over je tv terug.
 
-Je telefoon, je tv, niets ertussen. Universal TV Cast stuurt video's, live tv-zenders, je foto's en de films op je thuisnetwerk naar je smart-tv, zonder reclame en zonder betaalmuur om te casten.
+Je telefoon, je tv, niets ertussen. Universal TV Cast stuurt video's van het web, films van je NAS, live zenders en je foto's naar je tv. Geen reclame, geen account, niets te betalen om te casten.
 
-Gratis. Geen reclame. Geen account. Open source.
+Geen reclame. Geen account. Geen tracking. Open source.
 
-★ Gratis en zonder reclame, echt waar
-Geen reclame, geen pop-ups voor het casten, geen tijdslimiet, geen abonnement, geen registratie. Al het essentiële is gratis. De code is open source (GPL-3.0) en openbaar op GitHub: iedereen kan nagaan wat de app doet. Geen tracking, geen statistieken.
+★ Echt zonder reclame
+Geen pop-up voor elke cast, geen tijdslimiet, geen abonnement, geen registratie. De code is open source (GPL-3.0) en openbaar op GitHub: iedereen kan nagaan wat de app doet. Geen statistieken.
 
 ★ Werkt met bijna elke tv
-De meeste smart-tv's begrijpen DLNA / UPnP, en apparaten met Google Cast worden ook ondersteund. De app vindt zelf de tv's die aanstaan. Geen tv in de buurt? Dan speelt de video af op je telefoon, schermvullend of in een klein zwevend venster.
+DLNA / UPnP (de meeste smart-tv's) en Google Cast. De app vindt zelf de tv's die aanstaan. Geen tv in de buurt? Dan speelt de video af op je telefoon, schermvullend of in een klein venster.
+
+★ Je bibliotheek, als in de bioscoop
+Films en series van een NAS, een router of een computer (gedeelde mappen op Windows, Mac, Linux, DLNA-servers) als een wand vol posters. Series per seizoen gesorteerd, 'Bekeken'-markeringen en voortgangsbalken, de volgende aflevering klaar. Er wordt niets naar je telefoon gekopieerd… tenzij je dat wilt: download een film of een seizoen van je NAS voor in de trein, in originele kwaliteit of in een lichtere versie.
+
+★ Films om meteen te kijken
+Een catalogus met gratis films (Blender Foundation, klassiekers uit het publieke domein), plus PeerTube en de open collecties van Internet Archive. Eén zoekopdracht doorzoekt alles: je films, je netwerk en deze bronnen.
 
 ★ Video's van het web, rechtstreeks op de tv
-Open een site in de ingebouwde browser: de app vindt de video op de pagina en stuurt hem naar de tv. Pop-ups en advertenties in de browser worden geblokkeerd. Streams die veel tv's niet kunnen lezen (HLS, DASH) worden direct samengevoegd tot één schone stream.
+Open een site in de ingebouwde browser: de app vindt de video en stuurt hem naar de tv. Advertenties en pop-ups geblokkeerd. Streams waar veel tv's moeite mee hebben (HLS, DASH) worden direct aan elkaar gezet.
 
-★ Live tv-zenders
-Begin met de gratis zenders van je land of voeg je eigen zenderlijst toe. Programmagids ('Nu op tv' en een schema per zender), snel zappen en live pauzeren.
+★ Live zenders
+Gratis zenders uit je land, of je eigen lijst (M3U, Xtream) met de bijbehorende films en series. Programmagids, snel zappen, live pauzeren. De app levert geen zenders en geen betaalde films.
 
-★ Je thuisnetwerk
-Films en series op een NAS, een router of een computer: gedeelde mappen (Windows, Mac, Linux, NAS) en DLNA-mediaservers worden automatisch gevonden. Je video's verschijnen als een posterwand, series per seizoen gesorteerd, met bekeken-vinkjes en voortgangsbalken. Er wordt niets naar je telefoon gekopieerd.
-
-★ Je foto's en video's
-De vakantiefoto's op het grote scherm, als diashow of één voor één.
-
-★ Verder kijken waar je was gebleven
-'Verder kijken' onthoudt de minuut waarop je stopte, en de volgende aflevering staat al klaar. Favorieten met je eigen naam, icoon en kleur, widgets op je startscherm.
+★ Het hele gezin
+Eén profiel per persoon: ieder heeft zijn eigen 'Verder kijken' en bekeken video's. Kinderprofiel: alleen films voor hun leeftijd.
 
 ★ Een echte afstandsbediening
-Afspelen, pauzeren, ±10 s, zoekbalk, tv-volume met de knoppen van je telefoon, bediening in de melding. Ondertiteling (SRT, VTT, ASS) met tijdverschuiving en keuze van de audiotaal.
+Afspelen, pauzeren, ±10 s, zoekbalk, tv-volume met de knoppen van je telefoon, bediening in de melding. Ondertitels (SRT, VTT, ASS) met vertraging, audiotaal, intro's overslaan.
 
-★ Vanuit andere apps
-Gebruik 'Openen met' of 'Delen' op een videolink in een andere app, en hij gaat naar de tv.
+★ En verder
+Je foto's en video's als diashow, 'Openen met' of 'Delen' vanuit andere apps, favorieten en widgets op het startscherm.
 
-★ Sfeer: je tv wordt een levend schilderij
-Mooie, vrij gelicentieerde foto's die voorbijglijden met de tijd en een radio op de achtergrond, of visualizers die op de muziek dansen (noorderlicht, synthwave, caleidoscoop…). Kies met één tik een kant-en-klaar idee: bossen en ambient, steden en jazz, jaren 90-rap met visualizers, landschappen en reggae…
+★ Sfeer: maak van je tv een levende fotolijst
+Mooie gratis foto's met de tijd en een radio op de achtergrond, of visualisaties die meedansen op de muziek (noorderlicht, synthwave, caleidoscoop…).
 
 ★ Steunpakket, als je wilt
-Niets belangrijks hangt ervan af: de app blijft compleet en gratis. Wil je hem steunen, dan ontgrendelt een eenmalige aankoop de leuke extra's: je eigen Sfeer samenstellen (je foto's, je radio of muziek, je visualizers, en die bewaren), accentkleuren, OLED-zwart, wachtschermen voor de tv en app-iconen.
+Niets nuttigs hangt ervan af: de app blijft compleet. Een eenmalige aankoop ontgrendelt de extra's: je eigen Sfeer, accentkleuren, echt zwart voor OLED, wachtschermen voor de tv, app-pictogrammen.
 
 Vragen
-• Betaalde streamingdiensten (abonnementen voor films en series)? Die beveiligen hun video's (DRM): geen enkele cast-app kan ze naar een DLNA-tv sturen. De app zegt het je eerlijk, in plaats van stilletjes te falen.
-• Mijn tv verschijnt niet? Controleer of hij aanstaat en op hetzelfde Wi-Fi-netwerk zit als je telefoon. Je kunt hem ook toevoegen via zijn IP-adres.
-• Een video speelt niet af op de tv? Sommige tv's lezen niet elk formaat (HEVC, AV1, sommige audiocodecs). Dan speelt hij af op je telefoon.
+• Betaalde film- en seriediensten? Die beveiligen hun video's (DRM): geen enkele cast-app kan ze naar een DLNA-tv sturen. De app zegt je dat eerlijk.
+• Mijn tv verschijnt niet? Controleer of hij aanstaat en op hetzelfde wifinetwerk zit als je telefoon, of voeg hem toe via zijn IP-adres.
+• Een video speelt niet af op de tv? Sommige tv's spelen niet elk formaat af (HEVC, AV1, sommige audio). Hij speelt dan af op je telefoon.
 
 Gemaakt door Rollando Studio. Eenvoudig, efficiënt, kwaliteit.
 Universal TV Cast is een onafhankelijke app, niet verbonden aan tv-fabrikanten of de websites die je bezoekt. Je bent zelf verantwoordelijk voor de content die je afspeelt.

@@ -1,46 +1,46 @@
 Ambil kembali kendali atas TV Anda.
 
-Ponsel Anda, TV Anda, tanpa perantara. Universal TV Cast mengirim video, saluran TV langsung, foto Anda, dan film dari jaringan rumah ke smart TV Anda, tanpa iklan dan tanpa biaya apa pun untuk cast.
+Ponsel Anda, TV Anda, tanpa perantara. Universal TV Cast mengirim video dari web, film dari NAS Anda, saluran TV langsung, dan foto Anda ke TV. Tanpa iklan, tanpa akun, tanpa biaya apa pun untuk cast.
 
-Gratis. Tanpa iklan. Tanpa akun. Open source.
+Tanpa iklan. Tanpa akun. Tanpa pelacakan. Open source.
 
-★ Gratis dan tanpa iklan, sungguhan
-Tanpa iklan, tanpa pop-up sebelum cast, tanpa batas durasi video, tanpa langganan, tanpa pendaftaran. Semua fitur penting gratis. Kodenya open source (GPL-3.0) dan terbuka di GitHub: siapa pun bisa memeriksa apa yang dilakukan aplikasi ini. Tanpa pelacakan, tanpa analitik.
+★ Benar-benar tanpa iklan
+Tanpa pop-up sebelum cast, tanpa batas waktu, tanpa langganan, tanpa pendaftaran. Kodenya open source (GPL-3.0) dan terbuka di GitHub: siapa pun bisa memeriksa apa yang dilakukan aplikasi ini. Tanpa analitik.
 
 ★ Bisa dipakai di hampir semua TV
-Sebagian besar smart TV mendukung DLNA / UPnP, dan perangkat Google Cast juga didukung. Aplikasi menemukan sendiri TV yang sedang menyala. Tidak ada TV di dekat Anda? Video diputar di ponsel, dalam layar penuh atau di jendela mengambang kecil.
+DLNA / UPnP (sebagian besar smart TV) dan Google Cast. Aplikasi menemukan sendiri TV yang sedang menyala. Tidak ada TV di dekat Anda? Video diputar di ponsel, dalam layar penuh atau di jendela kecil.
+
+★ Koleksi Anda, ala bioskop
+Film dan serial dari NAS, router, atau komputer (folder bersama Windows, Mac, Linux, server DLNA) tampil sebagai dinding poster. Serial diurutkan per musim, tanda sudah ditonton dan bilah progres, episode berikutnya siap diputar. Tidak ada yang disalin ke ponsel… kecuali Anda mau: unduh film atau satu musim dari NAS untuk di kereta, dalam kualitas asli atau versi yang lebih ringan.
+
+★ Film untuk ditonton sekarang juga
+Katalog film gratis (Blender Foundation, film klasik domain publik), ditambah koleksi terbuka PeerTube dan Internet Archive. Satu pencarian mencakup semuanya: film Anda, jaringan Anda, dan sumber-sumber ini.
 
 ★ Video dari web, langsung ke TV
-Buka situs di browser bawaan: aplikasi mendeteksi video di halaman dan mengirimkannya ke TV. Pop-up dan iklan di browser diblokir. Stream yang tidak bisa dibaca banyak TV (HLS, DASH) disusun ulang secara langsung menjadi satu stream yang bersih.
+Buka situs di browser bawaan: aplikasi mendeteksi video dan mengirimkannya ke TV. Iklan dan pop-up diblokir. Stream yang sulit diputar banyak TV (HLS, DASH) disusun secara langsung.
 
 ★ Saluran TV langsung
-Mulai dengan saluran gratis dari negara Anda, atau tambahkan daftar saluran Anda sendiri. Panduan acara ("Sedang tayang" dan jadwal per saluran), pindah saluran dengan cepat, dan jeda siaran langsung.
+Saluran gratis dari negara Anda, atau daftar Anda sendiri (M3U, Xtream) beserta film dan serialnya. Panduan acara, ganti saluran dengan cepat, jeda siaran langsung. Aplikasi ini tidak menyediakan saluran maupun film berbayar.
 
-★ Jaringan rumah Anda
-Film dan serial di NAS, router, atau komputer: folder bersama (Windows, Mac, Linux, NAS) dan server media DLNA ditemukan otomatis. Video Anda tampil sebagai dinding poster, serial diurutkan per musim, dengan tanda sudah ditonton dan bilah progres. Tidak ada yang disalin ke ponsel.
-
-★ Foto dan video Anda
-Foto liburan di layar besar, sebagai slideshow atau satu per satu.
-
-★ Lanjutkan dari terakhir kali
-"Lanjutkan tontonan" mengingat menit terakhir Anda berhenti, dan episode berikutnya sudah siap. Favorit dengan nama, ikon, dan warna pilihan Anda, serta widget di layar utama.
+★ Untuk seluruh keluarga
+Satu profil per orang: masing-masing punya "Lanjutkan" dan daftar video yang sudah ditonton sendiri. Profil anak: hanya film yang sesuai usianya.
 
 ★ Remote sungguhan
-Putar, jeda, ±10 dtk, bilah geser, volume TV lewat tombol ponsel, kontrol di notifikasi. Subtitle (SRT, VTT, ASS) dengan penyesuaian waktu, dan pilihan bahasa audio.
+Putar, jeda, ±10 dtk, bilah geser, volume TV lewat tombol ponsel, kontrol di notifikasi. Subtitle (SRT, VTT, ASS) dengan pengaturan jeda waktu, bahasa audio, intro yang bisa dilewati.
 
-★ Dari aplikasi lain
-Gunakan "Buka dengan" atau "Bagikan" pada tautan video di aplikasi lain, dan video langsung tampil di TV.
+★ Dan juga
+Foto dan video Anda sebagai slideshow, "Buka dengan" atau "Bagikan" dari aplikasi lain, favorit, dan widget layar utama.
 
 ★ Suasana: ubah TV Anda menjadi bingkai yang hidup
-Foto indah berlisensi bebas yang bergulir dengan jam dan radio di latar belakang, atau visualizer yang menari mengikuti musik (aurora, synthwave, kaleidoskop…). Pilih ide siap pakai dengan sekali ketuk: hutan dan ambient, kota dan jazz, rap tahun 90-an dengan visualizer, pemandangan dan reggae…
+Foto indah berlisensi bebas dengan jam dan radio di latar belakang, atau visualizer yang menari mengikuti musik (aurora, synthwave, kaleidoskop…).
 
-★ Paket dukungan, jika Anda mau
-Tidak ada fitur penting yang bergantung padanya: aplikasi tetap lengkap dan gratis. Jika ingin mendukung, satu kali pembelian membuka ekstra yang seru: menyusun Suasana Anda sendiri (foto Anda, radio atau musik Anda, visualizer Anda, dan menyimpannya), warna aksen, hitam OLED, layar tunggu untuk TV, dan ikon aplikasi.
+★ Paket pendukung, jika Anda mau
+Tidak ada fitur berguna yang bergantung padanya: aplikasi tetap lengkap. Satu kali pembelian membuka ekstra: Suasana buatan Anda sendiri, warna aksen, hitam pekat OLED, layar tunggu untuk TV, ikon aplikasi.
 
 Pertanyaan
-• Layanan streaming berbayar (langganan film dan serial)? Layanan ini melindungi videonya (DRM): tidak ada aplikasi cast yang bisa mengirimnya ke TV DLNA. Aplikasi memberi tahu Anda dengan jujur, bukan gagal diam-diam.
-• TV saya tidak muncul? Pastikan TV menyala dan terhubung ke Wi-Fi yang sama dengan ponsel. Anda juga bisa menambahkannya lewat alamat IP.
-• Video tidak bisa diputar di TV? Beberapa TV tidak bisa membaca semua format (HEVC, AV1, beberapa codec audio). Video lalu diputar di ponsel.
+• Layanan film dan serial berbayar? Layanan ini melindungi videonya (DRM): tidak ada aplikasi cast yang bisa mengirimnya ke TV DLNA. Aplikasi memberi tahu Anda dengan jujur.
+• TV saya tidak muncul? Pastikan TV menyala dan terhubung ke Wi-Fi yang sama dengan ponsel, atau tambahkan lewat alamat IP.
+• Video tidak bisa diputar di TV? Beberapa TV tidak bisa memutar semua format (HEVC, AV1, beberapa format audio). Video lalu diputar di ponsel.
 
 Dibuat oleh Rollando Studio. Sederhana, efisien, berkualitas.
 Universal TV Cast adalah aplikasi independen, tidak berafiliasi dengan produsen TV maupun situs yang Anda kunjungi. Anda bertanggung jawab atas konten yang Anda putar.

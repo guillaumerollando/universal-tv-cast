@@ -1,46 +1,46 @@
 Odzyskaj kontrolę nad swoim telewizorem.
 
-Telefon, telewizor i nic pomiędzy. Universal TV Cast wysyła na Twój smart TV filmy, kanały telewizyjne na żywo, Twoje zdjęcia i nagrania z sieci domowej – bez reklam i bez płatnych blokad przesyłania.
+Telefon, telewizor i nic pomiędzy. Universal TV Cast wysyła na Twój telewizor wideo z internetu, filmy z Twojego NAS, kanały na żywo i Twoje zdjęcia. Bez reklam, bez konta, bez płacenia za przesyłanie.
 
-Za darmo. Bez reklam. Bez konta. Open source.
+Bez reklam. Bez konta. Bez śledzenia. Open source.
 
-★ Naprawdę za darmo i bez reklam
-Bez reklam, bez wyskakujących okien przed przesłaniem, bez limitu długości wideo, bez subskrypcji, bez rejestracji. Wszystko, co najważniejsze, jest bezpłatne. Kod jest otwarty (GPL-3.0) i publiczny na GitHub: każdy może sprawdzić, co robi aplikacja. Bez śledzenia, bez analityki.
+★ Naprawdę bez reklam
+Bez wyskakujących okien przed każdym przesłaniem, bez limitu czasu, bez subskrypcji, bez rejestracji. Kod jest otwarty (GPL-3.0) i publiczny na GitHub: każdy może sprawdzić, co robi aplikacja. Bez analityki.
 
 ★ Działa z prawie każdym telewizorem
-Większość telewizorów smart obsługuje DLNA / UPnP, a urządzenia Google Cast również są obsługiwane. Aplikacja sama znajduje włączone telewizory. Brak telewizora w pobliżu? Wideo odtworzy się na telefonie, na pełnym ekranie lub w małym pływającym okienku.
+DLNA / UPnP (większość telewizorów smart) i Google Cast. Aplikacja sama znajduje włączone telewizory. Brak telewizora w pobliżu? Wideo odtworzy się na telefonie, na pełnym ekranie lub w małym okienku.
+
+★ Twoja biblioteka jak w kinie
+Filmy i seriale z NAS, routera lub komputera (foldery udostępnione w Windows, Mac, Linux, serwery DLNA) jako ściana plakatów. Seriale posortowane według sezonów, znaczniki „Obejrzane” i paski postępu, następny odcinek gotowy. Nic nie jest kopiowane na telefon… chyba że tego chcesz: pobierz film lub sezon ze swojego NAS na podróż pociągiem, w oryginalnej jakości lub w lżejszej wersji.
+
+★ Filmy do obejrzenia od razu
+Katalog darmowych filmów (Blender Foundation, klasyka w domenie publicznej), a także PeerTube i otwarte kolekcje Internet Archive. Jedno wyszukiwanie obejmuje wszystko: Twoje filmy, Twoją sieć i te źródła.
 
 ★ Wideo z internetu prosto na telewizor
-Otwórz stronę we wbudowanej przeglądarce: aplikacja wykryje wideo na stronie i wyśle je na telewizor. Wyskakujące okna i reklamy w przeglądarce są blokowane. Strumienie, których wiele telewizorów nie potrafi odczytać (HLS, DASH), są na bieżąco składane w jeden czysty strumień.
+Otwórz stronę we wbudowanej przeglądarce: aplikacja wykryje wideo i wyśle je na telewizor. Reklamy i wyskakujące okna są blokowane. Strumienie, z którymi wiele telewizorów ma problem (HLS, DASH), są składane na bieżąco.
 
-★ Kanały TV na żywo
-Zacznij od darmowych kanałów ze swojego kraju albo dodaj własną listę kanałów. Program TV („Teraz” i siatka dla każdego kanału), szybkie przełączanie i pauza na żywo.
+★ Kanały na żywo
+Darmowe kanały z Twojego kraju albo własna lista (M3U, Xtream) z jej filmami i serialami. Program TV, szybkie przełączanie, pauza na żywo. Aplikacja nie dostarcza kanałów ani płatnych filmów.
 
-★ Twoja sieć domowa
-Filmy i seriale na NAS, routerze lub komputerze: udostępnione foldery (Windows, Mac, Linux, NAS) i serwery multimediów DLNA są wykrywane automatycznie. Nagrania wyświetlają się jako ściana plakatów, seriale są uporządkowane według sezonów, z oznaczeniem obejrzanych i paskami postępu. Nic nie jest kopiowane na telefon.
-
-★ Twoje zdjęcia i filmy
-Zdjęcia z wakacji na dużym ekranie, jako pokaz slajdów lub jedno po drugim.
-
-★ Oglądaj od miejsca, w którym przerwano
-„Kontynuuj” pamięta minutę, w której przerwano oglądanie, a następny odcinek czeka gotowy. Ulubione z własną nazwą, ikoną i kolorem, widżety na ekranie głównym.
+★ Cała rodzina
+Jeden profil na osobę: każdy ma własne „Kontynuuj” i swoje obejrzane wideo. Profil dziecka: tylko filmy odpowiednie do wieku.
 
 ★ Prawdziwy pilot
-Odtwarzanie, pauza, ±10 s, pasek przewijania, głośność telewizora przyciskami telefonu, sterowanie z powiadomienia. Napisy (SRT, VTT, ASS) z przesunięciem czasu i wybór języka dźwięku.
+Odtwarzanie, pauza, ±10 s, pasek przewijania, głośność telewizora przyciskami telefonu, sterowanie z powiadomienia. Napisy (SRT, VTT, ASS) z przesunięciem, język ścieżki dźwiękowej, pomijanie czołówek.
 
-★ Z innych aplikacji
-Użyj „Otwórz za pomocą” lub „Udostępnij” przy linku do wideo w innej aplikacji, a trafi on prosto na telewizor.
+★ A także
+Twoje zdjęcia i filmy jako pokaz slajdów, „Otwórz za pomocą” lub „Udostępnij” z innych aplikacji, ulubione i widżety na ekranie głównym.
 
-★ Nastrój: telewizor staje się żywą ramką
-Piękne zdjęcia na wolnej licencji przewijające się z zegarem i radiem w tle albo wizualizacje tańczące w rytm muzyki (zorza polarna, synthwave, kalejdoskop…). Wybierz gotowy pomysł jednym dotknięciem: lasy i ambient, miasta i jazz, rap z lat 90. z wizualizacjami, krajobrazy i reggae…
+★ Nastrój: zamień telewizor w żywą ramkę
+Piękne darmowe zdjęcia z godziną i radiem w tle albo wizualizacje tańczące w rytm muzyki (zorza polarna, synthwave, kalejdoskop…).
 
 ★ Pakiet wsparcia, jeśli chcesz
-Nic ważnego od niego nie zależy: aplikacja pozostaje kompletna i bezpłatna. Jeśli chcesz ją wesprzeć, jednorazowy zakup odblokowuje miłe dodatki: komponowanie własnego Nastroju (Twoje zdjęcia, Twoje radio lub muzyka, Twoje wizualizacje i możliwość zapisania go), kolory akcentu, czerń OLED, ekrany oczekiwania na telewizorze i ikony aplikacji.
+Nic przydatnego od niego nie zależy: aplikacja pozostaje kompletna. Jednorazowy zakup odblokowuje dodatki: własny Nastrój, kolory akcentu, prawdziwą czerń OLED, ekrany oczekiwania telewizora, ikony aplikacji.
 
 Pytania
-• Płatne serwisy streamingowe (subskrypcje filmów i seriali)? Chronią swoje filmy (DRM): żadna aplikacja do przesyłania nie może wysłać ich na telewizor DLNA. Aplikacja mówi o tym uczciwie, zamiast po cichu zawodzić.
-• Mój telewizor się nie pojawia? Sprawdź, czy jest włączony i podłączony do tej samej sieci Wi-Fi co telefon. Możesz go też dodać po adresie IP.
-• Wideo nie odtwarza się na telewizorze? Niektóre telewizory nie odczytują wszystkich formatów (HEVC, AV1, niektóre kodeki audio). Wtedy odtwarza się na telefonie.
+• Płatne serwisy z filmami i serialami? Chronią swoje wideo (DRM): żadna aplikacja do przesyłania nie wyśle ich na telewizor DLNA. Aplikacja uczciwie Ci o tym powie.
+• Mój telewizor się nie pojawia? Sprawdź, czy jest włączony i w tej samej sieci Wi-Fi co telefon, albo dodaj go po adresie IP.
+• Wideo nie odtwarza się na telewizorze? Niektóre telewizory nie obsługują wszystkich formatów (HEVC, AV1, niektóre ścieżki audio). Wtedy odtworzy się na telefonie.
 
 Stworzone przez Rollando Studio. Prosto, skutecznie, solidnie.
 Universal TV Cast to niezależna aplikacja, niepowiązana z producentami telewizorów ani ze stronami, które odwiedzasz. Odpowiadasz za treści, które odtwarzasz.

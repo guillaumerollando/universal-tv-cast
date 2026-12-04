@@ -1,46 +1,46 @@
 Retome o controle da sua TV.
 
-Seu celular, sua TV, nada no meio. O Universal TV Cast envia para a sua smart TV vídeos, canais de TV ao vivo, suas fotos e os filmes da sua rede de casa, sem anúncios e sem nada pago para transmitir.
+Seu celular, sua TV, nada no meio. O Universal TV Cast envia para a sua TV vídeos da web, filmes do seu NAS, canais ao vivo e suas fotos. Sem anúncios, sem conta, nada a pagar para transmitir.
 
-Grátis. Sem anúncios. Sem conta. Código aberto.
+Sem anúncios. Sem conta. Sem rastreamento. Código aberto.
 
-★ Grátis e sem anúncios, de verdade
-Sem anúncios, sem pop-ups antes de transmitir, sem limite de duração, sem assinatura, sem cadastro. Tudo o que é essencial é grátis. O código é aberto (GPL-3.0) e público no GitHub: qualquer pessoa pode conferir o que o app faz. Sem rastreamento, sem estatísticas.
+★ Sem anúncios, de verdade
+Nenhum pop-up antes de cada transmissão, sem limite de tempo, sem assinatura, sem cadastro. O código é aberto (GPL-3.0) e público no GitHub: qualquer pessoa pode conferir o que o app faz. Sem estatísticas.
 
 ★ Funciona com quase qualquer TV
-A maioria das smart TVs entende DLNA / UPnP, e os aparelhos Google Cast também são compatíveis. O app encontra sozinho as TVs ligadas. Nenhuma TV por perto? O vídeo toca no celular, em tela cheia ou numa pequena janela flutuante.
+DLNA / UPnP (a maioria das smart TVs) e Google Cast. O app encontra sozinho as TVs ligadas. Nenhuma TV por perto? O vídeo toca no celular, em tela cheia ou numa pequena janela.
+
+★ Sua biblioteca, como no cinema
+Filmes e séries de um NAS, um roteador ou um computador (pastas compartilhadas do Windows, Mac, Linux, servidores DLNA) num mural de pôsteres. Séries organizadas por temporada, marcas de "Assistido" e barras de progresso, próximo episódio pronto. Nada é copiado para o seu celular… a não ser que você queira: baixe um filme ou uma temporada do seu NAS para a viagem, na qualidade original ou numa versão mais leve.
+
+★ Filmes para assistir agora
+Um catálogo de filmes gratuitos (Blender Foundation, clássicos em domínio público), além do PeerTube e das coleções abertas do Internet Archive. Uma única busca cobre tudo: seus filmes, sua rede e essas fontes.
 
 ★ Vídeos da web, direto na TV
-Abra um site no navegador integrado: o app encontra o vídeo da página e envia para a TV. Pop-ups e anúncios no navegador são bloqueados. Transmissões que muitas TVs não conseguem ler (HLS, DASH) são remontadas na hora em um único fluxo limpo.
+Abra um site no navegador integrado: o app encontra o vídeo e envia para a TV. Anúncios e pop-ups bloqueados. Transmissões com que muitas TVs têm dificuldade (HLS, DASH) são remontadas na hora.
 
-★ Canais de TV ao vivo
-Comece com os canais grátis do seu país ou adicione sua própria lista de canais. Guia de programação ("Agora" e grade por canal), zapping rápido e pausa ao vivo.
+★ Canais ao vivo
+Canais gratuitos do seu país, ou sua própria lista (M3U, Xtream) com os filmes e séries dela. Guia de programação, zapping rápido, pausa ao vivo. O app não fornece canais nem filmes pagos.
 
-★ Sua rede de casa
-Filmes e séries em um NAS, um roteador ou um computador: pastas compartilhadas (Windows, Mac, Linux, NAS) e servidores de mídia DLNA são encontrados automaticamente. Seus vídeos aparecem num mural de pôsteres, as séries organizadas por temporada, com marcação de assistido e barra de progresso. Nada é copiado para o celular.
-
-★ Suas fotos e vídeos
-As fotos das férias na tela grande, em apresentação ou uma por uma.
-
-★ Continue de onde parou
-"Continuar" lembra o minuto em que você parou, e o próximo episódio já fica pronto. Favoritos com nome, ícone e cor do seu jeito, widgets na tela inicial.
+★ A família toda
+Um perfil por pessoa: cada um tem seu "Continuar" e seus vídeos assistidos. Perfil infantil: só filmes para a idade da criança.
 
 ★ Um controle remoto de verdade
-Play, pausa, ±10 s, barra de progresso, volume da TV pelos botões do celular, controles na notificação. Legendas (SRT, VTT, ASS) com ajuste de sincronia e escolha do idioma do áudio.
+Reproduzir, pausar, ±10 s, barra de progresso, volume da TV pelos botões do celular, controles na notificação. Legendas (SRT, VTT, ASS) com atraso, idioma do áudio, aberturas que dá para pular.
 
-★ A partir de outros apps
-Use "Abrir com" ou "Compartilhar" num link de vídeo em outro app, e ele vai direto para a TV.
+★ E mais
+Suas fotos e vídeos em apresentação, "Abrir com" ou "Compartilhar" a partir de outros apps, favoritos e widgets na tela inicial.
 
-★ Ambiente: sua TV vira um quadro vivo
-Fotos bonitas com licença livre passando com a hora e uma rádio ao fundo, ou visualizadores que dançam com a música (aurora boreal, synthwave, caleidoscópio…). Escolha uma ideia pronta com um toque: florestas e ambient, cidades e jazz, rap dos anos 90 com visualizadores, paisagens e reggae…
+★ Ambiente: transforme sua TV em um quadro vivo
+Belas fotos gratuitas com a hora e uma rádio ao fundo, ou visualizações que dançam com a música (aurora boreal, synthwave, caleidoscópio…).
 
 ★ Pacote de apoio, se você quiser
-Nada de útil depende dele: o app continua completo e grátis. Se quiser apoiar, uma compra única libera os extras divertidos: montar seu próprio Ambiente (suas fotos, sua rádio ou música, seus visualizadores, e guardá-lo), cores de destaque, preto OLED, telas de espera para a TV e ícones do app.
+Nada útil depende dele: o app continua completo. Uma compra única desbloqueia os extras: seu próprio Ambiente, cores de destaque, preto absoluto OLED, telas de espera da TV, ícones do app.
 
 Perguntas
-• Serviços de streaming pagos (assinaturas de filmes e séries)? Eles protegem os vídeos (DRM): nenhum app de transmissão consegue enviá-los para uma TV DLNA. O app avisa com sinceridade em vez de falhar em silêncio.
-• Minha TV não aparece? Verifique se ela está ligada e na mesma rede Wi-Fi do celular. Você também pode adicioná-la pelo endereço IP.
-• Um vídeo não toca na TV? Algumas TVs não leem todos os formatos (HEVC, AV1, alguns codecs de áudio). Aí ele toca no celular.
+• Serviços de filmes e séries pagos? Eles protegem seus vídeos (DRM): nenhum app de transmissão consegue enviá-los para uma TV DLNA. O app avisa você com sinceridade.
+• Minha TV não aparece? Verifique se ela está ligada e no mesmo Wi-Fi do celular, ou adicione-a pelo endereço IP.
+• Um vídeo não toca na TV? Algumas TVs não leem todos os formatos (HEVC, AV1, alguns áudios). Ele toca então no seu celular.
 
 Feito por Rollando Studio. Simples, eficiente, com qualidade.
 O Universal TV Cast é um app independente, sem vínculo com fabricantes de TV nem com os sites que você visita. Você é responsável pelo conteúdo que reproduz.

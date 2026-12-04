@@ -1,46 +1,46 @@
 Take back control of your TV.
 
-Your phone, your TV, nothing in between. Universal TV Cast sends videos, live TV channels, your photos and the films on your home network to your smart TV, with no ads and no paywall to cast.
+Your phone, your TV, nothing in between. Universal TV Cast sends web videos, movies from your NAS, live channels and your photos to your TV. No ads, no account, nothing to pay to cast.
 
-Free. No ads. No account. Open source.
+No ads. No account. No tracking. Open source.
 
-★ Free, no ads, for real
-No ads, no pop-ups before casting, no video length limit, no subscription, no sign-up. Everything essential is free. The code is open source (GPL-3.0) and public on GitHub: anyone can check what the app does. No tracking, no analytics.
+★ Truly ad-free
+No pop-up before each cast, no time limit, no subscription, no sign-up. The code is open source (GPL-3.0) and public on GitHub: anyone can check what the app does. No analytics.
 
-★ Works with almost any TV
-Most smart TVs understand DLNA / UPnP, and Google Cast devices are supported too. The app finds the TVs that are switched on by itself. No TV nearby? The video plays on your phone instead, full screen or in a small floating window.
+★ Works with almost every TV
+DLNA / UPnP (most smart TVs) and Google Cast. The app finds the TVs that are on by itself. No TV nearby? The video plays on your phone, full screen or in a small window.
+
+★ Your library, cinema style
+Movies and series from a NAS, a router or a computer (Windows, Mac, Linux shared folders, DLNA servers) as a wall of posters. Series sorted by season, watched marks and progress bars, next episode ready. Nothing is copied to your phone… unless you want it: download a movie or a season from your NAS for the train, in original quality or a lighter version.
+
+★ Movies to watch right now
+A catalog of free movies (Blender Foundation, public domain classics), plus PeerTube and Internet Archive's open collections. One search covers it all: your movies, your network and these sources.
 
 ★ Web videos, straight to the TV
-Open a site in the built-in browser: the app spots the video on the page and sends it to the TV. Pop-ups and ads in the browser are blocked. Streams that many TVs can't read (HLS, DASH) are reassembled on the fly into one clean stream.
+Open a site in the built-in browser: the app spots the video and sends it to the TV. Ads and pop-ups blocked. Streams many TVs struggle with (HLS, DASH) are stitched together on the fly.
 
-★ Live TV channels
-Start with free channels from your country, or add your own channel list. Programme guide ("On now" and a grid per channel), quick zapping and live pause.
+★ Live channels
+Free channels from your country, or your own list (M3U, Xtream) with its movies and series. Program guide, fast zapping, live pause. The app provides no channels and no paid movies.
 
-★ Your home network
-Films and series on a NAS, a box or a computer: shared folders (Windows, Mac, Linux, NAS) and DLNA media servers are found automatically. Your videos show up as a poster wall, series sorted by season, with watched marks and progress bars. Nothing is copied to the phone.
-
-★ Your photos and videos
-Show the holiday photos on the big screen, as a slideshow or one by one.
-
-★ Pick up where you left off
-"Continue watching" remembers the minute you stopped, and the next episode is ready. Favorites with custom names, icons and colors, home screen widgets.
+★ The whole family
+One profile per person: everyone has their own "Continue" and watched videos. Kids profile: only movies for their age.
 
 ★ A real remote
-Play, pause, ±10 s, seek bar, TV volume with your phone's buttons, controls in the notification. Subtitles (SRT, VTT, ASS) with timing offset, choice of audio language.
+Play, pause, ±10 s, seek bar, TV volume with your phone's buttons, controls in the notification. Subtitles (SRT, VTT, ASS) with delay, audio language, skippable intros.
 
-★ From other apps
-"Open with" or "Share" a video link from another app, and it goes to the TV.
+★ And also
+Your photos and videos as a slideshow, "Open with" or "Share" from other apps, favorites and home screen widgets.
 
 ★ Ambiance: turn your TV into a living frame
-Beautiful open-licensed photos drifting by with the time and a radio in the background, or visualizers dancing to the music (northern lights, synthwave, kaleidoscope…). Pick a ready-made idea in one tap: forests and ambient, cities and jazz, 90s rap with visualizers, landscapes and reggae…
+Beautiful free photos with the time and a radio in the background, or visualizers dancing to the music (northern lights, synthwave, kaleidoscope…).
 
-★ Optional supporter pack
-Nothing useful depends on it: the app stays complete and free. If you want to support it, a one-time purchase unlocks the fun extras: composing your own Ambiance (your photos, your radio or music, your visualizers, and keeping it), accent colors, OLED black, TV idle screens, app icons.
+★ Supporter pack, if you like
+Nothing useful depends on it: the app stays complete. A one-time purchase unlocks the extras: your own Ambiance, accent colors, true black OLED, TV standby screens, app icons.
 
 Questions
-• Paid streaming services (film and series subscriptions)? They protect their videos (DRM): no casting app can send them to a DLNA TV. The app tells you honestly instead of failing silently.
-• My TV doesn't show up? Check that it is on and on the same Wi-Fi as the phone. You can also add it by its IP address.
-• A video won't play on the TV? Some TVs don't read every format (HEVC, AV1, some audio codecs). It then plays on the phone.
+• Paid movie and series services? They protect their videos (DRM): no cast app can send them to a DLNA TV. The app tells you so honestly.
+• My TV doesn't show up? Check that it's on and on the same Wi-Fi as your phone, or add it by its IP address.
+• A video won't play on the TV? Some TVs don't play every format (HEVC, AV1, some audio). It then plays on your phone.
 
 Made by Rollando Studio. Simple, efficient, quality.
-Universal TV Cast is an independent app, not affiliated with TV makers or the websites you visit. You are responsible for the content you play.
+Universal TV Cast is an independent app, not affiliated with TV makers or the sites you visit. You are responsible for the content you play.

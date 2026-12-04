@@ -100,7 +100,7 @@ internal fun TvSheet(onDismiss: () -> Unit) {
         if (state.renderers.isEmpty() && apps.isEmpty()) item(key = "none") {
             if (state.searching) LoadingBlock(stringResource(R.string.tv_searching), inset = 0.dp)
             else EmptyState(Icons.Rounded.WifiFind, stringResource(R.string.tv_none_title), stringResource(R.string.tv_none_body),
-                Modifier.padding(vertical = 16.dp))
+                Modifier.padding(vertical = 8.dp), compact = true)
         }
         items(state.renderers, key = { it.udn }) { r ->
             val selected = r.udn == state.renderer?.udn

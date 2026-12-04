@@ -327,7 +327,8 @@ internal fun InfoCard(
 
 /**
  * Écran ou bloc vide (rien en lecture, page en erreur, aucune télé trouvée) : une grande icône teintée, un titre, une
- * explication, puis les boutons. [tone] : [Tone.Problem] teinte l'icône en rouge.
+ * explication, puis les boutons. [tone] : [Tone.Problem] teinte l'icône en rouge. [compact] : dans une fenêtre du bas
+ * (icône seule, textes plus petits), pour que les boutons restent visibles sans faire défiler.
  */
 @Composable
 internal fun EmptyState(
@@ -336,22 +337,25 @@ internal fun EmptyState(
     body: String? = null,
     modifier: Modifier = Modifier,
     tone: Tone = Tone.Neutral,
+    compact: Boolean = false,
     actions: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val c = MaterialTheme.colorScheme
     val accent = if (tone == Tone.Problem) c.error else c.primary
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(96.dp).clip(RoundedCornerShape(Radius.hero)).background(accent.copy(alpha = Alpha.tint)), contentAlignment = Alignment.Center) {
+        if (compact) Icon(icon, null, Modifier.size(40.dp), tint = accent)
+        else Box(Modifier.size(96.dp).clip(RoundedCornerShape(Radius.hero)).background(accent.copy(alpha = Alpha.tint)), contentAlignment = Alignment.Center) {
             Icon(icon, null, Modifier.size(48.dp), tint = accent)
         }
-        Spacer(Modifier.height(20.dp))
-        Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(if (compact) 12.dp else 20.dp))
+        Text(title, style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         if (body != null) {
             Spacer(Modifier.height(Gaps.stack))
-            Text(body, style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
+            Text(body, style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
+                color = c.onSurfaceVariant, textAlign = TextAlign.Center)
         }
         if (actions != null) {
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(if (compact) 16.dp else 24.dp))
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Gaps.stack), content = actions)
         }
     }

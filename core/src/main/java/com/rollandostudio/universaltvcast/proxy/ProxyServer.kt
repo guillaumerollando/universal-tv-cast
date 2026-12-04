@@ -333,6 +333,8 @@ class ProxyServer(private val ctx: Context) {
 
     private fun rewritePlaylist(text: String, base: String, headers: Map<String, String>): String {
         var nextIsPlaylist = false
+        // Adresse du relais cherchée une fois par liste (elle parcourt les interfaces réseau), pas à chaque ligne.
+        val relay = baseUrl()
         return text.lines().joinToString("\n") { raw ->
             val line = raw.trim()
             when {
@@ -347,20 +349,20 @@ class ProxyServer(private val ctx: Context) {
                         else -> Kind.PLAYLIST
                     }
                     URI_ATTR.replace(raw) { m ->
-                        "URI=\"" + proxied(Hls.resolve(base, m.groupValues[1]), headers, kind) + "\""
+                        "URI=\"" + proxied(relay, Hls.resolve(base, m.groupValues[1]), headers, kind) + "\""
                     }
                 }
                 else -> {
                     val abs = Hls.resolve(base, line)
                     val kind = if (nextIsPlaylist || Mime.ext(abs) == "m3u8") Kind.PLAYLIST else Kind.SEGMENT
                     nextIsPlaylist = false
-                    proxied(abs, headers, kind)
+                    proxied(relay, abs, headers, kind)
                 }
             }
         }
     }
 
-    private fun proxied(abs: String, headers: Map<String, String>, kind: Kind): String {
+    private fun proxied(relay: String, abs: String, headers: Map<String, String>, kind: Kind): String {
         val id = register(abs, headers, kind)
         val name = when (kind) {
             Kind.PLAYLIST -> "index.m3u8"
@@ -368,7 +370,7 @@ class ProxyServer(private val ctx: Context) {
             else -> abs.substringBefore('?').substringAfterLast('/').replace(NOT_NAME, "").take(40)
                 .ifEmpty { "seg.ts" }
         }
-        return "${baseUrl()}/r/$id/$name"
+        return "$relay/r/$id/$name"
     }
 
     // ------------------------------------------------------------------ UDP / RTP multicast (box des opérateurs)

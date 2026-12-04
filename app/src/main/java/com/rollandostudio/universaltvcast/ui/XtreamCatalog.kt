@@ -28,7 +28,6 @@ import androidx.compose.material.icons.rounded.Casino
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.automirrored.rounded.Sort
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.collectAsState
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
@@ -334,61 +333,60 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
         val browsing = settled.length < 2 && (accounts.isNotEmpty() || libOn)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { SearchPill(query, { query = it }, R.string.search_hint) }
-            // Trier, comme dans un dossier du réseau : par source (sections), ajout, nom, année, note ; retoucher le tri
-            // choisi en inverse le sens. Et « Masquer les vus ». Seulement quand on parcourt (pas pendant une recherche).
-            if (browsing) Box {
+            // Un seul bouton « Trier et filtrer » (la recherche tient sur une ligne) : le tri et « Masquer les vus » quand
+            // on parcourt, puis « Chercher dans » une ou plusieurs sources. Il reste allumé tant qu'un réglage est changé.
+            val sorting = browsing
+            val filtering = choices.size > 2
+            if (sorting || filtering) Box(Modifier.padding(end = 8.dp)) {
                 var menu by remember { mutableStateOf(false) }
-                androidx.compose.material3.IconButton(onClick = { menu = true },
-                    colors = if (sort != "source" || hideWatched) androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors() else androidx.compose.material3.IconButtonDefaults.iconButtonColors()) {
-                    Icon(Icons.AutoMirrored.Rounded.Sort, stringResource(R.string.lan_sort), tint = if (sort != "source" || hideWatched) c.primary else c.onSurface)
-                }
-                androidx.compose.material3.DropdownMenu(menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(16.dp)) {
-                    Text(stringResource(R.string.lan_sort), style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
-                    listOf("source" to R.string.search_sort_source, "recent" to R.string.lan_sort_recent, "name" to R.string.lan_sort_name,
-                        "year" to R.string.lan_sort_year, "rating" to R.string.lan_sort_rating).forEach { (key, label) ->
-                        androidx.compose.material3.DropdownMenuItem(
-                            text = { Text(stringResource(label)) },
-                            leadingIcon = { if (sort == key) Icon(Icons.Rounded.Check, null) else Spacer(Modifier.size(24.dp)) },
-                            trailingIcon = {
-                                if (sort == key && key != "source") Icon(if (desc) Icons.Rounded.ArrowUpward else Icons.Rounded.ArrowDownward,
-                                    stringResource(if (desc) R.string.lan_sort_desc else R.string.lan_sort_asc), tint = c.primary)
-                            },
-                            onClick = {
-                                if (sort == key) desc = !desc else { sort = key; desc = key != "name" }
-                                prefs.edit().putString("sort", sort).putBoolean("desc", desc).apply()
-                            })
-                    }
-                    androidx.compose.material3.HorizontalDivider()
-                    androidx.compose.material3.DropdownMenuItem(
-                        text = { Text(stringResource(R.string.lan_hide_watched)) },
-                        leadingIcon = { androidx.compose.material3.Checkbox(hideWatched, null) },
-                        onClick = { hideWatched = !hideWatched; prefs.edit().putBoolean("hide_watched", hideWatched).apply() })
-                }
-            }
-            if (choices.size > 2) Box(Modifier.padding(end = 8.dp)) {
-                var menu by remember { mutableStateOf(false) }
-                val active = picked.isNotEmpty()
+                val active = picked.isNotEmpty() || (sorting && (sort != "source" || hideWatched))
                 androidx.compose.material3.IconButton(onClick = { menu = true },
                     colors = if (active) androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors() else androidx.compose.material3.IconButtonDefaults.iconButtonColors()) {
                     Icon(Icons.Rounded.Tune, stringResource(R.string.search_filter), tint = if (active) c.primary else c.onSurface)
                 }
+                // Le menu reste ouvert : chaque choix s'applique tout de suite à la page derrière.
                 androidx.compose.material3.DropdownMenu(menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(16.dp)) {
-                    Text(stringResource(R.string.search_filter), style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
-                    // Le menu reste ouvert : on coche une ou plusieurs sources, la page derrière suit tout de suite.
-                    choices.forEach { (k, label) ->
-                        val on = if (k == "all") picked.isEmpty() else k in picked
+                    if (sorting) {
+                        // Trier, comme dans un dossier du réseau : par source (sections), ajout, nom, année, note ; retoucher
+                        // le tri choisi en inverse le sens.
+                        Text(stringResource(R.string.lan_sort), style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+                        listOf("source" to R.string.search_sort_source, "recent" to R.string.lan_sort_recent, "name" to R.string.lan_sort_name,
+                            "year" to R.string.lan_sort_year, "rating" to R.string.lan_sort_rating).forEach { (key, label) ->
+                            androidx.compose.material3.DropdownMenuItem(
+                                text = { Text(stringResource(label)) },
+                                leadingIcon = { if (sort == key) Icon(Icons.Rounded.Check, null) else Spacer(Modifier.size(24.dp)) },
+                                trailingIcon = {
+                                    if (sort == key && key != "source") Icon(if (desc) Icons.Rounded.ArrowUpward else Icons.Rounded.ArrowDownward,
+                                        stringResource(if (desc) R.string.lan_sort_desc else R.string.lan_sort_asc), tint = c.primary)
+                                },
+                                onClick = {
+                                    if (sort == key) desc = !desc else { sort = key; desc = key != "name" }
+                                    prefs.edit().putString("sort", sort).putBoolean("desc", desc).apply()
+                                })
+                        }
                         androidx.compose.material3.DropdownMenuItem(
-                            text = { Text(label) },
-                            leadingIcon = { androidx.compose.material3.Checkbox(checked = on, onCheckedChange = null) },
-                            onClick = {
-                                picked = when {
-                                    k == "all" -> emptyList()
-                                    k in picked -> picked - k
-                                    else -> (picked + k).let { if (it.size == avail.size - 1) emptyList() else it }
-                                }
-                            })
+                            text = { Text(stringResource(R.string.lan_hide_watched)) },
+                            leadingIcon = { androidx.compose.material3.Checkbox(hideWatched, null) },
+                            onClick = { hideWatched = !hideWatched; prefs.edit().putBoolean("hide_watched", hideWatched).apply() })
+                    }
+                    if (sorting && filtering) androidx.compose.material3.HorizontalDivider()
+                    if (filtering) {
+                        Text(stringResource(R.string.search_filter), style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+                        choices.forEach { (k, label) ->
+                            val on = if (k == "all") picked.isEmpty() else k in picked
+                            androidx.compose.material3.DropdownMenuItem(
+                                text = { Text(label) },
+                                leadingIcon = { androidx.compose.material3.Checkbox(checked = on, onCheckedChange = null) },
+                                onClick = {
+                                    picked = when {
+                                        k == "all" -> emptyList()
+                                        k in picked -> picked - k
+                                        else -> (picked + k).let { if (it.size == avail.size - 1) emptyList() else it }
+                                    }
+                                })
+                        }
                     }
                 }
             }

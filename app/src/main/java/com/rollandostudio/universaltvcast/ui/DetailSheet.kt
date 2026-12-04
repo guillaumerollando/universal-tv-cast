@@ -174,13 +174,23 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 // Série : on lance l'épisode qui va bien (le premier, celui en cours, ou le suivant) ; la liste est à côté.
                 val info = si
+                // Film : le bouton ▶ seul (« Lire » ne tenait pas à côté de « Marquer vu » et du téléchargement).
+                val iconOnly = !d.series
                 Button(onClick = { onDismiss(); info?.play?.invoke() ?: d.onPlay() }, modifier = Modifier.weight(1f).height(58.dp),
                     shape = RoundedCornerShape(18.dp)) {
-                    Icon(if (d.series && info == null) Icons.Rounded.VideoLibrary else Icons.Rounded.PlayArrow, null, Modifier.size(26.dp))
-                    Spacer(Modifier.width(8.dp))
                     val resume = w?.progress?.let { (w.pos / 60).toInt() }
+                    if (iconOnly) Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(Icons.Rounded.PlayArrow, if (resume != null && resume >= 1) stringResource(R.string.detail_resume, resume)
+                            else stringResource(R.string.detail_play), Modifier.size(34.dp))
+                        // Déjà commencé : une petite barre dit où la lecture reprendra.
+                        w?.progress?.let { p ->
+                            androidx.compose.material3.LinearProgressIndicator(progress = { p }, modifier = Modifier.width(44.dp).height(3.dp),
+                                color = c.onPrimary, trackColor = c.onPrimary.copy(alpha = 0.3f), drawStopIndicator = {})
+                        }
+                    } else Icon(if (d.series && info == null) Icons.Rounded.VideoLibrary else Icons.Rounded.PlayArrow, null, Modifier.size(26.dp))
                     val n = info?.next
-                    Text(when {
+                    if (!iconOnly) Spacer(Modifier.width(8.dp))
+                    if (!iconOnly) Text(when {
                         d.series && n != null && info.resume -> stringResource(R.string.detail_resume_ep, n.first, n.second)
                         d.series && n != null && info.started -> stringResource(R.string.detail_next_ep, n.first, n.second)
                         d.series && n != null -> stringResource(R.string.detail_play_ep, n.first, n.second)

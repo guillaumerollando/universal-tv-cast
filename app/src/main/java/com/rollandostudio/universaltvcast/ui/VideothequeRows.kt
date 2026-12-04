@@ -28,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -91,7 +92,7 @@ internal fun FeedRows(vod: HomeFeed.VodData, onVodSeries: (HomeFeed.Vod) -> Unit
             }
         }
     }
-    full?.let { r -> FeedGrid(r, open) { full = null } }
+    full?.let { r -> FeedGrid(r, onVodSeries) { full = null } }
 }
 
 private const val ROW = 20
@@ -171,7 +172,15 @@ internal fun FeedCard(i: HomeFeed.Item, badge: String? = null, onClick: () -> Un
 
 /** Toute une rangée en grille (« Tout voir »), plein écran. */
 @Composable
-private fun FeedGrid(row: HomeFeed.Row, open: (HomeFeed.Item) -> Unit, onClose: () -> Unit) {
+private fun FeedGrid(row: HomeFeed.Row, onVodSeries: (HomeFeed.Vod) -> Unit, onClose: () -> Unit) {
+    var detail by remember { mutableStateOf<Detail?>(null) }
+    // Une série d'un service ouvre ses épisodes à l'accueil : la grille se ferme d'abord.
+    val open = { i: HomeFeed.Item -> detail = detailOf(i) { v -> onClose(); onVodSeries(v) } }
+    // « Lire » (ou les épisodes) mène ailleurs : la grille se ferme pour ne pas rester par-dessus.
+    val tab by Nav.tab.collectAsState()
+    val net by Nav.network.collectAsState()
+    val start = remember { tab to net }
+    LaunchedEffect(tab, net) { if ((tab to net) != start) onClose() }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(Modifier.statusBarsPadding()) {
@@ -179,12 +188,14 @@ private fun FeedGrid(row: HomeFeed.Row, open: (HomeFeed.Item) -> Unit, onClose: 
                     IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.cd_back)) }
                     Text(rowTitle(row), style = MaterialTheme.typography.titleLarge)
                 }
-                LazyVerticalGrid(GridCells.Adaptive(108.dp), contentPadding = PaddingValues(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(row.items, key = { it.key }) { t -> FeedCard(t) { onClose(); open(t) } }
+                // Trois colonnes sur un téléphone, comme la recherche ; la fiche s'ouvre par-dessus la grille (le retour y ramène).
+                LazyVerticalGrid(GridCells.Adaptive(104.dp), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(row.items, key = { it.key }) { t -> FeedCard(t) { open(t) } }
                 }
             }
         }
+        detail?.let { d -> DetailSheet(d) { detail = null } }
     }
 }
 

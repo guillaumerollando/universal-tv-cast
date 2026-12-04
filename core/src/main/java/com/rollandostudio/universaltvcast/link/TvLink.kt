@@ -144,6 +144,8 @@ object TvLink {
             }
         }
         val reply = JSONObject().put("ok", true).put("name", name())
+        // Recopie : la télé renvoie son historique (où l'on en est dans ce qu'on a regardé sur elle).
+        if (m.optString("t") == "sync") reply.put("recents", com.rollandostudio.universaltvcast.data.Library.recentsJson())
         if (m.optString("t") == "status") TvCast.state.value.let { st ->
             reply.put("active", st.media != null && st.phase in setOf(Phase.LOADING, Phase.SENDING, Phase.BUFFERING, Phase.PLAYING, Phase.PAUSED))
                 .put("playing", st.phase == Phase.PLAYING).put("pos", st.position).put("dur", st.duration).put("live", st.live)

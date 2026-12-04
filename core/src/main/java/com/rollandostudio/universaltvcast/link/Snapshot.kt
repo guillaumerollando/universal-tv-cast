@@ -51,6 +51,14 @@ object Snapshot {
         return out
     }
 
+    /** Fusion de deux historiques au format enregistré : une entrée par adresse, la plus récente (« time »). */
+    private fun mergeJson(a: String, b: String): String {
+        val all = (runCatching { JSONArray(a) }.getOrDefault(JSONArray()).let { x -> (0 until x.length()).map { x.getJSONObject(it) } } +
+            runCatching { JSONArray(b) }.getOrDefault(JSONArray()).let { x -> (0 until x.length()).map { x.getJSONObject(it) } })
+        val best = all.groupBy { it.optString("url") }.values.map { g -> g.maxBy { it.optLong("time") } }.sortedByDescending { it.optLong("time") }.take(60)
+        return JSONArray(best).toString()
+    }
+
     private fun gzip(b: ByteArray): ByteArray = java.io.ByteArrayOutputStream().also { o -> java.util.zip.GZIPOutputStream(o).use { it.write(b) } }.toByteArray()
     private fun gunzip(b: ByteArray): ByteArray = java.util.zip.GZIPInputStream(b.inputStream()).use { it.readBytes() }
 
@@ -66,6 +74,8 @@ object Snapshot {
         snap ?: return false
         for (name in PREFS) {
             val o = snap.optJSONObject(name) ?: continue
+            // L'historique de la télé n'est pas remplacé : il est fusionné avec celui du téléphone (le plus récent gagne).
+            val tvRecents = if (name == "library") ctx.getSharedPreferences(name, Context.MODE_PRIVATE).getString("recents", null) else null
             val e = ctx.getSharedPreferences(name, Context.MODE_PRIVATE).edit()
             // Les mots de passe déjà enregistrés sur la télé restent ; le reste est remplacé par celui du téléphone.
             val keepPw = ctx.getSharedPreferences(name, Context.MODE_PRIVATE).all.filterKeys { it.startsWith("pw:") }
@@ -81,6 +91,9 @@ object Snapshot {
                     t.has("f") -> e.putFloat(k, t.getDouble("f").toFloat())
                     t.has("set") -> e.putStringSet(k, t.getJSONArray("set").let { a -> (0 until a.length()).map { a.getString(it) }.toSet() })
                 }
+            }
+            if (tvRecents != null) o.optJSONObject("recents")?.optString("s")?.let { phone ->
+                e.putString("recents", mergeJson(tvRecents, phone))
             }
             e.commit()
         }

@@ -314,6 +314,24 @@ object Library {
 
     fun clearRecents() { _recents.value = emptyList(); saveRecents() }
 
+    /** Historique au format enregistré (JSON), pour la télé reliée (voir link/Snapshot). */
+    fun recentsJson(): String = prefs.getString("recents", "[]") ?: "[]"
+
+    /**
+     * Fusionne l'historique d'un autre appareil (téléphone ↔ télé reliée) : pour chaque vidéo, l'entrée la plus
+     * récente gagne (on garde où l'on s'est arrêté, sur l'un ou l'autre écran).
+     */
+    fun mergeRecents(json: String) {
+        val other = runCatching { readRecents(JSONArray(json)) }.getOrDefault(emptyList())
+        if (other.isEmpty()) return
+        _recents.value = mergeRecentLists(_recents.value, other)
+        saveRecents()
+    }
+
+    /** Deux historiques en un : une entrée par adresse, la plus récente ; du plus récent au plus ancien. */
+    fun mergeRecentLists(a: List<Recent>, b: List<Recent>): List<Recent> =
+        (a + b).groupBy { it.url }.values.map { e -> e.maxBy { it.time } }.sortedByDescending { it.time }.take(60)
+
     /** La page appartient-elle à une série (ou un site) déjà en favori ? */
     fun bookmarkFor(url: String): Bookmark? {
         val k = com.rollandostudio.universaltvcast.browser.Episodes.seriesKey(url)

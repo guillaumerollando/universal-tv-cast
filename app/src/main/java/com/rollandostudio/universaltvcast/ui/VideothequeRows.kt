@@ -67,9 +67,12 @@ internal fun FeedRows(vod: HomeFeed.VodData, onVodSeries: (HomeFeed.Vod) -> Unit
     val ctx = LocalContext.current
     // Autre profil (enfant : la vidéothèque de son âge) : rangées refaites.
     val profileNow by Profiles.current.collectAsState()
-    val rows = remember(all, roots, watched, vod, profileNow) {
+    // Les rangées ne dépendent que de ce qui est vu ou pas (le « déjà vu » sort des récents), pas de la position de
+    // lecture enregistrée toutes les 15 s : elles ne sont refaites que quand un film passe à « vu ».
+    val seen = remember(watched) { watched.filterValues { it.finished }.keys }
+    val rows = remember(all, roots, seen, vod, profileNow) {
         val name = { code: String -> Labels.genre(ctx, code) }
-        HomeFeed.rows(Videotheque.homeRows(all, roots, watched), vod, name)
+        HomeFeed.rows(Videotheque.homeRows(all, roots, LanStore.watched.value), vod, name)
     }
     var full by remember { mutableStateOf<HomeFeed.Row?>(null) }
     // Un toucher ouvre la fiche (titre, résumé, grand bouton « Lire »), comme toutes les applis de films.
@@ -110,10 +113,15 @@ private fun DownloadedRow(all: List<Videotheque.Item>, roots: List<Videotheque.R
     if (dls.isEmpty()) return
     val profileNow by Profiles.current.collectAsState()
     val tiles = remember(all, roots, profileNow) { Videotheque.browse(all, roots) }
+    // Chaque film ou épisode vers sa vignette, une fois (plutôt que de tout parcourir pour chaque téléchargement).
+    val tileOf = remember(tiles) {
+        HashMap<String, Videotheque.Tile>().apply {
+            tiles.forEach { t -> t.movie?.let { put(it.url, t) }; t.episodes?.forEach { e -> put(e.url, t) } }
+        }
+    }
     // Profil enfant : seulement les téléchargements de son âge.
-    val groups = dls.groupBy { it.series ?: it.source }.values.toList().filter { g ->
-        !Profiles.kid ||
-            tiles.any { t -> t.movie?.url == g.first().source || t.episodes?.any { e -> e.url == g.first().source } == true }
+    val groups = remember(dls, tileOf, profileNow) {
+        dls.groupBy { it.series ?: it.source }.values.toList().filter { g -> !Profiles.kid || g.first().source in tileOf }
     }
     if (groups.isEmpty()) return
     Column {
@@ -121,7 +129,7 @@ private fun DownloadedRow(all: List<Videotheque.Item>, roots: List<Videotheque.R
         LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
             items(groups, key = { "dl" + it.first().source }) { g ->
                 val d = g.first()
-                val tile = tiles.firstOrNull { t -> t.movie?.url == d.source || t.episodes?.any { e -> e.url == d.source } == true }
+                val tile = tileOf[d.source]
                 val busy = g.firstOrNull { it.state == Downloads.State.RUNNING }
                 val badge = busy?.let { "${(it.fraction * 100).toInt()} %" }
                     ?: g.count { it.done }.takeIf { d.series != null && it > 0 }?.let { "$it ↓" }

@@ -87,6 +87,9 @@ android {
 
 kotlin { jvmToolchain(17) }
 
+// Classes du moteur déclarées stables pour Compose (immuables) : voir le fichier.
+composeCompiler { stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file("compose-stability.conf")) }
+
 dependencies {
     // Le moteur (sources, réseau, envoi vers la télé…), commun avec l'appli de la télé.
     implementation(project(":core"))

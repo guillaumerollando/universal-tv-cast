@@ -23,6 +23,9 @@ android {
 
 kotlin { jvmToolchain(17) }
 
+// Classes du moteur déclarées stables pour Compose (immuables) : voir le fichier.
+composeCompiler { stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file("compose-stability.conf")) }
+
 dependencies {
     api(project(":core"))
     val bom = platform(libs.compose.bom)

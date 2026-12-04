@@ -1,5 +1,8 @@
 package com.rollandostudio.universaltvcast.ui
 
+import com.rollandostudio.universaltvcast.cast.CastState
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -201,8 +204,12 @@ fun playNow(m: Media, toTv: Boolean = false) {
 @Composable
 fun TvCastApp() {
     val context = LocalContext.current
-    val state by TvCast.state.collectAsState()
+    // Seulement ce dont le cadre a besoin : la position de lecture change chaque seconde, et lire tout l'état ici
+    // redessinerait toute l'appli à chaque fois. L'écran de lecture et la vignette lisent l'état complet eux-mêmes.
+    val top by remember { TvCast.state.map(::AppTop).distinctUntilChanged() }.collectAsState(AppTop(TvCast.state.value))
     val tab by Nav.tab.collectAsState()
+    val iptvNow by Nav.iptv.collectAsState()
+    val powerSaving by Power.saving.collectAsState()
     var showTvs by rememberSaveable { mutableStateOf(false) }
     val tvsRequest by Nav.tvs.collectAsState()
     LaunchedEffect(tvsRequest) { if (tvsRequest) { showTvs = true; Nav.tvs.value = false } }
@@ -275,8 +282,8 @@ fun TvCastApp() {
 
     // Proposer de noter l'appli (version Play) : en revenant sur l'accueil, rien en lecture, après de bons moments.
     val reviewActivity = LocalActivity.current
-    LaunchedEffect(tab, state.active) {
-        if (tab != Tab.HOME || state.active || !StoreReview.AVAILABLE) return@LaunchedEffect
+    LaunchedEffect(tab, top.active) {
+        if (tab != Tab.HOME || top.active || !StoreReview.AVAILABLE) return@LaunchedEffect
         kotlinx.coroutines.delay(1500) // le temps d'arriver : pas de fenêtre en plein mouvement
         if (ReviewPrompt.due()) {
             ReviewPrompt.asked()
@@ -295,12 +302,11 @@ fun TvCastApp() {
 
     // Ambiance derrière l'en-tête : l'image floutée du film en cours, sinon un dégradé vert sombre.
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-    Ambient(state.media?.backdropUrl?.takeIf { tab == Tab.PLAYER && state.slides == null })
+    Ambient(top.backdrop?.takeIf { tab == Tab.PLAYER && !top.slides })
     // Vidéo sur le téléphone : sa lumière éclaire le haut de l'écran, en-tête compris, comme un éclairage d'ambiance.
     val glowArgb by PhoneEngine.glow.collectAsState()
-    val iptvNow by Nav.iptv.collectAsState()
     val glowColor by animateColorAsState(
-        if (state.onPhone && tab == Tab.PLAYER && iptvNow == null && glowArgb != null && !Power.saving.collectAsState().value) Color(glowArgb!!)
+        if (top.onPhone && tab == Tab.PLAYER && iptvNow == null && glowArgb != null && !powerSaving) Color(glowArgb!!)
         else Color.Transparent,
         // Court : la lueur suit l'image presque en direct (une couleur toutes les 0,4 s, fondue en 0,45 s).
         tween(450), label = "lueur",
@@ -388,7 +394,7 @@ fun TvCastApp() {
                         val appTv by PhoneLink.selected.collectAsState()
                         val linkedTvs by PhoneLink.linked.collectAsState()
                         val appName = appTv?.let { id -> linkedTvs.firstOrNull { it.id == id }?.name }
-                        TvChip(appName ?: state.renderer?.name, state.searching && appName == null, casting = state.active && !state.onPhone) { showTvs = true }
+                        TvChip(appName ?: top.rendererName, top.searching && appName == null, casting = top.active && !top.onPhone) { showTvs = true }
                     }
                     IconButton(onClick = { Nav.help.value = true }) {
                         Icon(Icons.AutoMirrored.Rounded.HelpOutline, stringResource(R.string.cd_help))
@@ -406,7 +412,7 @@ fun TvCastApp() {
             Box(Modifier.graphicsLayer {
                 val f = if (tab == Tab.BROWSER) browserBars else 1f - tabBarHidden / tabBarPx
                 translationY = size.height * (1f - f); alpha = f
-            }) { PillTabBar(tab, state.active, haze, search = showSearch, solid = tab == Tab.BROWSER) { Nav.iptv.value = null; Nav.tab.value = it } }
+            }) { PillTabBar(tab, top.active, haze, search = showSearch, solid = tab == Tab.BROWSER) { Nav.iptv.value = null; Nav.tab.value = it } }
         },
     ) { padding ->
         // Les écrans défilent sous la barre d'onglets (sauf le navigateur) et finissent au-dessus d'elle.
@@ -431,7 +437,7 @@ fun TvCastApp() {
                 )
                 Tab.SEARCH -> SearchScreen(vodAccounts)
                 Tab.BROWSER -> BrowserScreen(browser)
-                Tab.PLAYER -> PlayerScreen(state, onChooseTv = { showTvs = true })
+                Tab.PLAYER -> WithCastState { PlayerScreen(it, onChooseTv = { showTvs = true }) }
             }
             }
         }
@@ -440,24 +446,24 @@ fun TvCastApp() {
 
     // Lecture sur le téléphone, téléphone tourné : la vidéo en plein écran.
     val landscape = LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-    if (state.onPhone && landscape && tab == Tab.PLAYER && Nav.iptv.collectAsState().value == null) PhoneFullscreen(state)
+    if (top.onPhone && landscape && tab == Tab.PLAYER && iptvNow == null) WithCastState { PhoneFullscreen(it) }
     // Petite fenêtre « image dans l'image » : la vidéo seule, par-dessus tout le reste (qui garde son état : pages
     // ouvertes du navigateur, réglages…).
     val pipNow by Nav.pip.collectAsState()
     if (pipNow) PipVideo()
     // Page de détail « Chaînes » : plein écran, sans l'en-tête ni la barre d'onglets de l'appli.
-    val iptvOpen by Nav.iptv.collectAsState()
+    val iptvOpen = iptvNow
     if (iptvOpen != null) IptvScreen(onClose = { Nav.iptv.value = null })
     val networkOpen by Nav.network.collectAsState()
-    if (networkOpen) NetworkScreen(onClose = { Nav.network.value = false; Nav.networkFolder.value = null },
-        start = Nav.networkFolder.collectAsState().value)
+    val networkFolder by Nav.networkFolder.collectAsState()
+    if (networkOpen) NetworkScreen(onClose = { Nav.network.value = false; Nav.networkFolder.value = null }, start = networkFolder)
     // Lecture sur le téléphone, ailleurs que sur l'écran de lecture : la vidéo continue en vignette.
-    val playingOnPhone = state.onPhone && (state.active || state.phase == Phase.SENDING)
+    val playingOnPhone = top.onPhone && (top.active || top.sending)
     if (playingOnPhone && !landscape && (tab != Tab.PLAYER || iptvOpen != null)) {
         // Sur le navigateur, quand le bouton « 1 vidéo » est affiché, la vignette se tient au-dessus de lui.
         val videoButton by Nav.browserVideoButton.collectAsState()
         val bottomBar = if (iptvOpen != null) 0.dp else if (tab == Tab.BROWSER && videoButton) 88.dp + 72.dp else 88.dp
-        MiniPlayer(state, bottom = bottomBar + 12.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())
+        WithCastState { MiniPlayer(it, bottom = bottomBar + 12.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()) }
     }
     if (showTvs) TvSheet(onDismiss = { showTvs = false })
     if (showSettings) SettingsSheet(onDismiss = { showSettings = false })
@@ -470,6 +476,22 @@ fun TvCastApp() {
     val showHelp by Nav.help.collectAsState()
     if (showHelp) HelpSheet(onDismiss = { Nav.help.value = false })
     if (showLink) LinkDialog(onDismiss = { showLink = false })
+}
+
+/** Ce que le cadre de l'appli lit de l'état de lecture (sans la position, qui change chaque seconde). */
+private data class AppTop(
+    val active: Boolean, val onPhone: Boolean, val sending: Boolean, val backdrop: String?, val slides: Boolean,
+    val rendererName: String?, val searching: Boolean,
+) {
+    constructor(s: CastState) : this(s.active, s.onPhone, s.phase == Phase.SENDING, s.media?.backdropUrl, s.slides != null,
+        s.renderer?.name, s.searching)
+}
+
+/** L'état de lecture complet, lu ici seulement : seuls les écrans qui en ont besoin se redessinent à chaque seconde. */
+@Composable
+private fun WithCastState(content: @Composable (CastState) -> Unit) {
+    val s by TvCast.state.collectAsState()
+    content(s)
 }
 
 @Composable

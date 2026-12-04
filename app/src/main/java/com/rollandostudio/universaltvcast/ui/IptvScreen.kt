@@ -138,13 +138,16 @@ import com.rollandostudio.universaltvcast.data.IptvStore
 import com.rollandostudio.universaltvcast.data.Library
 import com.rollandostudio.universaltvcast.data.OpenSources
 import com.rollandostudio.universaltvcast.data.Power
+import com.rollandostudio.universaltvcast.data.Recent
 import com.rollandostudio.universaltvcast.data.Xtream
 import com.rollandostudio.universaltvcast.util.Text.fold
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Liste officielle de chaînes gratuites (Free-TV), proposée pour essayer sans rien chercher. */
 val FREE_TV_LIST: String get() = freeChannelsList()
@@ -161,6 +164,20 @@ fun freeChannelsList(locale: java.util.Locale = java.util.Locale.getDefault()): 
 }
 
 
+/** Nom d'une chaîne réduit à ses lettres et chiffres, sans accents ni majuscules (« France 2 » = « FRANCE2 »). */
+private fun channelKey(name: String) = fold(name).filter(Char::isLetterOrDigit)
+
+/**
+ * Les chaînes regardées (« Reprendre » des directs), dans l'ordre. La position de lecture, enregistrée toutes les
+ * 15 s, n'y entre pas : la liste ne change que si une chaîne arrive ou change de place.
+ */
+@Composable
+private fun rememberLiveRecents(): List<Recent> {
+    val recents by Library.recents.collectAsState()
+    val live = recents.filter { it.live }.map { it.copy(time = 0L, pos = 0.0, dur = 0.0, done = false) }
+    return remember(live) { live }
+}
+
 /**
  * Toutes les chaînes, quelle que soit la liste d'où elles viennent, plus celles regardées par leur lien.
  * Null tant que les listes se lisent.
@@ -168,17 +185,21 @@ fun freeChannelsList(locale: java.util.Locale = java.util.Locale.getDefault()): 
 @Composable
 fun rememberAllChannels(tick: Int = 0): List<Iptv.Channel>? {
     val lists by IptvStore.lists.collectAsState()
-    val recents by Library.recents.collectAsState()
+    val live = rememberLiveRecents()
     val fromLists by produceState<List<Iptv.Channel>?>(null, lists, tick) { value = IptvStore.allChannels() }
-    return remember(fromLists, recents) {
-        fromLists?.let { base ->
-            val urls = base.map { it.url }.toHashSet()
-            val names = base.map { fold(it.name).filter(Char::isLetterOrDigit) }.toHashSet()
-            val extra = recents.filter { it.live && it.url !in urls && fold(it.channelName).filter(Char::isLetterOrDigit) !in names }
-                .distinctBy { it.url }
-                .map { Iptv.Channel(it.channelName, it.url, it.poster, null, it.headers) }
-            extra + base
+    // Les adresses et noms normalisés des milliers de chaînes : calculés une fois par liste, hors du fil principal.
+    val known by produceState<Pair<Set<String>, Set<String>>?>(null, fromLists) {
+        value = fromLists?.let { base ->
+            withContext(Dispatchers.Default) { base.map { it.url }.toHashSet() to base.map { channelKey(it.name) }.toHashSet() }
         }
+    }
+    return remember(fromLists, known, live) {
+        val base = fromLists ?: return@remember null
+        val (urls, names) = known ?: return@remember base
+        val extra = live.filter { it.url !in urls && channelKey(it.channelName) !in names }
+            .distinctBy { it.url }
+            .map { Iptv.Channel(it.channelName, it.url, it.poster, null, it.headers) }
+        extra + base
     }
 }
 
@@ -425,7 +446,9 @@ private fun ChannelBrowser(channels: List<Iptv.Channel>?, onClose: () -> Unit) {
     val freeOn by Xtream.freeOn.collectAsState()
     val accounts = remember(lists, freeOn) { Xtream.accounts(lists, freeOn) }
     // Arrivé par « Tout voir » d'une rangée Films ou Séries de l'accueil : directement là, sur sa catégorie.
-    val start = remember { Nav.vodStart.value.also { Nav.vodStart.value = null } }
+    val start = remember { Nav.vodStart.value }
+    // La demande est lue une fois, puis effacée après la composition (pas d'écriture pendant qu'on dessine).
+    LaunchedEffect(Unit) { Nav.vodStart.value = null }
     var section by rememberSaveable { mutableStateOf(start?.first ?: "MOVIES".takeIf { lists.isEmpty() }) } // null : chaînes ; "MOVIES" / "SERIES"
     val vodKind = section?.let { Xtream.Kind.valueOf(it) }
     var vodCats by remember(section) { mutableStateOf<List<String>>(emptyList()) }
@@ -442,16 +465,21 @@ private fun ChannelBrowser(channels: List<Iptv.Channel>?, onClose: () -> Unit) {
     }
     val hidden by IptvStore.hidden.collectAsState()
     val recents by Library.recents.collectAsState()
-    val recent = remember(all, recents, hidden) {
-        val byUrl = all.associateBy { it.url }
-        // Par son flux, sinon par son nom (une chaîne présente dans deux listes n'en garde qu'un).
-        val byName = all.associateBy { fold(it.name).filter(Char::isLetterOrDigit) }
-        recents.filter { it.live }.mapNotNull { byUrl[it.url] ?: byName[fold(it.channelName).filter(Char::isLetterOrDigit)] }
+    val live = rememberLiveRecents()
+    // Noms normalisés de toutes les chaînes, une fois par liste (pas à chaque lettre tapée ni à chaque seconde de lecture).
+    val folded by produceState(emptyList<String>(), all) { value = withContext(Dispatchers.Default) { all.map { fold(it.name) } } }
+    val byUrl = remember(all) { all.associateBy { it.url } }
+    // Par son flux, sinon par son nom (une chaîne présente dans deux listes n'en garde qu'un).
+    val byName = remember(all, folded) { if (folded.size != all.size) emptyMap() else all.indices.associate { folded[it].filter(Char::isLetterOrDigit) to all[it] } }
+    val recent = remember(byUrl, byName, live, hidden) {
+        live.mapNotNull { byUrl[it.url] ?: byName[channelKey(it.channelName)] }
             .filter { it.url !in hidden }.distinctBy { it.url }.take(12)
     }
-    val shown = remember(all, query, group, hidden) {
+    val shown = remember(all, folded, query, group, hidden) {
         val q = fold(query.trim())
-        val list = all.filter { it.url !in hidden && (group == null || it.group == group) && (q.isEmpty() || fold(it.name).contains(q)) }
+        val ready = folded.size == all.size
+        val list = all.filterIndexed { i, it -> it.url !in hidden && (group == null || it.group == group) &&
+            (q.isEmpty() || (if (ready) folded[i] else fold(it.name)).contains(q)) }
         // Sans recherche ni catégorie : les chaînes du pays du téléphone d'abord (l'ordre reste celui des listes).
         val here = java.util.Locale.getDefault().country.lowercase()
         if (q.isEmpty() && group == null && here.length == 2) list.sortedByDescending { it.country == here } else list

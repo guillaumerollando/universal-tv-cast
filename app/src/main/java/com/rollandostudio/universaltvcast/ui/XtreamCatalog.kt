@@ -89,6 +89,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.rollandostudio.universaltvcast.R
+import com.rollandostudio.universaltvcast.cast.Media
 import com.rollandostudio.universaltvcast.cast.TvCast
 import com.rollandostudio.universaltvcast.data.Epg
 import com.rollandostudio.universaltvcast.data.HomeFeed
@@ -240,7 +241,8 @@ internal fun SeriesSheet(a: Xtream.Account, s: Xtream.Series, onDismiss: () -> U
                 }
                 else -> {
                     val si = r.getOrNull()!!
-                    val medias = remember(si) { Xtream.episodeMedias(a, s, si) }
+                    // Hors de la composition : episodeMedias retient les épisodes (préférences écrites).
+                    val medias by produceState(emptyList<Media>(), si) { value = Xtream.episodeMedias(a, s, si) }
                     val seasons = remember(si) { si.episodes.map { it.season }.distinct() }
                     val current = season ?: seasons.first()
                     if (seasons.size > 1) LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -251,7 +253,7 @@ internal fun SeriesSheet(a: Xtream.Account, s: Xtream.Series, onDismiss: () -> U
                     LazyColumn(Modifier.height(420.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(eps, key = { it.value.id }) { (i, e) ->
                             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surfaceContainerLow)
-                                .clickable { playNow(medias[i]); onPlayed() }.padding(8.dp),
+                                .clickable { medias.getOrNull(i)?.let { playNow(it); onPlayed() } }.padding(8.dp),
                                 verticalAlignment = Alignment.CenterVertically) {
                                 Box(Modifier.width(112.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(10.dp)).background(c.surfaceContainerHighest),
                                     contentAlignment = Alignment.Center) {

@@ -145,9 +145,11 @@ fun HomeScreen(
     val profiles by Profiles.all.collectAsState()
     val kid = remember(profileNow, profiles) { Profiles.kid }
 
-    val resume = resumeItems(recents, bookmarks)
-    val sites = siteItems(bookmarks)
-    val channels = recents.filter { it.live }
+    val resume = remember(recents, bookmarks) { resumeItems(recents, bookmarks) }
+    val sites = remember(bookmarks) { siteItems(bookmarks) }
+    val channels = remember(recents) { recents.filter { it.live } }
+    // Carte « Reprendre » en cours de réouverture (sa roue) : lu une fois ici, pas dans chaque carte.
+    val resuming by Nav.resuming.collectAsState()
     val folders by LanStore.folders.collectAsState()
     val favChannels by Library.favChannels.collectAsState()
     // « Mes favoris » : un seul ordre pour dossiers du réseau, chaînes et sites ; le dernier ajouté à gauche.
@@ -186,7 +188,7 @@ fun HomeScreen(
     var showAll by rememberSaveable { mutableIntStateOf(0) }
     if (showAll == 1 && resume.isNotEmpty() || showAll == 2 && favs.isNotEmpty()) {
         BackHandler { showAll = 0 }
-        if (showAll == 1) AllResume(resume, onBrowse) { showAll = 0 }
+        if (showAll == 1) AllResume(resume, resuming, onBrowse) { showAll = 0 }
         else Column(Modifier.fillMaxSize()) {
             Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { showAll = 0 }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.cd_back)) }
@@ -247,7 +249,7 @@ fun HomeScreen(
                     SectionHeader(stringResource(R.string.home_resume), null) {}
                     // Même écart entre cartes que toutes les autres rangées.
                     LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
-                        items(resume.take(ROW_MAX), key = { "r" + it.key }) { r -> ResumeCard(r, onBrowse) }
+                        items(resume.take(ROW_MAX), key = { "r" + it.key }) { r -> ResumeCard(r, resuming, onBrowse) }
                         if (resume.size > ROW_MAX) item(key = "r-all") { SeeAllCard { showAll = 1 } }
                     }
                 }
@@ -392,7 +394,7 @@ fun HomeScreen(
 
 /** « Tout voir » : toutes les séries et vidéos à reprendre, en grille. */
 @Composable
-private fun AllResume(items: List<ResumeItem>, onBrowse: (String?) -> Unit, onClose: () -> Unit) {
+private fun AllResume(items: List<ResumeItem>, resuming: String?, onBrowse: (String?) -> Unit, onClose: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.cd_back)) }
@@ -405,14 +407,13 @@ private fun AllResume(items: List<ResumeItem>, onBrowse: (String?) -> Unit, onCl
             horizontalArrangement = Arrangement.spacedBy(Tiles.gap),
             verticalArrangement = Arrangement.spacedBy(Tiles.gapUnderText),
         ) {
-            gridItems(items, key = { "a" + it.key }) { r -> ResumeCard(r, onBrowse, Modifier.fillMaxWidth()) }
+            gridItems(items, key = { "a" + it.key }) { r -> ResumeCard(r, resuming, onBrowse, Modifier.fillMaxWidth()) }
         }
     }
 }
 
 @Composable
-private fun ResumeCard(r: ResumeItem, onBrowse: (String?) -> Unit, modifier: Modifier = Modifier.width(220.dp)) {
-    val resuming by Nav.resuming.collectAsState()
+private fun ResumeCard(r: ResumeItem, resuming: String?, onBrowse: (String?) -> Unit, modifier: Modifier = Modifier.width(220.dp)) {
     val season = r.season; val episode = r.episode
     val badge = when {
         season != null && episode != null -> stringResource(R.string.resume_season_episode, season, episode)

@@ -36,7 +36,7 @@ import java.io.File
  */
 object Ambiance {
     private const val TAG = "TvCastAmbiance"
-    private const val UA = "UniversalTVCast/1.0 (+https://rollandostudio.com)"
+    private const val UA = Http.APP_UA
 
     /** Thème des photos : les miennes, ou une catégorie d'images de qualité de Wikimedia Commons. */
     enum class Theme(val category: String?, @param:StringRes val label: Int) {
@@ -887,7 +887,7 @@ object Ambiance {
     }
 
     private fun subcats(category: String): List<String> = runCatching {
-        val a = api("action=query&list=categorymembers&cmtype=subcat&cmlimit=500&cmtitle=" + java.net.URLEncoder.encode("Category:$category", "UTF-8"))
+        val a = api("action=query&list=categorymembers&cmtype=subcat&cmlimit=500&cmtitle=" + Http.enc("Category:$category"))
             .getJSONObject("query").getJSONArray("categorymembers")
         (0 until a.length()).map { a.getJSONObject(it).getString("title").removePrefix("Category:") }
     }.getOrDefault(emptyList())
@@ -898,7 +898,7 @@ object Ambiance {
         var cont = ""
         do {
             val o = api("action=query&generator=categorymembers&gcmtype=file&gcmlimit=50&prop=imageinfo&iiprop=size&gcmtitle=" +
-                java.net.URLEncoder.encode("Category:$category", "UTF-8") + cont)
+                Http.enc("Category:$category") + cont)
             o.optJSONObject("query")?.optJSONObject("pages")?.let { pages ->
                 for (k in pages.keys()) {
                     val pg = pages.getJSONObject(k)
@@ -908,7 +908,7 @@ object Ambiance {
                 }
             }
             val c = o.optJSONObject("continue")
-            cont = if (c != null) c.keys().asSequence().joinToString("") { k -> "&" + k + "=" + java.net.URLEncoder.encode(c.getString(k), "UTF-8") } else ""
+            cont = if (c != null) c.keys().asSequence().joinToString("") { k -> "&" + k + "=" + Http.enc(c.getString(k)) } else ""
             if (cont.isNotEmpty()) Thread.sleep(120)
         } while (cont.isNotEmpty() && out.size < 800)
         out
@@ -916,7 +916,7 @@ object Ambiance {
 
     /** Une image de Commons en 1920 px de large, avec son crédit (et le titre de l'œuvre pour l'art). */
     private fun commons(title: String, theme: Theme): Image? = runCatching {
-        val o = api("action=query&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1920&titles=" + java.net.URLEncoder.encode(title, "UTF-8"))
+        val o = api("action=query&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1920&titles=" + Http.enc(title))
         val pages = o.getJSONObject("query").getJSONObject("pages")
         val info = pages.getJSONObject(pages.keys().next()).getJSONArray("imageinfo").getJSONObject(0)
         if (!keep(theme, title, info.optInt("width"), info.optInt("height"))) return@runCatching null

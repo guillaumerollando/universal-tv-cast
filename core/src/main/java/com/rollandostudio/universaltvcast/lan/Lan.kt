@@ -1,8 +1,7 @@
 package com.rollandostudio.universaltvcast.lan
 
 import com.rollandostudio.universaltvcast.net.Mime
-import java.net.InetSocketAddress
-import java.net.Socket
+import com.rollandostudio.universaltvcast.net.Net
 
 /** Un appareil du réseau qui partage des vidéos : serveur multimédia (DLNA) ou ordinateur / NAS (dossiers partagés). */
 data class LanDevice(
@@ -45,10 +44,6 @@ data class LanEntry(
 }
 
 object Lan {
-    private val VIDEO = setOf("mp4", "m4v", "mkv", "webm", "ts", "m2ts", "mts", "avi", "mov", "wmv", "flv", "mpg", "mpeg", "vob", "3gp", "ogv", "divx")
-    private val AUDIO = setOf("mp3", "m4a", "aac", "flac", "ogg", "opus", "wav", "wma", "alac", "aiff")
-    private val PHOTO = setOf("jpg", "jpeg", "png", "heic", "heif", "webp", "gif", "bmp")
-
     fun kindOf(mime: String?, name: String): LanEntry.Kind {
         val m = mime?.lowercase()?.takeIf { it.contains('/') && it != "application/octet-stream" }
         val ext = Mime.ext(name)
@@ -56,24 +51,15 @@ object Lan {
             m != null && (m.startsWith("video/") || m.contains("mpegurl")) -> LanEntry.Kind.VIDEO
             m != null && m.startsWith("audio/") -> LanEntry.Kind.AUDIO
             m != null && m.startsWith("image/") -> LanEntry.Kind.PHOTO
-            ext in VIDEO -> LanEntry.Kind.VIDEO
-            ext in AUDIO -> LanEntry.Kind.AUDIO
-            ext in PHOTO -> LanEntry.Kind.PHOTO
+            ext in Mime.VIDEO -> LanEntry.Kind.VIDEO
+            ext in Mime.AUDIO -> LanEntry.Kind.AUDIO
+            ext in Mime.PHOTO -> LanEntry.Kind.PHOTO
             else -> LanEntry.Kind.OTHER
         }
     }
 
-    /** Type d'un fichier d'après son nom (pour les dossiers partagés, qui ne le donnent pas). */
-    fun mimeOf(name: String): String = when (val ext = Mime.ext(name)) {
-        "jpg", "jpeg" -> "image/jpeg"
-        "png", "webp", "gif", "bmp", "heic", "heif" -> "image/$ext"
-        "wmv" -> "video/x-ms-wmv"
-        "flv" -> "video/x-flv"
-        "mpg", "mpeg", "vob" -> "video/mpeg"
-        "3gp" -> "video/3gpp"
-        "wma" -> "audio/x-ms-wma"
-        else -> if (ext in AUDIO || ext in VIDEO) Mime.guess(name) else "application/octet-stream"
-    }
+    /** Type d'un fichier d'après son nom (pour les dossiers partagés, qui ne le donnent pas) : voir [Mime.forFile]. */
+    fun mimeOf(name: String): String = Mime.forFile(name)
 
     /** Dossiers d'abord, puis par nom, les nombres dans l'ordre naturel (« Épisode 2 » avant « Épisode 10 »). */
     val ORDER: Comparator<LanEntry> = compareBy<LanEntry> { !it.folder }.then { a, b -> natural(a.name, b.name) }
@@ -96,11 +82,7 @@ object Lan {
         return ra.size - rb.size
     }
 
-    fun portOpen(host: String, port: Int, timeout: Int = 300): Boolean = try {
-        Socket().use { it.connect(InetSocketAddress(host, port), timeout); true }
-    } catch (_: Exception) {
-        false
-    }
+    fun portOpen(host: String, port: Int, timeout: Int = 300): Boolean = Net.portOpen(host, port, timeout)
 
     /** Partage indiqué après l'adresse (« \\PC-SALON\Films », « 192.168.1.40/Films ») ; null s'il n'y en a pas. */
     fun parseShare(input: String): String? = input.trim().removePrefix("smb://").trimStart('\\', '/').replace('\\', '/')

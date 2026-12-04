@@ -1,9 +1,9 @@
 package com.rollandostudio.universaltvcast.proxy
 
 import com.rollandostudio.universaltvcast.net.Http
+import com.rollandostudio.universaltvcast.net.Parallel
 import org.w3c.dom.Element
 import java.io.ByteArrayInputStream
-import java.net.URL
 import java.nio.ByteBuffer
 import java.util.Locale
 import javax.xml.parsers.DocumentBuilderFactory
@@ -142,14 +142,12 @@ object Dash {
         val single = child(r, "SegmentTemplate") == null && child(set, "SegmentTemplate") == null && child(r, "SegmentList") == null
         val data = if (single) Http.fetch(baseUrl(m, rep), headers).bytes else {
             val plan = segments(m, rep, headers, false)
-            val pool = java.util.concurrent.Executors.newFixedThreadPool(6)
-            try {
-                val init = plan.segs.first().map?.let { Hls.bytes(it, plan.segs.first().mapRange, headers) } ?: ByteArray(0)
-                val parts = plan.segs.map { s -> pool.submit<ByteArray> { runCatching { Hls.bytes(s.url, s.range, headers) }.getOrDefault(ByteArray(0)) } }
-                val out = java.io.ByteArrayOutputStream()
-                out.write(init); parts.forEach { out.write(it.get()) }
-                out.toByteArray()
-            } finally { pool.shutdown() }
+            val init = plan.segs.first().map?.let { Hls.bytes(it, plan.segs.first().mapRange, headers) } ?: ByteArray(0)
+            // Six morceaux à la fois, sur les fils partagés.
+            val parts = Parallel.map(plan.segs, 6) { s -> runCatching { Hls.bytes(s.url, s.range, headers) }.getOrDefault(ByteArray(0)) }
+            val out = java.io.ByteArrayOutputStream()
+            out.write(init); parts.forEach { out.write(it) }
+            out.toByteArray()
         }
         return if (mime.contains("mp4")) Mp4Text.toSrt(data) ?: throw java.io.IOException("sous-titres MP4 illisibles") else data
     }
@@ -172,7 +170,7 @@ object Dash {
     private fun baseUrl(m: Mpd, r: Rep): String {
         var base = m.url
         for (e in listOf(m.root, m.period, r.set, r.el)) child(e, "BaseURL")?.textContent?.trim()?.takeIf { it.isNotEmpty() }?.let {
-            base = URL(URL(base), it).toString()
+            base = Http.resolve(base, it)
         }
         return base
     }
@@ -215,7 +213,7 @@ object Dash {
                 val ts = attr(tpl, "timescale")?.toLongOrNull() ?: 1L
                 var number = attr(tpl, "startNumber")?.toLongOrNull() ?: 1L
                 val media = attr(tpl, "media") ?: throw java.io.IOException("modèle sans media")
-                val init = attr(tpl, "initialization")?.let { URL(URL(base), fill(it, r, number, 0)).toString() }
+                val init = attr(tpl, "initialization")?.let { Http.resolve(base, fill(it, r, number, 0)) }
                 val timeline = child(tpl, "SegmentTimeline")
                 if (timeline != null) {
                     var t = 0L
@@ -225,7 +223,7 @@ object Dash {
                         var rep = attr(s, "r")?.toIntOrNull() ?: 0
                         if (rep < 0) rep = (((total * ts) - t) / d).toInt().coerceAtLeast(0) - 1
                         repeat(rep + 1) {
-                            segs += Hls.Seg(URL(URL(base), fill(media, r, number, t)).toString(), d.toDouble() / ts, number, null, init)
+                            segs += Hls.Seg(Http.resolve(base, fill(media, r, number, t)), d.toDouble() / ts, number, null, init)
                             t += d; number++
                         }
                     }
@@ -234,7 +232,7 @@ object Dash {
                     val count = kotlin.math.ceil(total * ts / d).toLong()
                     for (i in 0 until count) {
                         val dur = minOf(d.toDouble() / ts, total - i * d.toDouble() / ts)
-                        segs += Hls.Seg(URL(URL(base), fill(media, r, number, i * d)).toString(), dur, number, null, init)
+                        segs += Hls.Seg(Http.resolve(base, fill(media, r, number, i * d)), dur, number, null, init)
                         number++
                     }
                 }
@@ -243,11 +241,11 @@ object Dash {
                 val ts = attr(list, "timescale")?.toLongOrNull() ?: 1L
                 val d = attr(list, "duration")?.toLongOrNull()?.toDouble()?.div(ts) ?: 0.0
                 val initEl = child(list, "Initialization")
-                val init = initEl?.let { URL(URL(base), attr(it, "sourceURL") ?: base).toString() }
+                val init = initEl?.let { Http.resolve(base, attr(it, "sourceURL") ?: base) }
                 val initRange = attr(initEl, "range")?.let { "bytes=$it" }
                 var n = 0L
                 for (s in children(list, "SegmentURL")) {
-                    segs += Hls.Seg(URL(URL(base), attr(s, "media") ?: base).toString(), d, n++, null, init,
+                    segs += Hls.Seg(Http.resolve(base, attr(s, "media") ?: base), d, n++, null, init,
                         attr(s, "mediaRange")?.let { "bytes=$it" }, initRange)
                 }
             }

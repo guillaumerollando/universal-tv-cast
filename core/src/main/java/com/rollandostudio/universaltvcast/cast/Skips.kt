@@ -7,7 +7,6 @@ import com.rollandostudio.universaltvcast.net.Probe
 import com.rollandostudio.universaltvcast.proxy.MkvProbe
 import com.rollandostudio.universaltvcast.subs.SubtitleFinder
 import org.json.JSONObject
-import java.net.URLEncoder
 
 /**
  * Où sont le générique de début, le récapitulatif et le générique de fin d'un épisode, pour un bouton « Passer ».
@@ -24,7 +23,7 @@ object Skips {
     data class Segment(val kind: Kind, val start: Double, val end: Double?)
 
     private const val TAG = "TvCastSkip"
-    private fun enc(s: String) = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
+    private fun enc(s: String) = Http.enc(s, pathSafe = true)
 
     private val INTRO = Regex("(?i)^(op|op\\s*\\d+|opening|intro|introduction|générique( de début)?|generique( de debut)?|title sequence|main title)$")
     private val CREDITS = Regex("(?i)^(ed|ed\\s*\\d+|ending|outro|credits|end credits|générique( de fin)?|generique( de fin)?|fin)$")

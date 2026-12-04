@@ -2,7 +2,9 @@ package com.rollandostudio.universaltvcast.lan
 
 import android.net.Uri
 import android.util.Log
+import com.rollandostudio.universaltvcast.net.Mime
 import com.rollandostudio.universaltvcast.net.Net
+import com.rollandostudio.universaltvcast.net.Parallel
 import jcifs.CIFSContext
 import jcifs.config.PropertyConfiguration
 import jcifs.context.BaseContext
@@ -14,8 +16,6 @@ import java.net.DatagramSocket
 import java.net.InetAddress
 import java.util.Properties
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
 
 /**
  * Dossiers partagés du réseau (SMB) : un ordinateur Windows ou Mac, un NAS, une box avec un disque.
@@ -144,7 +144,7 @@ object Smb {
             else {
                 val kind = Lan.kindOf(null, name).takeIf { it != LanEntry.Kind.OTHER || (sidecars && name.endsWith(".nfo", true)) }
                     ?: return@mapNotNull null
-                LanEntry(name = name, folder = false, ref = "$ref/$name", kind = kind, mime = Lan.mimeOf(name),
+                LanEntry(name = name, folder = false, ref = "$ref/$name", kind = kind, mime = Mime.forFile(name),
                     size = runCatching { f.length() }.getOrNull(), device = d, date = date)
             }
         }.sortedWith(Lan.ORDER)
@@ -183,19 +183,18 @@ object Smb {
     fun discover(onFound: (LanDevice) -> Unit) {
         val me = Net.localIp() ?: return
         val prefix = me.substringBeforeLast('.')
-        val pool = Executors.newFixedThreadPool(48)
+        // 48 adresses vérifiées à la fois, sur les fils partagés.
+        val pool = Parallel.Batch(48)
         for (i in 1..254) {
             val ip = "$prefix.$i"
             if (ip == me) continue
-            pool.execute {
-                if (!Lan.portOpen(ip, 445, 400)) return@execute
+            pool.add {
+                if (!Net.portOpen(ip, 445, 400)) return@add
                 val name = netbiosName(ip) ?: reverseName(ip) ?: ip
                 onFound(LanDevice(LanDevice.Kind.SHARE, name, ip))
             }
         }
-        pool.shutdown()
-        pool.awaitTermination(15, TimeUnit.SECONDS)
-        pool.shutdownNow()
+        pool.await(15_000)
     }
 
     private fun reverseName(ip: String): String? = runCatching {

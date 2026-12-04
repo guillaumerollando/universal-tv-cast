@@ -3,7 +3,7 @@ package com.rollandostudio.universaltvcast.subs
 import android.util.Log
 import org.json.JSONObject
 import com.rollandostudio.universaltvcast.net.Http
-import java.net.URLEncoder
+import com.rollandostudio.universaltvcast.net.Metahub
 import java.util.Locale
 
 /**
@@ -94,7 +94,7 @@ object SubtitleFinder {
         return Parsed(title.ifEmpty { clean }, year, season, episode)
     }
 
-    private fun enc(s: String) = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
+    private fun enc(s: String) = Http.enc(s, pathSafe = true)
 
     /** Cherche l'identifiant IMDb du film ou de la série. */
     internal class Meta(val id: String, val name: String, val poster: String?, val background: String?)
@@ -179,10 +179,10 @@ object SubtitleFinder {
             val id = meta.id
             val name = meta.name
             val art = Art(
-                poster = meta.poster?.replace("/poster/small/", "/poster/medium/") ?: "https://images.metahub.space/poster/medium/$id/img",
+                poster = meta.poster?.replace("/poster/small/", "/poster/medium/") ?: Metahub.image("poster", id),
                 backdrop = if (p.isSeries) "https://episodes.metahub.space/$id/${p.season}/${p.episode}/w780.jpg"
-                    else meta.background ?: "https://images.metahub.space/background/medium/$id/img",
-                logo = "https://images.metahub.space/logo/medium/$id/img",
+                    else meta.background ?: Metahub.image("background", id),
+                logo = Metahub.image("logo", id),
             )
             val type = if (p.isSeries) "series" else "movie"
             val fullId = if (p.isSeries) "$id:${p.season}:${p.episode}" else id

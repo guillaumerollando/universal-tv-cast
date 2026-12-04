@@ -13,7 +13,7 @@ import java.net.HttpURLConnection
  */
 object Radio {
     private const val TAG = "TvCastRadio"
-    private const val UA = "UniversalTVCast/1.0 (+https://rollandostudio.com)"
+    private const val UA = Http.APP_UA
     /** Les « TOP 100 », « # … » : des compilations bruyantes, pas une ambiance. */
     private val NOISY_NAME = Regex("^[#_\\-\\s*]")
     private val STREAM_TITLE = Regex("StreamTitle='(.*?)';")
@@ -31,7 +31,7 @@ object Radio {
     fun search(name: String): List<Station> {
         val q = name.trim()
         val cc = java.util.Locale.getDefault().country.uppercase()
-        val enc = java.net.URLEncoder.encode(q, "UTF-8")
+        val enc = Http.enc(q)
         // Les radios du pays du téléphone d'abord, puis le monde ; seulement celles dont le nom contient vraiment ce
         // qu'on cherche (l'annuaire remonte des « TOP 100 DJ CHARTS » qui glissent tous les mots dans leur nom).
         val local = if (cc.length == 2) query("stations/search?name=$enc&countrycode=$cc&order=clickcount&reverse=true&limit=30&hidebroken=true") else emptyList()
@@ -85,7 +85,7 @@ object Radio {
         for (tag in tags) {
             val cached = byTag[tag]?.takeIf { System.currentTimeMillis() - it.first < 6 * 3600_000L }?.second
             val found = cached ?: runCatching {
-                val a = api("stations/bytag/${java.net.URLEncoder.encode(tag, "UTF-8")}?order=clickcount&reverse=true&limit=40&hidebroken=true")
+                val a = api("stations/bytag/${Http.enc(tag)}?order=clickcount&reverse=true&limit=40&hidebroken=true")
                     ?: return@runCatching null
                 val list = ArrayList<Station>()
                 for (i in 0 until a.length()) {

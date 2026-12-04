@@ -6,7 +6,9 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import com.rollandostudio.universaltvcast.net.Http
 import com.rollandostudio.universaltvcast.net.Mime
+import com.rollandostudio.universaltvcast.net.Parallel
 
 /** Une vidéo repérée dans la page. */
 data class Found(
@@ -146,7 +148,7 @@ class VideoSniffer {
     /** Regarde les premiers octets : liste HLS (#EXTM3U), MP4 (ftyp), WebM/MKV, ou type annoncé vidéo. */
     private fun probe(url: String, headers: Map<String, String>, prefix: String) {
         if (probed.size > 80 || !probed.add(url) || _found.value.any { it.url == url }) return
-        kotlin.concurrent.thread(isDaemon = true) {
+        Parallel.background {
             runCatching {
                 val clean = headers.filterKeys { !it.equals("range", true) && !it.equals("accept-encoding", true) }
                 val c = com.rollandostudio.universaltvcast.net.Http.open(url, clean, "bytes=0-1023", connectTimeout = 6000, readTimeout = 6000)
@@ -294,7 +296,7 @@ class VideoSniffer {
 
     /** Durée d'un MP4 : lue dans l'en-tête (« mvhd ») s'il est au début du fichier. */
     private fun inspectFile(f0: Found) {
-        kotlin.concurrent.thread(isDaemon = true) {
+        Parallel.background {
             val f = betterQuality(f0)
             runCatching {
                 val c = com.rollandostudio.universaltvcast.net.Http.open(f.url, f.headers, "bytes=0-262143", connectTimeout = 6000, readTimeout = 8000)
@@ -347,9 +349,9 @@ class VideoSniffer {
 
     /** Lit la liste HLS : si c'est une liste principale, on masque ses variantes et on note les qualités. */
     private fun inspectHls(f: Found) {
-        kotlin.concurrent.thread(isDaemon = true) {
+        Parallel.background {
             val text = runCatching { String(com.rollandostudio.universaltvcast.net.Http.fetch(f.url, f.headers, connectTimeout = 8000).bytes) }.getOrNull()
-                ?: return@thread
+                ?: return@background
             if (!text.contains("#EXT-X-STREAM-INF")) {
                 // Liste « média » directe : on regarde ce que contient son premier morceau. Une piste son seule
                 // (image et son séparés par le lecteur du site) ne se caste pas : on ne la propose pas.
@@ -363,11 +365,11 @@ class VideoSniffer {
                         _found.value = sorted(_found.value.filter { it.url != f.url }
                             .map { if (it.silent) it.copy(silent = false, audio = f.url) else it })
                     }
-                    return@thread
+                    return@background
                 }
                 val sound = if (kind == HlsKind.Kind.VIDEO) audioList else null
                 update(f.url) { it.copy(duration = hlsDuration(text), silent = kind == HlsKind.Kind.VIDEO && sound == null, audio = sound) }
-                return@thread
+                return@background
             }
             val lines = text.lines().map { it.trim() }
             val variants = mutableListOf<String>()
@@ -376,14 +378,14 @@ class VideoSniffer {
                 // Pistes son et sous-titres de la liste maîtresse (« aud_VF », « aud_VO »…) : comprises dans la vidéo.
                 if (l.startsWith("#EXT-X-MEDIA")) {
                     URI_ATTR.find(l)?.groupValues?.get(1)?.let { u ->
-                        runCatching { java.net.URL(java.net.URL(f.url), u).toString().substringBefore('#') }.getOrNull()?.let(variants::add)
+                        runCatching { Http.resolve(f.url, u).substringBefore('#') }.getOrNull()?.let(variants::add)
                     }
                     continue
                 }
                 if (!l.startsWith("#EXT-X-STREAM-INF")) continue
                 RESOLUTION.find(l)?.groupValues?.get(1)?.toIntOrNull()?.let { maxH = maxOf(maxH, it) }
                 lines.drop(i + 1).firstOrNull { it.isNotEmpty() && !it.startsWith("#") }?.let { u ->
-                    runCatching { java.net.URL(java.net.URL(f.url), u).toString().substringBefore('#') }.getOrNull()?.let(variants::add)
+                    runCatching { Http.resolve(f.url, u).substringBefore('#') }.getOrNull()?.let(variants::add)
                 }
             }
             hidden += variants
@@ -724,7 +726,7 @@ object HlsKind {
         val lines = playlist.lines().map { it.trim() }
         val segLine = lines.firstOrNull { it.isNotEmpty() && !it.startsWith("#") } ?: return null
         val keyLine = lines.takeWhile { it != segLine }.lastOrNull { it.startsWith("#EXT-X-KEY") }
-        val seg = java.net.URL(java.net.URL(base), segLine).toString()
+        val seg = Http.resolve(base, segLine)
         val c = com.rollandostudio.universaltvcast.net.Http.open(seg, headers, null, connectTimeout = 6000, readTimeout = 8000)
         var data = try {
             c.inputStream.use { ins -> val b = ByteArray(32 * 1024); var n = 0
@@ -733,7 +735,7 @@ object HlsKind {
         } finally { c.disconnect() }
         if (keyLine != null && keyLine.contains("AES-128")) {
             val keyUri = URI_ATTR.find(keyLine)?.groupValues?.get(1) ?: return null
-            val key = com.rollandostudio.universaltvcast.net.Http.fetch(java.net.URL(java.net.URL(base), keyUri).toString(), headers, connectTimeout = 6000).bytes
+            val key = com.rollandostudio.universaltvcast.net.Http.fetch(Http.resolve(base, keyUri), headers, connectTimeout = 6000).bytes
             val ivHex = Regex("IV=0[xX]([0-9a-fA-F]+)").find(keyLine)?.groupValues?.get(1)
             val iv = ivHex?.padStart(32, '0')?.chunked(2)?.map { it.toInt(16).toByte() }?.toByteArray() ?: ByteArray(16)
             val n = data.size / 16 * 16

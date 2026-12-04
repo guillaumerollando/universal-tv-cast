@@ -42,7 +42,7 @@ object Xtream {
 
     enum class Kind { MOVIES, SERIES }
 
-    private fun enc(s: String) = java.net.URLEncoder.encode(s, "UTF-8")
+    private fun enc(s: String) = Http.enc(s)
 
     fun accountOf(source: String): Account? {
         val u = runCatching { java.net.URI(source) }.getOrNull() ?: return null

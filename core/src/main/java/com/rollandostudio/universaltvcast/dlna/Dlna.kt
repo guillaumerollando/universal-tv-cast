@@ -5,22 +5,17 @@ import android.net.wifi.WifiManager
 import org.w3c.dom.Element
 import com.rollandostudio.universaltvcast.net.Http
 import com.rollandostudio.universaltvcast.net.Net
-import java.io.ByteArrayInputStream
+import com.rollandostudio.universaltvcast.net.Parallel
+import com.rollandostudio.universaltvcast.net.Upnp
 import java.io.IOException
 import java.net.DatagramPacket
-import java.net.DatagramSocket
-import java.net.HttpURLConnection
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.MulticastSocket
-import java.net.Socket
 import java.net.SocketTimeoutException
 import java.net.URL
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
-import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.concurrent.thread
 
 /** Une télé (ou tout lecteur DLNA / UPnP « MediaRenderer ») trouvée sur le réseau. */
@@ -59,7 +54,6 @@ class TvError(val detail: String) : IOException(detail)
 class TvBusy(cause: Throwable) : IOException(cause)
 
 object Dlna {
-    private const val SSDP_ADDR = "239.255.255.250"
     private val TARGETS = listOf(
         "urn:schemas-upnp-org:device:MediaRenderer:1",
         "urn:schemas-upnp-org:service:AVTransport:1",
@@ -73,7 +67,6 @@ object Dlna {
             RENDERER_SERVICE.containsMatchIn(l.substringAfter(':'))
     }
     private val RENDERER_SERVICE = Regex("(?i)MediaRenderer|AVTransport|RenderingControl")
-    private val LOCATION = Regex("(?im)^location:\\s*(\\S+)")
     private val SINK = Regex("<Sink>(.*?)</Sink>", RegexOption.DOT_MATCHES_ALL)
     /** Une expression par balise lue dans les réponses de la télé (une poignée), compilée une fois. */
     private val TAGS = ConcurrentHashMap<String, Regex>()
@@ -99,7 +92,8 @@ object Dlna {
     ) {
         val wifi = ctx.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
         val lock = wifi.createMulticastLock("tvcast-ssdp").apply { setReferenceCounted(false); acquire() }
-        val pool = Executors.newFixedThreadPool(64)
+        // 64 vérifications à la fois (tout le /24 en quelques secondes), sur les fils partagés.
+        val pool = Parallel.Batch(64)
         val seenLocations = ConcurrentHashMap.newKeySet<String>()
         val probedHosts = ConcurrentHashMap.newKeySet<String>()
         val found = ConcurrentHashMap.newKeySet<String>()
@@ -107,15 +101,15 @@ object Dlna {
 
         fun tryLocation(loc: String) {
             if (!seenLocations.add(loc)) return
-            pool.execute {
+            pool.add {
                 runCatching { describe(loc) }.getOrNull()?.let { r -> if (found.add(r.udn)) onFound(r) }
             }
         }
 
         fun probeHost(host: String, ports: List<Int> = PROBE_PORTS) {
             if (host == myIp) return
-            for (port in ports) pool.execute {
-                if (!portOpen(host, port)) return@execute
+            for (port in ports) pool.add {
+                if (!Net.portOpen(host, port, 250)) return@add
                 for (path in DESC_PATHS) {
                     val loc = "http://$host:$port$path"
                     if (!seenLocations.add(loc)) continue
@@ -142,7 +136,7 @@ object Dlna {
                         m.reuseAddress = true
                         m.bind(InetSocketAddress(1900))
                         @Suppress("DEPRECATION")
-                        m.joinGroup(InetAddress.getByName(SSDP_ADDR))
+                        m.joinGroup(InetAddress.getByName(Upnp.SSDP_ADDR))
                         m.soTimeout = 300
                         val buf = ByteArray(8192)
                         val end = System.currentTimeMillis() + timeoutMs
@@ -154,7 +148,7 @@ object Dlna {
                             // Allumée seulement si l'annonce concerne la lecture : en veille, la Philips continue
                             // d'annoncer d'autres services (« PhotoFrame » de TPV) sans répondre à la recherche.
                             if (text.contains("ssdp:alive", true) && isRendererMessage(text)) p.address?.hostAddress?.let(onAwake)
-                            location(text)?.let(::tryLocation)
+                            Upnp.location(text)?.let(::tryLocation)
                             p.address?.hostAddress?.let { if (probedHosts.add(it)) probeHost(it) }
                         }
                     }
@@ -162,60 +156,25 @@ object Dlna {
             }
 
             // Recherche SSDP classique.
-            DatagramSocket(null).use { sock ->
-                sock.reuseAddress = true
-                sock.bind(InetSocketAddress(myIp?.let { InetAddress.getByName(it) }, 0))
-                sock.soTimeout = 300
-                val group = InetAddress.getByName(SSDP_ADDR)
-                val start = System.currentTimeMillis()
-                var rounds = 0
-                val buf = ByteArray(8192)
-                while (System.currentTimeMillis() - start < timeoutMs) {
-                    if (rounds < 3 && System.currentTimeMillis() - start >= rounds * 1200L) {
-                        for (st in TARGETS) {
-                            val msg = ("M-SEARCH * HTTP/1.1\r\nHOST: $SSDP_ADDR:1900\r\nMAN: \"ssdp:discover\"\r\n" +
-                                "MX: 2\r\nST: $st\r\nUSER-AGENT: Android UPnP/1.0 UniversalTVCast/1.0\r\n\r\n").toByteArray()
-                            runCatching { sock.send(DatagramPacket(msg, msg.size, group, 1900)) }
-                        }
-                        rounds++
-                    }
-                    val p = DatagramPacket(buf, buf.size)
-                    try {
-                        sock.receive(p)
-                    } catch (_: SocketTimeoutException) {
-                        continue
-                    }
-                    val reply = String(p.data, 0, p.length)
-                    // Réponse à « ssdp:all » pour un autre service (veille réseau) : pas une preuve que la télé est allumée.
-                    if (isRendererMessage(reply)) p.address?.hostAddress?.let(onAwake)
-                    location(reply)?.let(::tryLocation)
-                }
+            Upnp.search(TARGETS, timeoutMs) { reply, from ->
+                // Réponse à « ssdp:all » pour un autre service (veille réseau) : pas une preuve que la télé est allumée.
+                if (isRendererMessage(reply)) from?.let(onAwake)
+                Upnp.location(reply)?.let(::tryLocation)
             }
             listener.join(1000)
         } finally {
             lock.release()
-            pool.shutdown()
-            pool.awaitTermination(8, TimeUnit.SECONDS)
-            pool.shutdownNow()
+            pool.await(8000)
         }
     }
 
     /** Cherche une télé à une adresse IP précise (ajout manuel). */
     fun probe(host: String): Renderer? {
         for (port in PROBE_PORTS) {
-            if (!portOpen(host, port, 800)) continue
+            if (!Net.portOpen(host, port, 800)) continue
             for (path in DESC_PATHS) runCatching { describe("http://$host:$port$path") }.getOrNull()?.let { return it }
         }
         return null
-    }
-
-    private fun location(text: String): String? =
-        LOCATION.find(text)?.groupValues?.get(1)?.trim()
-
-    private fun portOpen(host: String, port: Int, timeout: Int = 250): Boolean = try {
-        Socket().use { it.connect(InetSocketAddress(host, port), timeout); true }
-    } catch (_: Exception) {
-        false
     }
 
     fun describe(location: String): Renderer? {
@@ -223,11 +182,7 @@ object Dlna {
         if (!String(f.bytes, 0, minOf(f.bytes.size, 512)).contains("<root", ignoreCase = true) &&
             !String(f.bytes).contains("AVTransport")
         ) return null
-        val factory = DocumentBuilderFactory.newInstance().apply {
-            isNamespaceAware = false
-            isExpandEntityReferences = false
-        }
-        val doc = factory.newDocumentBuilder().parse(ByteArrayInputStream(f.bytes))
+        val doc = Upnp.xml(f.bytes)
         val root = doc.documentElement
         val base = text(root, "URLBase")?.trim()?.takeIf { it.isNotEmpty() } ?: f.finalUrl
         var av: Pair<String, String>? = null
@@ -238,7 +193,7 @@ object Dlna {
             val s = services.item(i) as? Element ?: continue
             val type = text(s, "serviceType")?.trim() ?: continue
             val ctrl = text(s, "controlURL")?.trim() ?: continue
-            val abs = URL(URL(base), ctrl).toString()
+            val abs = Http.resolve(base, ctrl)
             if (type.contains(":AVTransport:") && av == null) av = abs to type
             if (type.contains(":RenderingControl:") && rc == null) rc = abs to type
             if (type.contains(":ConnectionManager:") && cm == null) cm = abs to type
@@ -268,7 +223,7 @@ object Dlna {
         val url = r.cmUrl ?: return emptyList()
         val x = soap(url, r.cmType!!, "GetProtocolInfo", emptyList())
         val sink = SINK.find(x)?.groupValues?.get(1) ?: return emptyList()
-        return unescape(sink).split(',').mapNotNull { it.split(':').getOrNull(2)?.trim() }.filter { it.isNotEmpty() && it != "*" }.distinct()
+        return Upnp.unescape(sink).split(',').mapNotNull { it.split(':').getOrNull(2)?.trim() }.filter { it.isNotEmpty() && it != "*" }.distinct()
     }
 
     private val ALIASES = listOf(
@@ -290,20 +245,9 @@ object Dlna {
     fun accepts(sinks: List<String>, mime: String): Boolean =
         sinks.isEmpty() || adaptMime(mime, sinks).let { m -> sinks.any { it.equals(m, true) } }
 
-    private fun unescape(s: String) = s.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"")
-        .replace("&apos;", "'").replace("&amp;", "&")
+    private fun text(e: Element, tag: String): String? = Upnp.text(e, tag)
 
-    private fun text(e: Element, tag: String): String? {
-        val n = e.getElementsByTagName(tag)
-        return if (n.length > 0) n.item(0).textContent else null
-    }
-
-    fun esc(s: String) = buildString(s.length + 16) {
-        for (c in s) when (c) {
-            '&' -> append("&amp;"); '<' -> append("&lt;"); '>' -> append("&gt;")
-            '"' -> append("&quot;"); '\'' -> append("&apos;"); else -> append(c)
-        }
-    }
+    fun esc(s: String) = Upnp.esc(s)
 
     /** Une seule commande à la fois : le serveur UPnP des télés (libupnp) sature vite. */
     private val soapLock = Any()
@@ -320,35 +264,13 @@ object Dlna {
         }
 
     private fun soapNow(url: String, type: String, action: String, args: List<Pair<String, String>>, readTimeout: Int): String {
-        val body = buildString {
-            append("<?xml version=\"1.0\" encoding=\"utf-8\"?>")
-            append("<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\" ")
-            append("s:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\"><s:Body>")
-            append("<u:$action xmlns:u=\"$type\">")
-            for ((k, v) in args) append("<$k>").append(esc(v)).append("</$k>")
-            append("</u:$action></s:Body></s:Envelope>")
-        }.toByteArray()
-        val c = URL(url).openConnection() as HttpURLConnection
-        try {
-            c.requestMethod = "POST"
-            c.doOutput = true
-            c.connectTimeout = 5000
-            c.readTimeout = readTimeout
-            c.setRequestProperty("Content-Type", "text/xml; charset=\"utf-8\"")
-            c.setRequestProperty("SOAPACTION", "\"$type#$action\"")
-            c.setFixedLengthStreamingMode(body.size)
-            c.outputStream.use { it.write(body) }
-            val code = c.responseCode
-            val text = (if (code >= 400) c.errorStream else c.inputStream)?.use { String(it.readBytes()) } ?: ""
-            if (code >= 400) {
-                val desc = tag(text, "errorDescription")
-                val ec = tag(text, "errorCode")
-                throw TvError(listOfNotNull(ec ?: code.toString(), desc).joinToString(" · "))
-            }
-            return text
-        } finally {
-            c.disconnect()
+        val (code, text) = Upnp.soap(url, type, action, args, readTimeout)
+        if (code >= 400) {
+            val desc = tag(text, "errorDescription")
+            val ec = tag(text, "errorCode")
+            throw TvError(listOfNotNull(ec ?: code.toString(), desc).joinToString(" · "))
         }
+        return text
     }
 
     private fun tag(xml: String, name: String): String? =
@@ -398,8 +320,7 @@ object Dlna {
      * seul signe qu'elle est vraiment allumée quand elle ne lit rien (relevé du 27/11, 55OLED760).
      */
     fun castServiceUp(host: String): Boolean = runCatching {
-        val c = URL("http://$host:8008/setup/eureka_info").openConnection() as HttpURLConnection
-        c.connectTimeout = 1500; c.readTimeout = 1500
+        val c = Http.open("http://$host:8008/setup/eureka_info", emptyMap(), connectTimeout = 1500, readTimeout = 1500)
         try { c.responseCode == 200 } finally { c.disconnect() }
     }.getOrDefault(false)
 

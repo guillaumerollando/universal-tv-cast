@@ -356,7 +356,7 @@ class ProxyServer(private val ctx: Context) {
             when {
                 line.isEmpty() -> raw
                 line.startsWith("#EXT-X-MEDIA:") && line.contains("TYPE=AUDIO") && audioChoice != null &&
-                    URI_ATTR.find(line)?.groupValues?.get(1)?.let { Hls.resolve(base, it) } != audioChoice -> ""
+                    URI_ATTR.find(line)?.groupValues?.get(1)?.let { Http.resolve(base, it) } != audioChoice -> ""
                 line.startsWith("#") -> {
                     if (line.startsWith("#EXT-X-STREAM-INF")) nextIsPlaylist = true
                     val kind = when {
@@ -365,11 +365,11 @@ class ProxyServer(private val ctx: Context) {
                         else -> Kind.PLAYLIST
                     }
                     URI_ATTR.replace(raw) { m ->
-                        "URI=\"" + proxied(relay, Hls.resolve(base, m.groupValues[1]), headers, kind, ids) + "\""
+                        "URI=\"" + proxied(relay, Http.resolve(base, m.groupValues[1]), headers, kind, ids) + "\""
                     }
                 }
                 else -> {
-                    val abs = Hls.resolve(base, line)
+                    val abs = Http.resolve(base, line)
                     val kind = if (nextIsPlaylist || Mime.ext(abs) == "m3u8") Kind.PLAYLIST else Kind.SEGMENT
                     nextIsPlaylist = false
                     proxied(relay, abs, headers, kind, ids)

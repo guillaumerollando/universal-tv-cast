@@ -2263,3 +2263,29 @@ navigateur pas vérifiée en mouvement ; pas poussé.
 - À faire : Ambiance dessinée par la télé, reprise des vidéos de sites qui retrouve la vidéo de la page, commandes du
   téléphone pendant que la télé lit, recopie dans l'autre sens (où on en est), micro pour la recherche, reçu d'achat
   signé pour le pack (aujourd'hui : « pack pris » recopié tel quel depuis le téléphone relié).
+
+## 2026-12-04 (nuit, suite) — Appli télé : propositions de sélection, télécommande du téléphone, Ambiance, recherche vocale (session dev-6c)
+**Fait** (commité, pas poussé)
+- 10 propositions filmées de sélection (A à J) : `docs/appli-tele/propositions-selection.md` (étude du marché et des
+  avis, recommandation **H** avec repli **A**) ; vidéos dans `docs/appli-tele/propositions/` (hors dépôt).
+  En version de débogage : `--es aura H`.
+- Téléphone → appli de la télé : quand la télé reliée lit, la page de lecture du téléphone la pilote (pause, avance,
+  arrêt, position suivie chaque seconde) ; « Sur le téléphone » reprend au même endroit.
+- Historique recopié dans les deux sens (le plus récent gagne) ; 2 tests.
+- Télé : retour sur la vignette quittée, défilement calé en haut, fondu en haut des rangées.
+- Télé : **Ambiance** jouée par la télé elle-même (grille des idées, préréglages avec le pack, plein écran avec
+  « Suivant » et « Arrêter » en haut à droite). Le titre des œuvres Wikimedia n'affiche plus « title QS:… » (aussi
+  sur le téléphone).
+- Télé : recherche vocale (« Dicter ») ; le champ de recherche n'ouvre plus le clavier quand on passe dessus.
+- Essais sur l'émulateur télé : lecture, Suivant, Arrêter, recherche au clavier et à la voix ; 71 tests verts ;
+  version de publication télé construite.
+
+**Incident** : `./gradlew install…` a installé la version télé sur le téléphone de Guillaume (connecté sans fil,
+même identifiant d'appli). Remis aussitôt en version téléphone (`adb install -r -d`, données gardées). Désormais
+`ANDROID_SERIAL` fixé.
+
+**Pas fait / pas vérifié**
+- Choix du style de sélection (Guillaume) : ensuite, retirer les autres de `tv/Look.kt` et `tv/Aura.kt`.
+- Vrai téléphone + vraie télé ensemble ; reprise des vidéos de sites qui retrouve la vidéo de la page ; reçu d'achat
+  signé pour le pack. L'Ambiance « Art » met ~30 s à démarrer sur l'émulateur (encodage logiciel ; à mesurer sur une
+  vraie télé).

@@ -1,6 +1,7 @@
 package com.rollandostudio.universaltvcast.link
 
 import android.content.Context
+import com.rollandostudio.universaltvcast.Engine
 import com.rollandostudio.universaltvcast.data.Backup
 import com.rollandostudio.universaltvcast.data.Library
 import com.rollandostudio.universaltvcast.data.Profiles
@@ -24,7 +25,7 @@ object Snapshot {
 
     fun export(ctx: Context): JSONObject {
         // Ce qui attend d'être écrit (avancement de la lecture) part d'abord : la copie est à jour.
-        Library.flush(); LanStore.flush()
+        Engine.flush()
         val out = JSONObject()
         for (f in PREFS) out.put(f.name, Backup.exportPrefs(ctx, f))
         out.put("pw", JSONObject(LanStore.exportPasswords() as Map<*, *>))

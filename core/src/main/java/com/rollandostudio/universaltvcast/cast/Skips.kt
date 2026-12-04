@@ -2,7 +2,10 @@ package com.rollandostudio.universaltvcast.cast
 
 import android.net.Uri
 import android.util.Log
+import com.rollandostudio.universaltvcast.browser.Episodes
+import com.rollandostudio.universaltvcast.browser.PageTitle
 import com.rollandostudio.universaltvcast.net.Http
+import com.rollandostudio.universaltvcast.net.Mime
 import com.rollandostudio.universaltvcast.net.Probe
 import com.rollandostudio.universaltvcast.proxy.MkvProbe
 import com.rollandostudio.universaltvcast.subs.SubtitleFinder
@@ -44,7 +47,7 @@ object Skips {
 
     private fun chapters(app: android.content.Context, m: Media): List<Segment> {
         // Le nom affiché a pu perdre son extension : on regarde aussi l'adresse du fichier.
-        val exts = listOfNotNull(m.fileName, m.title, m.url.substringBefore('?')).map { com.rollandostudio.universaltvcast.net.Mime.ext(it) }
+        val exts = listOfNotNull(m.fileName, m.title, m.url.substringBefore('?')).map { Mime.ext(it) }
         if (exts.none { it in setOf("mkv", "webm", "mka") } && m.mime?.contains("matroska") != true) return emptyList()
         // Début du fichier, déjà lu à l'ouverture pour ses pistes (voir MediaProbe) : pas de nouvelle demande.
         // Serveur qui coupe avant la taille annoncée : on garde ce qui est arrivé (les chapitres sont au début).
@@ -74,13 +77,13 @@ object Skips {
             if (p.isSeries) return Triple(p.title, p.season!!, p.episode!!)
         }
         if (m.season != null && m.episode != null) {
-            val t = m.fileName?.let { SubtitleFinder.parse(it).title } ?: com.rollandostudio.universaltvcast.browser.PageTitle.series(m.title)
+            val t = m.fileName?.let { SubtitleFinder.parse(it).title } ?: PageTitle.series(m.title)
             return Triple(t, m.season, m.episode)
         }
         // Page d'un site (« Jujutsu Kaisen – Épisode 5 ») : numéro d'épisode dans le titre ou l'adresse.
-        val ep = com.rollandostudio.universaltvcast.browser.PageTitle.episode(m.title)
-            ?: m.pageUrl?.let { com.rollandostudio.universaltvcast.browser.Episodes.find(it)?.number } ?: return null
-        val series = com.rollandostudio.universaltvcast.browser.PageTitle.series(m.title).trim()
+        val ep = PageTitle.episode(m.title)
+            ?: m.pageUrl?.let { Episodes.find(it)?.number } ?: return null
+        val series = PageTitle.series(m.title).trim()
         if (series.length < 2) return null
         val season = Regex("(?i)(?:saison|season|s)\\s*0*(\\d{1,2})").find(m.title)?.groupValues?.get(1)?.toIntOrNull() ?: 1
         return Triple(series, season, ep)

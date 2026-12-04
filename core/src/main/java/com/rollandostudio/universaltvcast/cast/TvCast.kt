@@ -17,14 +17,20 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import com.rollandostudio.universaltvcast.core.R
+import com.rollandostudio.universaltvcast.data.Channels
+import com.rollandostudio.universaltvcast.data.IptvStore
 import com.rollandostudio.universaltvcast.data.Library
+import com.rollandostudio.universaltvcast.data.Power
 import com.rollandostudio.universaltvcast.dlna.Dlna
 import com.rollandostudio.universaltvcast.dlna.Renderer
+import com.rollandostudio.universaltvcast.dlna.TvBusy
 import com.rollandostudio.universaltvcast.dlna.TvError
 import com.rollandostudio.universaltvcast.net.Http
 import com.rollandostudio.universaltvcast.net.HttpError
 import com.rollandostudio.universaltvcast.net.Mime
 import com.rollandostudio.universaltvcast.net.Net
+import com.rollandostudio.universaltvcast.net.Streams
+import com.rollandostudio.universaltvcast.proxy.Dash
 import com.rollandostudio.universaltvcast.proxy.Hls
 import com.rollandostudio.universaltvcast.proxy.ProxyServer
 import com.rollandostudio.universaltvcast.proxy.Subtitles
@@ -228,7 +234,7 @@ object TvCast {
             is SourceUnreachable -> Notice(R.string.err_source_unreachable, error = true)
             is Drm -> Notice(R.string.err_drm, error = true)
             is TvError -> Notice(R.string.err_tv, e.detail, true)
-            is com.rollandostudio.universaltvcast.dlna.TvBusy -> Notice(R.string.err_tv_busy, error = true)
+            is TvBusy -> Notice(R.string.err_tv_busy, error = true)
             is HttpError -> Notice(if (isChannel()) R.string.err_channel_denied else R.string.err_source, e.code.toString(), true)
             // Le téléphone a son Wi-Fi : c'est la source (le serveur de la chaîne) qui ne répond pas, pas le réseau.
             is UnknownHostException, is ConnectException, is SocketTimeoutException ->
@@ -466,7 +472,7 @@ object TvCast {
             remoteId = proxy.register(media.url, media.headers, audio = media.audioUrl)
             // Multicast ou RTSP : un direct, sans durée ni retour en arrière.
             if (!media.url.startsWith("http", true)) _state.update {
-                it.copy(live = true, media = it.media?.copy(mime = if (com.rollandostudio.universaltvcast.net.Streams.multicast(media.url)) "video/mp2t" else it.media.mime))
+                it.copy(live = true, media = it.media?.copy(mime = if (Streams.multicast(media.url)) "video/mp2t" else it.media.mime))
             }
             remoteId?.let { id -> scope.launch { runCatching { proxy.prefetchMeta(id) } } }
             val hls = media.mime?.contains("mpegurl", true) == true || media.mime?.contains("dash", true) == true ||
@@ -474,9 +480,9 @@ object TvCast {
             if (hls) {
                 val plan = try {
                     Hls.load(media.url, media.headers)
-                } catch (e: com.rollandostudio.universaltvcast.proxy.Dash.Protected) {
+                } catch (e: Dash.Protected) {
                     throw Drm()
-                } catch (e: com.rollandostudio.universaltvcast.proxy.Dash.Live) {
+                } catch (e: Dash.Live) {
                     null
                 }
                 // DASH : toujours en flux continu (aucune télé ne lit le .mpd par le relais), lecteur du téléphone prévenu.
@@ -509,13 +515,13 @@ object TvCast {
                 // Titre lisible pour un direct ouvert par son lien (« index.m3u8 ») : le nom de la chaîne.
                 val t = _state.value.media?.title.orEmpty()
                 if (!plan.endList && (t.isBlank() || t.contains(".m3u8", true) || t.startsWith("http"))) {
-                    val name = com.rollandostudio.universaltvcast.data.Channels.find("${media.url} ${media.pageUrl}")?.name ?: app.getString(R.string.video_live)
+                    val name = Channels.find("${media.url} ${media.pageUrl}")?.name ?: app.getString(R.string.video_live)
                     _state.update { it.copy(media = it.media?.copy(title = name)) }
                 }
                 // Direct sans image : le logo de la chaîne, s'il est dans une liste importée.
                 if (!plan.endList && _state.value.media?.posterUrl == null) {
                     val m0 = _state.value.media
-                    com.rollandostudio.universaltvcast.data.IptvStore.logoFor(m0?.channel ?: m0?.title, media.url)?.let { logo ->
+                    IptvStore.logoFor(m0?.channel ?: m0?.title, media.url)?.let { logo ->
                         _state.update { it.copy(media = it.media?.copy(posterUrl = logo)) }
                     }
                 }
@@ -650,7 +656,7 @@ object TvCast {
         val liveUrl = if (s.live && s.isHls && !s.splitAudio && m.audioUrl == null && remoteId != null)
             continuousUrl(proxy.baseUrl(), start, fmp4)
             // Multicast (UDP / RTP) : reçu et relayé en HTTP par le téléphone, que son lecteur lit comme un direct.
-            else if (com.rollandostudio.universaltvcast.net.Streams.multicast(m.url) && remoteId != null) relayUrl(proxy.baseUrl(), "stream.ts")
+            else if (Streams.multicast(m.url) && remoteId != null) relayUrl(proxy.baseUrl(), "stream.ts")
             else null
         if (s.live) liveClock.start(start)
         PhoneEngine.play(app, m, start, proxy.subtitle, s.isHls, liveUrl)
@@ -710,7 +716,7 @@ object TvCast {
             if (m.title == name || m.title.substringAfterLast('/') == name) _state.update {
                 val live = it.isHls && hlsDuration <= 0.0
                 // Chaîne connue (Arte, France 24…) : son nom ; sinon « Direct » / « Vidéo ».
-                val known = if (live) com.rollandostudio.universaltvcast.data.Channels.find("${m.url} ${m.pageUrl}")?.name else null
+                val known = if (live) Channels.find("${m.url} ${m.pageUrl}")?.name else null
                 it.copy(media = m.copy(title = known ?: app.getString(if (live) R.string.video_live else R.string.video_generic)))
             }
             return
@@ -855,8 +861,8 @@ object TvCast {
         try {
             val uri = Uri.parse(sub.uri)
             val bytes = if (sub.uri.startsWith(Hls.VTT_JOIN)) Hls.vttJoin(sub.uri.removePrefix(Hls.VTT_JOIN), s.media.headers)
-            else if (sub.uri.startsWith(com.rollandostudio.universaltvcast.proxy.Dash.TEXT))
-                com.rollandostudio.universaltvcast.proxy.Dash.textBytes(sub.uri, s.media.headers)
+            else if (sub.uri.startsWith(Dash.TEXT))
+                Dash.textBytes(sub.uri, s.media.headers)
             else if (uri.scheme == "http" || uri.scheme == "https") Http.fetch(sub.uri, s.media.headers).bytes
             else app.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: throw IOException("unreadable")
             rawSubtitle = Subtitles.toSrt(bytes)
@@ -880,7 +886,7 @@ object TvCast {
         // Lecture sur le téléphone : même demande (reprise, déplacement dans le direct, chaîne suivante…), autre écran.
         if (_state.value.onPhone) { phonePlay(start); return }
         // RTSP : seul le lecteur du téléphone sait les lire ; on le dit et la chaîne passe sur le téléphone.
-        _state.value.media?.url?.takeIf { com.rollandostudio.universaltvcast.net.Streams.phoneOnly(it) }?.let {
+        _state.value.media?.url?.takeIf { Streams.phoneOnly(it) }?.let {
             autoPhone()
             _state.update { st -> st.copy(notice = Notice(R.string.stream_phone_only)) }
             return
@@ -939,7 +945,7 @@ object TvCast {
             m.isLocal -> localUrl(m, base)
             continuous -> continuousUrl(base, start, fmp4) to (if (fmp4) "video/mp4" else "video/mp2t")
             s.isHls -> relayUrl(base, "index.m3u8") to "application/vnd.apple.mpegurl"
-            com.rollandostudio.universaltvcast.net.Streams.multicast(m.url) -> relayUrl(base, "stream.ts") to "video/mp2t"
+            Streams.multicast(m.url) -> relayUrl(base, "stream.ts") to "video/mp2t"
             else -> relayUrl(base, "video.${Mime.ext(m.url).ifEmpty { "mp4" }}") to
                 (m.mime?.takeIf { Mime.isMedia(it) } ?: Mime.guess(m.url))
         }
@@ -955,7 +961,7 @@ object TvCast {
         // un « Stop » à vide ferme le lecteur et renvoie sur la dernière source (HDMI…).
         // Description minimale : une affiche (albumArtURI) faisait clignoter la Philips à chaque déplacement.
         TvSteps.replaceMedia(r, url, Dlna.didl(m.title, url, mime, subUrl,
-            seekable = !continuous && !com.rollandostudio.universaltvcast.net.Streams.multicast(m.url)))
+            seekable = !continuous && !Streams.multicast(m.url)))
         TvSteps.playWhenReady(r)
         castTime = System.currentTimeMillis()
         CastService.start(app)
@@ -1027,7 +1033,7 @@ object TvCast {
             m.isLocal -> localUrl(m, base)
             // DASH : le flux continu du relais (image et son recollés), en MP4.
             dash -> continuousUrl(base, start, mp4 = true) to "video/mp4"
-            com.rollandostudio.universaltvcast.net.Streams.multicast(m.url) -> relayUrl(base, "stream.ts") to "video/mp2t"
+            Streams.multicast(m.url) -> relayUrl(base, "stream.ts") to "video/mp2t"
             s.isHls -> relayUrl(base, "index.m3u8") to "application/x-mpegurl"
             else -> relayUrl(base, "video.${Mime.ext(m.url).ifEmpty { "mp4" }}") to
                 (m.mime?.takeIf { Mime.isMedia(it) && it != "video/*" } ?: Mime.guess(m.url))
@@ -1056,7 +1062,7 @@ object TvCast {
             var lastPlaying = 0.0 // dernière position vue en lecture, pour reconnaître la fin
             var sawPlaying = false // la télé a vraiment lu cette vidéo
             while (isActive) {
-                delay(if (failures >= 2) 10_000 else if (_state.value.live && !com.rollandostudio.universaltvcast.data.Power.saving.value) 1000 else 2000)
+                delay(if (failures >= 2) 10_000 else if (_state.value.live && !Power.saving.value) 1000 else 2000)
                 if (busy) continue
                 val r = target() ?: break
                 // Direct : retard réel de la télé et plage enregistrée, d'après l'enregistrement du téléphone.
@@ -1529,7 +1535,7 @@ object TvCast {
         val s = _state.value
         val t = s.audioTracks.getOrNull(index) ?: return
         if (index == s.audioIndex) return
-        val fileVoice = !t.uri.startsWith("http") && !t.uri.startsWith(com.rollandostudio.universaltvcast.proxy.Dash.AUDIO)
+        val fileVoice = !t.uri.startsWith("http") && !t.uri.startsWith(Dash.AUDIO)
         if (fileVoice && !s.onPhone) return // sur la télé, la voix d'un fichier se choisit avec sa télécommande
         if (!fileVoice) proxy.audioChoice = t.uri
         _state.update { it.copy(audioIndex = index) }

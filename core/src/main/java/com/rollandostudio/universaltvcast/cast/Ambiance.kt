@@ -12,7 +12,11 @@ import android.util.Log
 import androidx.annotation.StringRes
 import com.rollandostudio.universaltvcast.core.R
 import com.rollandostudio.universaltvcast.data.Look
+import com.rollandostudio.universaltvcast.data.Supporter
+import com.rollandostudio.universaltvcast.dlna.Dlna
+import com.rollandostudio.universaltvcast.dlna.Renderer
 import com.rollandostudio.universaltvcast.net.Http
+import com.rollandostudio.universaltvcast.util.Text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -309,7 +313,7 @@ object Ambiance {
     private var loop: Job? = null
     @Volatile private var credit: String? = null
     @Volatile private var track: String? = null
-    private fun fold(s: String) = com.rollandostudio.universaltvcast.util.Text.fold(s).filter { it.isLetterOrDigit() }
+    private fun fold(s: String) = Text.fold(s).filter { it.isLetterOrDigit() }
 
     // ------------------------------------------------------------------ lancement et arrêt
 
@@ -317,7 +321,7 @@ object Ambiance {
      * Sans le pack soutien, l'ambiance est gratuite mais pas personnalisable : photos, musique, visualiseurs et durée
      * viennent d'une idée toute faite ; l'heure est toujours affichée.
      */
-    private fun packOn() = com.rollandostudio.universaltvcast.data.Supporter.unlocked.value
+    private fun packOn() = Supporter.unlocked.value
     private fun effSeconds() = seconds.value
     private fun effClock() = if (packOn()) clock.value else true
 
@@ -423,7 +427,7 @@ object Ambiance {
             st.spectrum = sp
             viz = Visualizer(sp).also {
                 it.playlist = vizSet.value
-                it.accent = com.rollandostudio.universaltvcast.data.Look.accentNow().argb.toInt()
+                it.accent = Look.accentNow().argb.toInt()
                 it.autoMs = st.slideMs
                 st.visual = it
             }
@@ -453,7 +457,7 @@ object Ambiance {
                 // disparu, par exemple après une mise à jour de l'appli : on l'arrête pour de bon et on réessaie.
                 if (chosen.cast) throw e
                 AmbLog.add("télé refuse le flux (${e.message}) : arrêt puis nouvel essai")
-                runCatching { com.rollandostudio.universaltvcast.dlna.Dlna.stop(chosen) }
+                runCatching { Dlna.stop(chosen) }
                 delay(1500)
                 Album.sendStreamToTv(chosen, st, app.getString(R.string.amb_title))
             }
@@ -533,7 +537,7 @@ object Ambiance {
      * télé se dit à l'arrêt : on relance la lecture. La télé ne répond plus du tout (éteinte) pendant une minute :
      * l'ambiance s'arrête proprement, et l'appli ne se dit plus « en diffusion ».
      */
-    private fun watchTv(st: SlideStream, r: com.rollandostudio.universaltvcast.dlna.Renderer) {
+    private fun watchTv(st: SlideStream, r: Renderer) {
         watch?.cancel()
         if (r.cast) return // Google Cast : le lecteur de la télé lit le direct HLS et se signale lui-même
         watch = TvCast.scope.launch(Dispatchers.IO) {
@@ -544,7 +548,7 @@ object Ambiance {
                 while (waited < 8000 && st.clients == 0 && st.alive && current === st) { delay(500); waited += 500 }
                 if (!st.alive || current !== st || st.clients > 0) break
                 AmbLog.add("la télé n'est pas venue chercher le flux : nouvel envoi ($attempt)")
-                runCatching { com.rollandostudio.universaltvcast.dlna.Dlna.stop(r) }
+                runCatching { Dlna.stop(r) }
                 delay(1500)
                 runCatching { Album.sendStreamToTv(r, st, app.getString(R.string.amb_title)) }
                     .onFailure { AmbLog.add("nouvel envoi refusé : ${it.message}") }
@@ -557,7 +561,7 @@ object Ambiance {
             while (isActive && st.alive && current === st) {
                 delay(10_000)
                 if (st.clients > 0) { stoppedChecks = 0; silentSince = 0L; continue } // la télé lit le flux
-                val state = runCatching { com.rollandostudio.universaltvcast.dlna.Dlna.transportState(r) }.getOrNull()
+                val state = runCatching { Dlna.transportState(r) }.getOrNull()
                 val now = System.currentTimeMillis()
                 when (state) {
                     null -> {
@@ -587,7 +591,7 @@ object Ambiance {
                         lastRelaunch = now
                         AmbLog.add("la télé ne lit plus le flux ($state) : Stop puis relance")
                         Log.i(TAG, "la télé ne lit plus le flux ($state) : relance")
-                        runCatching { com.rollandostudio.universaltvcast.dlna.Dlna.stop(r) }
+                        runCatching { Dlna.stop(r) }
                         delay(1500)
                         runCatching { Album.sendStreamToTv(r, st, app.getString(R.string.amb_title)) }
                             .onFailure { AmbLog.add("relance refusée : ${it.message}") }
@@ -736,7 +740,7 @@ object Ambiance {
             val yTitle = (if (artist.isEmpty()) SlideStream.H - 62f else SlideStream.H - 92f) - dy
             val alpha = (a * 255).toInt().coerceIn(0, 255)
             songTitle.alpha = alpha * 0xF2 / 255; songArtist.alpha = alpha * 0xB3 / 255
-            note.color = com.rollandostudio.universaltvcast.data.Look.accentNow().argb.toInt(); note.alpha = alpha
+            note.color = Look.accentNow().argb.toInt(); note.alpha = alpha
             note.textSize = 30f * noteK
             val t = cut(title, 48)
             c.drawText(t, right, yTitle, songTitle)

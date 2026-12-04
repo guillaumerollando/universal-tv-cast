@@ -4,6 +4,7 @@ import android.util.Log
 import org.json.JSONObject
 import com.rollandostudio.universaltvcast.net.Http
 import com.rollandostudio.universaltvcast.net.Metahub
+import com.rollandostudio.universaltvcast.util.Text
 import java.util.Locale
 
 /**
@@ -129,7 +130,7 @@ object SubtitleFinder {
     }
 
     private val STOP = setOf("the", "les", "des", "and", "une", "with", "from", "dans", "pour", "season", "saison", "part", "partie")
-    private fun words(s: String) = com.rollandostudio.universaltvcast.util.Text.words(s).filter { (it.length >= 4 || it.all(Char::isDigit)) && it !in STOP }.toSet()
+    private fun words(s: String) = Text.words(s).filter { (it.length >= 4 || it.all(Char::isDigit)) && it !in STOP }.toSet()
 
     /**
      * Le titre trouvé ressemble-t-il à celui cherché ? L'annuaire renvoie toujours quelque chose, même sans rapport

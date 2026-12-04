@@ -8,6 +8,7 @@ import android.os.Parcelable
 import android.provider.OpenableColumns
 import android.util.Log
 import com.rollandostudio.universaltvcast.net.Mime
+import com.rollandostudio.universaltvcast.net.Streams
 
 data class SubSource(val uri: String, val name: String)
 
@@ -107,7 +108,7 @@ object Intake {
             }
             else -> return null
         }
-        if (uri.scheme !in setOf("http", "https", "content", "file") && !com.rollandostudio.universaltvcast.net.Streams.supported(uri.toString())) return null
+        if (uri.scheme !in setOf("http", "https", "content", "file") && !Streams.supported(uri.toString())) return null
 
         // Convention « MX Player » reprise par la plupart des applis : tableau clé, valeur, clé, valeur…
         val headers = LinkedHashMap<String, String>()

@@ -3,10 +3,13 @@ package com.rollandostudio.universaltvcast.proxy
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import com.rollandostudio.universaltvcast.cast.SlideStream
 import com.rollandostudio.universaltvcast.net.Http
+import com.rollandostudio.universaltvcast.net.HttpError
 import com.rollandostudio.universaltvcast.net.Mime
 import com.rollandostudio.universaltvcast.net.Net
 import com.rollandostudio.universaltvcast.net.Probe
+import com.rollandostudio.universaltvcast.net.Streams
 import com.rollandostudio.universaltvcast.util.Io
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
@@ -245,7 +248,7 @@ class ProxyServer(private val ctx: Context) {
     private fun serveRemote(req: Req, out: OutputStream) {
         val id = req.seg.getOrNull(1) ?: ""
         val r = remotes[id] ?: return empty(out, 404, "Not Found")
-        if (com.rollandostudio.universaltvcast.net.Streams.multicast(r.url)) return serveMulticast(r.url, req, out)
+        if (Streams.multicast(r.url)) return serveMulticast(r.url, req, out)
         if (r.kind == Kind.MAIN && req.method == "HEAD") {
             if (metas[id] == null) prefetchMeta(id)
             metas[id]?.let { m ->
@@ -394,7 +397,7 @@ class ProxyServer(private val ctx: Context) {
      * le groupe et renvoie les paquets en HTTP, flux continu que la télé (ou le lecteur du téléphone) lit comme un direct.
      */
     private fun serveMulticast(url: String, req: Req, out0: OutputStream) {
-        val (group, port) = com.rollandostudio.universaltvcast.net.Streams.group(url) ?: return empty(out0, 404, "Not Found")
+        val (group, port) = Streams.group(url) ?: return empty(out0, 404, "Not Found")
         val h = listOf("Content-Type" to "video/mp2t", "Cache-Control" to "no-cache")
         if (req.method == "HEAD") { head(out0, 200, "OK", h + dlna(false)); return }
         val wifi = ctx.applicationContext.getSystemService(android.content.Context.WIFI_SERVICE) as android.net.wifi.WifiManager
@@ -443,7 +446,7 @@ class ProxyServer(private val ctx: Context) {
         }
         val plan0 = try {
             Hls.load(r.url, r.headers)
-        } catch (e: com.rollandostudio.universaltvcast.net.HttpError) {
+        } catch (e: HttpError) {
             // Le site refuse (liens à usage unique, protection) : on le dit à l'appli plutôt qu'un échec muet.
             if (e.code == 401 || e.code == 403) onSourceDenied?.invoke(e.code)
             onSourceError?.invoke(e.code)
@@ -871,7 +874,7 @@ class ProxyServer(private val ctx: Context) {
     // ------------------------------------------------------------------ diaporama en flux vidéo
 
     /** Flux du diaporama en cours (une seule vidéo en direct pour tout l'album). */
-    @Volatile var slides: com.rollandostudio.universaltvcast.cast.SlideStream? = null
+    @Volatile var slides: SlideStream? = null
 
     private fun serveSlides(req: Req, out: OutputStream) {
         val st = slides ?: return empty(out, 404, "Not Found")

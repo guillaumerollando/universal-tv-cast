@@ -21,6 +21,7 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.MergingMediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
+import com.rollandostudio.universaltvcast.proxy.Voices
 import java.io.File
 
 /**
@@ -214,7 +215,7 @@ object PhoneEngine {
     private fun reportAudio(tracks: androidx.media3.common.Tracks) {
         val list = tracks.groups.filter { it.type == C.TRACK_TYPE_AUDIO }.flatMap { g ->
             (0 until g.length).filter { g.isTrackSupported(it) }.map { g.getTrackFormat(it) }
-        }.map { f -> (f.label ?: com.rollandostudio.universaltvcast.proxy.Voices.langName(f.language) ?: "?") to f.language }
+        }.map { f -> (f.label ?: Voices.langName(f.language) ?: "?") to f.language }
         if (list.size >= 2) onAudioTracks?.invoke(list)
     }
 

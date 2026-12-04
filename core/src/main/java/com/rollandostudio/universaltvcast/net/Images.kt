@@ -127,7 +127,7 @@ object Images {
             if (big > maxSide) Bitmap.createScaledBitmap(raw, raw.width * maxSide / big, raw.height * maxSide / big, true) else raw
         }.onFailure { e ->
             // 404 & co : absente pour de bon ; 429 (trop de demandes), 5xx, coupure réseau : passager.
-            transient = e is java.io.IOException && !(e is com.rollandostudio.universaltvcast.net.HttpError && e.code in 400..499 && e.code != 429)
+            transient = e is java.io.IOException && !(e is HttpError && e.code in 400..499 && e.code != 429)
         }.getOrNull()
         if (bmp == null) { if (!transient) synchronized(missing) { missing += url } } else {
             remember(url, maxSide, bmp)

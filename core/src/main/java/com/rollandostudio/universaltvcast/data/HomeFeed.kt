@@ -2,6 +2,7 @@ package com.rollandostudio.universaltvcast.data
 
 import com.rollandostudio.universaltvcast.lan.LanStore
 import com.rollandostudio.universaltvcast.lan.Videotheque
+import com.rollandostudio.universaltvcast.util.Text
 
 /**
  * Le contenu de l'accueil, toutes sources mêlées, comme Canal+ : la vidéothèque du réseau (NAS, ordinateur), les
@@ -53,7 +54,7 @@ object HomeFeed {
         return VodData(movies, series)
     }
 
-    private fun fold(s: String) = com.rollandostudio.universaltvcast.util.Text.fold(s).trim()
+    private fun fold(s: String) = Text.fold(s).trim()
 
     /**
      * Les rangées, dans l'ordre : ajoutés récemment, films, séries (toutes sources), genres (ceux de la vidéothèque,

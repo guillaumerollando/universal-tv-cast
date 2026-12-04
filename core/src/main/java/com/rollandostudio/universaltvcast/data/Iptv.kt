@@ -1,5 +1,6 @@
 package com.rollandostudio.universaltvcast.data
 
+import com.rollandostudio.universaltvcast.net.Streams
 import java.util.Locale
 
 /**
@@ -55,7 +56,7 @@ object Iptv {
                     info = null
                     val url = line
                     // HTTP, et aussi UDP / RTP multicast (box), RTSP (lu sur le téléphone).
-                    if (!com.rollandostudio.universaltvcast.net.Streams.supported(url)) continue
+                    if (!Streams.supported(url)) continue
                     val host = runCatching { java.net.URI(url).host?.lowercase() }.getOrNull().orEmpty()
                     if (PAGE_HOSTS.any { host == it || host.endsWith(".$it") }) continue
                     if (!seen.add(url)) continue

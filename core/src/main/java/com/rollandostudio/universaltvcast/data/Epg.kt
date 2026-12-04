@@ -9,6 +9,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.xmlpull.v1.XmlPullParser
 import com.rollandostudio.universaltvcast.net.Http
+import com.rollandostudio.universaltvcast.util.Text
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -40,7 +41,7 @@ object Epg {
         dir = File(ctx.cacheDir, "epg").apply { mkdirs() }
     }
 
-    fun key(s: String): String = com.rollandostudio.universaltvcast.util.Text.key(s)
+    fun key(s: String): String = Text.key(s)
 
     /** Guide découpé par pays (« …_FR1.xml.gz ») : seuls ceux du pays de la chaîne servent. */
     private val BY_COUNTRY = Regex("_([a-z]{2})\\d*\\.xml", RegexOption.IGNORE_CASE)

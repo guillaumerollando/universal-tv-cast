@@ -5,27 +5,30 @@ import android.net.Uri
 import com.rollandostudio.universaltvcast.net.Http
 import com.rollandostudio.universaltvcast.net.Mime
 import com.rollandostudio.universaltvcast.net.Probe
-import com.rollandostudio.universaltvcast.util.Io
+import com.rollandostudio.universaltvcast.proxy.Dash
 import com.rollandostudio.universaltvcast.proxy.Hls
+import com.rollandostudio.universaltvcast.proxy.MkvProbe
+import com.rollandostudio.universaltvcast.proxy.Voices
+import com.rollandostudio.universaltvcast.util.Io
 
 /** Petites lectures du début d'une source : est-ce une liste HLS, a-t-elle des sous-titres intégrés ? */
 internal object MediaProbe {
     /**
      * Ce qu'un fichier contient déjà : langues des sous-titres (MKV) et voix (MKV, MP4 / MOV, TS).
      */
-    class Inside(val subs: List<String>, val voices: List<com.rollandostudio.universaltvcast.proxy.Voices.Voice>)
+    class Inside(val subs: List<String>, val voices: List<Voices.Voice>)
 
     fun embedded(app: Context, m: Media): Inside {
-        val V = com.rollandostudio.universaltvcast.proxy.Voices
+        val V = Voices
         val ext = Mime.ext(m.fileName ?: m.title).ifEmpty { Mime.ext(m.url) }
         val mime = m.mime.orEmpty()
         val none = Inside(emptyList(), emptyList())
         return when {
             ext in setOf("mkv", "webm") || mime.contains("matroska") || mime.contains("webm") -> {
                 val head = mkvHead(app, m) ?: return none
-                val audio = com.rollandostudio.universaltvcast.proxy.MkvProbe.audioTracks(head)
-                Inside(com.rollandostudio.universaltvcast.proxy.MkvProbe.subtitleLanguages(head), audio.mapIndexed { i, a ->
-                    com.rollandostudio.universaltvcast.proxy.Voices.Voice("mkv:${a.number}", a.name.ifBlank { V.langName(a.lang) ?: "#${i + 1}" }, a.lang, a.default)
+                val audio = MkvProbe.audioTracks(head)
+                Inside(MkvProbe.subtitleLanguages(head), audio.mapIndexed { i, a ->
+                    Voices.Voice("mkv:${a.number}", a.name.ifBlank { V.langName(a.lang) ?: "#${i + 1}" }, a.lang, a.default)
                 })
             }
             ext in setOf("mp4", "m4v", "mov") || mime.contains("mp4") || mime.contains("quicktime") -> {
@@ -81,6 +84,6 @@ internal object MediaProbe {
         if (i.type?.contains("mpegurl", true) == true || i.type?.contains("dash+xml", true) == true) return@runCatching true
         val b = i.first.copyOf(minOf(i.first.size, 512))
         // Liste HLS, ou manifeste DASH (traité de la même façon).
-        b.isNotEmpty() && (Hls.isPlaylist(b) || com.rollandostudio.universaltvcast.proxy.Dash.isDash("", b))
+        b.isNotEmpty() && (Hls.isPlaylist(b) || Dash.isDash("", b))
     }.getOrDefault(false)
 }

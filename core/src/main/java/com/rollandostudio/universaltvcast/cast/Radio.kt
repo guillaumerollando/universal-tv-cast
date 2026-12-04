@@ -2,6 +2,7 @@ package com.rollandostudio.universaltvcast.cast
 
 import android.util.Log
 import com.rollandostudio.universaltvcast.net.Http
+import com.rollandostudio.universaltvcast.util.Text
 import org.json.JSONArray
 import java.io.InputStream
 import java.net.HttpURLConnection
@@ -42,7 +43,7 @@ object Radio {
             .distinctBy { fold(it.name) }.take(40)
     }
 
-    private fun fold(s: String) = com.rollandostudio.universaltvcast.util.Text.fold(s)
+    private fun fold(s: String) = Text.fold(s)
 
     /**
      * L'annuaire a plusieurs serveurs ; « all » en tire un au hasard, parfois en panne : on essaie les autres avant

@@ -6,11 +6,15 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import com.rollandostudio.universaltvcast.cast.Media
+import com.rollandostudio.universaltvcast.cast.SubSource
+import com.rollandostudio.universaltvcast.cast.TvCast
+import com.rollandostudio.universaltvcast.data.Library
 import com.rollandostudio.universaltvcast.net.Http
-import com.rollandostudio.universaltvcast.proxy.Bytes
-import com.rollandostudio.universaltvcast.util.Io
 import com.rollandostudio.universaltvcast.net.Mime
 import com.rollandostudio.universaltvcast.net.Parallel
+import com.rollandostudio.universaltvcast.proxy.Bytes
+import com.rollandostudio.universaltvcast.util.Io
 
 /** Une vidéo repérée dans la page. */
 data class Found(
@@ -101,9 +105,9 @@ class VideoSniffer {
     }
 
     /** Sous-titres déclarés par le lecteur de la page (balises <track> : Wikimedia Commons, PeerTube…). */
-    private val _tracks = java.util.concurrent.CopyOnWriteArrayList<com.rollandostudio.universaltvcast.cast.SubSource>()
+    private val _tracks = java.util.concurrent.CopyOnWriteArrayList<SubSource>()
     /** Langue du téléphone d'abord (« français (fr) » avant les 40 autres de Wikimedia). */
-    val tracks: List<com.rollandostudio.universaltvcast.cast.SubSource>
+    val tracks: List<SubSource>
         get() {
             val lang = java.util.Locale.getDefault().language
             return _tracks.sortedByDescending { trackLang[it.uri] == lang }
@@ -153,7 +157,7 @@ class VideoSniffer {
         Parallel.background {
             runCatching {
                 val clean = headers.filterKeys { !it.equals("range", true) && !it.equals("accept-encoding", true) }
-                val c = com.rollandostudio.universaltvcast.net.Http.open(url, clean, "bytes=0-1023", connectTimeout = 6000, readTimeout = 6000)
+                val c = Http.open(url, clean, "bytes=0-1023", connectTimeout = 6000, readTimeout = 6000)
                 try {
                     val type = c.contentType.orEmpty().lowercase()
                     val head = c.inputStream.use { ins -> ByteArray(1024).let { b -> val n = ins.read(b); if (n > 0) b.copyOf(n) else ByteArray(0) } }
@@ -301,7 +305,7 @@ class VideoSniffer {
         Parallel.background {
             val f = betterQuality(f0)
             runCatching {
-                val c = com.rollandostudio.universaltvcast.net.Http.open(f.url, f.headers, "bytes=0-262143", connectTimeout = 6000, readTimeout = 8000)
+                val c = Http.open(f.url, f.headers, "bytes=0-262143", connectTimeout = 6000, readTimeout = 8000)
                 val b = try { c.inputStream.use { it.readBytes() } } finally { c.disconnect() }
                 Mp4Duration.of(b)?.let { d -> update(f.url) { it.copy(duration = d) } }
             }
@@ -322,7 +326,7 @@ class VideoSniffer {
             if (target <= h) break
             val url = dir + name.replaceRange(m.groups[2]!!.range, target.toString()) + f.url.removePrefix(path)
             val ok = runCatching {
-                val c = com.rollandostudio.universaltvcast.net.Http.open(url, f.headers, "bytes=0-0", connectTimeout = 5000, readTimeout = 5000)
+                val c = Http.open(url, f.headers, "bytes=0-0", connectTimeout = 5000, readTimeout = 5000)
                 try { c.responseCode in 200..299 && !c.contentType.orEmpty().startsWith("text/") } finally { c.disconnect() }
             }.getOrDefault(false)
             if (ok) {
@@ -352,7 +356,7 @@ class VideoSniffer {
     /** Lit la liste HLS : si c'est une liste principale, on masque ses variantes et on note les qualités. */
     private fun inspectHls(f: Found) {
         Parallel.background {
-            val text = runCatching { String(com.rollandostudio.universaltvcast.net.Http.fetch(f.url, f.headers, connectTimeout = 8000).bytes) }.getOrNull()
+            val text = runCatching { String(Http.fetch(f.url, f.headers, connectTimeout = 8000).bytes) }.getOrNull()
                 ?: return@background
             if (!text.contains("#EXT-X-STREAM-INF")) {
                 // Liste « média » directe : on regarde ce que contient son premier morceau. Une piste son seule
@@ -393,7 +397,7 @@ class VideoSniffer {
             hidden += variants
             // Durée : celle de la première variante.
             val d = variants.firstOrNull()?.let { v ->
-                runCatching { hlsDuration(String(com.rollandostudio.universaltvcast.net.Http.fetch(v, f.headers, connectTimeout = 8000).bytes)) }.getOrNull()
+                runCatching { hlsDuration(String(Http.fetch(v, f.headers, connectTimeout = 8000).bytes)) }.getOrNull()
             }
             // Tout ce qui vient du même dossier que la liste maîtresse (pistes, morceaux, variantes) est déjà dedans :
             // une seule ligne « Auto · N qualités » pour cette vidéo.
@@ -431,7 +435,7 @@ class VideoSniffer {
             val name = label?.replace(Regex("[\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069]"), "")?.trim()?.takeIf { it.isNotEmpty() }
                 ?: lang?.let { l -> java.util.Locale.forLanguageTag(l).let { it.getDisplayLanguage(it) }.replaceFirstChar { c -> c.titlecase() } }
                 ?: "?"
-            _tracks += com.rollandostudio.universaltvcast.cast.SubSource(url, name)
+            _tracks += SubSource(url, name)
             if (_tracks.size == 1) android.util.Log.i("TvCastWeb", "sous-titres proposés par la page : $name…")
         }
 
@@ -472,8 +476,8 @@ class VideoSniffer {
             if (url.isNullOrBlank() || !url.startsWith("http")) return
             if (pageImage == null) {
                 pageImage = url
-                com.rollandostudio.universaltvcast.data.Library.setBookmarkImage(pageUrl, url)
-                com.rollandostudio.universaltvcast.cast.TvCast.setPageImage(pageUrl, url)
+                Library.setBookmarkImage(pageUrl, url)
+                TvCast.setPageImage(pageUrl, url)
             }
         }
 
@@ -728,13 +732,13 @@ object HlsKind {
         val segLine = lines.firstOrNull { it.isNotEmpty() && !it.startsWith("#") } ?: return null
         val keyLine = lines.takeWhile { it != segLine }.lastOrNull { it.startsWith("#EXT-X-KEY") }
         val seg = Http.resolve(base, segLine)
-        val c = com.rollandostudio.universaltvcast.net.Http.open(seg, headers, null, connectTimeout = 6000, readTimeout = 8000)
+        val c = Http.open(seg, headers, null, connectTimeout = 6000, readTimeout = 8000)
         var data = try {
             c.inputStream.use { Io.readUpTo(it, 32 * 1024) }
         } finally { c.disconnect() }
         if (keyLine != null && keyLine.contains("AES-128")) {
             val keyUri = URI_ATTR.find(keyLine)?.groupValues?.get(1) ?: return null
-            val key = com.rollandostudio.universaltvcast.net.Http.fetch(Http.resolve(base, keyUri), headers, connectTimeout = 6000).bytes
+            val key = Http.fetch(Http.resolve(base, keyUri), headers, connectTimeout = 6000).bytes
             val ivHex = Regex("IV=0[xX]([0-9a-fA-F]+)").find(keyLine)?.groupValues?.get(1)
             val iv = ivHex?.padStart(32, '0')?.chunked(2)?.map { it.toInt(16).toByte() }?.toByteArray() ?: ByteArray(16)
             val n = data.size / 16 * 16
@@ -782,7 +786,7 @@ object HlsKind {
 }
 
 /** La vidéo repérée, prête pour le lecteur de l'appli : titre de la page, en-têtes, son à part, sous-titres, reprise. */
-fun Found.toMedia(s: VideoSniffer) = com.rollandostudio.universaltvcast.cast.Media(
+fun Found.toMedia(s: VideoSniffer) = Media(
     url = url,
     title = pageTitle.takeIf { it.isNotBlank() }?.let { PageTitle.display(it, Uri.parse(pageUrl).host.orEmpty()) } ?: label,
     mime = if (hls) "application/vnd.apple.mpegurl" else null,
@@ -793,8 +797,8 @@ fun Found.toMedia(s: VideoSniffer) = com.rollandostudio.universaltvcast.cast.Med
     // Sous-titres que le lecteur du site propose (choisis ensuite dans « Sous-titres »).
     subs = s.tracks,
     // Même épisode déjà commencé : on reprend là où on s'était arrêté.
-    startSec = com.rollandostudio.universaltvcast.data.Library.resumeAt(pageUrl),
+    startSec = Library.resumeAt(pageUrl),
     // L'image de la page (celle du favori) : en-tête du lecteur, fond, « Reprendre », notification.
-    posterUrl = s.pageImage ?: com.rollandostudio.universaltvcast.data.Library.bookmarkFor(pageUrl)?.image,
-    backdropUrl = s.pageImage ?: com.rollandostudio.universaltvcast.data.Library.bookmarkFor(pageUrl)?.image,
+    posterUrl = s.pageImage ?: Library.bookmarkFor(pageUrl)?.image,
+    backdropUrl = s.pageImage ?: Library.bookmarkFor(pageUrl)?.image,
 )

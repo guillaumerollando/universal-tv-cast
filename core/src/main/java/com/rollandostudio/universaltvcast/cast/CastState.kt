@@ -46,7 +46,7 @@ data class CastState(
     /** La lecture se fait sur ce téléphone (dans l'écran de lecture) plutôt que sur la télé. */
     val onPhone: Boolean = false,
     /** Pistes son proposées par la vidéo (« français », « VO »…) et celle choisie. */
-    val audioTracks: List<com.rollandostudio.universaltvcast.proxy.Hls.Track> = emptyList(),
+    val audioTracks: List<Hls.Track> = emptyList(),
     val audioIndex: Int = -1,
     /** Mode Ambiance en cours sur la télé (photos qui défilent, radio), ou null. */
     val ambiance: Ambiance.Now? = null,

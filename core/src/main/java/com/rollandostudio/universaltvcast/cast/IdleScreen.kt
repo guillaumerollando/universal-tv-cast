@@ -1,6 +1,7 @@
 package com.rollandostudio.universaltvcast.cast
 
 import android.content.Context
+import com.rollandostudio.universaltvcast.core.R
 import com.rollandostudio.universaltvcast.data.Look
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -12,7 +13,6 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
 import androidx.core.content.res.ResourcesCompat
-import com.rollandostudio.universaltvcast.core.R
 import java.io.ByteArrayOutputStream
 
 /**
@@ -28,7 +28,7 @@ object IdleScreen {
      * Toujours une image fixe (la télé refuse qu'on la remplace pendant qu'elle l'affiche).
      */
     fun jpeg(ctx: Context): ByteArray {
-        val look = com.rollandostudio.universaltvcast.data.Look
+        val look = Look
         val style = look.idleNow()
         val accent = look.accentNow().argb.toInt()
         val custom = look.messageNow()

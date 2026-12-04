@@ -6,6 +6,7 @@ import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.util.Log
+import com.rollandostudio.universaltvcast.core.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.json.JSONArray
@@ -84,7 +85,7 @@ object MyMusic {
         val input = java.io.PipedInputStream(256 * 1024)
         val out = java.io.PipedOutputStream(input)
         lateinit var feed: Radio.Feed
-        feed = Radio.Feed(Radio.Station(ctx.getString(com.rollandostudio.universaltvcast.core.R.string.amb_mood_mymusic), "local:"), null, input, type)
+        feed = Radio.Feed(Radio.Station(ctx.getString(R.string.amb_mood_mymusic), "local:"), null, input, type)
         Thread({
             try {
                 while (true) for (t in playable.shuffled()) {

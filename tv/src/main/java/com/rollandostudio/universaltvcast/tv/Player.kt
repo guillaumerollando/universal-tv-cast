@@ -87,14 +87,17 @@ fun PlayerScreen() {
     val pauseFocus = remember { FocusRequester() }
     val rootFocus = remember { FocusRequester() }
     LaunchedEffect(seg?.kind) { if (seg != null) runCatching { skipFocus.requestFocus() } }
-    LaunchedEffect(shown) { runCatching { if (shown && seg == null) pauseFocus.requestFocus() else if (!shown && seg == null) rootFocus.requestFocus() } }
+    LaunchedEffect(shown) {
+        kotlinx.coroutines.delay(60) // le temps que les boutons apparaissent
+        runCatching { if (shown && seg == null) pauseFocus.requestFocus() else if (!shown && seg == null) rootFocus.requestFocus() }
+    }
 
     // Rien ne démarre (vidéo de site qui ne répond plus…) : on le dit au lieu d'un écran noir.
+    // 10 s après l'ouverture, si la vidéo n'a jamais démarré.
     var stuck by remember(s.media?.url) { mutableStateOf(false) }
-    LaunchedEffect(s.media?.url, s.phase, s.position > 0.5) {
-        stuck = false
-        if (s.position <= 0.5 && s.phase != Phase.PLAYING && s.phase != Phase.PAUSED) { delay(10_000); stuck = true }
-    }
+    var started by remember(s.media?.url) { mutableStateOf(false) }
+    if (s.phase == Phase.PLAYING || s.position > 0.5) started = true
+    LaunchedEffect(s.media?.url) { stuck = false; delay(10_000); if (!started) stuck = true }
 
     Box(
         Modifier.fillMaxSize().background(Color.Black)
@@ -173,10 +176,10 @@ private fun Progress(pos: Double, dur: Double, live: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(time(pos), color = Color.White, style = MaterialTheme.typography.titleSmall)
         Box(Modifier.weight(1f).padding(horizontal = 16.dp).height(5.dp).clip(RoundedCornerShape(3.dp)).background(Color.White.copy(alpha = 0.25f))) {
-            val f = if (live || dur <= 0) 1f else (pos / dur).toFloat().coerceIn(0f, 1f)
+            val f = if (live) 1f else if (dur <= 0) 0f else (pos / dur).toFloat().coerceIn(0f, 1f)
             Box(Modifier.fillMaxWidth(f).fillMaxHeight().background(c.primary))
         }
-        Text(if (live) "LIVE" else time(dur), color = Color.White, style = MaterialTheme.typography.titleSmall)
+        Text(if (live) "LIVE" else if (dur > 0) time(dur) else "", color = Color.White, style = MaterialTheme.typography.titleSmall)
     }
 }
 
@@ -216,7 +219,7 @@ private fun Stuck(onRetry: () -> Unit, onBack: () -> Unit) {
                 modifier = Modifier.padding(top = 10.dp))
             Row(Modifier.padding(top = 24.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Pill(null, stringResource(R.string.tv_retry), Modifier.focusRequester(first), onClick = onRetry)
-                Pill(null, stringResource(R.string.cd_back), onClick = onBack)
+                Pill(null, stringResource(R.string.action_close), onClick = onBack)
             }
         }
     }

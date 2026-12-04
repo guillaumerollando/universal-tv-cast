@@ -26,6 +26,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.rollandostudio.universaltvcast.cast.Media
@@ -49,14 +50,23 @@ fun FolderScreen(s: Screen.Folder) {
     val title = s.path.lastOrNull()?.first ?: f.name
     val entries by produceState<List<LanEntry>?>(null, d, ref) {
         value = withContext(Dispatchers.IO) {
-            runCatching { if (d.kind == LanDevice.Kind.MEDIA_SERVER) MediaServers.browse(d, ref) else Smb.list(d, ref) }.getOrDefault(emptyList())
-        }.filter { it.folder || it.kind == LanEntry.Kind.VIDEO }
+            runCatching {
+                if (d.kind == LanDevice.Kind.MEDIA_SERVER) {
+                    // Serveur multimédia : on le retrouve d'abord (sa description donne l'adresse de commande).
+                    val dev = if (d.controlUrl != null) d else d.location?.let { runCatching { MediaServers.describe(it) }.getOrNull() }
+                        ?: MediaServers.probe(d.host, d.port.takeIf { it > 0 }) ?: error("introuvable")
+                    MediaServers.browse(dev, ref)
+                } else Smb.list(d, ref)
+            }.getOrDefault(emptyList())
+        }.filter { (it.folder && !com.rollandostudio.universaltvcast.lan.Videotheque.technicalFolder(it.name)) || it.kind == LanEntry.Kind.VIDEO }
     }
     Column(Modifier.fillMaxSize().padding(top = 40.dp)) {
         Text(title, style = MaterialTheme.typography.displaySmall, modifier = Modifier.padding(start = 40.dp))
         Text((listOf(f.name) + s.path.map { it.first }).dropLast(1).joinToString(" › ").ifEmpty { f.deviceName },
             style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 40.dp, top = 4.dp))
         val list = entries
+        val first = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
+        androidx.compose.runtime.LaunchedEffect(list?.isNotEmpty()) { if (list?.isNotEmpty() == true) { kotlinx.coroutines.delay(100); runCatching { first.requestFocus() } } }
         if (list == null) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = MaterialTheme.colorScheme.primary) }
         else LazyVerticalGrid(
             columns = GridCells.Adaptive(118.dp),
@@ -65,7 +75,7 @@ fun FolderScreen(s: Screen.Folder) {
         ) {
             items(list.size) { i ->
                 val e = list[i]
-                Entry(e) {
+                Entry(e, if (i == 0) Modifier.focusRequester(first) else Modifier) {
                     if (e.folder) TvNav.go(s.copy(path = s.path + (e.name to e.ref)))
                     else {
                         val dev = e.device ?: d
@@ -81,9 +91,9 @@ fun FolderScreen(s: Screen.Folder) {
 }
 
 @Composable
-private fun Entry(e: LanEntry, onClick: () -> Unit) {
+private fun Entry(e: LanEntry, modifier: Modifier, onClick: () -> Unit) {
     Column {
-        Box(Modifier.width(118.dp).height(if (e.folder) 76.dp else 170.dp).tvSelectable(onClick = onClick).clip(RoundedCornerShape(12.dp))
+        Box(modifier.width(118.dp).height(if (e.folder) 76.dp else 170.dp).tvSelectable(onClick = onClick).clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
             Icon(if (e.folder) Icons.Rounded.Folder else Icons.Rounded.Movie, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
             if (!e.folder) NetImage(e.thumb, Modifier.fillMaxSize())

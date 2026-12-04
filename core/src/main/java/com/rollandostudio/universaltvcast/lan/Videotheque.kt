@@ -150,6 +150,8 @@ object Videotheque {
         }
     }
 
+    /** Dossier technique d'un NAS (corbeille, @eaDir, miniatures…) : ni parcouru ni montré (vidéothèque, télé). */
+    fun technicalFolder(name: String) = SKIP_DIR.containsMatchIn(name)
     private val SKIP_DIR = Regex("^(\\.|@|#|\\$)|recycle|corbeille|snapshot|lost\\+found|system volume information|\\bthumbs?\\b|\\bextras?\\b|featurettes?|behind the scenes|bonus", RegexOption.IGNORE_CASE)
     private val NOT_FILM = Regex("\\bsample\\b|trailer|bande[ ._-]?annonce|teaser|featurette|making[ ._-]?of", RegexOption.IGNORE_CASE)
     private val SEASON_DIR = Regex("^(season|saison|staffel|temporada|stagione|seizoen|s)\\s*\\d{1,2}\\b|^specials?$", RegexOption.IGNORE_CASE)

@@ -33,7 +33,9 @@ object Xtream {
     data class Movie(val id: String, val name: String, val poster: String?, val rating: Double?, val category: String?, val ext: String, val added: Long,
                      val url: String? = null, val year: Int? = null,
                      /** Films libres : résumé (en anglais, d'Internet Archive) et durée en secondes. */
-                     val plot: String? = null, val durSec: Int? = null)
+                     val plot: String? = null, val durSec: Int? = null,
+                     /** Image horizontale du film (TMDB), pour l'image de fond de la télé. */
+                     val backdrop: String? = null)
     data class Series(val id: String, val name: String, val cover: String?, val rating: Double?, val category: String?, val plot: String?, val year: String?)
     data class Episode(val id: String, val season: Int, val number: Int, val title: String, val ext: String, val image: String?, val plot: String?)
     data class SeriesInfo(val plot: String?, val backdrop: String?, val episodes: List<Episode>)
@@ -205,7 +207,7 @@ object Xtream {
         val out = raw.map { m ->
             val t = com.rollandostudio.universaltvcast.lan.Tmdb.cached(freeTitle(m), m.year, false)
                 ?.takeIf { t -> m.year == null || t.year == null || kotlin.math.abs(t.year - m.year) <= 1 } ?: return@map m
-            m.copy(name = t.title + (m.year?.let { " ($it)" } ?: ""), poster = t.poster ?: m.poster, rating = t.rating, plot = t.overview ?: m.plot)
+            m.copy(name = t.title + (m.year?.let { " ($it)" } ?: ""), poster = t.poster ?: m.poster, rating = t.rating, plot = t.overview ?: m.plot, backdrop = t.backdrop)
         }
         if (done()) memory[key] = out
         return out

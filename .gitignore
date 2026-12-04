@@ -8,3 +8,5 @@ local.properties
 .kotlin/
 __pycache__/
 tools/test-tele/fakephone.key
+docs/appli-tele/propositions/
+docs/appli-tele/essais/

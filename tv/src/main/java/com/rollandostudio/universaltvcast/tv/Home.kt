@@ -8,6 +8,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -49,6 +50,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -72,7 +74,9 @@ import com.rollandostudio.universaltvcast.lan.Videotheque
 import kotlinx.coroutines.launch
 
 /** Le haut de l'écran : titre et infos de l'élément sélectionné (son image, elle, fait l'aura de la vignette). */
-data class Hero(val title: String, val sub: String?, val image: String?, val color: Long? = null)
+data class Hero(val title: String, val sub: String?, val image: String?, val color: Long? = null,
+                /** Image horizontale du film (jamais une affiche étirée) : fonds des styles F et G. */
+                val backdrop: String? = null)
 
 private const val ROW_MAX = 12
 
@@ -145,7 +149,7 @@ fun HomeScreen() {
                 item(key = row.key) {
                     TvRow(rowTitle(row), Modifier.onFocusChanged { if (it.hasFocus) rowFocused(i) }) {
                         items(row.items.take(24).size) { k -> val it0 = row.items[k]
-                            PosterCard(it0.poster, it0.title, f(i, k), onFocus = { hero = it0.hero() }) { openFeed(it0) }
+                            PosterCard(it0.poster, it0.title, f(i, k), backdrop = it0.hero().backdrop, onFocus = { hero = it0.hero() }) { openFeed(it0) }
                         }
                     }
                 }
@@ -162,7 +166,29 @@ internal fun Cinema(hero: Hero?) {
     // Pas d'image en fond (une affiche verticale étalée sur un écran horizontal ne marche pas : Guillaume) ; le fond
     // de l'appli, avec le même dégradé vert sombre que l'en-tête du téléphone. L'image est dans l'aura de la vignette.
     val bg = MaterialTheme.colorScheme.background
-    Box(Modifier.fillMaxWidth().height(330.dp).background(Brush.verticalGradient(0f to Color(0xFF123B37), 1f to bg))) {
+    // Style D (essai) : le haut de l'écran prend doucement la couleur de la sélection, assombrie (jamais d'image).
+    val amb = TvLook.ambient.takeIf { TvLook.style == TvLook.Style.D }
+    val top by androidx.compose.animation.animateColorAsState(
+        amb?.let { androidx.compose.ui.graphics.lerp(Color(0xFF0F1115), it, 0.42f) } ?: Color(0xFF123B37),
+        androidx.compose.animation.core.tween(700), label = "ambient")
+    // F : l'image horizontale du film en grand, en haut à droite ; G : en fond de tout l'écran, assombrie.
+    val st = TvLook.style
+    if (st == TvLook.Style.F || st == TvLook.Style.G) androidx.compose.animation.Crossfade(hero?.backdrop, animationSpec = androidx.compose.animation.core.tween(450), label = "backdrop") { b ->
+        if (b != null) Box(if (st == TvLook.Style.G) Modifier.fillMaxSize() else Modifier.fillMaxWidth().height(400.dp)) {
+            if (st == TvLook.Style.F) {
+                NetImage(b, Modifier.align(Alignment.TopEnd).fillMaxHeight().aspectRatio(16f / 9f), maxSide = 1280)
+                Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0.32f to bg, 0.62f to bg.copy(alpha = 0.35f), 1f to Color.Transparent)))
+                Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to bg)))
+            } else {
+                NetImage(b, Modifier.fillMaxSize(), maxSide = 1280)
+                Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.62f)))
+                Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0f to bg.copy(alpha = 0.85f), 0.5f to Color.Transparent)))
+            }
+        }
+    }
+    Box(Modifier.fillMaxWidth().height(if (amb != null) 520.dp else 330.dp).background(
+        if (st == TvLook.Style.F || st == TvLook.Style.G) Brush.verticalGradient(0f to Color.Transparent, 1f to Color.Transparent)
+        else Brush.verticalGradient(0f to top, 1f to bg))) {
         AnimatedContent(hero, transitionSpec = {
             (fadeIn(tween(380, delayMillis = 120)) + slideInVertically(tween(380, delayMillis = 120)) { it / 6 }) togetherWith fadeOut(tween(160))
         }, label = "heroText", modifier = Modifier.padding(start = 40.dp, top = 54.dp, end = 360.dp)) { h ->
@@ -200,9 +226,12 @@ private fun Welcome() {
 
 @Composable
 fun TvRow(title: String, modifier: Modifier = Modifier, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
-    Column(modifier) {
+    var has by remember { mutableStateOf(false) }
+    Column(modifier.onFocusChanged { has = it.hasFocus }) {
         Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 40.dp, bottom = 12.dp))
-        LazyRow(contentPadding = PaddingValues(horizontal = 40.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), content = content)
+        androidx.compose.runtime.CompositionLocalProvider(LocalRowFocused provides has) {
+            LazyRow(contentPadding = PaddingValues(horizontal = 40.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), content = content)
+        }
     }
 }
 
@@ -307,10 +336,25 @@ private fun Row2(icon: ImageVector, label: String) {
 }
 
 @Composable
-fun PosterCard(poster: String?, title: String, modifier: Modifier = Modifier, badge: String? = null, onFocus: () -> Unit, onClick: () -> Unit) {
-    AuraCard(poster, 104.dp, 156.dp, 12.dp, modifier, onFocus = onFocus, onClick = onClick) {
+fun PosterCard(poster: String?, title: String, modifier: Modifier = Modifier, badge: String? = null, backdrop: String? = null,
+               onFocus: () -> Unit, onClick: () -> Unit) {
+    // H (essai) : sélectionnée, l'affiche s'ouvre en format cinéma et montre l'image du film ; les voisines se poussent.
+    var open by remember { mutableStateOf(false) }
+    val opens = TvLook.style == TvLook.Style.H && backdrop != null
+    val w by androidx.compose.animation.core.animateDpAsState(if (opens && open) 277.dp else 104.dp,
+        androidx.compose.animation.core.spring(dampingRatio = 0.85f, stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow), label = "open")
+    AuraCard(poster, w, 156.dp, 12.dp, modifier.onFocusChanged { open = it.isFocused }, onFocus = onFocus, onClick = onClick) {
         Text(title, style = MaterialTheme.typography.labelLarge, maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.align(Alignment.Center).padding(10.dp))
         NetImage(poster, Modifier.fillMaxSize(), maxSide = 480)
+        if (opens) {
+            val a by androidx.compose.animation.core.animateFloatAsState(if (open) 1f else 0f, androidx.compose.animation.core.tween(380), label = "openImg")
+            if (a > 0.01f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = a }) {
+                NetImage(backdrop, Modifier.fillMaxSize(), maxSide = 960)
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.85f))))
+                Text(cleanTitle(title), style = MaterialTheme.typography.titleMedium, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.align(Alignment.BottomStart).padding(12.dp))
+            }
+        }
         // Ce qui sert au tri (l'année, la note), en haut à droite (recherche).
         badge?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = Color.White, modifier = Modifier.align(Alignment.TopEnd).padding(5.dp)
             .clip(RoundedCornerShape(8.dp)).background(Color.Black.copy(alpha = 0.6f)).padding(horizontal = 6.dp, vertical = 2.dp)) }
@@ -361,12 +405,12 @@ internal fun HomeFeed.Item.hero(): Hero = when (this) {
         val m = tile.movie ?: tile.episodes?.firstOrNull()
         val bits = listOfNotNull(m?.year?.toString(), m?.genres?.take(2)?.joinToString(" · ")?.takeIf { it.isNotEmpty() },
             m?.rating?.let { "★ %.1f".format(it) })
-        Hero(title, bits.joinToString("  ·  ").ifEmpty { null }, m?.backdrop ?: poster)
+        Hero(title, bits.joinToString("  ·  ").ifEmpty { null }, m?.backdrop ?: poster, backdrop = m?.backdrop)
     }
     is HomeFeed.Vod -> {
         // « Big Buck Bunny (2008) » : l'année va sur la ligne d'infos, pas dans le titre (comme sur le téléphone).
         val p = com.rollandostudio.universaltvcast.lan.Catalog.parse(title)
-        Hero(p.title.ifBlank { title }, (movie?.year ?: p.year)?.toString(), poster)
+        Hero(p.title.ifBlank { title }, (movie?.year ?: p.year)?.toString(), poster, backdrop = movie?.backdrop)
     }
 }
 

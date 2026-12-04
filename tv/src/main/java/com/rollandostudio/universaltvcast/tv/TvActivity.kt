@@ -27,6 +27,9 @@ import com.rollandostudio.universaltvcast.ui.TvCastTheme
 class TvActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Essai des styles de sélection (version de débogage seulement).
+        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0)
+            intent?.getStringExtra("aura")?.let { v -> TvLook.Style.entries.firstOrNull { it.name == v }?.let { TvLook.style = it } }
         setContent { TvCastTheme { TvApp() } }
     }
 }

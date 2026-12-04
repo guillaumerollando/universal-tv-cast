@@ -37,13 +37,16 @@ fun Modifier.tvSelectable(
     scale: Float = 1.08f,
     /** Halo à la couleur de l'appli autour du liseré (false : une aura s'en charge, voir Aura.kt). */
     glow: Boolean = true,
+    /** Liseré de la sélection : sa couleur (null : celle de l'appli) ; [border] false : pas de liseré. */
+    border: Boolean = true,
+    borderColor: Color? = null,
     onFocusChange: ((Boolean) -> Unit)? = null,
     onFocus: (() -> Unit)? = null,
     onClick: () -> Unit,
 ): Modifier = composed {
     var focused by remember { mutableStateOf(false) }
     val t by animateFloatAsState(if (focused) 1f else 0f, spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow), label = "focus")
-    val accent = MaterialTheme.colorScheme.primary
+    val accent = borderColor ?: MaterialTheme.colorScheme.primary
     this
         .graphicsLayer { val s = 1f + (scale - 1f) * t; scaleX = s; scaleY = s; shadowElevation = 0f }
         .drawBehind {
@@ -56,7 +59,7 @@ fun Modifier.tvSelectable(
                         cornerRadius = CornerRadius(r + g))
                 }
                 val w = 3.dp.toPx()
-                drawRoundRect(accent.copy(alpha = t), topLeft = Offset(-w / 2, -w / 2), size = Size(size.width + w, size.height + w),
+                if (border) drawRoundRect(accent.copy(alpha = t), topLeft = Offset(-w / 2, -w / 2), size = Size(size.width + w, size.height + w),
                     cornerRadius = CornerRadius(r + w / 2), style = Stroke(w))
             }
         }

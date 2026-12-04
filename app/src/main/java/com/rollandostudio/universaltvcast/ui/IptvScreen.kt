@@ -4,69 +4,39 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.CalendarViewDay
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FolderOpen
-import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.Public
-import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Shuffle
-import androidx.compose.material.icons.rounded.VideoLibrary
-import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -75,14 +45,10 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -92,60 +58,21 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.rollandostudio.universaltvcast.R
-import com.rollandostudio.universaltvcast.cast.Media
-import com.rollandostudio.universaltvcast.cast.TvCast
-import com.rollandostudio.universaltvcast.data.Channels
-import com.rollandostudio.universaltvcast.data.Epg
 import com.rollandostudio.universaltvcast.data.Iptv
 import com.rollandostudio.universaltvcast.data.IptvStore
 import com.rollandostudio.universaltvcast.data.Library
 import com.rollandostudio.universaltvcast.data.OpenSources
-import com.rollandostudio.universaltvcast.data.Power
 import com.rollandostudio.universaltvcast.data.Recent
 import com.rollandostudio.universaltvcast.data.Xtream
 import com.rollandostudio.universaltvcast.util.Text.fold
-import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.HazeTint
-import dev.chrisbanes.haze.hazeEffect
-import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -164,16 +91,15 @@ fun freeChannelsList(locale: java.util.Locale = java.util.Locale.getDefault()): 
     return "https://iptv-org.github.io/iptv/languages/$lang.m3u"
 }
 
-
 /** Nom d'une chaîne réduit à ses lettres et chiffres, sans accents ni majuscules (« France 2 » = « FRANCE2 »). */
-private fun channelKey(name: String) = fold(name).filter(Char::isLetterOrDigit)
+internal fun channelKey(name: String) = fold(name).filter(Char::isLetterOrDigit)
 
 /**
  * Les chaînes regardées (« Reprendre » des directs), dans l'ordre. La position de lecture, enregistrée toutes les
  * 15 s, n'y entre pas : la liste ne change que si une chaîne arrive ou change de place.
  */
 @Composable
-private fun rememberLiveRecents(): List<Recent> {
+internal fun rememberLiveRecents(): List<Recent> {
     val recents by Library.recents.collectAsState()
     val live = recents.filter { it.live }.map { it.copy(time = 0L, pos = 0.0, dur = 0.0, done = false) }
     return remember(live) { live }
@@ -424,332 +350,4 @@ private fun AddListPanel(busy: Boolean, onImport: (String) -> Unit, onPickFile: 
         if (!compact) Text(stringResource(R.string.iptv_note), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-}
-
-@Composable
-private fun ChannelBrowser(channels: List<Iptv.Channel>?, onClose: () -> Unit) {
-    var query by rememberSaveable { mutableStateOf("") }
-    var group by rememberSaveable { mutableStateOf<String?>(null) }
-    // Deux vues des mêmes chaînes : la mosaïque, ou « En ce moment » (ce qui passe sur chacune).
-    var onNow by rememberSaveable { mutableStateOf(false) }
-    // Abonnement « Xtream » : ses films et ses séries, à côté des chaînes (puces Chaînes / Films / Séries).
-    val lists by IptvStore.lists.collectAsState()
-    val freeOn by Xtream.freeOn.collectAsState()
-    val accounts = remember(lists, freeOn) { Xtream.accounts(lists, freeOn) }
-    // Arrivé par « Tout voir » d'une rangée Films ou Séries de l'accueil : directement là, sur sa catégorie.
-    val start = remember { Nav.vodStart.value }
-    // La demande est lue une fois, puis effacée après la composition (pas d'écriture pendant qu'on dessine).
-    LaunchedEffect(Unit) { Nav.vodStart.value = null }
-    var section by rememberSaveable { mutableStateOf(start?.first ?: "MOVIES".takeIf { lists.isEmpty() }) } // null : chaînes ; "MOVIES" / "SERIES"
-    val vodKind = section?.let { Xtream.Kind.valueOf(it) }
-    var vodCats by remember(section) { mutableStateOf<List<String>>(emptyList()) }
-    var vodCat by rememberSaveable(section) { mutableStateOf(start?.takeIf { it.first == section }?.second) }
-    val vodState = rememberLazyGridState()
-    val all = channels.orEmpty()
-    val groups = remember(all) {
-        // Le pays du téléphone en premier (les listes classées par pays les nomment en anglais), puis les plus fournis.
-        val here = setOf(java.util.Locale.getDefault().getDisplayCountry(java.util.Locale.ENGLISH),
-            java.util.Locale.getDefault().displayCountry).map { fold(it) }
-        all.mapNotNull { it.group }.groupingBy { it }.eachCount().entries
-            .sortedWith(compareByDescending<Map.Entry<String, Int>> { fold(it.key) in here }.thenByDescending { it.value })
-            .map { it.key }.take(60)
-    }
-    val hidden by IptvStore.hidden.collectAsState()
-    val recents by Library.recents.collectAsState()
-    val favChannels by Library.favChannels.collectAsState()
-    val live = rememberLiveRecents()
-    // Noms normalisés de toutes les chaînes, une fois par liste (pas à chaque lettre tapée ni à chaque seconde de lecture).
-    val folded by produceState(emptyList<String>(), all) { value = withContext(Dispatchers.Default) { all.map { fold(it.name) } } }
-    val byUrl = remember(all) { all.associateBy { it.url } }
-    // Par son flux, sinon par son nom (une chaîne présente dans deux listes n'en garde qu'un).
-    val byName = remember(all, folded) { if (folded.size != all.size) emptyMap() else all.indices.associate { folded[it].filter(Char::isLetterOrDigit) to all[it] } }
-    val recent = remember(byUrl, byName, live, hidden) {
-        live.mapNotNull { byUrl[it.url] ?: byName[channelKey(it.channelName)] }
-            .filter { it.url !in hidden }.distinctBy { it.url }.take(12)
-    }
-    val shown = remember(all, folded, query, group, hidden) {
-        val q = fold(query.trim())
-        val ready = folded.size == all.size
-        val list = all.filterIndexed { i, it -> it.url !in hidden && (group == null || it.group == group) &&
-            (q.isEmpty() || (if (ready) folded[i] else fold(it.name)).contains(q)) }
-        // Sans recherche ni catégorie : les chaînes du pays du téléphone d'abord (l'ordre reste celui des listes).
-        val here = java.util.Locale.getDefault().country.lowercase()
-        if (q.isEmpty() && group == null && here.length == 2) list.sortedByDescending { it.country == here } else list
-    }
-    var lastHidden by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(lastHidden) { if (lastHidden != null) { kotlinx.coroutines.delay(5000); lastHidden = null } }
-    fun play(ch: Iptv.Channel) { playChannel(ch); onClose() }
-    fun hide(ch: Iptv.Channel) { IptvStore.hide(ch.url); lastHidden = ch.url }
-    // Recherche et catégories : elles s'effacent quand on descend dans la mosaïque et reviennent dès qu'on remonte.
-    val density = LocalDensity.current
-    var headerPx by remember { mutableIntStateOf(0) }
-    var shift by remember { mutableFloatStateOf(0f) }
-    val conn = remember {
-        object : NestedScrollConnection {
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                shift = (shift + available.y).coerceIn(-headerPx.toFloat(), 0f)
-                return Offset.Zero
-            }
-        }
-    }
-    val headerDp = with(density) { headerPx.toDp() }
-    val glass = remember { dev.chrisbanes.haze.HazeState() }
-    val c = MaterialTheme.colorScheme
-    val gridState = rememberLazyGridState()
-    val nowState = rememberLazyListState()
-    val saving by Power.saving.collectAsState()
-    // Rien dessous tant qu'on est tout en haut : pas de verre fumé (pas de bandeau inutile).
-    val overContent by remember { derivedStateOf {
-        if (vodKind != null) vodState.firstVisibleItemIndex > 0 || vodState.firstVisibleItemScrollOffset > 0
-        else if (onNow) nowState.firstVisibleItemIndex > 0 || nowState.firstVisibleItemScrollOffset > 0
-        else gridState.firstVisibleItemIndex > 0 || gridState.firstVisibleItemScrollOffset > 0
-    } }
-    Box(Modifier.fillMaxSize().nestedScroll(conn).clipToBounds()) {
-        Box(Modifier.fillMaxSize().hazeSource(glass)) {
-        when {
-            vodKind != null -> XtreamCatalog(
-                kind = vodKind, accounts = accounts, query = query, category = vodCat, onCategories = { vodCats = it },
-                state = vodState,
-                contentPadding = PaddingValues(top = headerDp,
-                    bottom = 16.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
-                onClose = onClose,
-            )
-            channels == null -> LoadingBlock(modifier = Modifier.padding(top = headerDp))
-            onNow && shown.isNotEmpty() -> NowOnList(
-                // Les chaînes qu'on regarde d'abord, comme dans la mosaïque.
-                channels = remember(shown, recent, query, group) {
-                    if (query.isBlank() && group == null) (recent + shown).distinctBy { it.url } else shown
-                },
-                state = nowState,
-                contentPadding = PaddingValues(top = headerDp, end = 4.dp,
-                    bottom = 16.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
-                onPlay = ::play, onHide = ::hide,
-            )
-            shown.isEmpty() -> EmptyText(stringResource(R.string.iptv_none_found), Modifier.padding(top = headerDp))
-            else -> LazyVerticalGrid(
-                columns = GridCells.Adaptive(ChannelTiles.width),
-                state = gridState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = ChannelTiles.edge, end = ChannelTiles.edge, top = headerDp,
-                    bottom = 16.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
-                horizontalArrangement = Arrangement.spacedBy(ChannelTiles.gap),
-                verticalArrangement = Arrangement.spacedBy(ChannelTiles.gap),
-            ) {
-                // Les chaînes qu'on regarde, en premier (sans recherche ni filtre en cours).
-                if (recent.isNotEmpty() && query.isBlank() && group == null) {
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        SectionTitle(stringResource(R.string.iptv_recent), inset = 0.dp)
-                    }
-                    // En mosaïque, comme toutes les chaînes : on les voit d'un coup d'œil, sans faire défiler.
-                    items(recent, key = { "r" + it.url }) { ch ->
-                        ChannelTile(ch, favChannels, onClick = { play(ch) }, onHide = { hide(ch) }, onForget = {
-                            recents.firstOrNull { it.url == ch.url }?.let { Library.removeRecent(it.key) }
-                        })
-                    }
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        SectionTitle(stringResource(R.string.iptv_all_channels), Modifier.padding(top = 8.dp), inset = 0.dp)
-                    }
-                }
-                items(shown, key = { it.url }) { ch -> ChannelTile(ch, favChannels, onClick = { play(ch) }, onHide = { hide(ch) }) }
-            }
-        }
-        }
-        // Recherche et filtres, dans la continuité de l'en-tête : au-dessus des chaînes, le même fond d'ambiance que le
-        // titre (dégradé vert sombre de l'appli), redessiné à sa place exacte sur l'écran ; pas de verre fumé.
-        var topInRoot by remember { mutableStateOf(0f) }
-        Column(
-            Modifier.fillMaxWidth()
-                .onSizeChanged { headerPx = it.height }
-                .offset { IntOffset(0, shift.toInt()) }
-                .onGloballyPositioned { topInRoot = it.positionInRoot().y }
-                .then(if (overContent) Modifier.drawBehind {
-                    clipRect {
-                        drawRect(c.background)
-                        translate(top = -topInRoot) { drawAmbientGlow(c) }
-                    }
-                } else Modifier)
-                .padding(bottom = 10.dp),
-        ) {
-            SearchPill(query, { query = it }, if (vodKind != null) R.string.xtream_search else R.string.iptv_search)
-            LazyRow(contentPadding = PaddingValues(horizontal = Screen.edge), horizontalArrangement = Arrangement.spacedBy(Gaps.chip),
-                verticalAlignment = Alignment.CenterVertically) {
-                // Abonnement Xtream : chaînes, films ou séries, d'abord.
-                if (accounts.isNotEmpty()) {
-                    // Sans liste de chaînes (catalogue libre seul) : pas de puce « Chaînes » vide.
-                    if (lists.isNotEmpty()) item { Pill(stringResource(R.string.home_channels), section == null, icon = Icons.Rounded.LiveTv) { section = null } }
-                    item { Pill(stringResource(R.string.fav_icon_movie), section == "MOVIES", icon = Icons.Rounded.Movie) { section = "MOVIES" } }
-                    // Pas de puce « Séries » quand aucun compte n'en a (catalogue libre seul).
-                    if (accounts.any { it != Xtream.FREE })
-                        item { Pill(stringResource(R.string.fav_icon_series), section == "SERIES", icon = Icons.Rounded.VideoLibrary) { section = "SERIES" } }
-                    item { PillDivider() }
-                }
-                if (vodKind != null) {
-                    // Catégories du fournisseur pour les films ou les séries.
-                    item { Pill(stringResource(R.string.xtream_all), vodCat == null) { vodCat = null } }
-                    items(vodCats) { g -> Pill(g, vodCat == g) { vodCat = if (vodCat == g) null else g } }
-                } else {
-                // La vue « En ce moment » d'abord, séparée des catégories (elle se combine avec elles et la recherche).
-                item { Pill(stringResource(R.string.epg_now), onNow, icon = Icons.Rounded.Schedule) { onNow = !onNow } }
-                if (groups.size > 1) {
-                    item { PillDivider() }
-                    item { Pill(stringResource(R.string.iptv_all), group == null) { group = null } }
-                    items(groups) { g -> Pill(g, group == g) { group = if (group == g) null else g } }
-                }
-                }
-            }
-        }
-        // « Chaîne masquée · Annuler », quelques secondes.
-        AppSnackbar(lastHidden != null, stringResource(R.string.iptv_hidden_done),
-            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(Screen.edge),
-            icon = Icons.Rounded.VisibilityOff, action = stringResource(R.string.action_undo)) {
-            lastHidden?.let { IptvStore.unhide(it) }; lastHidden = null
-        }
-    }
-}
-
-/**
- * « En ce moment » et « Ensuite » pour la chaîne en cours, d'après le guide des programmes que déclare la liste
- * importée. Rien n'est affiché si aucun guide ne connaît la chaîne.
- */
-@Composable
-fun NowNext(media: Media, modifier: Modifier = Modifier, compact: Boolean = false) {
-    val pool = rememberAllChannels().orEmpty()
-    val wanted = Epg.key(media.channel ?: media.title)
-    val ch = remember(pool, media.url) {
-        pool.firstOrNull { it.url == media.url } ?: pool.firstOrNull { Epg.key(it.name) == wanted }
-    }
-    val name = ch?.name ?: media.channel ?: media.title
-    val country = ch?.country ?: java.util.Locale.getDefault().country.lowercase()
-    var tick by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(60_000); tick++ } }
-    // Remis à zéro à chaque changement de chaîne : jamais le programme de la chaîne d'avant.
-    var nn by remember(name, country) { mutableStateOf<Pair<Epg.Prog, Epg.Prog?>?>(null) }
-    var source by remember(name, country) { mutableStateOf<GuideKey?>(null) }
-    LaunchedEffect(name, country, tick) {
-        // Chaque fiche de la chaîne (elle peut venir de plusieurs listes, chacune avec son guide) ; la première qui répond.
-        runCatching {
-            val cands = (listOfNotNull(ch) + IptvStore.entries(media.url, name)).distinctBy { Triple(it.name, it.tvgId, it.country) }
-                .map { GuideKey(it.name, it.country ?: country, it.tvgId) } + GuideKey(name, country, null)
-            cands.firstNotNullOfOrNull { k -> Epg.nowNext(k.name, k.country, k.tvgId)?.let { k to it } }
-        }.getOrNull().let { found -> nn = found?.second; source = found?.first }
-    }
-    val (now, next) = nn ?: return
-    val c = MaterialTheme.colorScheme
-    val fmt = remember { java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT) }
-    var guide by remember { mutableStateOf(false) }
-    val guideLabel = stringResource(R.string.epg_schedule)
-    // Un appui sur le programme ouvre la grille de la chaîne (pas dans la version réduite du plein écran).
-    // Sans coins arrondis : ils rogneraient le texte, qui va jusqu'au bord.
-    val tap = if (compact) Modifier else Modifier.clickable(role = Role.Button, onClickLabel = guideLabel) { guide = true }
-    Column(modifier.then(tap), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        if (!compact) Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.epg_now).uppercase(), style = MaterialTheme.typography.labelSmall, color = c.primary,
-                modifier = Modifier.weight(1f))
-            // Discret : dit qu'il y a une suite, sans ajouter de bouton.
-            Icon(Icons.Rounded.CalendarViewDay, null, Modifier.size(14.dp), tint = c.onSurfaceVariant)
-        }
-        Text(now.title, style = if (compact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
-            maxLines = if (compact) 1 else 2, overflow = TextOverflow.Ellipsis)
-        if (!compact) {
-            ProgBar(now, System.currentTimeMillis(), Modifier.padding(vertical = 4.dp))
-            next?.let {
-                Text(stringResource(R.string.epg_next) + " · " + fmt.format(java.util.Date(it.start)) + "  " + it.title,
-                    style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
-    }
-    if (guide) source?.let { k -> ScheduleSheet(k, ch?.logo ?: media.posterUrl, onDismiss = { guide = false }) }
-}
-
-/** Lance une chaîne d'une liste sur la télé et passe à l'écran de lecture. */
-fun playChannel(ch: Iptv.Channel) {
-    playNow(Media(
-        url = ch.url, title = ch.name, headers = ch.headers, posterUrl = ch.logo, channel = ch.name,
-        mime = if (ch.url.substringBefore('?').endsWith(".m3u8", true)) "application/vnd.apple.mpegurl" else null,
-    ))
-}
-
-/**
- * Sous l'écran de lecture d'un direct : zapper sans repasser par la liste. Les chaînes proches (même catégorie,
- * dans la même liste), une chaîne au hasard, et toutes les chaînes.
- */
-@Composable
-fun ZapSection(media: Media) {
-    val lists by IptvStore.lists.collectAsState()
-    val hidden by IptvStore.hidden.collectAsState()
-    val recents by Library.recents.collectAsState()
-    // Toutes les chaînes, d'où qu'elles viennent ; la chaîne en cours retrouvée par son flux ou son nom.
-    val pool = rememberAllChannels().orEmpty()
-    val currentName = fold(media.channel ?: media.title)
-    val current = remember(pool, media.url) { pool.firstOrNull { it.url == media.url } ?: pool.firstOrNull { fold(it.name) == currentName } }
-    val suggestions = remember(pool, current, hidden, recents) {
-        val ok = pool.filter { it.url !in hidden && it.url != media.url }
-        if (ok.isEmpty()) return@remember emptyList()
-        // Même catégorie, à partir de la chaîne en cours (comme « chaîne suivante »), sinon les voisines dans la liste.
-        val same = current?.group?.let { g -> ok.filter { it.group == g } }.orEmpty()
-        val base = same.ifEmpty { ok }
-        val start = current?.let { c -> pool.indexOf(c) }?.coerceAtLeast(0) ?: 0
-        val after = base.filter { pool.indexOf(it) > start } + base.filter { pool.indexOf(it) <= start }
-        // Les chaînes regardées récemment passent devant.
-        val recentUrls = recents.filter { it.live }.map { it.url }.toSet()
-        (after.filter { it.url in recentUrls } + after.filterNot { it.url in recentUrls }).take(12)
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.zap_title), style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f).semantics { heading() })
-            TextButton(onClick = { Nav.iptv.value = "" }) {
-                Text(stringResource(if (lists.isEmpty()) R.string.iptv_title else R.string.iptv_all_channels))
-                Spacer(Modifier.width(4.dp))
-                Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.size(IconSize.small))
-            }
-        }
-        if (suggestions.isNotEmpty()) {
-            // Bord à bord : la rangée déborde de la marge de l'écran, les chaînes défilent jusqu'au bord sans être coupées net.
-            LazyRow(
-                Modifier.bleed(Tiles.edge),
-                contentPadding = PaddingValues(horizontal = Tiles.edge),
-                horizontalArrangement = Arrangement.spacedBy(Tiles.gap),
-            ) {
-                items(suggestions, key = { "z" + it.url }) { ch ->
-                    ChannelArt(
-                        name = ch.name, logo = ch.logo, streamUrl = null,
-                        modifier = Modifier.width(ChannelTiles.width).aspectRatio(16f / 10f).clip(RoundedCornerShape(ChannelTiles.corner))
-                            .clickable(role = Role.Button, onClickLabel = ch.name) { playChannel(ch) }
-                            .semantics { contentDescription = ch.name },
-                    )
-                }
-            }
-            BigButton(stringResource(R.string.zap_random), icon = Icons.Rounded.Shuffle, kind = ButtonKind.Outlined,
-                onClick = { pool.filter { it.url !in hidden && it.url != media.url }.randomOrNull()?.let(::playChannel) })
-        }
-    }
-}
-
-/** Case de la mosaïque : le logo (ou le nom), au format des favoris. Appui long : favori, masquer, retirer des récentes. */
-@Composable
-private fun ChannelTile(ch: Iptv.Channel, favChannels: List<Library.FavChannel>, onClick: () -> Unit, onHide: () -> Unit, onForget: (() -> Unit)? = null) {
-    // Une chaîne est une source : elle peut aller dans « Mes favoris » de l'accueil.
-    val fav = favChannels.any { it.url == ch.url }
-    val menu = listOfNotNull(
-        stringResource(if (fav) R.string.cd_bookmark_remove else R.string.cd_bookmark_add) to {
-            Library.toggleFavChannel(Library.FavChannel(ch.url, ch.name, ch.logo, ch.headers))
-        },
-        onForget?.let { stringResource(R.string.iptv_remove_recent) to it },
-        stringResource(R.string.iptv_hide) to onHide,
-    )
-    // Le logo suffit à l'œil ; le nom reste lu par le lecteur d'écran.
-    FavTileFrame(ch.name, menu, onClick, showLabel = false, fill = true) {
-        ChannelArt(name = ch.name, logo = ch.logo, streamUrl = null, modifier = Modifier.matchParentSize())
-    }
-}
-
-/** Le logo de la chaîne sur un fond assorti ; à défaut, ses initiales sur sa couleur. */
-@Composable
-fun ChannelLogo(name: String, logo: String?, modifier: Modifier = Modifier.size(width = 64.dp, height = 44.dp)) {
-    ChannelArt(
-        name = name, logo = logo, streamUrl = null, pad = ChannelTiles.small.pad,
-        label = name.split(' ').filter { it.isNotBlank() }.take(2).joinToString("") { it.take(1) }.uppercase(),
-        modifier = modifier.clip(RoundedCornerShape(ChannelTiles.small.corner)),
-    )
 }

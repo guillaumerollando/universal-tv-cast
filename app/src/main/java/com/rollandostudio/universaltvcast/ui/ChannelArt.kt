@@ -5,28 +5,38 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.rollandostudio.universaltvcast.R
 import com.rollandostudio.universaltvcast.cast.ChannelArtColors
 import com.rollandostudio.universaltvcast.data.Channels
+import com.rollandostudio.universaltvcast.data.Iptv
 import com.rollandostudio.universaltvcast.data.IptvStore
+import com.rollandostudio.universaltvcast.data.Library
 import com.rollandostudio.universaltvcast.net.Images
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -197,4 +207,32 @@ fun ChannelArt(
             modifier = Modifier.fillMaxSize().padding(if (l.background != null) pad / 2 else pad),
         )
     }
+}
+
+/** Case de la mosaïque : le logo (ou le nom), au format des favoris. Appui long : favori, masquer, retirer des récentes. */
+@Composable
+internal fun ChannelTile(ch: Iptv.Channel, favChannels: List<Library.FavChannel>, onClick: () -> Unit, onHide: () -> Unit, onForget: (() -> Unit)? = null) {
+    // Une chaîne est une source : elle peut aller dans « Mes favoris » de l'accueil.
+    val fav = favChannels.any { it.url == ch.url }
+    val menu = listOfNotNull(
+        stringResource(if (fav) R.string.cd_bookmark_remove else R.string.cd_bookmark_add) to {
+            Library.toggleFavChannel(Library.FavChannel(ch.url, ch.name, ch.logo, ch.headers))
+        },
+        onForget?.let { stringResource(R.string.iptv_remove_recent) to it },
+        stringResource(R.string.iptv_hide) to onHide,
+    )
+    // Le logo suffit à l'œil ; le nom reste lu par le lecteur d'écran.
+    FavTileFrame(ch.name, menu, onClick, showLabel = false, fill = true) {
+        ChannelArt(name = ch.name, logo = ch.logo, streamUrl = null, modifier = Modifier.matchParentSize())
+    }
+}
+
+/** Le logo de la chaîne sur un fond assorti ; à défaut, ses initiales sur sa couleur. */
+@Composable
+fun ChannelLogo(name: String, logo: String?, modifier: Modifier = Modifier.size(width = 64.dp, height = 44.dp)) {
+    ChannelArt(
+        name = name, logo = logo, streamUrl = null, pad = ChannelTiles.small.pad,
+        label = name.split(' ').filter { it.isNotBlank() }.take(2).joinToString("") { it.take(1) }.uppercase(),
+        modifier = modifier.clip(RoundedCornerShape(ChannelTiles.small.corner)),
+    )
 }

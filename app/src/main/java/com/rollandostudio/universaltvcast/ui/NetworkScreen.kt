@@ -1,8 +1,6 @@
 package com.rollandostudio.universaltvcast.ui
 
-import android.net.Uri
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,8 +15,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -27,10 +23,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.rounded.Add
@@ -39,29 +32,21 @@ import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.Dns
-import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
-import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -80,19 +65,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.rollandostudio.universaltvcast.R
 import com.rollandostudio.universaltvcast.cast.Media
 import com.rollandostudio.universaltvcast.cast.TvCast
 import com.rollandostudio.universaltvcast.lan.Catalog
-import com.rollandostudio.universaltvcast.lan.Lan
 import com.rollandostudio.universaltvcast.lan.LanDevice
 import com.rollandostudio.universaltvcast.lan.LanEntry
 import com.rollandostudio.universaltvcast.lan.LanStore
@@ -504,147 +482,4 @@ internal fun EntryRow(e: LanEntry, onClick: () -> Unit) {
             if (info.isNotEmpty()) Text(info.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
         }
     }
-}
-
-/** Comment partager un dossier depuis un ordinateur : Windows, Mac, NAS. Ouvert d'office tant que rien n'est trouvé. */
-@Composable
-private fun ShareHelp(startOpen: Boolean) {
-    val c = MaterialTheme.colorScheme
-    var open by remember(startOpen) { mutableStateOf(startOpen) }
-    Column(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(Radius.panel)).background(c.surfaceContainer)) {
-        Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.net_help_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-            Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null)
-        }
-        AnimatedVisibility(open) {
-            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(stringResource(R.string.net_help_intro), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
-                // Chacun déplie seulement ce qui le concerne.
-                HelpBlock("Windows", stringResource(R.string.net_help_windows))
-                HelpBlock("Mac", stringResource(R.string.net_help_mac))
-                HelpBlock("Linux", stringResource(R.string.net_help_linux))
-                HelpBlock(stringResource(R.string.net_help_nas_title), stringResource(R.string.net_help_nas))
-            }
-        }
-    }
-}
-
-/** Un système (Windows, Mac…) : replié, on ne déplie que le sien. */
-@Composable
-private fun HelpBlock(title: String, body: String) {
-    val c = MaterialTheme.colorScheme
-    var open by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.row)).background(c.surfaceContainerHigh)) {
-        Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = MaterialTheme.typography.labelLarge, color = c.primary, modifier = Modifier.weight(1f))
-            Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, tint = c.onSurfaceVariant)
-        }
-        AnimatedVisibility(open) {
-            Text(body, style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 14.dp))
-        }
-    }
-}
-
-@Composable
-private fun LoginDialog(d: LanDevice, onDismiss: () -> Unit, onDone: () -> Unit) {
-    val scope = rememberCoroutineScope()
-    val saved = remember(d) { LanStore.find(LanDevice.Kind.SHARE, d.host, d.port) }
-    var user by remember { mutableStateOf(saved?.user.orEmpty()) }
-    var password by remember { mutableStateOf("") }
-    var show by remember { mutableStateOf(false) }
-    var remember by remember { mutableStateOf(true) }
-    var busy by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
-    fun submit() {
-        busy = true; failed = false
-        scope.launch {
-            // « PC\nom » ou « nom@domaine » : le domaine est séparé de l'identifiant.
-            val (domain, name) = if ('\\' in user) user.substringBefore('\\') to user.substringAfter('\\') else null to user.trim()
-            val ok = withContext(Dispatchers.IO) { runCatching { Smb.login(d, name, password, domain, remember) }
-                .onFailure { android.util.Log.i("TvCastLan", "connexion refusée : $it", it.cause ?: it) }.isSuccess }
-            busy = false
-            if (ok) onDone() else failed = true
-        }
-    }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Rounded.Lock, null) },
-        title = { Text(stringResource(R.string.net_login_title, d.name)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(stringResource(R.string.net_login_help), style = MaterialTheme.typography.bodyMedium)
-                OutlinedTextField(user, { user = it }, singleLine = true, label = { Text(stringResource(R.string.net_user)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next))
-                OutlinedTextField(password, { password = it }, singleLine = true, label = { Text(stringResource(R.string.net_password)) },
-                    visualTransformation = if (show) VisualTransformation.None else PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { if (!busy && user.isNotBlank()) submit() }),
-                    trailingIcon = {
-                        IconButton(onClick = { show = !show }) {
-                            Icon(if (show) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, stringResource(R.string.net_password))
-                        }
-                    })
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { remember = !remember }) {
-                    Checkbox(remember, { remember = it })
-                    Text(stringResource(R.string.net_remember), style = MaterialTheme.typography.bodyMedium)
-                }
-                if (failed) Text(stringResource(R.string.net_login_failed), color = MaterialTheme.colorScheme.error)
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = ::submit, enabled = !busy && user.isNotBlank()) {
-                if (busy) InlineSpinner() else Text(stringResource(R.string.net_login))
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
-    )
-}
-
-/** Ajout à la main d'un ordinateur ou d'un NAS que la recherche ne trouve pas (autre réseau, nom inconnu…). */
-@Composable
-private fun AddDialog(onDismiss: () -> Unit, onFound: (LanDevice) -> Unit) {
-    val scope = rememberCoroutineScope()
-    var address by remember { mutableStateOf("") }
-    var busy by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
-    fun submit() {
-        val (host0, port) = Lan.parseAddress(address) ?: run { failed = true; return }
-        val share = Lan.parseShare(address)
-        busy = true; failed = false
-        scope.launch {
-            val d = withContext(Dispatchers.IO) {
-                val host = runCatching { java.net.InetAddress.getByName(host0).hostAddress }.getOrNull() ?: host0
-                val name = if (host != host0) host0 else Smb.netbiosName(host) ?: host
-                // Port donné : serveur multimédia d'abord (8200, 9000…), sinon dossiers partagés. Sans port : partage d'abord.
-                val dlna = { runCatching { MediaServers.probe(host, port.takeIf { it > 0 }) }.getOrNull() }
-                val smb = { if (Lan.portOpen(host, if (port > 0) port else 445, 1500)) LanDevice(LanDevice.Kind.SHARE, name, host, port, share = share) else null }
-                if (port > 0 && share == null) dlna() ?: smb() else smb() ?: dlna()
-            }
-            busy = false
-            if (d != null) onFound(d) else failed = true
-        }
-    }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.net_add)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(address, { address = it; failed = false }, singleLine = true,
-                    label = { Text(stringResource(R.string.net_add_hint)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { if (!busy && address.isNotBlank()) submit() }))
-                Text(stringResource(R.string.net_add_help), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (failed) Text(stringResource(R.string.net_add_none), color = MaterialTheme.colorScheme.error)
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = ::submit, enabled = !busy && address.isNotBlank()) {
-                if (busy) InlineSpinner() else Text(stringResource(R.string.action_ok))
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
-    )
 }

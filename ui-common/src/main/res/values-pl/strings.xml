@@ -2,9 +2,14 @@
 <!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
 <resources>
     <string name="tab_home">Start</string>
+    <string name="help_report">Zgłoś problem</string>
+    <string name="report_intro">Opisz tutaj problem:</string>
     <string name="home_resume">Kontynuuj</string>
     <string name="subs_none">Brak</string>
     <string name="settings_title">Ustawienia</string>
+    <string name="about_version">Wersja %1$s</string>
+    <string name="about_made_by">Stworzone z troską przez</string>
+    <string name="about_more">Poznaj nasze inne aplikacje</string>
     <string name="bookmark_episode">Odc. %1$d</string>
     <string name="resume_season_episode">S%1$d · Odc. %2$d</string>
     <string name="home_channels">Kanały</string>
@@ -13,6 +18,8 @@
     <string name="home_lib_other">Inne filmy</string>
     <string name="sources_videos">Moje filmy</string>
     <string name="action_close">Zamknij</string>
+    <string name="settings_share">Udostępnij aplikację</string>
+    <string name="settings_share_sub">Wyślij znajomemu</string>
     <string name="home_favorites">Moje ulubione</string>
     <string name="lan_sort">Sortuj</string>
     <string name="lan_sort_name">Nazwa</string>
@@ -46,6 +53,8 @@
     <string name="skip_intro">Pomiń czołówkę</string>
     <string name="skip_recap">Pomiń streszczenie</string>
     <string name="skip_credits">Pomiń napisy końcowe</string>
+    <string name="settings_rate">Oceń aplikację</string>
+    <string name="settings_rate_sub">Opinia pomaga innym ją znaleźć</string>
     <string name="fav_icon_movie">Filmy</string>
     <string name="fav_icon_series">Seriale</string>
     <string name="xtream_all">Wszystkie</string>
@@ -87,6 +96,9 @@
     <string name="tv_director">Reżyseria</string>
     <string name="tv_creator">Twórca</string>
     <string name="tv_finding">Szukam filmu na %1$s…</string>
+    <string name="about_title_tv">O aplikacji</string>
+    <string name="tv_scan">Zeskanuj telefonem</string>
+    <string name="tv_report_sub">Na telefonie otworzy się gotowy e-mail z danymi telewizora. Czytamy wszystko i odpowiadamy.</string>
     <string name="tv_link_phone">Połącz mój telefon</string>
     <string name="tv_content">Treści</string>
     <string name="tv_free_films">Zobacz wolne filmy</string>

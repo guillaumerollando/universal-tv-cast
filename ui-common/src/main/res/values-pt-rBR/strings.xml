@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Généré par tools/strings.py : ne pas modifier à la main. -->
 <resources>
+    <string name="settings_rate">Avaliar o app</string>
+    <string name="settings_rate_sub">Uma avaliação ajuda outras pessoas a encontrá-lo</string>
+    <string name="settings_share">Compartilhar o app</string>
+    <string name="settings_share_sub">Envie para um amigo</string>
     <string name="tv_empty_title">Conecte seu celular</string>
     <string name="tv_empty_body">Seus favoritos, suas pastas da rede e o que você assiste chegam aqui pelo app do celular.</string>
     <string name="tv_stuck_title">Não consigo reproduzir este vídeo aqui</string>
@@ -23,6 +27,9 @@
     <string name="tv_director">Direção</string>
     <string name="tv_creator">Criação</string>
     <string name="tv_finding">Procurando o vídeo em %1$s…</string>
+    <string name="about_title_tv">Sobre</string>
+    <string name="tv_scan">Escaneie com o celular</string>
+    <string name="tv_report_sub">O e-mail abre no seu celular, pronto, com os dados da TV. Lemos tudo e respondemos.</string>
     <string name="tv_link_phone">Conectar meu celular</string>
     <string name="tv_content">Conteúdo</string>
     <string name="tv_free_films">Ver filmes livres</string>
@@ -33,6 +40,8 @@
     <string name="tab_search">Buscar</string>
     <string name="search_hint">Filme, série, vídeo…</string>
     <string name="search_none">Nada encontrado.</string>
+    <string name="help_report">Relatar um problema</string>
+    <string name="report_intro">Descreva o problema aqui:</string>
     <string name="lan_sort">Ordenar</string>
     <string name="lan_sort_name">Nome</string>
     <string name="lan_sort_recent">Adicionados recentemente</string>
@@ -70,6 +79,9 @@
     <string name="home_resume">Continuar</string>
     <string name="subs_none">Nenhuma</string>
     <string name="settings_title">Configurações</string>
+    <string name="about_version">Versão %1$s</string>
+    <string name="about_made_by">Feito com carinho por</string>
+    <string name="about_more">Conheça nossos outros apps</string>
     <string name="bookmark_episode">Ep. %1$d</string>
     <string name="resume_season_episode">T%1$d · Ep. %2$d</string>
     <string name="home_channels">Canais</string>

@@ -40,9 +40,7 @@
     <string name="help_title">Довідка</string>
     <string name="cd_help">Довідка</string>
     <string name="action_help">Довідка</string>
-    <string name="help_report">Повідомити про проблему</string>
     <string name="help_report_hint">Відкриється поштовий застосунок із технічними даними (модель телефона й телевізора, версія застосунку, останнє повідомлення). Нічого не надішлеться, доки ти сам не натиснеш «Надіслати».</string>
-    <string name="report_intro">Опиши проблему тут:</string>
     <string name="settings_shake">Струсни для довідки</string>
     <string name="settings_shake_sub">Струсни телефон, щоб відкрити довідку й повідомити про проблему.</string>
     <string name="tv_type_cast">Google Cast · субтитри</string>
@@ -102,10 +100,7 @@
     <string name="settings_continuous">Безперервний режим за замовчуванням</string>
     <string name="settings_continuous_sub">Для стримінгових сайтів (HLS). Працює майже з будь-яким телевізором.</string>
     <string name="settings_clear">Очистити історію переглядів</string>
-    <string name="about_version">Версія %1$s</string>
     <string name="about_body">Universal TV Cast — безкоштовний застосунок без реклами й стеження. Усе залишається на твоєму телефоні.</string>
-    <string name="about_made_by">Зроблено з турботою</string>
-    <string name="about_more">Інші наші застосунки</string>
     <string name="phase_tv_waiting">Екран очікування на телевізорі</string>
     <string name="subs_delay">Синхронізація</string>
     <string name="subs_delay_hint">Субтитри з’являються раніше за голос? Натисни +. Пізніше? Натисни −. Поки ти налаштовуєш, відео на паузі.</string>
@@ -251,8 +246,6 @@
     <string name="epg_today">Сьогодні</string>
     <string name="epg_tomorrow">Завтра</string>
     <string name="epg_yesterday">Учора</string>
-    <string name="settings_share">Поділитися застосунком</string>
-    <string name="settings_share_sub">Надіслати другові</string>
     <string name="share_text">Дивіться відео з інтернету й ТБ-канали на великому екрані безкоштовно: %1$s</string>
     <string name="report_no_mail">Поштовий застосунок не знайдено. Нашу адресу скопійовано: %1$s</string>
     <string name="widget_desc">Продовжуйте відео й канали одним дотиком</string>
@@ -325,8 +318,6 @@
     <string name="lan_all">Усі</string>
     <string name="lan_sort_asc">За зростанням</string>
     <string name="lan_sort_desc">За спаданням</string>
-    <string name="settings_rate">Оцінити застосунок</string>
-    <string name="settings_rate_sub">Відгук допоможе іншим його знайти</string>
     <string name="style_title">Персоналізація</string>
     <string name="style_sub">Кольори, екран очікування телевізора, значок</string>
     <string name="pack_title">Пакет підтримки</string>

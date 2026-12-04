@@ -2,9 +2,14 @@
 <!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
 <resources>
     <string name="tab_home">首頁</string>
+    <string name="help_report">回報問題</string>
+    <string name="report_intro">請在這裡描述問題：</string>
     <string name="home_resume">繼續觀看</string>
     <string name="subs_none">無</string>
     <string name="settings_title">設定</string>
+    <string name="about_version">版本 %1$s</string>
+    <string name="about_made_by">用心打造：</string>
+    <string name="about_more">探索我們的其他應用程式</string>
     <string name="bookmark_episode">第 %1$d 集</string>
     <string name="resume_season_episode">S%1$d · 第 %2$d 集</string>
     <string name="home_channels">頻道</string>
@@ -13,6 +18,8 @@
     <string name="home_lib_other">其他影片</string>
     <string name="sources_videos">我的影片</string>
     <string name="action_close">關閉</string>
+    <string name="settings_share">分享應用程式</string>
+    <string name="settings_share_sub">傳給朋友</string>
     <string name="home_favorites">我的最愛</string>
     <string name="lan_sort">排序</string>
     <string name="lan_sort_name">名稱</string>
@@ -46,6 +53,8 @@
     <string name="skip_intro">略過片頭</string>
     <string name="skip_recap">略過前情提要</string>
     <string name="skip_credits">略過片尾</string>
+    <string name="settings_rate">為應用程式評分</string>
+    <string name="settings_rate_sub">評論能幫助更多人發現它</string>
     <string name="fav_icon_movie">電影</string>
     <string name="fav_icon_series">影集</string>
     <string name="xtream_all">全部</string>
@@ -87,6 +96,9 @@
     <string name="tv_director">導演</string>
     <string name="tv_creator">創作者</string>
     <string name="tv_finding">正在 %1$s 上尋找影片…</string>
+    <string name="about_title_tv">關於</string>
+    <string name="tv_scan">用手機掃描</string>
+    <string name="tv_report_sub">手機上會開啟寫好的郵件，附帶電視資訊。我們都會閱讀並回覆。</string>
     <string name="tv_link_phone">連接我的手機</string>
     <string name="tv_content">內容</string>
     <string name="tv_free_films">查看自由電影</string>

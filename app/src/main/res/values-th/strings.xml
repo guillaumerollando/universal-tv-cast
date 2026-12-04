@@ -40,9 +40,7 @@
     <string name="help_title">ความช่วยเหลือ</string>
     <string name="cd_help">ความช่วยเหลือ</string>
     <string name="action_help">ความช่วยเหลือ</string>
-    <string name="help_report">รายงานปัญหา</string>
     <string name="help_report_hint">แอปอีเมลของคุณจะเปิดขึ้นพร้อมรายละเอียดทางเทคนิคเล็กน้อย (รุ่นโทรศัพท์และทีวี เวอร์ชันแอป ข้อความล่าสุด) จะไม่มีการส่งสิ่งใดจนกว่าคุณจะกดส่งเอง</string>
-    <string name="report_intro">อธิบายปัญหาที่นี่:</string>
     <string name="settings_shake">เขย่าเพื่อขอความช่วยเหลือ</string>
     <string name="settings_shake_sub">เขย่าโทรศัพท์เพื่อเปิดความช่วยเหลือและรายงานปัญหา</string>
     <string name="tv_type_cast">Google Cast · คำบรรยาย</string>
@@ -102,10 +100,7 @@
     <string name="settings_continuous">ใช้โหมดต่อเนื่องเป็นค่าเริ่มต้น</string>
     <string name="settings_continuous_sub">สำหรับเว็บไซต์สตรีมมิง (HLS) ใช้ได้กับทีวีเกือบทุกรุ่น</string>
     <string name="settings_clear">ล้างประวัติการเล่น</string>
-    <string name="about_version">เวอร์ชัน %1$s</string>
     <string name="about_body">Universal TV Cast ใช้งานฟรี ไม่มีโฆษณาและไม่มีการติดตาม ทุกอย่างอยู่ในโทรศัพท์ของคุณ</string>
-    <string name="about_made_by">สร้างด้วยความใส่ใจโดย</string>
-    <string name="about_more">ค้นพบแอปอื่นๆ ของเรา</string>
     <string name="phase_tv_waiting">หน้าจอรอบนทีวี</string>
     <string name="subs_delay">จังหวะเวลา</string>
     <string name="subs_delay_hint">คำบรรยายขึ้นก่อนเสียงพูด? แตะ + ขึ้นหลังเสียงพูด? แตะ − วิดีโอจะหยุดรอขณะที่คุณปรับ</string>
@@ -251,8 +246,6 @@
     <string name="epg_today">วันนี้</string>
     <string name="epg_tomorrow">พรุ่งนี้</string>
     <string name="epg_yesterday">เมื่อวาน</string>
-    <string name="settings_share">แชร์แอป</string>
-    <string name="settings_share_sub">ส่งให้เพื่อน</string>
     <string name="share_text">ดูวิดีโอจากเว็บและช่องทีวีบนจอใหญ่ ฟรี: %1$s</string>
     <string name="report_no_mail">ไม่พบแอปอีเมล คัดลอกที่อยู่ของเราแล้ว: %1$s</string>
     <string name="widget_desc">ดูวิดีโอและช่องต่อได้ในแตะเดียว</string>
@@ -325,8 +318,6 @@
     <string name="lan_all">ทั้งหมด</string>
     <string name="lan_sort_asc">น้อยไปมาก</string>
     <string name="lan_sort_desc">มากไปน้อย</string>
-    <string name="settings_rate">ให้คะแนนแอป</string>
-    <string name="settings_rate_sub">รีวิวช่วยให้คนอื่นค้นพบแอปนี้</string>
     <string name="style_title">การปรับแต่ง</string>
     <string name="style_sub">สี หน้าจอรอของทีวี ไอคอน</string>
     <string name="pack_title">แพ็กสนับสนุน</string>

@@ -40,9 +40,7 @@
     <string name="help_title">Nápověda</string>
     <string name="cd_help">Nápověda</string>
     <string name="action_help">Nápověda</string>
-    <string name="help_report">Nahlásit problém</string>
     <string name="help_report_hint">Otevře se tvoje e-mailová aplikace s několika technickými údaji (model telefonu a televize, verze aplikace, poslední zpráva). Nic se neodešle, dokud to sám neodešleš.</string>
-    <string name="report_intro">Popiš tady problém:</string>
     <string name="settings_shake">Zatřes pro nápovědu</string>
     <string name="settings_shake_sub">Zatřes telefonem a otevře se nápověda a hlášení problému.</string>
     <string name="tv_type_cast">Google Cast · titulky</string>
@@ -102,10 +100,7 @@
     <string name="settings_continuous">Plynulý režim jako výchozí</string>
     <string name="settings_continuous_sub">Pro streamovací weby (HLS). Funguje téměř s každou televizí.</string>
     <string name="settings_clear">Vymazat historii přehrávání</string>
-    <string name="about_version">Verze %1$s</string>
     <string name="about_body">Universal TV Cast je zdarma, bez reklam a bez sledování. Všechno zůstává v tvém telefonu.</string>
-    <string name="about_made_by">S péčí vytvořilo</string>
-    <string name="about_more">Objev naše další aplikace</string>
     <string name="phase_tv_waiting">Čekací obrazovka na televizi</string>
     <string name="subs_delay">Časování</string>
     <string name="subs_delay_hint">Titulky se zobrazují před hlasem? Klepni na +. Po hlase? Klepni na −. Video mezitím čeká pozastavené.</string>
@@ -251,8 +246,6 @@
     <string name="epg_today">Dnes</string>
     <string name="epg_tomorrow">Zítra</string>
     <string name="epg_yesterday">Včera</string>
-    <string name="settings_share">Sdílet aplikaci</string>
-    <string name="settings_share_sub">Pošli ji kamarádovi</string>
     <string name="share_text">Sleduj videa z webu a TV kanály na velké obrazovce, zdarma: %1$s</string>
     <string name="report_no_mail">Nenašla se žádná e-mailová aplikace. Naše adresa je zkopírovaná: %1$s</string>
     <string name="widget_desc">Pokračuj ve videu a kanálech jedním klepnutím</string>
@@ -325,8 +318,6 @@
     <string name="lan_all">Vše</string>
     <string name="lan_sort_asc">Vzestupně</string>
     <string name="lan_sort_desc">Sestupně</string>
-    <string name="settings_rate">Ohodnotit aplikaci</string>
-    <string name="settings_rate_sub">Hodnocení pomůže ostatním ji najít</string>
     <string name="style_title">Přizpůsobení</string>
     <string name="style_sub">Barvy, čekací obrazovka televize, ikona</string>
     <string name="pack_title">Podpůrný balíček</string>

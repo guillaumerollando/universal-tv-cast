@@ -40,9 +40,7 @@
     <string name="help_title">Ajutor</string>
     <string name="cd_help">Ajutor</string>
     <string name="action_help">Ajutor</string>
-    <string name="help_report">Raportează o problemă</string>
     <string name="help_report_hint">Aplicația ta de e-mail se deschide cu câteva detalii tehnice (modelul telefonului și al televizorului, versiunea aplicației, ultimul mesaj). Nu se trimite nimic dacă nu trimiți tu.</string>
-    <string name="report_intro">Descrie problema aici:</string>
     <string name="settings_shake">Scutură pentru ajutor</string>
     <string name="settings_shake_sub">Scutură telefonul ca să deschizi ajutorul și să raportezi o problemă.</string>
     <string name="tv_type_cast">Google Cast · subtitrări</string>
@@ -102,10 +100,7 @@
     <string name="settings_continuous">Mod continuu implicit</string>
     <string name="settings_continuous_sub">Pentru site-urile de streaming (HLS). Funcționează cu aproape orice TV.</string>
     <string name="settings_clear">Șterge istoricul de redare</string>
-    <string name="about_version">Versiunea %1$s</string>
     <string name="about_body">Universal TV Cast este gratuit, fără reclame și fără urmărire. Totul rămâne pe telefonul tău.</string>
-    <string name="about_made_by">Creat cu grijă de</string>
-    <string name="about_more">Descoperă și celelalte aplicații ale noastre</string>
     <string name="phase_tv_waiting">Ecran de așteptare pe TV</string>
     <string name="subs_delay">Sincronizare</string>
     <string name="subs_delay_hint">Subtitrările apar înaintea vocii? Atinge +. După voce? Atinge −. Videoclipul așteaptă în pauză cât timp ajustezi.</string>
@@ -251,8 +246,6 @@
     <string name="epg_today">Astăzi</string>
     <string name="epg_tomorrow">Mâine</string>
     <string name="epg_yesterday">Ieri</string>
-    <string name="settings_share">Distribuie aplicația</string>
-    <string name="settings_share_sub">Trimite-o unui prieten</string>
     <string name="share_text">Vezi videoclipuri de pe web și canale TV pe ecranul mare, gratuit: %1$s</string>
     <string name="report_no_mail">Nu există nicio aplicație de e-mail. Adresa noastră a fost copiată: %1$s</string>
     <string name="widget_desc">Reia videoclipul și canalele dintr-o atingere</string>
@@ -325,8 +318,6 @@
     <string name="lan_all">Toate</string>
     <string name="lan_sort_asc">Crescător</string>
     <string name="lan_sort_desc">Descrescător</string>
-    <string name="settings_rate">Evaluează aplicația</string>
-    <string name="settings_rate_sub">O recenzie îi ajută pe alții să o găsească</string>
     <string name="style_title">Personalizare</string>
     <string name="style_sub">Culori, ecranul de așteptare al televizorului, pictogramă</string>
     <string name="pack_title">Pachet de susținere</string>

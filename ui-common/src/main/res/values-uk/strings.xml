@@ -2,9 +2,14 @@
 <!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
 <resources>
     <string name="tab_home">Головна</string>
+    <string name="help_report">Повідомити про проблему</string>
+    <string name="report_intro">Опиши проблему тут:</string>
     <string name="home_resume">Продовжити</string>
     <string name="subs_none">Немає</string>
     <string name="settings_title">Налаштування</string>
+    <string name="about_version">Версія %1$s</string>
+    <string name="about_made_by">Зроблено з турботою</string>
+    <string name="about_more">Інші наші застосунки</string>
     <string name="bookmark_episode">Сер. %1$d</string>
     <string name="resume_season_episode">С%1$d · Сер. %2$d</string>
     <string name="home_channels">Канали</string>
@@ -13,6 +18,8 @@
     <string name="home_lib_other">Інші відео</string>
     <string name="sources_videos">Мої відео</string>
     <string name="action_close">Закрити</string>
+    <string name="settings_share">Поділитися застосунком</string>
+    <string name="settings_share_sub">Надіслати другові</string>
     <string name="home_favorites">Обране</string>
     <string name="lan_sort">Сортування</string>
     <string name="lan_sort_name">Назва</string>
@@ -46,6 +53,8 @@
     <string name="skip_intro">Пропустити заставку</string>
     <string name="skip_recap">Пропустити переказ</string>
     <string name="skip_credits">Пропустити титри</string>
+    <string name="settings_rate">Оцінити застосунок</string>
+    <string name="settings_rate_sub">Відгук допоможе іншим його знайти</string>
     <string name="fav_icon_movie">Фільми</string>
     <string name="fav_icon_series">Серіали</string>
     <string name="xtream_all">Усі</string>
@@ -87,6 +96,9 @@
     <string name="tv_director">Режисер</string>
     <string name="tv_creator">Творець</string>
     <string name="tv_finding">Шукаю відео на %1$s…</string>
+    <string name="about_title_tv">Про застосунок</string>
+    <string name="tv_scan">Відскануйте телефоном</string>
+    <string name="tv_report_sub">На телефоні відкриється готовий лист з даними телевізора. Ми читаємо все й відповідаємо.</string>
     <string name="tv_link_phone">Під’єднати мій телефон</string>
     <string name="tv_content">Вміст</string>
     <string name="tv_free_films">Дивитися вільні фільми</string>

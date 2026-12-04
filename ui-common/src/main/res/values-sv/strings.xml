@@ -2,9 +2,14 @@
 <!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
 <resources>
     <string name="tab_home">Hem</string>
+    <string name="help_report">Rapportera ett problem</string>
+    <string name="report_intro">Beskriv problemet här:</string>
     <string name="home_resume">Fortsätt där du slutade</string>
     <string name="subs_none">Inga</string>
     <string name="settings_title">Inställningar</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_made_by">Gjord med omsorg av</string>
+    <string name="about_more">Upptäck våra andra appar</string>
     <string name="bookmark_episode">Avs. %1$d</string>
     <string name="resume_season_episode">S%1$d · Avs. %2$d</string>
     <string name="home_channels">Kanaler</string>
@@ -13,6 +18,8 @@
     <string name="home_lib_other">Andra videor</string>
     <string name="sources_videos">Mina videor</string>
     <string name="action_close">Stäng</string>
+    <string name="settings_share">Dela appen</string>
+    <string name="settings_share_sub">Skicka till en vän</string>
     <string name="home_favorites">Mina favoriter</string>
     <string name="lan_sort">Sortera</string>
     <string name="lan_sort_name">Namn</string>
@@ -46,6 +53,8 @@
     <string name="skip_intro">Hoppa över intro</string>
     <string name="skip_recap">Hoppa över sammanfattning</string>
     <string name="skip_credits">Hoppa över eftertexter</string>
+    <string name="settings_rate">Betygsätt appen</string>
+    <string name="settings_rate_sub">Ett omdöme hjälper andra att hitta den</string>
     <string name="fav_icon_movie">Filmer</string>
     <string name="fav_icon_series">Serier</string>
     <string name="xtream_all">Alla</string>
@@ -87,6 +96,9 @@
     <string name="tv_director">Regi</string>
     <string name="tv_creator">Skapare</string>
     <string name="tv_finding">Letar efter videon på %1$s…</string>
+    <string name="about_title_tv">Om</string>
+    <string name="tv_scan">Skanna med telefonen</string>
+    <string name="tv_report_sub">Mejlet öppnas i telefonen, klart, med tv:ns uppgifter. Vi läser allt och svarar.</string>
     <string name="tv_link_phone">Koppla min telefon</string>
     <string name="tv_content">Innehåll</string>
     <string name="tv_free_films">Visa fria filmer</string>

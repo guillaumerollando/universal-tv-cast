@@ -40,9 +40,7 @@
     <string name="help_title">Помощь</string>
     <string name="cd_help">Помощь</string>
     <string name="action_help">Помощь</string>
-    <string name="help_report">Сообщить о проблеме</string>
     <string name="help_report_hint">Откроется почтовое приложение с техническими данными (модель телефона и телевизора, версия приложения, последнее сообщение). Ничего не отправится, пока ты сам не нажмёшь «Отправить».</string>
-    <string name="report_intro">Опиши проблему здесь:</string>
     <string name="settings_shake">Встряхни для помощи</string>
     <string name="settings_shake_sub">Встряхни телефон, чтобы открыть помощь и сообщить о проблеме.</string>
     <string name="tv_type_cast">Google Cast · субтитры</string>
@@ -102,10 +100,7 @@
     <string name="settings_continuous">Непрерывный режим по умолчанию</string>
     <string name="settings_continuous_sub">Для стриминговых сайтов (HLS). Работает почти с любым телевизором.</string>
     <string name="settings_clear">Очистить историю просмотров</string>
-    <string name="about_version">Версия %1$s</string>
     <string name="about_body">Universal TV Cast — бесплатное приложение без рекламы и слежки. Всё остаётся на твоём телефоне.</string>
-    <string name="about_made_by">Сделано с заботой</string>
-    <string name="about_more">Другие наши приложения</string>
     <string name="phase_tv_waiting">Экран ожидания на телевизоре</string>
     <string name="subs_delay">Синхронизация</string>
     <string name="subs_delay_hint">Субтитры появляются раньше голоса? Нажми +. Позже? Нажми −. Пока ты настраиваешь, видео стоит на паузе.</string>
@@ -251,8 +246,6 @@
     <string name="epg_today">Сегодня</string>
     <string name="epg_tomorrow">Завтра</string>
     <string name="epg_yesterday">Вчера</string>
-    <string name="settings_share">Поделиться приложением</string>
-    <string name="settings_share_sub">Отправить другу</string>
     <string name="share_text">Смотрите видео из интернета и ТВ-каналы на большом экране бесплатно: %1$s</string>
     <string name="report_no_mail">Почтовое приложение не найдено. Наш адрес скопирован: %1$s</string>
     <string name="widget_desc">Продолжайте видео и каналы одним касанием</string>
@@ -325,8 +318,6 @@
     <string name="lan_all">Все</string>
     <string name="lan_sort_asc">По возрастанию</string>
     <string name="lan_sort_desc">По убыванию</string>
-    <string name="settings_rate">Оценить приложение</string>
-    <string name="settings_rate_sub">Отзыв поможет другим найти его</string>
     <string name="style_title">Персонализация</string>
     <string name="style_sub">Цвета, экран ожидания телевизора, значок</string>
     <string name="pack_title">Пакет поддержки</string>

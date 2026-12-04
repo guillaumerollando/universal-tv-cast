@@ -16,8 +16,6 @@
     <string name="widget_desc_photos">Toon je foto’s en video’s op de tv in één tik</string>
     <string name="widget_desc">Ga verder met je video en zenders in één tik</string>
     <string name="widget_empty">Start een video of zender: die verschijnt hier.</string>
-    <string name="settings_rate">App beoordelen</string>
-    <string name="settings_rate_sub">Een review helpt anderen hem te vinden</string>
     <string name="style_title">Personalisatie</string>
     <string name="style_sub">Kleuren, wachtscherm van de tv, pictogram</string>
     <string name="pack_title">Steunpakket</string>
@@ -94,8 +92,6 @@
     <string name="amb_no_radio">Nu geen radio bereikbaar</string>
     <string name="amb_credits_note">Foto’s van Wikimedia Commons, met vermelding op het scherm. Radio’s uit de Radio Browser-gids.</string>
     <string name="amb_change">Sfeer wijzigen</string>
-    <string name="settings_share">App delen</string>
-    <string name="settings_share_sub">Stuur hem naar een vriend</string>
     <string name="share_text">Bekijk webvideo’s en tv-zenders gratis op je grote scherm: %1$s</string>
     <string name="intent_cast_label">Casten naar tv</string>
     <string name="link_tv_title">Tv koppelen</string>
@@ -214,10 +210,8 @@
     <string name="help_title">Hulp</string>
     <string name="cd_help">Hulp</string>
     <string name="action_help">Hulp</string>
-    <string name="help_report">Probleem melden</string>
     <string name="help_report_hint">Je e-mailapp opent met wat technische gegevens (model telefoon en tv, appversie, laatste melding). Er wordt niets verstuurd zonder jou.</string>
     <string name="report_no_mail">Geen e-mailapp gevonden. Ons adres is gekopieerd: %1$s</string>
-    <string name="report_intro">Beschrijf het probleem hier:</string>
     <string name="settings_shake">Schudden voor hulp</string>
     <string name="settings_shake_sub">Schud je telefoon om hulp te openen en een probleem te melden.</string>
     <string name="tv_type_cast">Google Cast · ondertiteling</string>
@@ -331,10 +325,7 @@
     <string name="settings_continuous">Standaard doorlopende modus</string>
     <string name="settings_continuous_sub">Voor streamingsites (HLS). Werkt met bijna elke tv.</string>
     <string name="settings_clear">Afspeelgeschiedenis wissen</string>
-    <string name="about_version">Versie %1$s</string>
     <string name="about_body">Universal TV Cast is gratis, zonder advertenties en zonder tracking. Alles blijft op je telefoon.</string>
-    <string name="about_made_by">Met zorg gemaakt door</string>
-    <string name="about_more">Ontdek onze andere apps</string>
     <string name="phase_tv_waiting">Wachtscherm op de tv</string>
     <string name="subs_delay">Timing</string>
     <string name="subs_delay_hint">Ondertiteling vóór de stem? Tik op +. Erna? Tik op −. De video wacht gepauzeerd terwijl je instelt.</string>

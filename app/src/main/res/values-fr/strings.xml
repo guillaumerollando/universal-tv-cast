@@ -16,8 +16,6 @@
     <string name="widget_desc_photos">Montre tes photos et vidéos sur la télé en un appui</string>
     <string name="widget_desc">Reprends ta vidéo et tes chaînes en un geste</string>
     <string name="widget_empty">Lance une vidéo ou une chaîne : elle apparaîtra ici.</string>
-    <string name="settings_rate">Noter l’appli</string>
-    <string name="settings_rate_sub">Un avis aide les autres à la trouver</string>
     <string name="style_title">Personnalisation</string>
     <string name="style_sub">Couleurs, écran d’attente de la télé, icône</string>
     <string name="pack_title">Pack soutien</string>
@@ -94,8 +92,6 @@
     <string name="amb_no_radio">Aucune radio joignable pour l’instant</string>
     <string name="amb_credits_note">Photos de Wikimedia Commons, créditées à l’écran. Radios de l’annuaire Radio Browser.</string>
     <string name="amb_change">Changer l’ambiance</string>
-    <string name="settings_share">Partager l’appli</string>
-    <string name="settings_share_sub">L’envoyer à un proche</string>
     <string name="share_text">Regarde les vidéos du web et les chaînes de télé sur ton grand écran, gratuitement : %1$s</string>
     <string name="intent_cast_label">Caster sur la télé</string>
     <string name="link_tv_title">Relier une télé</string>
@@ -214,10 +210,8 @@
     <string name="help_title">Aide</string>
     <string name="cd_help">Aide</string>
     <string name="action_help">Aide</string>
-    <string name="help_report">Signaler un problème</string>
     <string name="help_report_hint">Ton appli e-mail s’ouvre avec quelques infos techniques (modèle du téléphone et de la télé, version de l’appli, dernier message). Rien ne part sans toi.</string>
     <string name="report_no_mail">Aucune appli de mail trouvée. Notre adresse est copiée : %1$s</string>
-    <string name="report_intro">Décris le problème ici :</string>
     <string name="settings_shake">Secouer pour obtenir de l’aide</string>
     <string name="settings_shake_sub">Secoue le téléphone pour ouvrir l’aide et signaler un problème.</string>
     <string name="tv_type_cast">Google Cast · sous-titres</string>
@@ -331,10 +325,7 @@
     <string name="settings_continuous">Mode continu par défaut</string>
     <string name="settings_continuous_sub">Pour les sites de streaming (HLS). Marche avec presque toutes les télés.</string>
     <string name="settings_clear">Effacer l’historique de lecture</string>
-    <string name="about_version">Version %1$s</string>
     <string name="about_body">Universal TV Cast est gratuit, sans pub et sans pistage. Tout reste sur ton téléphone.</string>
-    <string name="about_made_by">Fait avec soin par</string>
-    <string name="about_more">Découvrir nos autres applis</string>
     <string name="phase_tv_waiting">Écran d’attente sur la télé</string>
     <string name="subs_delay">Décalage</string>
     <string name="subs_delay_hint">Les sous-titres arrivent avant la voix ? Appuie sur +. Après la voix ? Appuie sur −. La vidéo attend en pause pendant le réglage.</string>

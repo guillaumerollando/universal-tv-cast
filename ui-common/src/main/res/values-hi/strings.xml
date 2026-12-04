@@ -2,9 +2,14 @@
 <!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
 <resources>
     <string name="tab_home">होम</string>
+    <string name="help_report">समस्या की रिपोर्ट करें</string>
+    <string name="report_intro">समस्या यहाँ लिखें:</string>
     <string name="home_resume">जहाँ छोड़ा था, वहीं से देखें</string>
     <string name="subs_none">कोई नहीं</string>
     <string name="settings_title">सेटिंग</string>
+    <string name="about_version">वर्ज़न %1$s</string>
+    <string name="about_made_by">प्यार से बनाया गया</string>
+    <string name="about_more">हमारे दूसरे ऐप देखें</string>
     <string name="bookmark_episode">एपि. %1$d</string>
     <string name="resume_season_episode">S%1$d · एपि. %2$d</string>
     <string name="home_channels">चैनल</string>
@@ -13,6 +18,8 @@
     <string name="home_lib_other">अन्य वीडियो</string>
     <string name="sources_videos">मेरे वीडियो</string>
     <string name="action_close">बंद करें</string>
+    <string name="settings_share">ऐप शेयर करें</string>
+    <string name="settings_share_sub">किसी दोस्त को भेजें</string>
     <string name="home_favorites">मेरे पसंदीदा</string>
     <string name="lan_sort">क्रमबद्ध करें</string>
     <string name="lan_sort_name">नाम</string>
@@ -46,6 +53,8 @@
     <string name="skip_intro">इंट्रो छोड़ें</string>
     <string name="skip_recap">सारांश छोड़ें</string>
     <string name="skip_credits">क्रेडिट छोड़ें</string>
+    <string name="settings_rate">ऐप को रेट करें</string>
+    <string name="settings_rate_sub">आपकी समीक्षा दूसरों को इसे खोजने में मदद करती है</string>
     <string name="fav_icon_movie">फ़िल्में</string>
     <string name="fav_icon_series">सीरीज़</string>
     <string name="xtream_all">सभी</string>
@@ -87,6 +96,9 @@
     <string name="tv_director">निर्देशन</string>
     <string name="tv_creator">निर्माता</string>
     <string name="tv_finding">%1$s पर वीडियो ढूँढ रहा हूँ…</string>
+    <string name="about_title_tv">परिचय</string>
+    <string name="tv_scan">अपने फ़ोन से स्कैन करें</string>
+    <string name="tv_report_sub">आपके फ़ोन पर ईमेल तैयार खुलता है, टीवी की जानकारी के साथ। हम सब पढ़ते हैं और जवाब देते हैं।</string>
     <string name="tv_link_phone">मेरा फ़ोन जोड़ें</string>
     <string name="tv_content">सामग्री</string>
     <string name="tv_free_films">मुफ़्त फ़िल्में देखें</string>

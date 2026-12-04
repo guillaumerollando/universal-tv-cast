@@ -2,9 +2,14 @@
 <!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
 <resources>
     <string name="tab_home">Trang chủ</string>
+    <string name="help_report">Báo cáo sự cố</string>
+    <string name="report_intro">Mô tả sự cố tại đây:</string>
     <string name="home_resume">Xem tiếp</string>
     <string name="subs_none">Không có</string>
     <string name="settings_title">Cài đặt</string>
+    <string name="about_version">Phiên bản %1$s</string>
+    <string name="about_made_by">Được tạo tận tâm bởi</string>
+    <string name="about_more">Khám phá các ứng dụng khác của chúng tôi</string>
     <string name="bookmark_episode">Tập %1$d</string>
     <string name="resume_season_episode">P%1$d · Tập %2$d</string>
     <string name="home_channels">Kênh</string>
@@ -13,6 +18,8 @@
     <string name="home_lib_other">Video khác</string>
     <string name="sources_videos">Video của tôi</string>
     <string name="action_close">Đóng</string>
+    <string name="settings_share">Chia sẻ ứng dụng</string>
+    <string name="settings_share_sub">Gửi cho bạn bè</string>
     <string name="home_favorites">Mục yêu thích</string>
     <string name="lan_sort">Sắp xếp</string>
     <string name="lan_sort_name">Tên</string>
@@ -46,6 +53,8 @@
     <string name="skip_intro">Bỏ qua đoạn mở đầu</string>
     <string name="skip_recap">Bỏ qua phần tóm tắt</string>
     <string name="skip_credits">Bỏ qua phần giới thiệu cuối</string>
+    <string name="settings_rate">Đánh giá ứng dụng</string>
+    <string name="settings_rate_sub">Một đánh giá giúp người khác tìm thấy ứng dụng</string>
     <string name="fav_icon_movie">Phim</string>
     <string name="fav_icon_series">Phim bộ</string>
     <string name="xtream_all">Tất cả</string>
@@ -87,6 +96,9 @@
     <string name="tv_director">Đạo diễn</string>
     <string name="tv_creator">Sáng tạo</string>
     <string name="tv_finding">Đang tìm video trên %1$s…</string>
+    <string name="about_title_tv">Giới thiệu</string>
+    <string name="tv_scan">Quét bằng điện thoại</string>
+    <string name="tv_report_sub">Email mở trên điện thoại, sẵn sàng, kèm thông tin TV. Chúng tôi đọc hết và trả lời.</string>
     <string name="tv_link_phone">Kết nối điện thoại của tôi</string>
     <string name="tv_content">Nội dung</string>
     <string name="tv_free_films">Xem phim tự do</string>

@@ -40,9 +40,7 @@
     <string name="help_title">帮助</string>
     <string name="cd_help">帮助</string>
     <string name="action_help">帮助</string>
-    <string name="help_report">报告问题</string>
     <string name="help_report_hint">将打开你的邮件应用，并附上一些技术信息（手机和电视型号、应用版本、最后一条消息）。只有你点发送才会发出。</string>
-    <string name="report_intro">请在此描述问题：</string>
     <string name="settings_shake">摇一摇获取帮助</string>
     <string name="settings_shake_sub">摇动手机即可打开帮助并报告问题。</string>
     <string name="tv_type_cast">Google Cast · 字幕</string>
@@ -102,10 +100,7 @@
     <string name="settings_continuous">默认使用连续模式</string>
     <string name="settings_continuous_sub">适用于流媒体网站（HLS）。几乎适用于所有电视。</string>
     <string name="settings_clear">清除播放记录</string>
-    <string name="about_version">版本 %1$s</string>
     <string name="about_body">Universal TV Cast 免费、无广告、无跟踪。所有数据都保留在你的手机上。</string>
-    <string name="about_made_by">用心打造：</string>
-    <string name="about_more">了解我们的其他应用</string>
     <string name="phase_tv_waiting">电视上显示等待画面</string>
     <string name="subs_delay">字幕同步</string>
     <string name="subs_delay_hint">字幕比声音早？点 +。比声音晚？点 −。调整期间视频会暂停等待。</string>
@@ -251,8 +246,6 @@
     <string name="epg_today">今天</string>
     <string name="epg_tomorrow">明天</string>
     <string name="epg_yesterday">昨天</string>
-    <string name="settings_share">分享应用</string>
-    <string name="settings_share_sub">发给朋友</string>
     <string name="share_text">在大屏幕上免费观看网络视频和电视频道：%1$s</string>
     <string name="report_no_mail">未找到邮件应用。已复制我们的地址：%1$s</string>
     <string name="widget_desc">一键继续观看视频和频道</string>
@@ -325,8 +318,6 @@
     <string name="lan_all">全部</string>
     <string name="lan_sort_asc">升序</string>
     <string name="lan_sort_desc">降序</string>
-    <string name="settings_rate">为应用评分</string>
-    <string name="settings_rate_sub">评价能帮助更多人发现它</string>
     <string name="style_title">个性化</string>
     <string name="style_sub">颜色、电视待机画面、图标</string>
     <string name="pack_title">支持者礼包</string>

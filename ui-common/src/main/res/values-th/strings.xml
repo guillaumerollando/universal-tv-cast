@@ -2,9 +2,14 @@
 <!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
 <resources>
     <string name="tab_home">หน้าแรก</string>
+    <string name="help_report">รายงานปัญหา</string>
+    <string name="report_intro">อธิบายปัญหาที่นี่:</string>
     <string name="home_resume">ดูต่อจากที่ค้างไว้</string>
     <string name="subs_none">ไม่มี</string>
     <string name="settings_title">การตั้งค่า</string>
+    <string name="about_version">เวอร์ชัน %1$s</string>
+    <string name="about_made_by">สร้างด้วยความใส่ใจโดย</string>
+    <string name="about_more">ค้นพบแอปอื่นๆ ของเรา</string>
     <string name="bookmark_episode">ตอน %1$d</string>
     <string name="resume_season_episode">ซีซัน %1$d · ตอน %2$d</string>
     <string name="home_channels">ช่อง</string>
@@ -13,6 +18,8 @@
     <string name="home_lib_other">วิดีโออื่นๆ</string>
     <string name="sources_videos">วิดีโอของฉัน</string>
     <string name="action_close">ปิด</string>
+    <string name="settings_share">แชร์แอป</string>
+    <string name="settings_share_sub">ส่งให้เพื่อน</string>
     <string name="home_favorites">รายการโปรดของฉัน</string>
     <string name="lan_sort">เรียงลำดับ</string>
     <string name="lan_sort_name">ชื่อ</string>
@@ -46,6 +53,8 @@
     <string name="skip_intro">ข้ามอินโทร</string>
     <string name="skip_recap">ข้ามสรุป</string>
     <string name="skip_credits">ข้ามเครดิต</string>
+    <string name="settings_rate">ให้คะแนนแอป</string>
+    <string name="settings_rate_sub">รีวิวช่วยให้คนอื่นค้นพบแอปนี้</string>
     <string name="fav_icon_movie">ภาพยนตร์</string>
     <string name="fav_icon_series">ซีรีส์</string>
     <string name="xtream_all">ทั้งหมด</string>
@@ -87,6 +96,9 @@
     <string name="tv_director">ผู้กำกับ</string>
     <string name="tv_creator">ผู้สร้าง</string>
     <string name="tv_finding">กำลังหาวิดีโอบน %1$s…</string>
+    <string name="about_title_tv">เกี่ยวกับ</string>
+    <string name="tv_scan">สแกนด้วยโทรศัพท์</string>
+    <string name="tv_report_sub">อีเมลจะเปิดบนโทรศัพท์ พร้อมข้อมูลทีวี เราอ่านทุกฉบับและตอบกลับ</string>
     <string name="tv_link_phone">เชื่อมต่อโทรศัพท์ของฉัน</string>
     <string name="tv_content">เนื้อหา</string>
     <string name="tv_free_films">ดูภาพยนตร์เสรี</string>

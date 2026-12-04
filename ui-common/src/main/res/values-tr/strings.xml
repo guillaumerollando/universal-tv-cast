@@ -2,9 +2,14 @@
 <!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
 <resources>
     <string name="tab_home">Ana sayfa</string>
+    <string name="help_report">Sorun bildir</string>
+    <string name="report_intro">Sorunu buraya yazın:</string>
     <string name="home_resume">Kaldığın yerden devam et</string>
     <string name="subs_none">Yok</string>
     <string name="settings_title">Ayarlar</string>
+    <string name="about_version">Sürüm %1$s</string>
+    <string name="about_made_by">Özenle geliştiren</string>
+    <string name="about_more">Diğer uygulamalarımızı keşfedin</string>
     <string name="bookmark_episode">Bl. %1$d</string>
     <string name="resume_season_episode">S%1$d · Bl. %2$d</string>
     <string name="home_channels">Kanallar</string>
@@ -13,6 +18,8 @@
     <string name="home_lib_other">Diğer videolar</string>
     <string name="sources_videos">Videolarım</string>
     <string name="action_close">Kapat</string>
+    <string name="settings_share">Uygulamayı paylaş</string>
+    <string name="settings_share_sub">Bir arkadaşına gönder</string>
     <string name="home_favorites">Favorilerim</string>
     <string name="lan_sort">Sırala</string>
     <string name="lan_sort_name">Ad</string>
@@ -46,6 +53,8 @@
     <string name="skip_intro">Girişi atla</string>
     <string name="skip_recap">Özeti atla</string>
     <string name="skip_credits">Jeneriği atla</string>
+    <string name="settings_rate">Uygulamayı puanla</string>
+    <string name="settings_rate_sub">Bir yorum, başkalarının onu bulmasına yardımcı olur</string>
     <string name="fav_icon_movie">Filmler</string>
     <string name="fav_icon_series">Diziler</string>
     <string name="xtream_all">Tümü</string>
@@ -87,6 +96,9 @@
     <string name="tv_director">Yönetmen</string>
     <string name="tv_creator">Yaratıcı</string>
     <string name="tv_finding">Video %1$s üzerinde aranıyor…</string>
+    <string name="about_title_tv">Hakkında</string>
+    <string name="tv_scan">Telefonunla tara</string>
+    <string name="tv_report_sub">E-posta, TV bilgileriyle hazır şekilde telefonunda açılır. Hepsini okur, yanıtlarız.</string>
     <string name="tv_link_phone">Telefonumu bağla</string>
     <string name="tv_content">İçerik</string>
     <string name="tv_free_films">Serbest filmleri gör</string>

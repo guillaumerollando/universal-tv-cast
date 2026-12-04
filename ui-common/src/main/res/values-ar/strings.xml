@@ -2,9 +2,14 @@
 <!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
 <resources>
     <string name="tab_home">الرئيسية</string>
+    <string name="help_report">الإبلاغ عن مشكلة</string>
+    <string name="report_intro">صِف المشكلة هنا:</string>
     <string name="home_resume">تابع من حيث توقفت</string>
     <string name="subs_none">بلا</string>
     <string name="settings_title">الإعدادات</string>
+    <string name="about_version">الإصدار %1$s</string>
+    <string name="about_made_by">صُنع بعناية بواسطة</string>
+    <string name="about_more">اكتشف تطبيقاتنا الأخرى</string>
     <string name="bookmark_episode">ح %1$d</string>
     <string name="resume_season_episode">م%1$d · ح %2$d</string>
     <string name="home_channels">القنوات</string>
@@ -13,6 +18,8 @@
     <string name="home_lib_other">فيديوهات أخرى</string>
     <string name="sources_videos">فيديوهاتي</string>
     <string name="action_close">إغلاق</string>
+    <string name="settings_share">مشاركة التطبيق</string>
+    <string name="settings_share_sub">أرسله إلى صديق</string>
     <string name="home_favorites">مفضلاتي</string>
     <string name="lan_sort">ترتيب</string>
     <string name="lan_sort_name">الاسم</string>
@@ -46,6 +53,8 @@
     <string name="skip_intro">تخطي المقدمة</string>
     <string name="skip_recap">تخطي الملخص</string>
     <string name="skip_credits">تخطي الشارة</string>
+    <string name="settings_rate">قيّم التطبيق</string>
+    <string name="settings_rate_sub">يساعد تقييمك الآخرين على العثور عليه</string>
     <string name="fav_icon_movie">أفلام</string>
     <string name="fav_icon_series">مسلسلات</string>
     <string name="xtream_all">الكل</string>
@@ -87,6 +96,9 @@
     <string name="tv_director">الإخراج</string>
     <string name="tv_creator">الفكرة</string>
     <string name="tv_finding">أبحث عن الفيديو على %1$s…</string>
+    <string name="about_title_tv">حول</string>
+    <string name="tv_scan">امسحه بهاتفك</string>
+    <string name="tv_report_sub">يفتح البريد على هاتفك جاهزًا مع معلومات التلفاز. نقرأ كل شيء ونرد.</string>
     <string name="tv_link_phone">ربط هاتفي</string>
     <string name="tv_content">المحتوى</string>
     <string name="tv_free_films">مشاهدة الأفلام الحرة</string>

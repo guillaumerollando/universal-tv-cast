@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Généré par tools/strings.py : ne pas modifier à la main. -->
 <resources>
+    <string name="settings_rate">Rate the app</string>
+    <string name="settings_rate_sub">A review helps others find it</string>
+    <string name="settings_share">Share the app</string>
+    <string name="settings_share_sub">Send it to a friend</string>
     <string name="tv_empty_title">Link your phone</string>
     <string name="tv_empty_body">Your favorites, your network folders and what you watch come here from the phone app.</string>
     <string name="tv_stuck_title">I can’t play this video here</string>
@@ -23,6 +27,9 @@
     <string name="tv_director">Director</string>
     <string name="tv_creator">Creator</string>
     <string name="tv_finding">Finding the video on %1$s…</string>
+    <string name="about_title_tv">About</string>
+    <string name="tv_scan">Scan with your phone</string>
+    <string name="tv_report_sub">Your phone’s e-mail opens, ready to send, with the TV’s details. We read everything and reply.</string>
     <string name="tv_link_phone">Link my phone</string>
     <string name="tv_content">Content</string>
     <string name="tv_free_films">See free films</string>
@@ -33,6 +40,8 @@
     <string name="tab_search">Search</string>
     <string name="search_hint">Film, series, video…</string>
     <string name="search_none">Nothing found.</string>
+    <string name="help_report">Report a problem</string>
+    <string name="report_intro">Describe the problem here:</string>
     <string name="lan_sort">Sort</string>
     <string name="lan_sort_name">Name</string>
     <string name="lan_sort_recent">Recently added</string>
@@ -70,6 +79,9 @@
     <string name="home_resume">Pick up where you left off</string>
     <string name="subs_none">None</string>
     <string name="settings_title">Settings</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_made_by">Made with care by</string>
+    <string name="about_more">Discover our other apps</string>
     <string name="bookmark_episode">Ep. %1$d</string>
     <string name="resume_season_episode">S%1$d · Ep. %2$d</string>
     <string name="home_channels">Channels</string>

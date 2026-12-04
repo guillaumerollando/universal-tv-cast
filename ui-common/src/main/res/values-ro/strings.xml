@@ -2,9 +2,14 @@
 <!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
 <resources>
     <string name="tab_home">Acasă</string>
+    <string name="help_report">Raportează o problemă</string>
+    <string name="report_intro">Descrie problema aici:</string>
     <string name="home_resume">Continuă de unde ai rămas</string>
     <string name="subs_none">Niciuna</string>
     <string name="settings_title">Setări</string>
+    <string name="about_version">Versiunea %1$s</string>
+    <string name="about_made_by">Creat cu grijă de</string>
+    <string name="about_more">Descoperă și celelalte aplicații ale noastre</string>
     <string name="bookmark_episode">Ep. %1$d</string>
     <string name="resume_season_episode">S%1$d · Ep. %2$d</string>
     <string name="home_channels">Canale</string>
@@ -13,6 +18,8 @@
     <string name="home_lib_other">Alte videoclipuri</string>
     <string name="sources_videos">Videoclipurile mele</string>
     <string name="action_close">Închide</string>
+    <string name="settings_share">Distribuie aplicația</string>
+    <string name="settings_share_sub">Trimite-o unui prieten</string>
     <string name="home_favorites">Favoritele mele</string>
     <string name="lan_sort">Sortează</string>
     <string name="lan_sort_name">Nume</string>
@@ -46,6 +53,8 @@
     <string name="skip_intro">Sari peste intro</string>
     <string name="skip_recap">Sari peste rezumat</string>
     <string name="skip_credits">Sari peste generic</string>
+    <string name="settings_rate">Evaluează aplicația</string>
+    <string name="settings_rate_sub">O recenzie îi ajută pe alții să o găsească</string>
     <string name="fav_icon_movie">Filme</string>
     <string name="fav_icon_series">Seriale</string>
     <string name="xtream_all">Toate</string>
@@ -87,6 +96,9 @@
     <string name="tv_director">Regie</string>
     <string name="tv_creator">Creator</string>
     <string name="tv_finding">Caut videoclipul pe %1$s…</string>
+    <string name="about_title_tv">Despre</string>
+    <string name="tv_scan">Scanează cu telefonul</string>
+    <string name="tv_report_sub">Se deschide e-mailul pe telefon, gata, cu datele televizorului. Citim tot și răspundem.</string>
     <string name="tv_link_phone">Conectează telefonul meu</string>
     <string name="tv_content">Conținut</string>
     <string name="tv_free_films">Vezi filmele libere</string>

@@ -2,9 +2,14 @@
 <!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
 <resources>
     <string name="tab_home">ホーム</string>
+    <string name="help_report">問題を報告</string>
+    <string name="report_intro">問題の内容をここに書いてください：</string>
     <string name="home_resume">続きから見る</string>
     <string name="subs_none">なし</string>
     <string name="settings_title">設定</string>
+    <string name="about_version">バージョン %1$s</string>
+    <string name="about_made_by">心を込めて制作：</string>
+    <string name="about_more">他のアプリを見る</string>
     <string name="bookmark_episode">第%1$d話</string>
     <string name="resume_season_episode">S%1$d · 第%2$d話</string>
     <string name="home_channels">チャンネル</string>
@@ -13,6 +18,8 @@
     <string name="home_lib_other">その他の動画</string>
     <string name="sources_videos">マイビデオ</string>
     <string name="action_close">閉じる</string>
+    <string name="settings_share">アプリを共有</string>
+    <string name="settings_share_sub">友だちに送る</string>
     <string name="home_favorites">お気に入り</string>
     <string name="lan_sort">並べ替え</string>
     <string name="lan_sort_name">名前</string>
@@ -46,6 +53,8 @@
     <string name="skip_intro">イントロをスキップ</string>
     <string name="skip_recap">あらすじをスキップ</string>
     <string name="skip_credits">エンディングをスキップ</string>
+    <string name="settings_rate">アプリを評価</string>
+    <string name="settings_rate_sub">レビューがほかの人に見つけてもらう助けになります</string>
     <string name="fav_icon_movie">映画</string>
     <string name="fav_icon_series">シリーズ</string>
     <string name="xtream_all">すべて</string>
@@ -87,6 +96,9 @@
     <string name="tv_director">監督</string>
     <string name="tv_creator">制作</string>
     <string name="tv_finding">%1$s で動画を探しています…</string>
+    <string name="about_title_tv">このアプリについて</string>
+    <string name="tv_scan">スマホで読み取ってください</string>
+    <string name="tv_report_sub">スマホでメールが開きます（テレビの情報入り）。すべて読んで返信します。</string>
     <string name="tv_link_phone">スマホとつなぐ</string>
     <string name="tv_content">コンテンツ</string>
     <string name="tv_free_films">フリー映画を見る</string>

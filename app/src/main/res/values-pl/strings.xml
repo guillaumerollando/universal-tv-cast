@@ -40,9 +40,7 @@
     <string name="help_title">Pomoc</string>
     <string name="cd_help">Pomoc</string>
     <string name="action_help">Pomoc</string>
-    <string name="help_report">Zgłoś problem</string>
     <string name="help_report_hint">Otworzy się aplikacja poczty z kilkoma danymi technicznymi (model telefonu i telewizora, wersja aplikacji, ostatni komunikat). Nic nie zostanie wysłane, dopóki sam tego nie wyślesz.</string>
-    <string name="report_intro">Opisz tutaj problem:</string>
     <string name="settings_shake">Potrząśnij, aby uzyskać pomoc</string>
     <string name="settings_shake_sub">Potrząśnij telefonem, aby otworzyć pomoc i zgłosić problem.</string>
     <string name="tv_type_cast">Google Cast · napisy</string>
@@ -102,10 +100,7 @@
     <string name="settings_continuous">Domyślnie tryb ciągły</string>
     <string name="settings_continuous_sub">Dla serwisów streamingowych (HLS). Działa z prawie każdym telewizorem.</string>
     <string name="settings_clear">Wyczyść historię odtwarzania</string>
-    <string name="about_version">Wersja %1$s</string>
     <string name="about_body">Universal TV Cast jest darmowy, bez reklam i bez śledzenia. Wszystko zostaje na Twoim telefonie.</string>
-    <string name="about_made_by">Stworzone z troską przez</string>
-    <string name="about_more">Poznaj nasze inne aplikacje</string>
     <string name="phase_tv_waiting">Ekran oczekiwania na telewizorze</string>
     <string name="subs_delay">Synchronizacja</string>
     <string name="subs_delay_hint">Napisy pojawiają się przed głosem? Stuknij +. Po głosie? Stuknij −. Wideo czeka wstrzymane, gdy to ustawiasz.</string>
@@ -251,8 +246,6 @@
     <string name="epg_today">Dziś</string>
     <string name="epg_tomorrow">Jutro</string>
     <string name="epg_yesterday">Wczoraj</string>
-    <string name="settings_share">Udostępnij aplikację</string>
-    <string name="settings_share_sub">Wyślij znajomemu</string>
     <string name="share_text">Oglądaj filmy z sieci i kanały TV na dużym ekranie, za darmo: %1$s</string>
     <string name="report_no_mail">Nie znaleziono aplikacji poczty. Nasz adres został skopiowany: %1$s</string>
     <string name="widget_desc">Wróć do filmu i kanałów jednym dotknięciem</string>
@@ -325,8 +318,6 @@
     <string name="lan_all">Wszystkie</string>
     <string name="lan_sort_asc">Rosnąco</string>
     <string name="lan_sort_desc">Malejąco</string>
-    <string name="settings_rate">Oceń aplikację</string>
-    <string name="settings_rate_sub">Opinia pomaga innym ją znaleźć</string>
     <string name="style_title">Personalizacja</string>
     <string name="style_sub">Kolory, ekran oczekiwania telewizora, ikona</string>
     <string name="pack_title">Pakiet wsparcia</string>

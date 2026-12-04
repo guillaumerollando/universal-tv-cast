@@ -40,9 +40,7 @@
     <string name="help_title">Trợ giúp</string>
     <string name="cd_help">Trợ giúp</string>
     <string name="action_help">Trợ giúp</string>
-    <string name="help_report">Báo cáo sự cố</string>
     <string name="help_report_hint">Ứng dụng email của bạn sẽ mở kèm một vài thông tin kỹ thuật (mẫu điện thoại và TV, phiên bản ứng dụng, thông báo gần nhất). Không có gì được gửi đi nếu bạn không tự gửi.</string>
-    <string name="report_intro">Mô tả sự cố tại đây:</string>
     <string name="settings_shake">Lắc để được trợ giúp</string>
     <string name="settings_shake_sub">Lắc điện thoại để mở trợ giúp và báo cáo sự cố.</string>
     <string name="tv_type_cast">Google Cast · phụ đề</string>
@@ -102,10 +100,7 @@
     <string name="settings_continuous">Mặc định dùng chế độ liên tục</string>
     <string name="settings_continuous_sub">Dành cho các trang phát trực tuyến (HLS). Hoạt động với hầu hết mọi TV.</string>
     <string name="settings_clear">Xóa lịch sử phát</string>
-    <string name="about_version">Phiên bản %1$s</string>
     <string name="about_body">Universal TV Cast miễn phí, không quảng cáo và không theo dõi. Mọi thứ đều ở lại trên điện thoại của bạn.</string>
-    <string name="about_made_by">Được tạo tận tâm bởi</string>
-    <string name="about_more">Khám phá các ứng dụng khác của chúng tôi</string>
     <string name="phase_tv_waiting">Màn hình chờ trên TV</string>
     <string name="subs_delay">Đồng bộ</string>
     <string name="subs_delay_hint">Phụ đề hiện trước giọng nói? Nhấn +. Hiện sau giọng nói? Nhấn −. Video sẽ tạm dừng trong lúc bạn chỉnh.</string>
@@ -251,8 +246,6 @@
     <string name="epg_today">Hôm nay</string>
     <string name="epg_tomorrow">Ngày mai</string>
     <string name="epg_yesterday">Hôm qua</string>
-    <string name="settings_share">Chia sẻ ứng dụng</string>
-    <string name="settings_share_sub">Gửi cho bạn bè</string>
     <string name="share_text">Xem video trên web và kênh TV trên màn hình lớn, miễn phí: %1$s</string>
     <string name="report_no_mail">Không tìm thấy ứng dụng email. Đã sao chép địa chỉ của chúng tôi: %1$s</string>
     <string name="widget_desc">Xem tiếp video và kênh chỉ với một chạm</string>
@@ -325,8 +318,6 @@
     <string name="lan_all">Tất cả</string>
     <string name="lan_sort_asc">Tăng dần</string>
     <string name="lan_sort_desc">Giảm dần</string>
-    <string name="settings_rate">Đánh giá ứng dụng</string>
-    <string name="settings_rate_sub">Một đánh giá giúp người khác tìm thấy ứng dụng</string>
     <string name="style_title">Cá nhân hóa</string>
     <string name="style_sub">Màu sắc, màn hình chờ của TV, biểu tượng</string>
     <string name="pack_title">Gói ủng hộ</string>

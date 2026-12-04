@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Généré par tools/strings.py : ne pas modifier à la main. -->
 <resources>
+    <string name="settings_rate">App beoordelen</string>
+    <string name="settings_rate_sub">Een review helpt anderen hem te vinden</string>
+    <string name="settings_share">App delen</string>
+    <string name="settings_share_sub">Stuur hem naar een vriend</string>
     <string name="tv_empty_title">Koppel je telefoon</string>
     <string name="tv_empty_body">Je favorieten, je netwerkmappen en wat je kijkt komen hier vanuit de telefoon-app.</string>
     <string name="tv_stuck_title">Ik kan deze video hier niet afspelen</string>
@@ -23,6 +27,9 @@
     <string name="tv_director">Regie</string>
     <string name="tv_creator">Bedenker</string>
     <string name="tv_finding">Ik zoek de video op %1$s…</string>
+    <string name="about_title_tv">Over</string>
+    <string name="tv_scan">Scan met je telefoon</string>
+    <string name="tv_report_sub">De mail opent op je telefoon, klaar, met de gegevens van de tv. We lezen alles en antwoorden.</string>
     <string name="tv_link_phone">Mijn telefoon koppelen</string>
     <string name="tv_content">Inhoud</string>
     <string name="tv_free_films">Vrije films bekijken</string>
@@ -33,6 +40,8 @@
     <string name="tab_search">Zoeken</string>
     <string name="search_hint">Film, serie, video…</string>
     <string name="search_none">Niets gevonden.</string>
+    <string name="help_report">Probleem melden</string>
+    <string name="report_intro">Beschrijf het probleem hier:</string>
     <string name="lan_sort">Sorteren</string>
     <string name="lan_sort_name">Naam</string>
     <string name="lan_sort_recent">Recent toegevoegd</string>
@@ -70,6 +79,9 @@
     <string name="home_resume">Verder kijken</string>
     <string name="subs_none">Geen</string>
     <string name="settings_title">Instellingen</string>
+    <string name="about_version">Versie %1$s</string>
+    <string name="about_made_by">Met zorg gemaakt door</string>
+    <string name="about_more">Ontdek onze andere apps</string>
     <string name="bookmark_episode">Afl. %1$d</string>
     <string name="resume_season_episode">S%1$d · Afl. %2$d</string>
     <string name="home_channels">Zenders</string>

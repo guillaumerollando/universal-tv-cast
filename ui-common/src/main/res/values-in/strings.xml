@@ -2,9 +2,14 @@
 <!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
 <resources>
     <string name="tab_home">Beranda</string>
+    <string name="help_report">Laporkan masalah</string>
+    <string name="report_intro">Jelaskan masalahnya di sini:</string>
     <string name="home_resume">Lanjutkan tontonan</string>
     <string name="subs_none">Tidak ada</string>
     <string name="settings_title">Pengaturan</string>
+    <string name="about_version">Versi %1$s</string>
+    <string name="about_made_by">Dibuat dengan sepenuh hati oleh</string>
+    <string name="about_more">Temukan aplikasi kami lainnya</string>
     <string name="bookmark_episode">Ep. %1$d</string>
     <string name="resume_season_episode">M%1$d · Ep. %2$d</string>
     <string name="home_channels">Saluran</string>
@@ -13,6 +18,8 @@
     <string name="home_lib_other">Video lainnya</string>
     <string name="sources_videos">Video saya</string>
     <string name="action_close">Tutup</string>
+    <string name="settings_share">Bagikan aplikasi</string>
+    <string name="settings_share_sub">Kirim ke teman</string>
     <string name="home_favorites">Favoritku</string>
     <string name="lan_sort">Urutkan</string>
     <string name="lan_sort_name">Nama</string>
@@ -46,6 +53,8 @@
     <string name="skip_intro">Lewati intro</string>
     <string name="skip_recap">Lewati rangkuman</string>
     <string name="skip_credits">Lewati kredit</string>
+    <string name="settings_rate">Beri nilai aplikasi</string>
+    <string name="settings_rate_sub">Ulasan membantu orang lain menemukannya</string>
     <string name="fav_icon_movie">Film</string>
     <string name="fav_icon_series">Serial</string>
     <string name="xtream_all">Semua</string>
@@ -87,6 +96,9 @@
     <string name="tv_director">Sutradara</string>
     <string name="tv_creator">Kreator</string>
     <string name="tv_finding">Mencari video di %1$s…</string>
+    <string name="about_title_tv">Tentang</string>
+    <string name="tv_scan">Pindai dengan ponsel</string>
+    <string name="tv_report_sub">Email terbuka di ponselmu, siap kirim, dengan info TV. Kami baca semua dan membalas.</string>
     <string name="tv_link_phone">Hubungkan ponsel saya</string>
     <string name="tv_content">Konten</string>
     <string name="tv_free_films">Lihat film bebas</string>

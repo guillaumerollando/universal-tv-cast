@@ -16,8 +16,6 @@
     <string name="widget_desc_photos">Zeig deine Fotos und Videos mit einem Tipp auf dem Fernseher</string>
     <string name="widget_desc">Video und Sender mit einem Tipp weiterschauen</string>
     <string name="widget_empty">Starte ein Video oder einen Sender: Er erscheint hier.</string>
-    <string name="settings_rate">App bewerten</string>
-    <string name="settings_rate_sub">Eine Bewertung hilft anderen, sie zu finden</string>
     <string name="style_title">Personalisierung</string>
     <string name="style_sub">Farben, Wartebildschirm des Fernsehers, Symbol</string>
     <string name="pack_title">Unterstützer-Paket</string>
@@ -94,8 +92,6 @@
     <string name="amb_no_radio">Gerade kein Radio erreichbar</string>
     <string name="amb_credits_note">Fotos von Wikimedia Commons, mit Bildnachweis. Radios aus dem Radio-Browser-Verzeichnis.</string>
     <string name="amb_change">Ambiente ändern</string>
-    <string name="settings_share">App teilen</string>
-    <string name="settings_share_sub">Schick sie an Freunde</string>
     <string name="share_text">Web-Videos und TV-Sender kostenlos auf dem großen Bildschirm: %1$s</string>
     <string name="intent_cast_label">Auf den Fernseher streamen</string>
     <string name="link_tv_title">Fernseher verbinden</string>
@@ -214,10 +210,8 @@
     <string name="help_title">Hilfe</string>
     <string name="cd_help">Hilfe</string>
     <string name="action_help">Hilfe</string>
-    <string name="help_report">Problem melden</string>
     <string name="help_report_hint">Deine E-Mail-App öffnet sich mit ein paar technischen Angaben (Handy- und TV-Modell, App-Version, letzte Meldung). Ohne dich wird nichts gesendet.</string>
     <string name="report_no_mail">Keine E-Mail-App gefunden. Unsere Adresse wurde kopiert: %1$s</string>
-    <string name="report_intro">Beschreibe das Problem hier:</string>
     <string name="settings_shake">Schütteln für Hilfe</string>
     <string name="settings_shake_sub">Schüttle das Handy, um die Hilfe zu öffnen und ein Problem zu melden.</string>
     <string name="tv_type_cast">Google Cast · Untertitel</string>
@@ -331,10 +325,7 @@
     <string name="settings_continuous">Standardmäßig durchgehend</string>
     <string name="settings_continuous_sub">Für Streaming-Seiten (HLS). Funktioniert mit fast jedem Fernseher.</string>
     <string name="settings_clear">Wiedergabeverlauf löschen</string>
-    <string name="about_version">Version %1$s</string>
     <string name="about_body">Universal TV Cast ist kostenlos, ohne Werbung und ohne Tracking. Alles bleibt auf deinem Handy.</string>
-    <string name="about_made_by">Mit Sorgfalt gemacht von</string>
-    <string name="about_more">Unsere anderen Apps entdecken</string>
     <string name="phase_tv_waiting">Warteseite auf dem Fernseher</string>
     <string name="subs_delay">Versatz</string>
     <string name="subs_delay_hint">Untertitel kommen vor der Stimme? Tippe auf +. Danach? Tippe auf −. Das Video wartet pausiert, während du einstellst.</string>

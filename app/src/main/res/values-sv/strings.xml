@@ -40,9 +40,7 @@
     <string name="help_title">Hjälp</string>
     <string name="cd_help">Hjälp</string>
     <string name="action_help">Hjälp</string>
-    <string name="help_report">Rapportera ett problem</string>
     <string name="help_report_hint">Din e-postapp öppnas med några tekniska uppgifter (telefon- och tv-modell, appversion, senaste meddelande). Inget skickas förrän du själv skickar det.</string>
-    <string name="report_intro">Beskriv problemet här:</string>
     <string name="settings_shake">Skaka för hjälp</string>
     <string name="settings_shake_sub">Skaka telefonen för att öppna hjälpen och rapportera ett problem.</string>
     <string name="tv_type_cast">Google Cast · undertexter</string>
@@ -102,10 +100,7 @@
     <string name="settings_continuous">Kontinuerligt läge som standard</string>
     <string name="settings_continuous_sub">För strömningssajter (HLS). Fungerar med nästan alla tv-apparater.</string>
     <string name="settings_clear">Rensa uppspelningshistorik</string>
-    <string name="about_version">Version %1$s</string>
     <string name="about_body">Universal TV Cast är gratis, utan reklam och utan spårning. Allt stannar på din telefon.</string>
-    <string name="about_made_by">Gjord med omsorg av</string>
-    <string name="about_more">Upptäck våra andra appar</string>
     <string name="phase_tv_waiting">Vänteskärm på tv:n</string>
     <string name="subs_delay">Synkning</string>
     <string name="subs_delay_hint">Visas undertexterna före rösten? Tryck på +. Efter rösten? Tryck på −. Videon väntar pausad medan du justerar.</string>
@@ -251,8 +246,6 @@
     <string name="epg_today">I dag</string>
     <string name="epg_tomorrow">I morgon</string>
     <string name="epg_yesterday">I går</string>
-    <string name="settings_share">Dela appen</string>
-    <string name="settings_share_sub">Skicka till en vän</string>
     <string name="share_text">Se webbvideor och tv-kanaler på storbilden, gratis: %1$s</string>
     <string name="report_no_mail">Ingen e-postapp hittades. Vår adress har kopierats: %1$s</string>
     <string name="widget_desc">Fortsätt titta på video och kanaler med ett tryck</string>
@@ -325,8 +318,6 @@
     <string name="lan_all">Alla</string>
     <string name="lan_sort_asc">Stigande</string>
     <string name="lan_sort_desc">Fallande</string>
-    <string name="settings_rate">Betygsätt appen</string>
-    <string name="settings_rate_sub">Ett omdöme hjälper andra att hitta den</string>
     <string name="style_title">Anpassning</string>
     <string name="style_sub">Färger, tv:ns vänteskärm, ikon</string>
     <string name="pack_title">Stödpaket</string>

@@ -40,9 +40,7 @@
     <string name="help_title">मदद</string>
     <string name="cd_help">मदद</string>
     <string name="action_help">मदद</string>
-    <string name="help_report">समस्या की रिपोर्ट करें</string>
     <string name="help_report_hint">आपका ईमेल ऐप कुछ तकनीकी जानकारी के साथ खुलेगा (फ़ोन और टीवी मॉडल, ऐप वर्ज़न, आखिरी मैसेज)। जब तक आप खुद न भेजें, कुछ नहीं भेजा जाता।</string>
-    <string name="report_intro">समस्या यहाँ लिखें:</string>
     <string name="settings_shake">मदद के लिए हिलाएँ</string>
     <string name="settings_shake_sub">मदद खोलने और समस्या की रिपोर्ट करने के लिए फ़ोन हिलाएँ।</string>
     <string name="tv_type_cast">Google Cast · सबटाइटल</string>
@@ -102,10 +100,7 @@
     <string name="settings_continuous">डिफ़ॉल्ट रूप से लगातार मोड</string>
     <string name="settings_continuous_sub">स्ट्रीमिंग साइटों (HLS) के लिए। लगभग हर टीवी पर काम करता है।</string>
     <string name="settings_clear">प्लेबैक इतिहास साफ़ करें</string>
-    <string name="about_version">वर्ज़न %1$s</string>
     <string name="about_body">Universal TV Cast मुफ़्त है, बिना विज्ञापन और बिना ट्रैकिंग के। सब कुछ आपके फ़ोन पर ही रहता है।</string>
-    <string name="about_made_by">प्यार से बनाया गया</string>
-    <string name="about_more">हमारे दूसरे ऐप देखें</string>
     <string name="phase_tv_waiting">टीवी पर वेटिंग स्क्रीन</string>
     <string name="subs_delay">टाइमिंग</string>
     <string name="subs_delay_hint">सबटाइटल आवाज़ से पहले दिख रहे हैं? + टैप करें। आवाज़ के बाद? − टैप करें। जब तक आप एडजस्ट करते हैं, वीडियो रुका रहता है।</string>
@@ -251,8 +246,6 @@
     <string name="epg_today">आज</string>
     <string name="epg_tomorrow">कल</string>
     <string name="epg_yesterday">कल (बीता)</string>
-    <string name="settings_share">ऐप शेयर करें</string>
-    <string name="settings_share_sub">किसी दोस्त को भेजें</string>
     <string name="share_text">वेब वीडियो और टीवी चैनल अपनी बड़ी स्क्रीन पर मुफ़्त देखें: %1$s</string>
     <string name="report_no_mail">कोई ईमेल ऐप नहीं मिला। हमारा पता कॉपी हो गया: %1$s</string>
     <string name="widget_desc">एक टैप में अपना वीडियो और चैनल फिर से देखें</string>
@@ -325,8 +318,6 @@
     <string name="lan_all">सभी</string>
     <string name="lan_sort_asc">आरोही</string>
     <string name="lan_sort_desc">अवरोही</string>
-    <string name="settings_rate">ऐप को रेट करें</string>
-    <string name="settings_rate_sub">आपकी समीक्षा दूसरों को इसे खोजने में मदद करती है</string>
     <string name="style_title">वैयक्तिकरण</string>
     <string name="style_sub">रंग, टीवी की प्रतीक्षा स्क्रीन, आइकन</string>
     <string name="pack_title">सपोर्टर पैक</string>

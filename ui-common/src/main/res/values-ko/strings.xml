@@ -2,9 +2,14 @@
 <!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
 <resources>
     <string name="tab_home">홈</string>
+    <string name="help_report">문제 신고</string>
+    <string name="report_intro">여기에 문제를 설명해 주세요:</string>
     <string name="home_resume">이어 보기</string>
     <string name="subs_none">없음</string>
     <string name="settings_title">설정</string>
+    <string name="about_version">버전 %1$s</string>
+    <string name="about_made_by">정성껏 만든 곳:</string>
+    <string name="about_more">다른 앱 둘러보기</string>
     <string name="bookmark_episode">%1$d화</string>
     <string name="resume_season_episode">S%1$d · %2$d화</string>
     <string name="home_channels">채널</string>
@@ -13,6 +18,8 @@
     <string name="home_lib_other">기타 동영상</string>
     <string name="sources_videos">내 동영상</string>
     <string name="action_close">닫기</string>
+    <string name="settings_share">앱 공유</string>
+    <string name="settings_share_sub">친구에게 보내기</string>
     <string name="home_favorites">즐겨찾기</string>
     <string name="lan_sort">정렬</string>
     <string name="lan_sort_name">이름</string>
@@ -46,6 +53,8 @@
     <string name="skip_intro">인트로 건너뛰기</string>
     <string name="skip_recap">요약 건너뛰기</string>
     <string name="skip_credits">엔딩 크레딧 건너뛰기</string>
+    <string name="settings_rate">앱 평가하기</string>
+    <string name="settings_rate_sub">리뷰는 다른 사람들이 앱을 찾는 데 도움이 돼요</string>
     <string name="fav_icon_movie">영화</string>
     <string name="fav_icon_series">시리즈</string>
     <string name="xtream_all">전체</string>
@@ -87,6 +96,9 @@
     <string name="tv_director">감독</string>
     <string name="tv_creator">크리에이터</string>
     <string name="tv_finding">%1$s에서 동영상을 찾는 중…</string>
+    <string name="about_title_tv">정보</string>
+    <string name="tv_scan">휴대폰으로 스캔하세요</string>
+    <string name="tv_report_sub">휴대폰에서 TV 정보가 담긴 메일이 열립니다. 모두 읽고 답장합니다.</string>
     <string name="tv_link_phone">내 휴대폰 연결</string>
     <string name="tv_content">콘텐츠</string>
     <string name="tv_free_films">무료 영화 보기</string>

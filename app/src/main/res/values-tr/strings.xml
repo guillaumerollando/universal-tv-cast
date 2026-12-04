@@ -40,9 +40,7 @@
     <string name="help_title">Yardım</string>
     <string name="cd_help">Yardım</string>
     <string name="action_help">Yardım</string>
-    <string name="help_report">Sorun bildir</string>
     <string name="help_report_hint">E-posta uygulamanız birkaç teknik bilgiyle açılır (telefon ve TV modeli, uygulama sürümü, son mesaj). Siz göndermedikçe hiçbir şey gönderilmez.</string>
-    <string name="report_intro">Sorunu buraya yazın:</string>
     <string name="settings_shake">Yardım için salla</string>
     <string name="settings_shake_sub">Yardımı açmak ve sorun bildirmek için telefonu sallayın.</string>
     <string name="tv_type_cast">Google Cast · altyazılar</string>
@@ -102,10 +100,7 @@
     <string name="settings_continuous">Varsayılan olarak sürekli mod</string>
     <string name="settings_continuous_sub">Yayın siteleri için (HLS). Neredeyse tüm TV\'lerle çalışır.</string>
     <string name="settings_clear">Oynatma geçmişini temizle</string>
-    <string name="about_version">Sürüm %1$s</string>
     <string name="about_body">Universal TV Cast ücretsizdir; reklam ve takip yoktur. Her şey telefonunuzda kalır.</string>
-    <string name="about_made_by">Özenle geliştiren</string>
-    <string name="about_more">Diğer uygulamalarımızı keşfedin</string>
     <string name="phase_tv_waiting">TV\'de bekleme ekranı</string>
     <string name="subs_delay">Zamanlama</string>
     <string name="subs_delay_hint">Altyazılar sesten önce mi çıkıyor? + simgesine dokunun. Sesten sonra mı? − simgesine dokunun. Siz ayarlarken video duraklatılmış olarak bekler.</string>
@@ -251,8 +246,6 @@
     <string name="epg_today">Bugün</string>
     <string name="epg_tomorrow">Yarın</string>
     <string name="epg_yesterday">Dün</string>
-    <string name="settings_share">Uygulamayı paylaş</string>
-    <string name="settings_share_sub">Bir arkadaşına gönder</string>
     <string name="share_text">Web videolarını ve TV kanallarını büyük ekranda ücretsiz izle: %1$s</string>
     <string name="report_no_mail">E-posta uygulaması bulunamadı. Adresimiz kopyalandı: %1$s</string>
     <string name="widget_desc">Videona ve kanallarına tek dokunuşla devam et</string>
@@ -325,8 +318,6 @@
     <string name="lan_all">Tümü</string>
     <string name="lan_sort_asc">Artan</string>
     <string name="lan_sort_desc">Azalan</string>
-    <string name="settings_rate">Uygulamayı puanla</string>
-    <string name="settings_rate_sub">Bir yorum, başkalarının onu bulmasına yardımcı olur</string>
     <string name="style_title">Kişiselleştirme</string>
     <string name="style_sub">Renkler, TV bekleme ekranı, simge</string>
     <string name="pack_title">Destek paketi</string>

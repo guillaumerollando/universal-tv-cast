@@ -64,5 +64,7 @@ dependencies {
     implementation("androidx.media3:media3-ui:1.6.1")
     // Rangée « Continuer à regarder » des télés Android TV (Watch Next).
     implementation("androidx.tvprovider:tvprovider:1.1.0")
+    // QR codes (partager, signaler un problème : la télé n'a ni mail ni feuille de partage).
+    implementation("com.google.zxing:core:3.5.3")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }

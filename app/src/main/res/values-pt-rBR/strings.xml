@@ -16,8 +16,6 @@
     <string name="widget_desc_photos">Mostre suas fotos e vídeos na TV com um toque</string>
     <string name="widget_desc">Retome seu vídeo e seus canais com um toque</string>
     <string name="widget_empty">Abra um vídeo ou canal: ele aparecerá aqui.</string>
-    <string name="settings_rate">Avaliar o app</string>
-    <string name="settings_rate_sub">Uma avaliação ajuda outras pessoas a encontrá-lo</string>
     <string name="style_title">Personalização</string>
     <string name="style_sub">Cores, tela de espera da TV, ícone</string>
     <string name="pack_title">Pacote de apoio</string>
@@ -94,8 +92,6 @@
     <string name="amb_no_radio">Nenhuma rádio disponível agora</string>
     <string name="amb_credits_note">Fotos do Wikimedia Commons, com créditos na tela. Rádios do diretório Radio Browser.</string>
     <string name="amb_change">Mudar o ambiente</string>
-    <string name="settings_share">Compartilhar o app</string>
-    <string name="settings_share_sub">Envie para um amigo</string>
     <string name="share_text">Assista a vídeos da web e canais de TV na tela grande, de graça: %1$s</string>
     <string name="intent_cast_label">Transmitir para a TV</string>
     <string name="link_tv_title">Conectar uma TV</string>
@@ -214,10 +210,8 @@
     <string name="help_title">Ajuda</string>
     <string name="cd_help">Ajuda</string>
     <string name="action_help">Ajuda</string>
-    <string name="help_report">Relatar um problema</string>
     <string name="help_report_hint">Seu app de e-mail abre com alguns dados técnicos (modelo do celular e da TV, versão do app, última mensagem). Nada é enviado sem você.</string>
     <string name="report_no_mail">Nenhum app de e-mail encontrado. Nosso endereço foi copiado: %1$s</string>
-    <string name="report_intro">Descreva o problema aqui:</string>
     <string name="settings_shake">Agitar para obter ajuda</string>
     <string name="settings_shake_sub">Agite o celular para abrir a ajuda e relatar um problema.</string>
     <string name="tv_type_cast">Google Cast · legendas</string>
@@ -331,10 +325,7 @@
     <string name="settings_continuous">Modo contínuo por padrão</string>
     <string name="settings_continuous_sub">Para sites de streaming (HLS). Funciona com quase todas as TVs.</string>
     <string name="settings_clear">Limpar o histórico</string>
-    <string name="about_version">Versão %1$s</string>
     <string name="about_body">O Universal TV Cast é grátis, sem anúncios e sem rastreamento. Tudo fica no seu celular.</string>
-    <string name="about_made_by">Feito com carinho por</string>
-    <string name="about_more">Conheça nossos outros apps</string>
     <string name="phase_tv_waiting">Tela de espera na TV</string>
     <string name="subs_delay">Atraso</string>
     <string name="subs_delay_hint">As legendas aparecem antes da voz? Toque em +. Depois? Toque em −. O vídeo espera pausado enquanto você ajusta.</string>

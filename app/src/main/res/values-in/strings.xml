@@ -40,9 +40,7 @@
     <string name="help_title">Bantuan</string>
     <string name="cd_help">Bantuan</string>
     <string name="action_help">Bantuan</string>
-    <string name="help_report">Laporkan masalah</string>
     <string name="help_report_hint">Aplikasi email Anda akan terbuka dengan beberapa detail teknis (model ponsel dan TV, versi aplikasi, pesan terakhir). Tidak ada yang terkirim kecuali Anda mengirimnya.</string>
-    <string name="report_intro">Jelaskan masalahnya di sini:</string>
     <string name="settings_shake">Goyangkan untuk bantuan</string>
     <string name="settings_shake_sub">Goyangkan ponsel untuk membuka bantuan dan melaporkan masalah.</string>
     <string name="tv_type_cast">Google Cast · subtitle</string>
@@ -102,10 +100,7 @@
     <string name="settings_continuous">Mode berkelanjutan secara default</string>
     <string name="settings_continuous_sub">Untuk situs streaming (HLS). Berfungsi di hampir semua TV.</string>
     <string name="settings_clear">Hapus riwayat pemutaran</string>
-    <string name="about_version">Versi %1$s</string>
     <string name="about_body">Universal TV Cast gratis, tanpa iklan dan tanpa pelacakan. Semuanya tetap di ponsel Anda.</string>
-    <string name="about_made_by">Dibuat dengan sepenuh hati oleh</string>
-    <string name="about_more">Temukan aplikasi kami lainnya</string>
     <string name="phase_tv_waiting">Layar tunggu di TV</string>
     <string name="subs_delay">Sinkronisasi</string>
     <string name="subs_delay_hint">Subtitle muncul sebelum suara? Ketuk +. Setelah suara? Ketuk −. Video menunggu dalam keadaan dijeda selama Anda menyesuaikan.</string>
@@ -251,8 +246,6 @@
     <string name="epg_today">Hari ini</string>
     <string name="epg_tomorrow">Besok</string>
     <string name="epg_yesterday">Kemarin</string>
-    <string name="settings_share">Bagikan aplikasi</string>
-    <string name="settings_share_sub">Kirim ke teman</string>
     <string name="share_text">Tonton video web dan saluran TV di layar besar, gratis: %1$s</string>
     <string name="report_no_mail">Tidak ada aplikasi email. Alamat kami sudah disalin: %1$s</string>
     <string name="widget_desc">Lanjutkan video dan saluranmu dengan sekali ketuk</string>
@@ -325,8 +318,6 @@
     <string name="lan_all">Semua</string>
     <string name="lan_sort_asc">Naik</string>
     <string name="lan_sort_desc">Turun</string>
-    <string name="settings_rate">Beri nilai aplikasi</string>
-    <string name="settings_rate_sub">Ulasan membantu orang lain menemukannya</string>
     <string name="style_title">Personalisasi</string>
     <string name="style_sub">Warna, layar tunggu TV, ikon</string>
     <string name="pack_title">Paket dukungan</string>

@@ -2,9 +2,14 @@
 <!-- Généré par tools/strings.py depuis tools/i18n : ne pas modifier à la main. -->
 <resources>
     <string name="tab_home">Domů</string>
+    <string name="help_report">Nahlásit problém</string>
+    <string name="report_intro">Popiš tady problém:</string>
     <string name="home_resume">Pokračovat</string>
     <string name="subs_none">Žádné</string>
     <string name="settings_title">Nastavení</string>
+    <string name="about_version">Verze %1$s</string>
+    <string name="about_made_by">S péčí vytvořilo</string>
+    <string name="about_more">Objev naše další aplikace</string>
     <string name="bookmark_episode">Díl %1$d</string>
     <string name="resume_season_episode">Ř%1$d · Díl %2$d</string>
     <string name="home_channels">Kanály</string>
@@ -13,6 +18,8 @@
     <string name="home_lib_other">Další videa</string>
     <string name="sources_videos">Moje videa</string>
     <string name="action_close">Zavřít</string>
+    <string name="settings_share">Sdílet aplikaci</string>
+    <string name="settings_share_sub">Pošli ji kamarádovi</string>
     <string name="home_favorites">Moje oblíbené</string>
     <string name="lan_sort">Řadit</string>
     <string name="lan_sort_name">Název</string>
@@ -46,6 +53,8 @@
     <string name="skip_intro">Přeskočit úvod</string>
     <string name="skip_recap">Přeskočit shrnutí</string>
     <string name="skip_credits">Přeskočit titulky</string>
+    <string name="settings_rate">Ohodnotit aplikaci</string>
+    <string name="settings_rate_sub">Hodnocení pomůže ostatním ji najít</string>
     <string name="fav_icon_movie">Filmy</string>
     <string name="fav_icon_series">Seriály</string>
     <string name="xtream_all">Vše</string>
@@ -87,6 +96,9 @@
     <string name="tv_director">Režie</string>
     <string name="tv_creator">Tvůrce</string>
     <string name="tv_finding">Hledám video na %1$s…</string>
+    <string name="about_title_tv">O aplikaci</string>
+    <string name="tv_scan">Naskenujte telefonem</string>
+    <string name="tv_report_sub">Na telefonu se otevře připravený e-mail s údaji o televizi. Čteme vše a odpovídáme.</string>
     <string name="tv_link_phone">Propojit můj telefon</string>
     <string name="tv_content">Obsah</string>
     <string name="tv_free_films">Zobrazit volné filmy</string>

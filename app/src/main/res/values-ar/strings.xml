@@ -40,9 +40,7 @@
     <string name="help_title">المساعدة</string>
     <string name="cd_help">المساعدة</string>
     <string name="action_help">المساعدة</string>
-    <string name="help_report">الإبلاغ عن مشكلة</string>
     <string name="help_report_hint">سيُفتح تطبيق البريد الإلكتروني مع بعض التفاصيل التقنية (طراز الهاتف والتلفزيون، إصدار التطبيق، آخر رسالة). لن يُرسل أي شيء إلا إذا أرسلته بنفسك.</string>
-    <string name="report_intro">صِف المشكلة هنا:</string>
     <string name="settings_shake">هزّ الهاتف للمساعدة</string>
     <string name="settings_shake_sub">هزّ الهاتف لفتح المساعدة والإبلاغ عن مشكلة.</string>
     <string name="tv_type_cast">Google Cast · ترجمة</string>
@@ -102,10 +100,7 @@
     <string name="settings_continuous">الوضع المتواصل افتراضيًا</string>
     <string name="settings_continuous_sub">لمواقع البث (HLS). يعمل مع جميع أجهزة التلفزيون تقريبًا.</string>
     <string name="settings_clear">مسح سجل التشغيل</string>
-    <string name="about_version">الإصدار %1$s</string>
     <string name="about_body">Universal TV Cast مجاني، بلا إعلانات وبلا تتبّع. كل شيء يبقى على هاتفك.</string>
-    <string name="about_made_by">صُنع بعناية بواسطة</string>
-    <string name="about_more">اكتشف تطبيقاتنا الأخرى</string>
     <string name="phase_tv_waiting">شاشة الانتظار على التلفزيون</string>
     <string name="subs_delay">التوقيت</string>
     <string name="subs_delay_hint">تظهر الترجمة قبل الصوت؟ انقر على +. بعد الصوت؟ انقر على −. ينتظر الفيديو متوقفًا مؤقتًا أثناء الضبط.</string>
@@ -251,8 +246,6 @@
     <string name="epg_today">اليوم</string>
     <string name="epg_tomorrow">غدًا</string>
     <string name="epg_yesterday">أمس</string>
-    <string name="settings_share">مشاركة التطبيق</string>
-    <string name="settings_share_sub">أرسله إلى صديق</string>
     <string name="share_text">شاهد فيديوهات الويب وقنوات التلفزيون على شاشتك الكبيرة مجانًا: %1$s</string>
     <string name="report_no_mail">لا يوجد تطبيق بريد. تم نسخ عنواننا: %1$s</string>
     <string name="widget_desc">تابع الفيديو والقنوات بلمسة واحدة</string>
@@ -325,8 +318,6 @@
     <string name="lan_all">الكل</string>
     <string name="lan_sort_asc">تصاعدي</string>
     <string name="lan_sort_desc">تنازلي</string>
-    <string name="settings_rate">قيّم التطبيق</string>
-    <string name="settings_rate_sub">يساعد تقييمك الآخرين على العثور عليه</string>
     <string name="style_title">التخصيص</string>
     <string name="style_sub">الألوان وشاشة انتظار التلفزيون والأيقونة</string>
     <string name="pack_title">حزمة الدعم</string>

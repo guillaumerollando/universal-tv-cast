@@ -4,8 +4,17 @@ import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import com.rollandostudio.universaltvcast.cast.Media
+import com.rollandostudio.universaltvcast.data.Downloads
+import com.rollandostudio.universaltvcast.data.Profiles
+import com.rollandostudio.universaltvcast.data.Xtream
+import com.rollandostudio.universaltvcast.util.DelayedWrite
+import com.rollandostudio.universaltvcast.util.JsonFileCache
+import com.rollandostudio.universaltvcast.util.entryList
+import com.rollandostudio.universaltvcast.util.objects
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -35,7 +44,7 @@ object LanStore {
     fun init(ctx: Context) {
         app = ctx.applicationContext
         // Autre profil : ses « vu » à lui.
-        if (!switchHooked) { switchHooked = true; com.rollandostudio.universaltvcast.data.Profiles.onSwitch { watchLoaded = false; watched } }
+        if (!switchHooked) { switchHooked = true; Profiles.onSwitch { watchWrite.flush(); watchLoaded = false; watched } }
     }
     @Volatile private var switchHooked = false
 
@@ -57,8 +66,7 @@ object LanStore {
 
     fun all(): List<Saved> = runCatching {
         val a = JSONArray(prefs.getString("devices", "[]"))
-        (0 until a.length()).map { i ->
-            val o = a.getJSONObject(i)
+        a.objects().map { o ->
             Saved(LanDevice.Kind.valueOf(o.getString("kind")), o.getString("name"), o.getString("host"), o.optInt("port", -1),
                 o.optString("user").ifEmpty { null }, o.optString("domain").ifEmpty { null },
                 o.optString("location").ifEmpty { null }, o.optLong("usedAt"), o.optString("share").ifEmpty { null })
@@ -70,16 +78,11 @@ object LanStore {
 
     @Synchronized
     fun save(s: Saved, password: String? = null) {
-        val list = (listOf(s.copy(usedAt = System.currentTimeMillis())) + all().filter { it.key != s.key }).take(MAX)
-        val dropped = all().map { it.key }.toSet() - list.map { it.key }.toSet()
-        val a = JSONArray()
-        list.forEach { d ->
-            a.put(JSONObject().put("kind", d.kind.name).put("name", d.name).put("host", d.host).put("port", d.port)
-                .put("user", d.user.orEmpty()).put("domain", d.domain.orEmpty()).put("location", d.location.orEmpty())
-                .put("usedAt", d.usedAt).put("share", d.share.orEmpty()))
-        }
+        val before = all()
+        val list = (listOf(s.copy(usedAt = System.currentTimeMillis())) + before.filter { it.key != s.key }).take(MAX)
+        val dropped = before.map { it.key }.toSet() - list.map { it.key }.toSet()
         prefs.edit().apply {
-            putString("devices", a.toString())
+            putString("devices", devicesJson(list))
             dropped.forEach { remove("pw:$it") }
             if (password != null) putString("pw:${s.key}", encrypt(password)) else if (s.user == null) remove("pw:${s.key}")
         }.apply()
@@ -87,14 +90,16 @@ object LanStore {
 
     @Synchronized
     fun forget(key: String) {
-        val a = JSONArray()
-        all().filter { it.key != key }.forEach { d ->
-            a.put(JSONObject().put("kind", d.kind.name).put("name", d.name).put("host", d.host).put("port", d.port)
+        prefs.edit().putString("devices", devicesJson(all().filter { it.key != key })).remove("pw:$key").apply()
+    }
+
+    private fun devicesJson(list: List<Saved>): String = JSONArray().apply {
+        list.forEach { d ->
+            put(JSONObject().put("kind", d.kind.name).put("name", d.name).put("host", d.host).put("port", d.port)
                 .put("user", d.user.orEmpty()).put("domain", d.domain.orEmpty()).put("location", d.location.orEmpty())
                 .put("usedAt", d.usedAt).put("share", d.share.orEmpty()))
         }
-        prefs.edit().putString("devices", a.toString()).remove("pw:$key").apply()
-    }
+    }.toString()
 
     // ------------------------------------------------------------------ vu, commencé, et vidéos lancées
 
@@ -109,52 +114,60 @@ object LanStore {
     private val _watched = kotlinx.coroutines.flow.MutableStateFlow<Map<String, Watch>>(emptyMap())
     @Volatile private var watchLoaded = false
     val watched: kotlinx.coroutines.flow.StateFlow<Map<String, Watch>> get() {
-        if (!watchLoaded) {
-            watchLoaded = true
-            _watched.value = parseWatched(prefs.getString(com.rollandostudio.universaltvcast.data.Profiles.key("watched"), "{}")!!)
+        // Lu sous verrou, et marqué lu seulement après : un autre fil ne voit jamais un relevé vide (qu'il écrirait).
+        if (!watchLoaded) synchronized(this) {
+            if (!watchLoaded) {
+                _watched.value = parseWatched(prefs.getString(Profiles.key("watched"), "{}")!!)
+                watchLoaded = true
+            }
         }
         return _watched
     }
 
-    /** Vidéos lancées depuis le réseau : de quoi les rouvrir (« Reprendre », épisode suivant) sans le dossier. */
+    /**
+     * Vidéos lancées depuis le réseau : de quoi les rouvrir (« Reprendre », épisode suivant) sans le dossier. Dans un
+     * fichier à part ; la clé « media » des préférences (d'avant, ou d'une sauvegarde, ou recopiée du téléphone) y est
+     * reprise puis effacée.
+     */
     private const val MAX_MEDIA = 300
-    private val known = java.util.concurrent.ConcurrentHashMap<String, JSONObject>()
-    @Volatile private var knownLoaded = false
+    private val known = JsonFileCache({ if (::app.isInitialized) File(app.filesDir, "lan-media.json") else null }, MAX_MEDIA,
+        legacy = { legacyMedia() }, dropLegacy = { prefs.edit().remove("media").apply() })
 
-    private fun loadKnown() {
-        if (knownLoaded) return
-        knownLoaded = true
-        runCatching { val o = JSONObject(prefs.getString("media", "{}")!!); o.keys().forEach { known[it] = o.getJSONObject(it) } }
+    private fun legacyMedia() = JSONObject(prefs.getString("media", "{}")!!).entryList().sortedBy { it.second.optLong("t") }
+
+    /** Les vidéos retenues, au format de la clé « media » (sauvegarde, recopie vers la télé). */
+    fun mediaJson(): String = JSONObject().apply { known.entries().forEach { (k, v) -> put(k, v) } }.toString()
+
+    /** Une clé « media » vient d'être écrite dans les préférences (recopie du téléphone) : reprise tout de suite. */
+    fun absorbMedia() {
+        val old = runCatching { legacyMedia() }.getOrDefault(emptyList())
+        old.forEach { (k, v) -> if (!known.contains(k)) known[k] = v }
+        prefs.edit().remove("media").apply()
     }
 
     /** Retient une vidéo du réseau (et la suivante du dossier, pour « Épisode suivant »). */
     @Synchronized
-    fun remember(m0: com.rollandostudio.universaltvcast.cast.Media, device: LanDevice? = null) {
-        val m = com.rollandostudio.universaltvcast.data.Downloads.original(m0)
-        loadKnown()
+    fun remember(m0: Media, device: LanDevice? = null) {
+        val m = Downloads.original(m0)
+        val prev = known[m.url]
         known[m.url] = JSONObject().put("title", m.title)
-            .put("device", device?.name ?: known[m.url]?.optString("device").orEmpty())
-            .put("host", device?.host ?: known[m.url]?.optString("host").orEmpty())
-            .put("port", device?.port ?: known[m.url]?.optInt("port", -1) ?: -1)
+            .put("device", device?.name ?: prev?.optString("device").orEmpty())
+            .put("host", device?.host ?: prev?.optString("host").orEmpty())
+            .put("port", device?.port ?: prev?.optInt("port", -1) ?: -1)
             .put("smb", device?.kind == LanDevice.Kind.SHARE).put("mime", m.mime ?: "").put("file", m.fileName ?: "")
             .put("poster", m.posterUrl ?: "").put("backdrop", m.backdropUrl ?: "").put("logo", m.logoUrl ?: "")
             .put("season", m.season ?: -1).put("episode", m.episode ?: -1).put("next", m.nextUrl ?: "")
             .put("t", System.currentTimeMillis())
-        val keep = known.entries.sortedByDescending { it.value.optLong("t") }.take(MAX_MEDIA)
-        val o = JSONObject(); keep.forEach { (k, v) -> o.put(k, v) }
-        known.keys.retainAll(keep.map { it.key }.toSet())
-        prefs.edit().putString("media", o.toString()).apply()
     }
 
-    fun isLan(url: String): Boolean { loadKnown(); return known.containsKey(url) }
+    fun isLan(url: String): Boolean = known.contains(url)
 
-    fun mediaFor(url: String): com.rollandostudio.universaltvcast.cast.Media? {
-        loadKnown()
+    fun mediaFor(url: String): Media? {
         val o = known[url] ?: return null
         fun s(k: String) = o.optString(k).ifEmpty { null }
         // Téléchargée : la copie du téléphone (marche aussi loin du NAS).
-        return com.rollandostudio.universaltvcast.cast.Media(
-            url = com.rollandostudio.universaltvcast.data.Downloads.local(url)?.url ?: url, title = o.optString("title"), mime = s("mime"), fileName = s("file"),
+        return Media(
+            url = Downloads.local(url)?.url ?: url, title = o.optString("title"), mime = s("mime"), fileName = s("file"),
             posterUrl = s("poster"), backdropUrl = s("backdrop"), logoUrl = s("logo"),
             season = o.optInt("season", -1).takeIf { it >= 0 }, episode = o.optInt("episode", -1).takeIf { it >= 0 },
             nextUrl = s("next"),
@@ -171,7 +184,7 @@ object LanStore {
      * « le port répond » (certains réseaux répondent à sa place). 6 s au plus ; à appeler hors du fil principal.
      */
     fun reachable(url: String): Boolean = runCatching {
-        if (com.rollandostudio.universaltvcast.data.Downloads.local(url) != null) true
+        if (Downloads.local(url) != null) true
         else if (url.startsWith("content:")) Smb.open(android.net.Uri.parse(url)).exists()
         else {
             val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
@@ -185,20 +198,31 @@ object LanStore {
     @Synchronized
     fun progress(url0: String, pos: Double, dur: Double, done: Boolean = false, force: Boolean = false) {
         // Lu depuis sa copie sur le téléphone : noté pour l'original (même reprise, même « vu »).
-        val url = com.rollandostudio.universaltvcast.data.Downloads.sourceOf(url0) ?: url0
+        val url = Downloads.sourceOf(url0) ?: url0
         // Ce qu'on suit : les vidéos du réseau, les films et épisodes des services et des films libres, et ce qu'on
         // a marqué « vu » à la main ; pas chaque vidéo d'un site.
         val tracked = isLan(url) || url != url0 || force || watched.value.containsKey(url) ||
-            com.rollandostudio.universaltvcast.data.Xtream.mediaFor(url) != null
+            Xtream.mediaFor(url) != null
         if (!tracked) return
         val cur = watched.value
         val w = Watch(pos, dur, done || cur[url]?.done == true && pos < 1, System.currentTimeMillis())
-        storeWatched((cur - url) + (url to w))
+        // Pendant la lecture, sur le disque au plus 30 s après ; « vu » (ou ce qu'on force) tout de suite.
+        storeWatched((cur - url) + (url to w), later = !done && !force)
     }
 
-    private fun storeWatched(next: Map<String, Watch>) {
-        _watched.value = if (next.size > MAX_WATCH) next.entries.sortedBy { it.value.at }.drop(next.size - MAX_WATCH).associate { it.key to it.value } else next
-        prefs.edit().putString(com.rollandostudio.universaltvcast.data.Profiles.key("watched"), watchedJson(_watched.value)).apply()
+    /** Avancement noté pendant la lecture, pas encore écrit (au plus 30 s). */
+    private val watchWrite = DelayedWrite(30_000)
+
+    /** Écrit tout de suite ce qui attend (avant une sauvegarde, une recopie vers la télé). */
+    fun flush() = watchWrite.flush()
+
+    private fun storeWatched(next: Map<String, Watch>, later: Boolean = false) {
+        val kept = if (next.size > MAX_WATCH) next.entries.sortedBy { it.value.at }.drop(next.size - MAX_WATCH).associate { it.key to it.value } else next
+        _watched.value = kept
+        // Clé prise maintenant : un changement de profil d'ici l'écriture ne la change pas.
+        val key = Profiles.key("watched")
+        val write = { prefs.edit().putString(key, watchedJson(kept)).apply() }
+        if (later) watchWrite.later(write) else watchWrite.now(write)
     }
 
     private fun parseWatched(json: String): Map<String, Watch> = runCatching {
@@ -231,14 +255,15 @@ object LanStore {
 
     /** Les relevés de tous les profils (« watched », « watched:<profil> »), pour l'autre appareil. */
     fun allWatchedJson(): JSONObject = JSONObject().apply {
+        flush()
         prefs.all.forEach { (k, v) -> if ((k == "watched" || k.startsWith("watched:")) && v is String) put(k, v) }
-        put(com.rollandostudio.universaltvcast.data.Profiles.key("watched"), watchedJson())
+        put(Profiles.key("watched"), watchedJson())
     }
 
     /** Téléphone : les relevés de chaque profil venus de la télé rejoignent ceux du téléphone. */
     @Synchronized
     fun mergeAllWatched(o: JSONObject) {
-        val mine = com.rollandostudio.universaltvcast.data.Profiles.key("watched")
+        val mine = Profiles.key("watched")
         val e = prefs.edit()
         o.keys().forEach { k ->
             if (k != "watched" && !k.startsWith("watched:")) return@forEach
@@ -254,6 +279,7 @@ object LanStore {
         storeWatched(parseWatched(mergeWatchedJson(watchedJson(), json)))
     }
 
+    @Synchronized
     fun finished(url: String) { val w = watched.value[url]; progress(url, w?.pos ?: 0.0, w?.dur ?: 0.0, done = true, force = true) }
 
     /**
@@ -261,6 +287,7 @@ object LanStore {
      * position 0 (une lecture qui démarre ne doit pas l'effacer) ; daté de maintenant, pour l'emporter à la fusion
      * avec l'autre appareil.
      */
+    @Synchronized
     fun unmark(url: String) {
         val cur = watched.value
         val w = cur[url] ?: return
@@ -283,15 +310,14 @@ object LanStore {
     private const val MAX_FOLDERS = 30
     private val _folders = kotlinx.coroutines.flow.MutableStateFlow<List<Folder>>(emptyList())
     val folders: kotlinx.coroutines.flow.StateFlow<List<Folder>> get() {
-        if (!loaded) { loaded = true; _folders.value = readFolders() }
+        if (!loaded) synchronized(this) { if (!loaded) { _folders.value = readFolders(); loaded = true } }
         return _folders
     }
     @Volatile private var loaded = false
 
     private fun readFolders(): List<Folder> = runCatching {
         val a = JSONArray(prefs.getString("folders", "[]"))
-        (0 until a.length()).map { i ->
-            val o = a.getJSONObject(i)
+        a.objects().map { o ->
             Folder(LanDevice.Kind.valueOf(o.getString("kind")), o.getString("host"), o.optInt("port", -1),
                 o.getString("device"), o.getString("ref"), o.getString("title"),
                 o.optString("share").ifEmpty { null }, o.optString("location").ifEmpty { null },

@@ -120,7 +120,7 @@ object TvCast {
         app = ctx.applicationContext
         if (thisDevice) _state.update { it.copy(onPhone = true) }
         com.rollandostudio.universaltvcast.net.Images.init(app)
-        com.rollandostudio.universaltvcast.lan.Smb.init(app)
+        com.rollandostudio.universaltvcast.Engine.init(app)
         Library.init(app)
         com.rollandostudio.universaltvcast.data.IptvStore.init(app)
         com.rollandostudio.universaltvcast.data.Xtream.init(app)

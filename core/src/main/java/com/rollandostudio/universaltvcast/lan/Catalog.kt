@@ -4,11 +4,16 @@ import android.content.Context
 import android.util.Log
 import com.rollandostudio.universaltvcast.net.Http
 import com.rollandostudio.universaltvcast.subs.SubtitleFinder
+import com.rollandostudio.universaltvcast.util.JsonFileCache
+import com.rollandostudio.universaltvcast.util.entryList
+import com.rollandostudio.universaltvcast.util.objects
+import com.rollandostudio.universaltvcast.util.strings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -49,11 +54,11 @@ object Catalog {
     private val prefs get() = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     /** Réponses de l'annuaire, par titre recherché : identifiant, nom, affiche, fond (ou « rien trouvé »). */
-    private val found = ConcurrentHashMap<String, JSONObject>()
+    private val found = JsonFileCache({ if (::app.isInitialized) File(app.filesDir, "catalog-found.json") else null }, MAX,
+        legacy = { legacy("found3") }, dropLegacy = { prefs.edit().remove("found").remove("found2").remove("found3").apply() })
     /** Titres des épisodes, par série. */
     private val episodes = ConcurrentHashMap<String, Map<String, String>>()
     private val gate = Semaphore(4)
-    @Volatile private var loaded = false
 
     fun init(ctx: Context) { app = ctx.applicationContext }
 
@@ -61,23 +66,8 @@ object Catalog {
         get() = prefs.getBoolean("online", true)
         set(v) { prefs.edit().putBoolean("online", v).apply() }
 
-    private fun load() {
-        if (loaded) return
-        loaded = true
-        runCatching {
-            val o = JSONObject(prefs.getString("found3", "{}")!!)
-            o.keys().forEach { k -> found[k] = o.getJSONObject(k) }
-        }
-    }
-
-    @Synchronized
-    private fun save() {
-        // Les plus anciennes réponses partent au-delà de MAX.
-        val keep = found.entries.sortedByDescending { it.value.optLong("t") }.take(MAX)
-        val o = JSONObject()
-        keep.forEach { (k, v) -> o.put(k, v) }
-        prefs.edit().remove("found").remove("found2").putString("found3", o.toString()).apply()
-    }
+    /** Ce qui était gardé dans les préférences (avant le fichier), du plus ancien au plus récent. */
+    private fun legacy(key: String) = JSONObject(prefs.getString(key, "{}")!!).entryList().sortedBy { it.second.optLong("t") }
 
     /** Ce qu'on lit dans le nom seul, sans réseau (affichage immédiat). */
     fun parse(fileName: String): Info {
@@ -91,8 +81,8 @@ object Catalog {
 
     // ------------------------------------------------------------------ ce que dit le fichier lui-même
 
-    private val inFile = ConcurrentHashMap<String, JSONObject>()
-    @Volatile private var inFileLoaded = false
+    private val inFile = JsonFileCache({ if (::app.isInitialized) File(app.filesDir, "catalog-infile.json") else null }, MAX,
+        legacy = { legacy("infile2") }, dropLegacy = { prefs.edit().remove("infile").remove("infile2").apply() })
     private val readGate = Semaphore(2)
     private const val COVERS_MAX = 25L * 1024 * 1024
 
@@ -107,10 +97,6 @@ object Catalog {
      * seuls l'en-tête et la jaquette transitent. Gardé ensuite (titre en quelques octets, jaquette en petit JPEG).
      */
     suspend fun fromFile(url: String): Info? {
-        if (!inFileLoaded) {
-            inFileLoaded = true
-            runCatching { val o = JSONObject(prefs.getString("infile2", "{}")!!); o.keys().forEach { inFile[it] = o.getJSONObject(it) } }
-        }
         inFile[url]?.let { return it.toInfo() }
         return withContext(Dispatchers.IO) {
             readGate.withPermit {
@@ -132,10 +118,6 @@ object Catalog {
                     runCatching { r.release() }
                 }
                 inFile[url] = o
-                val keep = inFile.entries.sortedByDescending { it.value.optLong("t") }.take(MAX)
-                val all = JSONObject(); keep.forEach { (k, v) -> all.put(k, v) }
-                inFile.keys.retainAll(keep.map { it.key }.toSet())
-                prefs.edit().remove("infile").putString("infile2", all.toString()).apply()
                 o.toInfo()
             }
         }
@@ -222,18 +204,18 @@ object Catalog {
                         emptyMap(), connectTimeout = 8000).bytes)).optJSONObject("meta") ?: return@runCatching
                     val g = j.optJSONArray("genres") ?: j.optJSONArray("genre")
                     synchronized(m) {
-                        m.put("g", org.json.JSONArray().apply { for (i in 0 until (g?.length() ?: 0)) put(g!!.getString(i)) })
+                        m.put("g", org.json.JSONArray(g.strings()))
                         j.optString("imdbRating").toDoubleOrNull()?.let { m.put("r", it) }
                         // Pour la fiche : résumé et durée (« 148 min »).
                         j.optString("description").takeIf { it.isNotBlank() }?.let { m.put("desc", it.take(1200)) }
                         j.optString("runtime").takeIf { it.isNotBlank() }?.let { m.put("rt", it) }
                     }
-                    save()
+                    found.changed()
                 }
             }
         }
         val g = m.optJSONArray("g")
-        return (0 until (g?.length() ?: 0)).map { g!!.getString(it) } to m.optDouble("r").takeIf { !it.isNaN() }
+        return g.strings() to m.optDouble("r").takeIf { !it.isNaN() }
     }
 
     /** Ce que montre la fiche d'un film ou d'une série : résumé, durée, genres, année (null si l'annuaire ne le connaît pas). */
@@ -252,7 +234,7 @@ object Catalog {
         }
         val m = lookup(title, year, series) ?: return null
         // Fiche demandée avant que le résumé ne soit gardé : on la redemande une fois.
-        if (m.has("g") && !m.has("desc") && !m.has("d2")) synchronized(m) { m.remove("g"); m.put("d2", true) }
+        if (m.has("g") && !m.has("desc") && !m.has("d2")) { synchronized(m) { m.remove("g"); m.put("d2", true) }; found.changed() }
         val (genres, rating) = details(m, if (series) "series" else "movie")
         val id = m.optString("id").takeIf { it.startsWith("tt") }
         return Overview(Localized.synopsis(id) ?: m.optString("desc").ifEmpty { null }, m.optString("rt").ifEmpty { null }, genres,
@@ -274,7 +256,6 @@ object Catalog {
     }
 
     private suspend fun lookup(title: String, year: Int?, series: Boolean): JSONObject? {
-        load()
         val key = "${if (series) "s" else "m"}|${title.lowercase()}|${year ?: ""}"
         found[key]?.let { return it.takeIf { o -> o.has("id") } }
         return withContext(Dispatchers.IO) {
@@ -289,7 +270,6 @@ object Catalog {
                 if (meta != null) o.put("id", meta.id).put("name", meta.name).put("poster", meta.poster ?: "")
                     .put("background", meta.background ?: "").put("year", "")
                 found[key] = o
-                save()
                 o.takeIf { it.has("id") }
             }
         }
@@ -304,8 +284,7 @@ object Catalog {
                     val j = JSONObject(String(Http.fetch("https://v3-cinemeta.strem.io/meta/series/$id.json", emptyMap(), connectTimeout = 8000).bytes))
                     val v = j.optJSONObject("meta")?.optJSONArray("videos") ?: return@runCatching emptyMap()
                     buildMap {
-                        for (i in 0 until v.length()) {
-                            val e = v.getJSONObject(i)
+                        for (e in v.objects()) {
                             val name = e.optString("name").ifEmpty { e.optString("title") }
                             if (name.isNotBlank()) put("${e.optInt("season")}:${e.optInt("episode")}", name)
                         }

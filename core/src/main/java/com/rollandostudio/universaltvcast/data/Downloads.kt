@@ -1,6 +1,12 @@
 package com.rollandostudio.universaltvcast.data
 
 import android.content.Context
+import com.rollandostudio.universaltvcast.cast.Media
+import com.rollandostudio.universaltvcast.lan.Lan
+import com.rollandostudio.universaltvcast.lan.LanEntry
+import com.rollandostudio.universaltvcast.util.DelayedWrite
+import com.rollandostudio.universaltvcast.util.Disk
+import com.rollandostudio.universaltvcast.util.objects
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -49,8 +55,7 @@ object Downloads {
         if (::app.isInitialized) return
         app = ctx.applicationContext
         _list.value = runCatching {
-            val a = JSONArray(index.readText())
-            (0 until a.length()).map { read(a.getJSONObject(it)) }
+            JSONArray(index.readText()).objects().map { read(it) }
         }.getOrDefault(emptyList())
             // Coupé en route (appli arrêtée) : à reprendre, pas « en cours ».
             .map { if (it.state == State.RUNNING) it.copy(state = State.WAITING) else it }
@@ -72,7 +77,7 @@ object Downloads {
         else _list.value.firstOrNull { it.url == url }?.source
 
     /** Une vidéo lue depuis sa copie, vue comme son original (historique, « Reprendre », épisode suivant). */
-    fun original(m: com.rollandostudio.universaltvcast.cast.Media): com.rollandostudio.universaltvcast.cast.Media {
+    fun original(m: Media): Media {
         val src = sourceOf(m.url) ?: return m
         return m.copy(url = src, nextUrl = m.nextUrl?.let { sourceOf(it) ?: it })
     }
@@ -83,9 +88,14 @@ object Downloads {
         save()
     }
 
+    /**
+     * Avancement seul (octets) : en mémoire tout de suite, sur le disque au plus 30 s après (pas à chaque seconde) ;
+     * un changement d'état (fini, en pause, échec…) est écrit tout de suite.
+     */
     fun update(source: String, f: (Dl) -> Dl) {
-        _list.update { l -> l.map { if (it.source == source) f(it) else it } }
-        save()
+        var progressOnly = true
+        _list.update { l -> l.map { d -> if (d.source == source) f(d).also { n -> progressOnly = n.copy(bytes = d.bytes, total = d.total) == d } else d } }
+        if (progressOnly) writes.later { write() } else save()
     }
 
     /** Retire un téléchargement (fini ou non) et efface ses fichiers. */
@@ -99,7 +109,7 @@ object Downloads {
     /** Fichiers d'un nom tiré de la vidéo, sans caractère gênant, unique dans le dossier. */
     fun fileFor(name: String, light: Boolean, mime: String? = null): File {
         // Nom sans extension (serveurs multimédias : « Interstellar.2014.1080p.BluRay.x264 ») : d'après le type annoncé.
-        val video = com.rollandostudio.universaltvcast.lan.Lan.kindOf(null, name) == com.rollandostudio.universaltvcast.lan.LanEntry.Kind.VIDEO
+        val video = Lan.kindOf(null, name) == LanEntry.Kind.VIDEO
         val base = (if (video) name.substringBeforeLast('.') else name).replace(Regex("[^\\p{L}\\p{N} ._()-]"), "_").take(120)
         val ext = when {
             light -> "mp4"
@@ -115,8 +125,14 @@ object Downloads {
         return f
     }
 
-    @Synchronized
-    private fun save() {
+    private val writes = DelayedWrite(30_000)
+
+    private fun save() = writes.now { write() }
+
+    /** Écrit tout de suite ce qui attend. */
+    fun flush() = writes.flush()
+
+    private fun write() {
         if (!::app.isInitialized) return
         val a = JSONArray()
         _list.value.forEach { d ->
@@ -124,7 +140,7 @@ object Downloads {
                 .put("s", d.series ?: "").put("sn", d.season ?: 0).put("ep", d.episode ?: 0).put("l", d.light).put("f", d.file)
                 .put("st", d.state.name).put("by", d.bytes).put("to", d.total).put("w", d.why ?: "").put("at", d.at).put("du", d.durSec ?: 0.0).put("mi", d.mime ?: ""))
         }
-        runCatching { val tmp = File(index.path + ".tmp"); tmp.writeText(a.toString()); tmp.renameTo(index) }
+        runCatching { Disk.writeAtomic(index, a.toString()) }
     }
 
     private fun read(o: JSONObject): Dl {

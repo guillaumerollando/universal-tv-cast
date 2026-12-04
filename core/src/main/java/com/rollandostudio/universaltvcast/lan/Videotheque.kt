@@ -2,11 +2,21 @@ package com.rollandostudio.universaltvcast.lan
 
 import android.content.Context
 import android.util.Log
+import com.rollandostudio.universaltvcast.cast.Media
+import com.rollandostudio.universaltvcast.data.Downloads
+import com.rollandostudio.universaltvcast.data.Profiles
+import com.rollandostudio.universaltvcast.util.Text
+import com.rollandostudio.universaltvcast.util.objects
+import com.rollandostudio.universaltvcast.util.strings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
@@ -100,14 +110,14 @@ object Videotheque {
     @Synchronized
     fun remove(key: String) {
         saveRoots(_roots.value.filter { it.key != key })
-        _items.value = _items.value.filter { it.root != key }; writeItems(_items.value)
+        _items.update { l -> l.filter { it.root != key } }; writeItems(_items.value)
     }
 
     /** Ce que montre l'accueil : les vidéos des dossiers allumés. */
     fun visible(all: List<Item>, roots: List<Root>): List<Item> {
         val on = roots.filter { it.on }.map { it.key }.toSet()
         // Profil enfant : seulement ce dont l'âge conseillé est connu et de son âge.
-        return all.filter { it.root in on && com.rollandostudio.universaltvcast.data.Profiles.allows(it.age) }
+        return all.filter { it.root in on && Profiles.allows(it.age) }
     }
 
     /**
@@ -115,7 +125,7 @@ object Videotheque {
      * enfant). Une demande à TMDB par titre, gardée ensuite.
      */
     suspend fun ensureAges() {
-        if (!::app.isInitialized || !Tmdb.enabled || com.rollandostudio.universaltvcast.data.Profiles.all.value.none { it.kid }) return
+        if (!::app.isInitialized || !Tmdb.enabled || Profiles.all.value.none { it.kid }) return
         val todo = _items.value.filter { it.age == null && it.known }
         if (todo.isEmpty()) return
         val ages = HashMap<String, Int>()
@@ -130,12 +140,12 @@ object Videotheque {
             // Le plus strict de la classification du pays et de celle des États-Unis (la française met presque tout en
             // « tous publics ») ; aucune des deux : inconnu (caché au profil enfant).
             val age = if (meta == null) continue else runCatching { Tmdb.certs(meta.id, series) }.getOrNull()?.let { (here, us) ->
-                listOfNotNull(com.rollandostudio.universaltvcast.data.Profiles.ageOf(here), com.rollandostudio.universaltvcast.data.Profiles.ageOf(us)).maxOrNull() ?: -1
+                listOfNotNull(Profiles.ageOf(here), Profiles.ageOf(us)).maxOrNull() ?: -1
             } ?: continue
             g.forEach { ages[it.url] = age }
-            if (ages.size % 40 == 0) { _items.value = _items.value.map { i -> ages[i.url]?.let { i.copy(age = it) } ?: i } }
+            if (ages.size % 40 == 0) _items.update { l -> l.map { i -> ages[i.url]?.let { i.copy(age = it) } ?: i } }
         }
-        _items.value = _items.value.map { i -> ages[i.url]?.let { i.copy(age = it) } ?: i }
+        _items.update { l -> l.map { i -> ages[i.url]?.let { i.copy(age = it) } ?: i } }
         writeItems(_items.value)
     }
 
@@ -144,11 +154,11 @@ object Videotheque {
 
     private fun readRoots(): List<Root> = runCatching {
         val a = JSONArray(prefs.getString("roots", "[]"))
-        (0 until a.length()).map { i -> a.getJSONObject(i).let { o ->
+        a.objects().map { o ->
             Root(LanDevice.Kind.valueOf(o.getString("kind")), o.getString("host"), o.optInt("port", -1), o.getString("device"),
                 o.optString("ref"), o.getString("title"), o.optString("share").ifEmpty { null }, o.optString("location").ifEmpty { null },
                 o.optBoolean("on", true))
-        } }
+        }
     }.getOrDefault(emptyList())
 
     private fun saveRoots(next: List<Root>) {
@@ -283,49 +293,68 @@ object Videotheque {
         val patch = HashMap<String, Item>()
         fun publish() {
             if (patch.isEmpty()) return
-            _items.value = _items.value.map { patch[it.url] ?: it }
+            _items.update { l -> l.map { patch[it.url] ?: it } }
             patch.clear()
         }
-        for (i in todo) {
-            asked += i.url
-            // Fiche « .nfo » : le bon film (identifiant), cherché sous son titre et son année plutôt que le nom du fichier.
-            val nfo = i.nfo?.let { Nfo.read(app, it) }
-            val name = nfo?.title?.let { t -> nfo.year?.let { "$t ($it)" } ?: t } ?: i.name
-            if (nfo?.hasId == true) runCatching {
-                val p = Catalog.parse(i.name)
-                Tmdb.pin(nfo.tmdb, nfo.imdb, false, listOf(p.title to p.year, p.title to nfo.year, Catalog.parse(name).let { it.title to it.year }))
+        // Par lots de 4 en parallèle (le réseau en laisse passer 4 à la fois) ; les réponses sont appliquées dans l'ordre.
+        for (batch in todo.chunked(BATCH)) {
+            val got = coroutineScope { batch.map { async { movie(it) } }.awaitAll() }
+            for ((i, item) in batch.zip(got)) {
+                patch[i.url] = item ?: continue
+                if (++done % 25 == 0) { publish(); writeItems(_items.value) }
             }
-            val info = runCatching { Catalog.info(name, asSeries = false) }.getOrNull() ?: continue
-            // Rien obtenu (réseau coupé) pour un film déjà reconnu : on garde ce qu'on savait, on réessaiera.
-            if (info.poster == null && i.known && i.lp == null) continue
-            val local = runCatching { Localized.title(info.imdb) }.getOrNull()
-            patch[i.url] = i.copy(title = nfo?.title ?: local ?: info.title, year = nfo?.year ?: info.year,
-                poster = i.lp ?: info.poster, backdrop = i.lb ?: info.backdrop, logo = i.ll ?: info.logo,
-                genres = info.genres, rating = info.rating, known = info.poster != null || i.lp != null || !Catalog.online, imdb = info.imdb ?: nfo?.imdb,
-                // Pas trouvé (ou réseau coupé) : sans marque, il sera réessayé à la prochaine ouverture.
-                lang = Localized.tag.takeIf { info.poster != null })
-            if (++done % 25 == 0) { publish(); writeItems(_items.value) }
         }
-        for ((_, eps) in shows) {
-            eps.forEach { asked += it.url }
-            val f = eps.first()
-            // « tvshow.nfo » dans le dossier de la série : la bonne série, retenue aussi sous les noms de ses fichiers.
-            val nfo = f.nfo?.let { Nfo.read(app, it) }
-            val folder = f.seriesTitle ?: f.title
-            val name = nfo?.title?.let { t -> nfo.year?.let { "$t ($it)" } ?: t } ?: folder
-            if (nfo?.hasId == true) runCatching {
-                val names = (listOf(folder, name) + eps.map { it.name }.distinct().take(50)).map { Catalog.parse(it).let { p -> p.title to p.year } }
-                Tmdb.pin(nfo.tmdb, nfo.imdb, true, names.distinct())
+        for (batch in shows.values.chunked(BATCH)) {
+            val got = coroutineScope { batch.map { async { show(it) } }.awaitAll() }
+            for (eps in got) {
+                eps?.forEach { patch[it.url] = it } ?: continue
+                if (++done % 10 == 0) publish()
             }
-            val info = runCatching { Catalog.series(name) }.getOrNull()
-            if (info == null && f.known && f.lp == null) continue
-            val local = runCatching { Localized.title(info?.imdb) }.getOrNull()
-            for (e in eps) patch[e.url] = e.copy(seriesTitle = nfo?.title ?: local ?: info?.title ?: folder,
-                poster = e.lp ?: info?.poster, backdrop = e.lb ?: info?.backdrop, logo = e.ll ?: info?.logo,
-                known = info?.poster != null || e.lp != null || !Catalog.online, imdb = info?.imdb ?: nfo?.imdb, lang = Localized.tag.takeIf { info?.poster != null })
-            if (++done % 10 == 0) publish()
         }
         publish()
+    }
+
+    private const val BATCH = 4
+
+    /** Un film : sa fiche (affiche, titre dans la langue…) ; null : rien de neuf (on garde ce qu'on savait). */
+    private suspend fun movie(i: Item): Item? {
+        asked += i.url
+        // Fiche « .nfo » : le bon film (identifiant), cherché sous son titre et son année plutôt que le nom du fichier.
+        val nfo = i.nfo?.let { Nfo.read(app, it) }
+        val name = nfo?.title?.let { t -> nfo.year?.let { "$t ($it)" } ?: t } ?: i.name
+        if (nfo?.hasId == true) runCatching {
+            val p = Catalog.parse(i.name)
+            Tmdb.pin(nfo.tmdb, nfo.imdb, false, listOf(p.title to p.year, p.title to nfo.year, Catalog.parse(name).let { it.title to it.year }))
+        }
+        val info = runCatching { Catalog.info(name, asSeries = false) }.getOrNull() ?: return null
+        // Rien obtenu (réseau coupé) pour un film déjà reconnu : on garde ce qu'on savait, on réessaiera.
+        if (info.poster == null && i.known && i.lp == null) return null
+        val local = runCatching { Localized.title(info.imdb) }.getOrNull()
+        return i.copy(title = nfo?.title ?: local ?: info.title, year = nfo?.year ?: info.year,
+            poster = i.lp ?: info.poster, backdrop = i.lb ?: info.backdrop, logo = i.ll ?: info.logo,
+            genres = info.genres, rating = info.rating, known = info.poster != null || i.lp != null || !Catalog.online, imdb = info.imdb ?: nfo?.imdb,
+            // Pas trouvé (ou réseau coupé) : sans marque, il sera réessayé à la prochaine ouverture.
+            lang = Localized.tag.takeIf { info.poster != null })
+    }
+
+    /** Une série (tous ses épisodes) : une seule demande, d'après le nom de son dossier ; null : rien de neuf. */
+    private suspend fun show(eps: List<Item>): List<Item>? {
+        eps.forEach { asked += it.url }
+        val f = eps.first()
+        // « tvshow.nfo » dans le dossier de la série : la bonne série, retenue aussi sous les noms de ses fichiers.
+        val nfo = f.nfo?.let { Nfo.read(app, it) }
+        val folder = f.seriesTitle ?: f.title
+        val name = nfo?.title?.let { t -> nfo.year?.let { "$t ($it)" } ?: t } ?: folder
+        if (nfo?.hasId == true) runCatching {
+            val names = (listOf(folder, name) + eps.map { it.name }.distinct().take(50)).map { Catalog.parse(it).let { p -> p.title to p.year } }
+            Tmdb.pin(nfo.tmdb, nfo.imdb, true, names.distinct())
+        }
+        val info = runCatching { Catalog.series(name) }.getOrNull()
+        if (info == null && f.known && f.lp == null) return null
+        val local = runCatching { Localized.title(info?.imdb) }.getOrNull()
+        return eps.map { e -> e.copy(seriesTitle = nfo?.title ?: local ?: info?.title ?: folder,
+            poster = e.lp ?: info?.poster, backdrop = e.lb ?: info?.backdrop, logo = e.ll ?: info?.logo,
+            known = info?.poster != null || e.lp != null || !Catalog.online, imdb = info?.imdb ?: nfo?.imdb, lang = Localized.tag.takeIf { info?.poster != null }) }
     }
 
     // ------------------------------------------------------------------ rangées de l'accueil (téléphone et télé)
@@ -355,7 +384,7 @@ object Videotheque {
         return movies to shows
     }
 
-    private fun fold(s: String) = com.rollandostudio.universaltvcast.util.Text.fold(s)
+    private fun fold(s: String) = Text.fold(s)
 
     /** Recherche dans la vidéothèque (instantanée, sans réseau) : titre du film ou de la série, ou nom du fichier. */
     fun search(query: String, all: List<Item>, roots: List<Root>): List<Tile> {
@@ -394,12 +423,12 @@ object Videotheque {
     }
 
     /** De quoi lire un film de la vidéothèque (reprise où on en était), et l'appareil qui le sert. */
-    fun play(i: Item): Pair<com.rollandostudio.universaltvcast.cast.Media, LanDevice>? {
+    fun play(i: Item): Pair<Media, LanDevice>? {
         val root = _roots.value.firstOrNull { it.key == i.root } ?: return null
         val w = LanStore.watched.value[i.url]
         // Téléchargé : la copie du téléphone (plus rapide, et sans réseau).
-        val dl = com.rollandostudio.universaltvcast.data.Downloads.local(i.url)
-        return com.rollandostudio.universaltvcast.cast.Media(url = dl?.url ?: i.url, title = i.title,
+        val dl = Downloads.local(i.url)
+        return Media(url = dl?.url ?: i.url, title = i.title,
             mime = if (dl != null) Lan.mimeOf(java.io.File(dl.file).name) else i.mime ?: Lan.mimeOf(i.name), fileName = dl?.let { java.io.File(it.file).name } ?: i.name,
             posterUrl = i.poster, backdropUrl = i.backdrop, logoUrl = i.logo,
             startSec = if (w != null && w.progress != null) w.pos - 5 else 0.0) to root.device()
@@ -434,17 +463,17 @@ object Videotheque {
     }
 
     /** De quoi lire [from] et enchaîner les suivants (« Épisode suivant ») : toutes les vidéos de la série, et l'appareil. */
-    fun playEpisodes(t: Tile, from: Item): Triple<List<com.rollandostudio.universaltvcast.cast.Media>, Int, LanDevice>? {
+    fun playEpisodes(t: Tile, from: Item): Triple<List<Media>, Int, LanDevice>? {
         val root = _roots.value.firstOrNull { it.key == from.root } ?: return null
         val eps = episodes(t)
         val watched = LanStore.watched.value
         val medias = eps.mapIndexed { n, e ->
             val p = Catalog.parse(e.name)
             val w = watched[e.url]
-            val dl = com.rollandostudio.universaltvcast.data.Downloads.local(e.url)
-            com.rollandostudio.universaltvcast.cast.Media(url = dl?.url ?: e.url, title = "${t.title} S%02dE%02d".format(p.season ?: 1, p.episode ?: n + 1),
+            val dl = Downloads.local(e.url)
+            Media(url = dl?.url ?: e.url, title = "${t.title} S%02dE%02d".format(p.season ?: 1, p.episode ?: n + 1),
                 mime = if (dl != null) Lan.mimeOf(java.io.File(dl.file).name) else e.mime ?: Lan.mimeOf(e.name), fileName = dl?.let { java.io.File(it.file).name } ?: e.name, posterUrl = e.poster, backdropUrl = e.backdrop, logoUrl = e.logo,
-                season = p.season, episode = p.episode, nextUrl = eps.getOrNull(n + 1)?.let { com.rollandostudio.universaltvcast.data.Downloads.local(it.url)?.url ?: it.url },
+                season = p.season, episode = p.episode, nextUrl = eps.getOrNull(n + 1)?.let { Downloads.local(it.url)?.url ?: it.url },
                 startSec = if (w != null && w.progress != null) w.pos - 5 else 0.0)
         }
         return Triple(medias, eps.indexOf(from).coerceAtLeast(0), root.device())
@@ -463,14 +492,14 @@ object Videotheque {
     private fun readItems(): List<Item> = runCatching {
         if (!file.exists()) return emptyList()
         val a = JSONArray(file.readText())
-        (0 until a.length()).map { k -> a.getJSONObject(k).let { o ->
+        a.objects().map { o ->
             fun s(n: String) = o.optString(n).ifEmpty { null }
             Item(o.getString("u"), o.getString("r"), o.getString("n"), o.getString("root"), s("m"), o.optLong("d").takeIf { it > 0 },
                 s("s"), s("sr"), s("st"), o.getString("t"), o.optInt("y").takeIf { it > 0 }, s("p"), s("b"), s("l"),
-                o.optJSONArray("g")?.let { g -> (0 until g.length()).map { g.getString(it) } } ?: emptyList(),
+                o.optJSONArray("g").strings(),
                 o.optDouble("ra").takeIf { !it.isNaN() }, o.optBoolean("k"), s("im"), s("lg"), o.optDouble("du").takeIf { !it.isNaN() },
                 s("nf"), s("lp"), s("lb"), s("ll"), o.optInt("ag2", -2).takeIf { it >= -1 })
-        } }.also { list -> list.filter { it.known || it.poster != null }.forEach { asked += it.url } }
+        }.also { list -> list.filter { it.known || it.poster != null }.forEach { asked += it.url } }
     }.getOrDefault(emptyList())
 
     @Synchronized

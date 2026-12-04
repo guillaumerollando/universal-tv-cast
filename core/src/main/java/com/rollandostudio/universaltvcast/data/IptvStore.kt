@@ -3,13 +3,17 @@ package com.rollandostudio.universaltvcast.data
 import android.content.Context
 import android.content.SharedPreferences
 import android.net.Uri
+import com.rollandostudio.universaltvcast.net.Http
+import com.rollandostudio.universaltvcast.util.Text
+import com.rollandostudio.universaltvcast.util.objects
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
-import com.rollandostudio.universaltvcast.net.Http
 import java.io.File
 
 /**
@@ -35,8 +39,7 @@ object IptvStore {
         dir = File(ctx.filesDir, "iptv").apply { mkdirs() }
         _lists.value = runCatching {
             val a = JSONArray(prefs.getString("lists", "[]"))
-            (0 until a.length()).map { i ->
-                val o = a.getJSONObject(i)
+            a.objects().map { o ->
                 Playlist(o.getString("id"), o.getString("name"), o.getString("source"), o.optInt("count"), o.optLong("updated"),
                     o.optString("guide").takeIf { it.isNotBlank() })
             }
@@ -78,9 +81,9 @@ object IptvStore {
         val old = _lists.value.firstOrNull { it.source == source }
         val id = old?.id ?: java.util.UUID.randomUUID().toString().take(8)
         File(dir, "$id.m3u").writeText(text)
-        synchronized(cache) { cache[id] = channels }
+        synchronized(cache) { cache[id] = liveOnly(source, channels) }
         val p = Playlist(id, old?.name ?: name ?: Iptv.nameFor(source), source, channels.size, System.currentTimeMillis(), old?.guide)
-        _lists.value = listOf(p) + _lists.value.filter { it.id != id }
+        _lists.update { l -> listOf(p) + l.filter { it.id != id } }
         save()
         logoIndex = null; allCache = null; guidesCache = null
         p
@@ -94,13 +97,18 @@ object IptvStore {
     suspend fun channels(id: String): List<Iptv.Channel> = withContext(Dispatchers.IO) {
         synchronized(cache) { cache[id] }?.let { return@withContext it }
         val parsed = runCatching { Iptv.parse(File(dir, "$id.m3u").readText()) }.getOrDefault(emptyList())
-        // Abonnement « Xtream » : ses films et séries (souvent dans la même liste) ont leurs onglets à eux ; les chaînes
-        // ne gardent que le direct.
-        val xtream = _lists.value.firstOrNull { it.id == id }?.let { Xtream.accountOf(it.source) } != null
-        val list = if (xtream) parsed.filterNot { it.url.contains("/movie/") || it.url.contains("/series/") } else parsed
+        val list = liveOnly(_lists.value.firstOrNull { it.id == id }?.source, parsed)
         synchronized(cache) { cache[id] = list }
         list
     }
+
+    /**
+     * Abonnement « Xtream » : ses films et séries (souvent dans la même liste) ont leurs onglets à eux ; les chaînes
+     * ne gardent que le direct. Appliqué aussi juste après l'import : avant, films et séries restaient parmi les chaînes
+     * (profil enfant compris) jusqu'au redémarrage suivant.
+     */
+    private fun liveOnly(source: String?, parsed: List<Iptv.Channel>): List<Iptv.Channel> =
+        if (source?.let { Xtream.accountOf(it) } != null) parsed.filterNot { it.url.contains("/movie/") || it.url.contains("/series/") } else parsed
 
     /** Remet à jour les listes en ligne de plus d'un jour (sans rien dire si le réseau manque). */
     suspend fun refreshStale(ctx: Context) {
@@ -114,7 +122,7 @@ object IptvStore {
 
     @Volatile private var logoIndex: Pair<Map<String, String>, Map<String, String>>? = null // (adresse → logo, nom → logo)
 
-    private fun fold(s: String) = com.rollandostudio.universaltvcast.util.Text.key(s)
+    private fun fold(s: String) = Text.key(s)
 
     /**
      * Le logo d'une chaîne, s'il est dans une des listes importées : même adresse de flux, sinon même nom
@@ -141,9 +149,10 @@ object IptvStore {
     /** Adresses des chaînes masquées par l'utilisateur, dans toutes les listes. Réversible. */
     val hidden: StateFlow<Set<String>> = _hidden
 
-    fun hide(url: String) { _hidden.value = _hidden.value + url; prefs.edit().putStringSet("hidden", _hidden.value).apply() }
-    fun unhide(url: String) { _hidden.value = _hidden.value - url; prefs.edit().putStringSet("hidden", _hidden.value).apply() }
-    fun unhideAll(urls: Collection<String>) { _hidden.value = _hidden.value - urls.toSet(); prefs.edit().putStringSet("hidden", _hidden.value).apply() }
+    fun hide(url: String) = saveHidden(_hidden.updateAndGet { it + url })
+    fun unhide(url: String) = saveHidden(_hidden.updateAndGet { it - url })
+    fun unhideAll(urls: Collection<String>) = saveHidden(_hidden.updateAndGet { it - urls.toSet() })
+    private fun saveHidden(s: Set<String>) = prefs.edit().putStringSet("hidden", s).apply()
 
     /** Un guide des programmes, et s'il fait partie d'une collection découpée par pays (à ne lire que pour ce pays). */
     data class Guide(val url: String, val byCountry: Boolean)
@@ -190,19 +199,19 @@ object IptvStore {
 
     /** Adresse du guide des programmes donnée par l'utilisateur pour cette liste (vide : aucune). */
     fun setGuide(id: String, url: String?) {
-        _lists.value = _lists.value.map { if (it.id == id) it.copy(guide = url?.trim()?.takeIf { u -> u.startsWith("http") }) else it }
+        _lists.update { l -> l.map { if (it.id == id) it.copy(guide = url?.trim()?.takeIf { u -> u.startsWith("http") }) else it } }
         save()
         guidesCache = null
     }
 
     fun rename(id: String, name: String) {
         if (name.isBlank()) return
-        _lists.value = _lists.value.map { if (it.id == id) it.copy(name = name.trim()) else it }
+        _lists.update { l -> l.map { if (it.id == id) it.copy(name = name.trim()) else it } }
         save()
     }
 
     fun remove(id: String) {
-        _lists.value = _lists.value.filter { it.id != id }
+        _lists.update { l -> l.filter { it.id != id } }
         synchronized(cache) { cache.remove(id) }
         runCatching { File(dir, "$id.m3u").delete() }
         save()

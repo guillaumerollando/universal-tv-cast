@@ -14,6 +14,7 @@ import android.provider.OpenableColumns
 import android.system.ErrnoException
 import android.system.OsConstants
 import android.util.Log
+import com.rollandostudio.universaltvcast.Engine
 import jcifs.smb.SmbRandomAccessFile
 import java.io.FileNotFoundException
 
@@ -25,17 +26,8 @@ import java.io.FileNotFoundException
  */
 class SmbProvider : ContentProvider() {
     override fun onCreate(): Boolean {
-        Smb.init(context!!) // avant tout le reste : Android crée ce fournisseur au démarrage, avant les écrans
-        com.rollandostudio.universaltvcast.data.Profiles.init(context!!) // avant « vu » et l'historique, propres à chaque profil
-        LanStore.init(context!!)
-        Catalog.init(context!!)
-        com.rollandostudio.universaltvcast.data.ReviewPrompt.init(context!!)
-        com.rollandostudio.universaltvcast.data.Look.init(context!!)
-        com.rollandostudio.universaltvcast.cast.Ambiance.init(context!!)
-        Localized.init(context!!)
-        Tmdb.init(context!!)
-        Videotheque.init(context!!)
-        com.rollandostudio.universaltvcast.data.Downloads.init(context!!)
+        // Android crée ce fournisseur au démarrage, avant les écrans : le moteur démarre ici.
+        Engine.init(context!!)
         return true
     }
 

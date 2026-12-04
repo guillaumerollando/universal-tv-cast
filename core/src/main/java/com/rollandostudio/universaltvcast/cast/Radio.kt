@@ -14,6 +14,9 @@ import java.net.HttpURLConnection
 object Radio {
     private const val TAG = "TvCastRadio"
     private const val UA = "UniversalTVCast/1.0 (+https://rollandostudio.com)"
+    /** Les « TOP 100 », « # … » : des compilations bruyantes, pas une ambiance. */
+    private val NOISY_NAME = Regex("^[#_\\-\\s*]")
+    private val STREAM_TITLE = Regex("StreamTitle='(.*?)';")
 
     /**
      * Une radio : nom, adresse du flux (et, trouvée par recherche, son pays et son logo). [meta] : identifiant
@@ -35,7 +38,7 @@ object Radio {
         val world = query("stations/search?name=$enc&order=clickcount&reverse=true&limit=60&hidebroken=true")
         val words = fold(q).split(' ').filter { it.isNotBlank() }
         return (local + world)
-            .filter { st -> val n = fold(st.name); words.all { n.contains(it) } && !Regex("^[#_\\-\\s*]").containsMatchIn(st.name) }
+            .filter { st -> val n = fold(st.name); words.all { n.contains(it) } && !NOISY_NAME.containsMatchIn(st.name) }
             .distinctBy { fold(it.name) }.take(40)
     }
 
@@ -95,7 +98,7 @@ object Radio {
                     val name = o.optString("name").trim().ifBlank { continue }
                     if (name.contains("christmas", true) || name.contains("xmas", true)) continue
                     // Les « TOP 100 », « # … » : des compilations bruyantes, pas une ambiance.
-                    if (Regex("^[#_\\-\\s*]").containsMatchIn(name)) continue
+                    if (NOISY_NAME.containsMatchIn(name)) continue
                     list += Station(name, url)
                 }
                 list.also { byTag[tag] = System.currentTimeMillis() to it }
@@ -262,7 +265,7 @@ object Radio {
                 var got = 0
                 while (got < block.size) { val k = src.read(block, got, block.size - got); if (k < 0) break; got += k }
                 val text = String(block, 0, got, Charsets.UTF_8).trimEnd('\u0000')
-                val title = Regex("StreamTitle='(.*?)';").find(text)?.groupValues?.get(1)?.trim().orEmpty()
+                val title = STREAM_TITLE.find(text)?.groupValues?.get(1)?.trim().orEmpty()
                 if (title.isNotEmpty() && title != last) { last = title; box.target?.invoke(title) }
             }
             override fun close() = src.close()

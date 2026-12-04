@@ -78,14 +78,19 @@ object Lan {
     /** Dossiers d'abord, puis par nom, les nombres dans l'ordre naturel (« Épisode 2 » avant « Épisode 10 »). */
     val ORDER: Comparator<LanEntry> = compareBy<LanEntry> { !it.folder }.then { a, b -> natural(a.name, b.name) }
 
+    private val CHUNKS = Regex("\\d+|\\D+")
+    /** Un comparateur par fil : il sert à chaque comparaison d'un tri, et un Collator ne se partage pas entre fils. */
+    private val COLLATOR = ThreadLocal.withInitial { java.text.Collator.getInstance() }
+
     fun natural(a: String, b: String): Int {
-        val ra = Regex("\\d+|\\D+").findAll(a.lowercase()).map { it.value }.toList()
-        val rb = Regex("\\d+|\\D+").findAll(b.lowercase()).map { it.value }.toList()
+        val ra = CHUNKS.findAll(a.lowercase()).map { it.value }.toList()
+        val rb = CHUNKS.findAll(b.lowercase()).map { it.value }.toList()
+        val collator = COLLATOR.get()!!
         for (i in 0 until minOf(ra.size, rb.size)) {
             val x = ra[i]; val y = rb[i]
             val c = if (x[0].isDigit() && y[0].isDigit()) x.trimStart('0').length.compareTo(y.trimStart('0').length)
                 .takeIf { it != 0 } ?: x.trimStart('0').compareTo(y.trimStart('0'))
-            else java.text.Collator.getInstance().compare(x, y)
+            else collator.compare(x, y)
             if (c != 0) return c
         }
         return ra.size - rb.size

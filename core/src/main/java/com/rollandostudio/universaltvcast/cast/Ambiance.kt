@@ -651,13 +651,23 @@ object Ambiance {
      * (« -- ID… », « SomaFM - … ID », une adresse web) : on garde alors le titre d'avant.
      */
     private fun cleanTitle(raw: String): String? {
-        var t = raw.replace(Regex("\\s+"), " ").trim()
-        if (t.startsWith("--") || t.contains("www.", true) || Regex("(?i)^somafm\\b").containsMatchIn(t) || Regex("(?i)\\bID\\s*\\d*$").containsMatchIn(t)) return null
-        t = t.replace(Regex("\\s*\\{[^}]*\\}\\s*$"), "")
-        while (true) { val u = t.replace(Regex("\\s*\\[(?![Ff](?:ea)?t\\.?\\s)[^\\]]{1,24}\\]\\s*$"), ""); if (u == t) break; t = u }
-        Regex("^\"(.+?)\"\\s*-\\s*(.+?)\\s*-?\\s*$").find(t)?.let { m -> t = m.groupValues[2] + " - " + m.groupValues[1] }
+        var t = raw.replace(SPACES, " ").trim()
+        if (t.startsWith("--") || t.contains("www.", true) || SOMAFM.containsMatchIn(t) || STATION_ID.containsMatchIn(t)) return null
+        t = t.replace(TRAILING_BRACES, "")
+        while (true) { val u = t.replace(TRAILING_TAG, ""); if (u == t) break; t = u }
+        QUOTED_TITLE.find(t)?.let { m -> t = m.groupValues[2] + " - " + m.groupValues[1] }
         return t.trim().trimEnd('-', ' ').ifEmpty { null }
     }
+    // Compilées une fois : le titre change à chaque morceau de chaque radio.
+    private val SPACES = Regex("\\s+")
+    private val SOMAFM = Regex("(?i)^somafm\\b")
+    private val STATION_ID = Regex("(?i)\\bID\\s*\\d*$")
+    private val TRAILING_BRACES = Regex("\\s*\\{[^}]*\\}\\s*$")
+    private val TRAILING_TAG = Regex("\\s*\\[(?![Ff](?:ea)?t\\.?\\s)[^\\]]{1,24}\\]\\s*$")
+    private val QUOTED_TITLE = Regex("^\"(.+?)\"\\s*-\\s*(.+?)\\s*-?\\s*$")
+    private val HTML_TAG = Regex("<[^>]+>")
+    private val WIKIDATA_CODES = Regex("\\s*(label|title)\\s+QS:.*$")
+    private val NOT_PHOTO = Regex("map|carte|diagram|panorama|pano|chart|comparison|size")
 
     /** Photo suivante tout de suite. */
     fun skip() {
@@ -849,7 +859,7 @@ object Ambiance {
             // Œuvres : horizontales et grandes (recadrées légèrement pour remplir l'écran), pas de monnaies ni de cartes.
             Theme.MUSEUM -> (l.endsWith(".jpg") || l.endsWith(".jpeg")) && w >= 2400 && w >= h * 1.4 && w <= h * 2.1 && !NOT_ART.containsMatchIn(title)
             else -> (l.endsWith(".jpg") || l.endsWith(".jpeg")) && w >= 2400 && w >= h * 1.4 && w <= h * 2.2 &&
-                !Regex("map|carte|diagram|panorama|pano|chart|comparison|size").containsMatchIn(l)
+                !NOT_PHOTO.containsMatchIn(l)
         }
     }
 
@@ -913,11 +923,11 @@ object Ambiance {
         val thumb = info.optString("thumburl").ifBlank { return@runCatching null }
         val meta = info.optJSONObject("extmetadata")
         fun field(k: String) = meta?.optJSONObject(k)?.optString("value").orEmpty()
-            .replace(Regex("<[^>]+>"), " ").replace(Regex("\\s+"), " ").trim()
+            .replace(HTML_TAG, " ").replace(SPACES, " ").trim()
         val artist = field("Artist").take(60)
         val license = field("LicenseShortName")
         // Titre de l'œuvre, sans les codes Wikidata qui le suivent parfois (« label QS:Lfr,"…" », « title QS:P1476,… »).
-        val work = if (theme == Theme.MUSEUM) field("ObjectName").replace(Regex("\\s*(label|title)\\s+QS:.*$"), "").trim().take(70) else ""
+        val work = if (theme == Theme.MUSEUM) field("ObjectName").replace(WIKIDATA_CODES, "").trim().take(70) else ""
         val ic = Http.open(thumb, mapOf("User-Agent" to UA), connectTimeout = 8000, readTimeout = 20_000)
         val bytes = try { ic.inputStream.use { it.readBytes() } } finally { ic.disconnect() }
         val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return@runCatching null

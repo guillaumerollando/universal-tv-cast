@@ -48,6 +48,14 @@ data class Found(
 }
 
 /** Repère les vidéos que la page charge (réseau et balises <video>). */
+// Expressions compilées une fois : elles servent pour chaque requête de la page et chaque vidéo candidate.
+private val ARCHIVED = Regex("/\\d{14}(!|%21)")
+private val HEIGHT_IN_NAME = Regex("(?<![0-9])(2160|1440|1080|720|576|480|360|240|144)p?(?![0-9])")
+private val FOUR_K = Regex("(?<![a-z0-9])4k(?![a-z0-9])")
+private val URI_ATTR = Regex("URI=\"([^\"]+)\"")
+private val RESOLUTION = Regex("RESOLUTION=\\d+x(\\d+)")
+private val EXTINF = Regex("#EXTINF:([0-9.]+)")
+
 class VideoSniffer {
     private val _found = MutableStateFlow<List<Found>>(emptyList())
     val found: StateFlow<List<Found>> = _found
@@ -176,7 +184,7 @@ class VideoSniffer {
         // en propose presque toujours une version WebM ou MP4.
         if (Mime.ext(url) in setOf("ogv", "ogg")) return
         // Ancienne version archivée d'un fichier (Wikimedia : « …/archive/…/20120806143806!Film.ogv »).
-        if (Regex("/\\d{14}(!|%21)").containsMatchIn(url)) return
+        if (ARCHIVED.containsMatchIn(url)) return
         // Morceaux d'un flux découpé (DASH, MSE : « init-1.3x1080p.vp9.webm », « chunk-0-00001… », « segment_12.mp4 ») :
         // pas une vidéo à part entière.
         if (SEGMENT.containsMatchIn(url.substringBefore('?').substringAfterLast('/'))) return
@@ -263,8 +271,8 @@ class VideoSniffer {
      */
     internal fun fileScore(u: String): Int {
         val name = u.substringBefore('?').substringAfterLast('/').lowercase()
-        val h = Regex("(?<![0-9])(2160|1440|1080|720|576|480|360|240|144)p?(?![0-9])").findAll(name).lastOrNull()?.groupValues?.get(1)?.toInt()
-            ?: if (Regex("(?<![a-z0-9])4k(?![a-z0-9])").containsMatchIn(name)) 2160 else 700
+        val h = HEIGHT_IN_NAME.findAll(name).lastOrNull()?.groupValues?.get(1)?.toInt()
+            ?: if (FOUR_K.containsMatchIn(name)) 2160 else 700
         val size = if (h <= 1080) h else 1080 - (h - 1080) / 4
         val mp4 = if (Mime.ext(u) in setOf("mp4", "m4v")) 100 else 0
         return size + mp4
@@ -367,13 +375,13 @@ class VideoSniffer {
             for ((i, l) in lines.withIndex()) {
                 // Pistes son et sous-titres de la liste maîtresse (« aud_VF », « aud_VO »…) : comprises dans la vidéo.
                 if (l.startsWith("#EXT-X-MEDIA")) {
-                    Regex("URI=\"([^\"]+)\"").find(l)?.groupValues?.get(1)?.let { u ->
+                    URI_ATTR.find(l)?.groupValues?.get(1)?.let { u ->
                         runCatching { java.net.URL(java.net.URL(f.url), u).toString().substringBefore('#') }.getOrNull()?.let(variants::add)
                     }
                     continue
                 }
                 if (!l.startsWith("#EXT-X-STREAM-INF")) continue
-                Regex("RESOLUTION=\\d+x(\\d+)").find(l)?.groupValues?.get(1)?.toIntOrNull()?.let { maxH = maxOf(maxH, it) }
+                RESOLUTION.find(l)?.groupValues?.get(1)?.toIntOrNull()?.let { maxH = maxOf(maxH, it) }
                 lines.drop(i + 1).firstOrNull { it.isNotEmpty() && !it.startsWith("#") }?.let { u ->
                     runCatching { java.net.URL(java.net.URL(f.url), u).toString().substringBefore('#') }.getOrNull()?.let(variants::add)
                 }
@@ -398,7 +406,7 @@ class VideoSniffer {
     private fun hlsDuration(text: String): Double? {
         if (!text.contains("#EXTINF")) return null
         if (!text.contains("#EXT-X-ENDLIST")) return 0.0
-        return Regex("#EXTINF:([0-9.]+)").findAll(text).sumOf { it.groupValues[1].toDoubleOrNull() ?: 0.0 }
+        return EXTINF.findAll(text).sumOf { it.groupValues[1].toDoubleOrNull() ?: 0.0 }
     }
 
     /** Appelée par le script injecté dans la page. */
@@ -720,7 +728,7 @@ object HlsKind {
                 b.copyOf(n) }
         } finally { c.disconnect() }
         if (keyLine != null && keyLine.contains("AES-128")) {
-            val keyUri = Regex("URI=\"([^\"]+)\"").find(keyLine)?.groupValues?.get(1) ?: return null
+            val keyUri = URI_ATTR.find(keyLine)?.groupValues?.get(1) ?: return null
             val key = com.rollandostudio.universaltvcast.net.Http.fetch(java.net.URL(java.net.URL(base), keyUri).toString(), headers, connectTimeout = 6000).bytes
             val ivHex = Regex("IV=0[xX]([0-9a-fA-F]+)").find(keyLine)?.groupValues?.get(1)
             val iv = ivHex?.padStart(32, '0')?.chunked(2)?.map { it.toInt(16).toByte() }?.toByteArray() ?: ByteArray(16)

@@ -131,23 +131,30 @@ object HomeFeed {
      * notés d'abord par défaut). Ce qui n'a pas la valeur (pas d'année, pas de note) va à la fin, dans les deux sens.
      */
     fun sorted(items: List<Item>, sort: String, desc: Boolean): List<Item> {
-        val byTitle = compareBy<Item> { fold(it.title) }
-        fun by(v: (Item) -> Double?): Comparator<Item> = Comparator { a, b ->
-            val x = v(a); val y = v(b)
-            when {
-                x == null && y == null -> byTitle.compare(a, b)
-                x == null -> 1
-                y == null -> -1
-                x == y -> byTitle.compare(a, b)
-                else -> if (desc) y.compareTo(x) else x.compareTo(y)
+        // Clés calculées une fois par élément (pas à chaque comparaison : des milliers de titres à replier).
+        class Keyed(val item: Item, val title: String, val value: Double?)
+        val value: (Item) -> Double? = when (sort) {
+            "recent" -> { i -> i.date.takeIf { d -> d > 0 }?.toDouble() }
+            "year" -> { i -> year(i)?.toDouble() }
+            "rating" -> { i -> i.rating?.let { r -> if (r > 10) r / 10 else r } }
+            else -> { _ -> null }
+        }
+        val keyed = items.map { Keyed(it, fold(it.title), value(it)) }
+        val byTitle = compareBy<Keyed> { it.title }
+        val order: Comparator<Keyed> = when (sort) {
+            "recent", "year", "rating" -> Comparator { a, b ->
+                val x = a.value; val y = b.value
+                when {
+                    x == null && y == null -> byTitle.compare(a, b)
+                    x == null -> 1
+                    y == null -> -1
+                    x == y -> byTitle.compare(a, b)
+                    else -> if (desc) y.compareTo(x) else x.compareTo(y)
+                }
             }
+            else -> if (desc) byTitle.reversed() else byTitle
         }
-        return when (sort) {
-            "recent" -> items.sortedWith(by { it.date.takeIf { d -> d > 0 }?.toDouble() })
-            "year" -> items.sortedWith(by { year(it)?.toDouble() })
-            "rating" -> items.sortedWith(by { it.rating?.let { r -> if (r > 10) r / 10 else r } })
-            else -> items.sortedWith(if (desc) byTitle.reversed() else byTitle)
-        }
+        return keyed.sortedWith(order).map { it.item }
     }
 
     /** Une série de la vidéothèque est vue quand tous ses épisodes le sont (pour l'écran : coche, rangée des récents). */

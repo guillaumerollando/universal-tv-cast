@@ -177,8 +177,12 @@ object Dash {
         return base
     }
 
+    private val TEMPLATE_VAR = Regex("\\$(RepresentationID|Number|Time|Bandwidth)(%0(\\d+)d)?\\$|\\$\\$")
+    private val ISO_DURATION = Regex("P(?:(\\d+)D)?T?(?:(\\d+)H)?(?:(\\d+)M)?(?:([\\d.]+)S)?")
+
+    /** Appelée pour chaque morceau de la vidéo. */
     private fun fill(template: String, r: Rep, number: Long, time: Long): String =
-        Regex("\\$(RepresentationID|Number|Time|Bandwidth)(%0(\\d+)d)?\\$|\\$\\$").replace(template) { mt ->
+        TEMPLATE_VAR.replace(template) { mt ->
             if (mt.value == "$$") return@replace "$"
             val v = when (mt.groupValues[1]) {
                 "RepresentationID" -> return@replace attr(r.el, "id") ?: ""
@@ -193,7 +197,7 @@ object Dash {
     /** Durée totale (« PT1H32M5.4S »). */
     private fun duration(s: String?): Double {
         s ?: return 0.0
-        val m = Regex("P(?:(\\d+)D)?T?(?:(\\d+)H)?(?:(\\d+)M)?(?:([\\d.]+)S)?").find(s) ?: return 0.0
+        val m = ISO_DURATION.find(s) ?: return 0.0
         val (d, h, mi, se) = m.destructured
         return (d.toDoubleOrNull() ?: 0.0) * 86400 + (h.toDoubleOrNull() ?: 0.0) * 3600 + (mi.toDoubleOrNull() ?: 0.0) * 60 + (se.toDoubleOrNull() ?: 0.0)
     }

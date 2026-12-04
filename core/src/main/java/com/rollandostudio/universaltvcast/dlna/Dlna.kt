@@ -70,8 +70,13 @@ object Dlna {
     internal fun isRendererMessage(text: String): Boolean = text.lines().any { l ->
         val h = l.substringBefore(':').trim().uppercase()
         (h == "NT" || h == "ST" || h == "USN") &&
-            Regex("(?i)MediaRenderer|AVTransport|RenderingControl").containsMatchIn(l.substringAfter(':'))
+            RENDERER_SERVICE.containsMatchIn(l.substringAfter(':'))
     }
+    private val RENDERER_SERVICE = Regex("(?i)MediaRenderer|AVTransport|RenderingControl")
+    private val LOCATION = Regex("(?im)^location:\\s*(\\S+)")
+    private val SINK = Regex("<Sink>(.*?)</Sink>", RegexOption.DOT_MATCHES_ALL)
+    /** Une expression par balise lue dans les réponses de la télé (une poignée), compilée une fois. */
+    private val TAGS = ConcurrentHashMap<String, Regex>()
 
     /** Ports et chemins habituels des récepteurs DLNA, pour les télés qui ne répondent pas à la recherche SSDP. */
     private val PROBE_PORTS = listOf(49152, 49153, 49154, 49155, 9197, 2869, 8080)
@@ -205,7 +210,7 @@ object Dlna {
     }
 
     private fun location(text: String): String? =
-        Regex("(?im)^location:\\s*(\\S+)").find(text)?.groupValues?.get(1)?.trim()
+        LOCATION.find(text)?.groupValues?.get(1)?.trim()
 
     private fun portOpen(host: String, port: Int, timeout: Int = 250): Boolean = try {
         Socket().use { it.connect(InetSocketAddress(host, port), timeout); true }
@@ -262,7 +267,7 @@ object Dlna {
     fun sinkMimes(r: Renderer): List<String> {
         val url = r.cmUrl ?: return emptyList()
         val x = soap(url, r.cmType!!, "GetProtocolInfo", emptyList())
-        val sink = Regex("<Sink>(.*?)</Sink>", RegexOption.DOT_MATCHES_ALL).find(x)?.groupValues?.get(1) ?: return emptyList()
+        val sink = SINK.find(x)?.groupValues?.get(1) ?: return emptyList()
         return unescape(sink).split(',').mapNotNull { it.split(':').getOrNull(2)?.trim() }.filter { it.isNotEmpty() && it != "*" }.distinct()
     }
 
@@ -347,7 +352,7 @@ object Dlna {
     }
 
     private fun tag(xml: String, name: String): String? =
-        Regex("<(?:\\w+:)?$name(?:\\s[^>]*)?>(.*?)</(?:\\w+:)?$name>", RegexOption.DOT_MATCHES_ALL)
+        TAGS.getOrPut(name) { Regex("<(?:\\w+:)?$name(?:\\s[^>]*)?>(.*?)</(?:\\w+:)?$name>", RegexOption.DOT_MATCHES_ALL) }
             .find(xml)?.groupValues?.get(1)?.trim()
 
     private fun av(r: Renderer, action: String, vararg args: Pair<String, String>) =

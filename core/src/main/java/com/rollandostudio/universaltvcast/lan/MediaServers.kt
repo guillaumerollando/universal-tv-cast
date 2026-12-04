@@ -58,7 +58,7 @@ object MediaServers {
                     }
                     val p = DatagramPacket(buf, buf.size)
                     try { sock.receive(p) } catch (_: SocketTimeoutException) { continue }
-                    val loc = Regex("(?im)^location:\\s*(\\S+)").find(String(p.data, 0, p.length))?.groupValues?.get(1) ?: continue
+                    val loc = LOCATION.find(String(p.data, 0, p.length))?.groupValues?.get(1) ?: continue
                     if (!seen.add(loc)) continue
                     pool.execute {
                         runCatching { describe(loc) }.onFailure { Log.i(TAG, "serveur illisible $loc : ${it.message}") }
@@ -121,12 +121,12 @@ object MediaServers {
                 "ObjectID" to objectId, "BrowseFlag" to "BrowseDirectChildren", "Filter" to "*",
                 "StartingIndex" to start.toString(), "RequestedCount" to "500", "SortCriteria" to "",
             ))
-            val result = Regex("<Result[^>]*>(.*?)</Result>", RegexOption.DOT_MATCHES_ALL).find(resp)?.groupValues?.get(1) ?: break
+            val result = RESULT.find(resp)?.groupValues?.get(1) ?: break
             val didl = unescape(result)
             val page = parseDidl(didl, d)
             out += page
-            val returned = Regex("<NumberReturned>(\\d+)</NumberReturned>").find(resp)?.groupValues?.get(1)?.toIntOrNull() ?: page.size
-            val total = Regex("<TotalMatches>(\\d+)</TotalMatches>").find(resp)?.groupValues?.get(1)?.toIntOrNull() ?: 0
+            val returned = RETURNED.find(resp)?.groupValues?.get(1)?.toIntOrNull() ?: page.size
+            val total = TOTAL.find(resp)?.groupValues?.get(1)?.toIntOrNull() ?: 0
             start += returned
             if (returned == 0 || start >= total) break
         }
@@ -144,7 +144,7 @@ object MediaServers {
             "SearchCriteria" to "upnp:class derivedfrom \"object.item.videoItem\" and dc:title contains \"$q\"",
             "Filter" to "*", "StartingIndex" to "0", "RequestedCount" to "60", "SortCriteria" to "",
         ))
-        val result = Regex("<Result[^>]*>(.*?)</Result>", RegexOption.DOT_MATCHES_ALL).find(resp)?.groupValues?.get(1) ?: return@runCatching null
+        val result = RESULT.find(resp)?.groupValues?.get(1) ?: return@runCatching null
         val videos = parseDidl(unescape(result), d).filter { it.kind == LanEntry.Kind.VIDEO }
         // Affiches posées à côté (« Film.jpg ») : une seconde recherche, parmi les images, au même nom.
         val images = runCatching {
@@ -153,7 +153,7 @@ object MediaServers {
                 "SearchCriteria" to "upnp:class derivedfrom \"object.item.imageItem\" and dc:title contains \"$q\"",
                 "Filter" to "*", "StartingIndex" to "0", "RequestedCount" to "60", "SortCriteria" to "",
             ))
-            Regex("<Result[^>]*>(.*?)</Result>", RegexOption.DOT_MATCHES_ALL).find(r2)?.groupValues?.get(1)
+            RESULT.find(r2)?.groupValues?.get(1)
                 ?.let { parseDidl(unescape(it), d) }.orEmpty().associateBy { it.name.substringBeforeLast('.').lowercase() }
         }.getOrDefault(emptyMap())
         videos.map { v -> if (v.thumb != null) v else v.copy(thumb = images[v.name.substringBeforeLast('.').lowercase()]?.ref) }
@@ -250,4 +250,8 @@ object MediaServers {
     }
 
     private const val TAG = "TvCastLan"
+    private val LOCATION = Regex("(?im)^location:\\s*(\\S+)")
+    private val RESULT = Regex("<Result[^>]*>(.*?)</Result>", RegexOption.DOT_MATCHES_ALL)
+    private val RETURNED = Regex("<NumberReturned>(\\d+)</NumberReturned>")
+    private val TOTAL = Regex("<TotalMatches>(\\d+)</TotalMatches>")
 }

@@ -236,7 +236,7 @@ class ProxyServer(private val ctx: Context) {
                 val type = mimeOverride ?: if (Mime.isMedia(m.type)) m.type!! else Mime.guess(r.url)
                 val h = mutableListOf("Content-Type" to type)
                 if (m.ranges) h += "Accept-Ranges" to "bytes"
-                val start = req.headers["range"]?.let { Regex("bytes=(\\d+)-").find(it)?.groupValues?.get(1)?.toLongOrNull() }
+                val start = req.headers["range"]?.let { RANGE_START.find(it)?.groupValues?.get(1)?.toLongOrNull() }
                 if (start != null && m.ranges && m.total > 0 && start < m.total) {
                     h += "Content-Range" to "bytes $start-${m.total - 1}/${m.total}"
                     h += "Content-Length" to (m.total - start).toString()
@@ -305,7 +305,7 @@ class ProxyServer(private val ctx: Context) {
                     if (code == 206) head(out, 206, "Partial Content", h) else head(out, 200, "OK", h)
                     if (req.method != "HEAD") {
                         val from = if (code == 206) conn.getHeaderField("Content-Range")
-                            ?.let { Regex("bytes (\\d+)-").find(it)?.groupValues?.get(1)?.toLongOrNull() } ?: 0L else 0L
+                            ?.let { CONTENT_RANGE_START.find(it)?.groupValues?.get(1)?.toLongOrNull() } ?: 0L else 0L
                         // La correction (voix, Dolby Vision) porte sur le contenu, avant un éventuel découpage en blocs.
                         if (chunked) {
                             val c = ChunkedOutputStream(out)
@@ -331,8 +331,6 @@ class ProxyServer(private val ctx: Context) {
         if (req.method != "HEAD") out.write(bytes)
     }
 
-    private val uriAttr = Regex("URI=\"([^\"]+)\"")
-
     private fun rewritePlaylist(text: String, base: String, headers: Map<String, String>): String {
         var nextIsPlaylist = false
         return text.lines().joinToString("\n") { raw ->
@@ -340,7 +338,7 @@ class ProxyServer(private val ctx: Context) {
             when {
                 line.isEmpty() -> raw
                 line.startsWith("#EXT-X-MEDIA:") && line.contains("TYPE=AUDIO") && audioChoice != null &&
-                    uriAttr.find(line)?.groupValues?.get(1)?.let { Hls.resolve(base, it) } != audioChoice -> ""
+                    URI_ATTR.find(line)?.groupValues?.get(1)?.let { Hls.resolve(base, it) } != audioChoice -> ""
                 line.startsWith("#") -> {
                     if (line.startsWith("#EXT-X-STREAM-INF")) nextIsPlaylist = true
                     val kind = when {
@@ -348,7 +346,7 @@ class ProxyServer(private val ctx: Context) {
                         line.startsWith("#EXT-X-MAP") -> Kind.SEGMENT
                         else -> Kind.PLAYLIST
                     }
-                    uriAttr.replace(raw) { m ->
+                    URI_ATTR.replace(raw) { m ->
                         "URI=\"" + proxied(Hls.resolve(base, m.groupValues[1]), headers, kind) + "\""
                     }
                 }
@@ -367,7 +365,7 @@ class ProxyServer(private val ctx: Context) {
         val name = when (kind) {
             Kind.PLAYLIST -> "index.m3u8"
             Kind.KEY -> "key.bin"
-            else -> abs.substringBefore('?').substringAfterLast('/').replace(Regex("[^A-Za-z0-9._-]"), "").take(40)
+            else -> abs.substringBefore('?').substringAfterLast('/').replace(NOT_NAME, "").take(40)
                 .ifEmpty { "seg.ts" }
         }
         return "${baseUrl()}/r/$id/$name"
@@ -841,7 +839,7 @@ class ProxyServer(private val ctx: Context) {
 
     private fun parseRange(h: String?, total: Long): Pair<Long, Long>? {
         if (h == null || total <= 0) return null
-        val m = Regex("bytes=(\\d*)-(\\d*)").find(h) ?: return null
+        val m = RANGE.find(h) ?: return null
         val a = m.groupValues[1]
         val b = m.groupValues[2]
         return when {
@@ -940,5 +938,13 @@ class ProxyServer(private val ctx: Context) {
         fun finish() { out.write("0\r\n\r\n".toByteArray(Charsets.ISO_8859_1)); out.flush() }
     }
 
-    companion object { private const val TAG = "TvCastProxy" }
+    companion object {
+        private const val TAG = "TvCastProxy"
+        // Expressions compilées une fois : elles servent à chaque requête de la télé et à chaque ligne de liste.
+        private val RANGE_START = Regex("bytes=(\\d+)-")
+        private val RANGE = Regex("bytes=(\\d*)-(\\d*)")
+        private val CONTENT_RANGE_START = Regex("bytes (\\d+)-")
+        private val URI_ATTR = Regex("URI=\"([^\"]+)\"")
+        private val NOT_NAME = Regex("[^A-Za-z0-9._-]")
+    }
 }

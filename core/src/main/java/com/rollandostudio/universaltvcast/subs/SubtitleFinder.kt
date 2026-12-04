@@ -47,16 +47,24 @@ object SubtitleFinder {
             "multi|vff|vfq|vf|vostfr|french|truefrench|english|subbed|proper|repack|extended|imax|internal|complete)\\b.*$"
     )
 
+    /** « S01E01 » ou un nombre seul après le dernier point : pas une extension. */
+    private val NOT_EXT = Regex("(?i)^s\\d+e\\d+$|^\\d+$")
+    private val YEAR_IN_BRACKETS = Regex("[(\\[]((?:19|20)\\d\\d)[)\\]]")
+    private val BRACKETS = Regex("\\[[^]]*]|\\([^)]*\\)")
+    private val OLD_YEAR_IN_BRACKETS = Regex("[(\\[](1[89]\\d\\d)[)\\]]")
+    private val SPACES = Regex("\\s+")
+
+    /** Appelée pour chaque fichier de la vidéothèque : ses expressions sont compilées une fois pour toutes. */
     fun parse(fileName: String): Parsed {
         // L'extension seulement si c'en est une (« .mkv ») : un titre sans extension (serveur DLNA :
         // « Mon.Anime.S01E01 ») garderait sinon « S01E01 » pour une extension.
         val name0 = fileName.substringAfterLast('/')
         val ext = name0.substringAfterLast('.', "")
-        val looksExt = ext.length in 2..4 && ext.all { it.isLetterOrDigit() } && !Regex("(?i)^s\\d+e\\d+$|^\\d+$").matches(ext)
+        val looksExt = ext.length in 2..4 && ext.all { it.isLetterOrDigit() } && !NOT_EXT.matches(ext)
         val base = (if (looksExt) name0.substringBeforeLast('.') else name0).let { if (it.length < 3) fileName else it }
         val clean = SEP.replace(base, " ")
-            .replace(Regex("[(\\[]((?:19|20)\\d\\d)[)\\]]"), " $1 ") // « (2017) » : on garde l'année
-            .replace(Regex("\\[[^]]*]|\\([^)]*\\)"), " ").replace(Regex("\\s+"), " ").trim()
+            .replace(YEAR_IN_BRACKETS, " $1 ") // « (2017) » : on garde l'année
+            .replace(BRACKETS, " ").replace(SPACES, " ").trim()
         val ep = EP.find(clean)
         var title = clean
         var season: Int? = null
@@ -77,12 +85,12 @@ object SubtitleFinder {
         }
         var y = YEAR.findAll(title).lastOrNull()
         // Une année écrite entre parenthèses est sûre, même ancienne : « Le Cabinet du docteur Caligari (1919) ».
-        if (y == null) Regex("[(\\[](1[89]\\d\\d)[)\\]]").findAll(base).lastOrNull()?.groupValues?.get(1)?.let { py ->
-            y = Regex("\\b$py\\b").findAll(title).lastOrNull()
+        if (y == null) OLD_YEAR_IN_BRACKETS.findAll(base).lastOrNull()?.groupValues?.get(1)?.let { py ->
+            y = Regex("\\b$py\\b").findAll(title).lastOrNull() // rare : seulement pour une année entre parenthèses
         }
         val year = y?.value?.toIntOrNull()
         y?.let { m -> if (m.range.first > 0) title = title.substring(0, m.range.first) }
-        title = NOISE.replace(title, "").replace(Regex("\\s+"), " ").trim(' ', '-')
+        title = NOISE.replace(title, "").replace(SPACES, " ").trim(' ', '-')
         return Parsed(title.ifEmpty { clean }, year, season, episode)
     }
 

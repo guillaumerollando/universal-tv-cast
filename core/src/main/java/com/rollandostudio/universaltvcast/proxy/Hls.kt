@@ -5,6 +5,7 @@ import java.net.URL
 
 /** Lecture des listes de lecture HLS (.m3u8). */
 object Hls {
+    private val BLANK_LINE = Regex("\n\\s*\n")
     class Key(val method: String, val uri: String?, val iv: ByteArray?)
     /**
      * Un morceau de la vidéo. [range] : plage d'octets dans un fichier commun (« bytes=1394-243885 », balise
@@ -165,7 +166,7 @@ object Hls {
             val origin = (mpegts?.div(90_000.0) ?: 0.0) - local
             if (base == null) base = origin
             val shift = origin - base!!
-            for (block in text.replace("\r\n", "\n").split(Regex("\n\\s*\n"))) {
+            for (block in text.replace("\r\n", "\n").split(BLANK_LINE)) {
                 val lines = block.trim('\n').lines()
                 val i = lines.indexOfFirst { it.contains("-->") }
                 if (i < 0) continue

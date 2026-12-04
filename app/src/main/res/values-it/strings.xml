@@ -403,7 +403,8 @@
     <string name="dl_stop">Interrompi</string>
     <string name="dl_keep_going">Continua</string>
     <string name="dl_failed_space">Il telefono ha finito lo spazio.</string>
-    <string name="dl_failed_network">Il NAS non risponde più. Riprova a casa.</string>
+    <string name="dl_failed_network">Il NAS non risponde. Controlla che sia acceso e sulla stessa Wi-Fi, poi riprova.</string>
+    <string name="dl_unreachable">«%1$s» non risponde: deve essere acceso e sulla stessa Wi-Fi del telefono.</string>
     <string name="dl_failed_light">Questo telefono non riesce ad alleggerire il film: scegli la qualità originale.</string>
     <string name="dl_retry">Riprova</string>
     <string name="dl_remove">Rimuovi</string>

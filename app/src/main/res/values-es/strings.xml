@@ -403,7 +403,8 @@
     <string name="dl_stop">Detener</string>
     <string name="dl_keep_going">Continuar</string>
     <string name="dl_failed_space">El teléfono se quedó sin espacio.</string>
-    <string name="dl_failed_network">El NAS dejó de responder. Inténtalo de nuevo en casa.</string>
+    <string name="dl_failed_network">El NAS no responde. Comprueba que está encendido y en la misma Wi-Fi, y vuelve a intentarlo.</string>
+    <string name="dl_unreachable">«%1$s» no responde: debe estar encendido y en la misma Wi-Fi que el teléfono.</string>
     <string name="dl_failed_light">Este teléfono no puede aligerar esta película: elige la calidad original.</string>
     <string name="dl_retry">Reintentar</string>
     <string name="dl_remove">Quitar</string>

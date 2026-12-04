@@ -500,7 +500,7 @@
     <string name="dl_stop">रोकें</string>
     <string name="dl_keep_going">जारी रखें</string>
     <string name="dl_failed_space">फ़ोन में जगह खत्म हो गई।</string>
-    <string name="dl_failed_network">NAS जवाब नहीं दे रहा। घर पर फिर से कोशिश करें।</string>
+    <string name="dl_failed_network">NAS जवाब नहीं दे रहा। देखें कि वह चालू है और उसी Wi-Fi पर है, फिर दोबारा कोशिश करें।</string>
     <string name="dl_failed_light">यह फ़ोन इस फ़िल्म को हल्का नहीं कर सकता: मूल गुणवत्ता चुनें।</string>
     <string name="dl_retry">फिर से कोशिश करें</string>
     <string name="dl_remove">हटाएँ</string>
@@ -520,6 +520,7 @@
     <string name="profile_kid">बच्चों की प्रोफ़ाइल</string>
     <string name="profile_age_n">%1$d साल</string>
     <string name="profile_save">सहेजें</string>
+    <string name="dl_unreachable">“%1$s” जवाब नहीं दे रहा: उसे चालू और फ़ोन वाले Wi-Fi पर होना चाहिए।</string>
     <plurals name="browser_found">
         <item quantity="one">%d वीडियो</item>
         <item quantity="other">%d वीडियो</item>

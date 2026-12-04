@@ -500,7 +500,7 @@
     <string name="dl_stop">หยุด</string>
     <string name="dl_keep_going">ทำต่อ</string>
     <string name="dl_failed_space">โทรศัพท์พื้นที่เต็ม</string>
-    <string name="dl_failed_network">NAS ไม่ตอบสนองแล้ว ลองอีกครั้งที่บ้าน</string>
+    <string name="dl_failed_network">NAS ไม่ตอบสนอง ตรวจสอบว่าเปิดอยู่และอยู่ใน Wi-Fi เดียวกัน แล้วลองอีกครั้ง</string>
     <string name="dl_failed_light">โทรศัพท์เครื่องนี้ทำเวอร์ชันเบาของภาพยนตร์นี้ไม่ได้ เลือกคุณภาพต้นฉบับแทน</string>
     <string name="dl_retry">ลองอีกครั้ง</string>
     <string name="dl_remove">นำออก</string>
@@ -520,6 +520,7 @@
     <string name="profile_kid">โปรไฟล์เด็ก</string>
     <string name="profile_age_n">%1$d ปี</string>
     <string name="profile_save">บันทึก</string>
+    <string name="dl_unreachable">“%1$s” ไม่ตอบสนอง ต้องเปิดอยู่และอยู่ใน Wi-Fi เดียวกับโทรศัพท์</string>
     <plurals name="browser_found">
         <item quantity="other">%d วิดีโอ</item>
     </plurals>

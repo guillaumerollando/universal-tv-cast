@@ -500,7 +500,7 @@
     <string name="dl_stop">Dừng</string>
     <string name="dl_keep_going">Tiếp tục</string>
     <string name="dl_failed_space">Điện thoại đã hết dung lượng.</string>
-    <string name="dl_failed_network">NAS không còn phản hồi. Hãy thử lại khi ở nhà.</string>
+    <string name="dl_failed_network">NAS không phản hồi. Hãy kiểm tra NAS đang bật và cùng Wi-Fi, rồi thử lại.</string>
     <string name="dl_failed_light">Điện thoại này không thể làm nhẹ phim này: hãy chọn chất lượng gốc.</string>
     <string name="dl_retry">Thử lại</string>
     <string name="dl_remove">Gỡ</string>
@@ -520,6 +520,7 @@
     <string name="profile_kid">Hồ sơ trẻ em</string>
     <string name="profile_age_n">%1$d tuổi</string>
     <string name="profile_save">Lưu</string>
+    <string name="dl_unreachable">“%1$s” không phản hồi: cần đang bật và cùng Wi-Fi với điện thoại.</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>

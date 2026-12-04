@@ -403,7 +403,8 @@
     <string name="dl_stop">Stop</string>
     <string name="dl_keep_going">Keep going</string>
     <string name="dl_failed_space">The phone ran out of space.</string>
-    <string name="dl_failed_network">The NAS stopped answering. Try again at home.</string>
+    <string name="dl_failed_network">The NAS isn’t answering. Check it’s on and on the same Wi-Fi, then try again.</string>
+    <string name="dl_unreachable">“%1$s” isn’t answering: it must be on and on the same Wi-Fi as this phone.</string>
     <string name="dl_failed_light">This phone can’t make a lighter copy of this film. Take the original quality instead.</string>
     <string name="dl_retry">Try again</string>
     <string name="dl_remove">Remove</string>

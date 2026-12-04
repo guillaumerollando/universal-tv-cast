@@ -500,7 +500,7 @@
     <string name="dl_stop">Durdur</string>
     <string name="dl_keep_going">Devam et</string>
     <string name="dl_failed_space">Telefonda yer kalmadı.</string>
-    <string name="dl_failed_network">NAS yanıt vermiyor. Evde tekrar dene.</string>
+    <string name="dl_failed_network">NAS yanıt vermiyor. Açık ve aynı Wi-Fi’de olduğunu kontrol edip tekrar dene.</string>
     <string name="dl_failed_light">Bu telefon bu filmi hafifletemiyor: orijinal kaliteyi seç.</string>
     <string name="dl_retry">Tekrar dene</string>
     <string name="dl_remove">Kaldır</string>
@@ -520,6 +520,7 @@
     <string name="profile_kid">Çocuk profili</string>
     <string name="profile_age_n">%1$d yaş</string>
     <string name="profile_save">Kaydet</string>
+    <string name="dl_unreachable">“%1$s” yanıt vermiyor: açık ve telefonla aynı Wi-Fi’de olmalı.</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d video</item>

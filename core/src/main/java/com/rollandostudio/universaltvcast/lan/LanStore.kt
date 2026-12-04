@@ -183,10 +183,14 @@ object LanStore {
     }.getOrDefault(false)
 
     @Synchronized
-    fun progress(url0: String, pos: Double, dur: Double, done: Boolean = false) {
+    fun progress(url0: String, pos: Double, dur: Double, done: Boolean = false, force: Boolean = false) {
         // Lu depuis sa copie sur le téléphone : noté pour l'original (même reprise, même « vu »).
         val url = com.rollandostudio.universaltvcast.data.Downloads.sourceOf(url0) ?: url0
-        if (!isLan(url) && url == url0) return
+        // Ce qu'on suit : les vidéos du réseau, les films et épisodes des services et des films libres, et ce qu'on
+        // a marqué « vu » à la main ; pas chaque vidéo d'un site.
+        val tracked = isLan(url) || url != url0 || force || watched.value.containsKey(url) ||
+            com.rollandostudio.universaltvcast.data.Xtream.mediaFor(url) != null
+        if (!tracked) return
         val cur = watched.value
         val w = Watch(pos, dur, done || cur[url]?.done == true && pos < 1, System.currentTimeMillis())
         storeWatched((cur - url) + (url to w))
@@ -250,7 +254,7 @@ object LanStore {
         storeWatched(parseWatched(mergeWatchedJson(watchedJson(), json)))
     }
 
-    fun finished(url: String) { val w = watched.value[url]; progress(url, w?.pos ?: 0.0, w?.dur ?: 0.0, done = true) }
+    fun finished(url: String) { val w = watched.value[url]; progress(url, w?.pos ?: 0.0, w?.dur ?: 0.0, done = true, force = true) }
 
     // ------------------------------------------------------------------ dossiers favoris
 

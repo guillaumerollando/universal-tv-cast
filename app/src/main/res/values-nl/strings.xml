@@ -403,7 +403,8 @@
     <string name="dl_stop">Stoppen</string>
     <string name="dl_keep_going">Doorgaan</string>
     <string name="dl_failed_space">De telefoon heeft geen ruimte meer.</string>
-    <string name="dl_failed_network">De NAS reageert niet meer. Probeer het thuis opnieuw.</string>
+    <string name="dl_failed_network">De NAS reageert niet. Controleer of hij aanstaat en op dezelfde wifi zit, en probeer het opnieuw.</string>
+    <string name="dl_unreachable">‘%1$s’ reageert niet: hij moet aanstaan en op dezelfde wifi zitten als de telefoon.</string>
     <string name="dl_failed_light">Deze telefoon kan deze film niet lichter maken: kies de originele kwaliteit.</string>
     <string name="dl_retry">Opnieuw</string>
     <string name="dl_remove">Verwijderen</string>

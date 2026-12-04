@@ -742,7 +742,7 @@
   "dl_stop": "Dừng",
   "dl_keep_going": "Tiếp tục",
   "dl_failed_space": "Điện thoại đã hết dung lượng.",
-  "dl_failed_network": "NAS không còn phản hồi. Hãy thử lại khi ở nhà.",
+  "dl_failed_network": "NAS không phản hồi. Hãy kiểm tra NAS đang bật và cùng Wi-Fi, rồi thử lại.",
   "dl_failed_light": "Điện thoại này không thể làm nhẹ phim này: hãy chọn chất lượng gốc.",
   "dl_retry": "Thử lại",
   "dl_remove": "Gỡ",
@@ -766,7 +766,8 @@
   "profile_kid": "Hồ sơ trẻ em",
   "profile_kid_sub": "Chỉ phim và loạt phim hợp lứa tuổi, không có kênh hay dịch vụ",
   "profile_age_n": "%1$d tuổi",
-  "profile_save": "Lưu"
+  "profile_save": "Lưu",
+  "dl_unreachable": "“%1$s” không phản hồi: cần đang bật và cùng Wi-Fi với điện thoại."
  },
  "plurals": {
   "browser_found": {

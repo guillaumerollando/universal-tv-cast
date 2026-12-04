@@ -210,6 +210,8 @@ internal fun detailOf(i: HomeFeed.Item, onVodSeries: (HomeFeed.Vod) -> Unit): De
         val sr = i.series
         Detail(title = parsed.title.ifBlank { i.title }, year = mv?.year ?: parsed.year ?: sr?.year?.take(4)?.toIntOrNull(), image = i.poster, plot = mv?.plot ?: sr?.plot,
             durationSec = mv?.durSec?.toDouble(),
+            // Film d'un service ou film libre : « vu » et reprise comme pour ceux du NAS.
+            watchUrl = mv?.let { com.rollandostudio.universaltvcast.data.Xtream.movieUrl(i.account, it) },
             series = mv == null, lookup = parsed.title to (mv?.year ?: parsed.year),
             onPlay = { openVod(i, onVodSeries) },
             // Série d'un service : ses épisodes sont demandés à l'ouverture de la fiche, pour lancer le premier.

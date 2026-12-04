@@ -742,7 +742,7 @@
   "dl_stop": "停止",
   "dl_keep_going": "続ける",
   "dl_failed_space": "スマホの容量がなくなりました。",
-  "dl_failed_network": "NAS が応答しなくなりました。自宅でもう一度お試しください。",
+  "dl_failed_network": "NAS が応答しません。電源が入っていて同じ Wi-Fi にあるか確認して、もう一度お試しください。",
   "dl_failed_light": "このスマホではこの映画を軽量化できません。元の画質を選んでください。",
   "dl_retry": "再試行",
   "dl_remove": "削除",
@@ -766,7 +766,8 @@
   "profile_kid": "キッズプロフィール",
   "profile_kid_sub": "年齢に合った映画とシリーズのみ。チャンネルやサービスは表示しません",
   "profile_age_n": "%1$d歳",
-  "profile_save": "保存"
+  "profile_save": "保存",
+  "dl_unreachable": "「%1$s」が応答しません。電源が入っていて、スマホと同じ Wi-Fi にある必要があります。"
  },
  "plurals": {
   "browser_found": {

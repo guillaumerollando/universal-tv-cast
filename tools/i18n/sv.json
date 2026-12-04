@@ -742,7 +742,7 @@
   "dl_stop": "Stoppa",
   "dl_keep_going": "Fortsätt",
   "dl_failed_space": "Telefonen fick slut på utrymme.",
-  "dl_failed_network": "NAS:en svarar inte längre. Försök igen hemma.",
+  "dl_failed_network": "NAS:en svarar inte. Kontrollera att den är på och i samma wifi, och försök igen.",
   "dl_failed_light": "Den här telefonen kan inte göra filmen lättare: välj originalkvalitet.",
   "dl_retry": "Försök igen",
   "dl_remove": "Ta bort",
@@ -766,7 +766,8 @@
   "profile_kid": "Barnprofil",
   "profile_kid_sub": "Bara filmer och serier för sin ålder, utan kanaler och tjänster",
   "profile_age_n": "%1$d år",
-  "profile_save": "Spara"
+  "profile_save": "Spara",
+  "dl_unreachable": "”%1$s” svarar inte: den måste vara på och i samma wifi som telefonen."
  },
  "plurals": {
   "browser_found": {

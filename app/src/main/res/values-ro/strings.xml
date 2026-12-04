@@ -500,7 +500,7 @@
     <string name="dl_stop">Oprește</string>
     <string name="dl_keep_going">Continuă</string>
     <string name="dl_failed_space">Telefonul a rămas fără spațiu.</string>
-    <string name="dl_failed_network">NAS-ul nu mai răspunde. Încearcă din nou acasă.</string>
+    <string name="dl_failed_network">NAS-ul nu răspunde. Verifică dacă e pornit și în aceeași rețea Wi-Fi, apoi reîncearcă.</string>
     <string name="dl_failed_light">Acest telefon nu poate face o versiune mai ușoară a filmului: alege calitatea originală.</string>
     <string name="dl_retry">Reîncearcă</string>
     <string name="dl_remove">Elimină</string>
@@ -520,6 +520,7 @@
     <string name="profile_kid">Profil de copil</string>
     <string name="profile_age_n">%1$d ani</string>
     <string name="profile_save">Salvează</string>
+    <string name="dl_unreachable">„%1$s” nu răspunde: trebuie să fie pornit și în aceeași rețea Wi-Fi ca telefonul.</string>
     <plurals name="browser_found">
         <item quantity="one">%d videoclip</item>
         <item quantity="few">%d videoclipuri</item>

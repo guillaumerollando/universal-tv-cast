@@ -742,7 +742,7 @@
   "dl_stop": "停止",
   "dl_keep_going": "继续",
   "dl_failed_space": "手机空间已满。",
-  "dl_failed_network": "NAS 无响应。请回家后重试。",
+  "dl_failed_network": "NAS 无响应。请确认它已开机并在同一 Wi-Fi 中，然后重试。",
   "dl_failed_light": "这部手机无法压缩这部影片：请选择原始画质。",
   "dl_retry": "重试",
   "dl_remove": "移除",
@@ -766,7 +766,8 @@
   "profile_kid": "儿童资料",
   "profile_kid_sub": "只显示适合其年龄的电影和剧集，不含频道和服务",
   "profile_age_n": "%1$d 岁",
-  "profile_save": "保存"
+  "profile_save": "保存",
+  "dl_unreachable": "“%1$s”无响应：它需要开机，并与手机在同一 Wi-Fi 中。"
  },
  "plurals": {
   "browser_found": {

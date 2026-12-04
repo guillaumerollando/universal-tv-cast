@@ -500,7 +500,7 @@
     <string name="dl_stop">Остановить</string>
     <string name="dl_keep_going">Продолжить</string>
     <string name="dl_failed_space">На телефоне закончилось место.</string>
-    <string name="dl_failed_network">NAS перестал отвечать. Попробуйте снова дома.</string>
+    <string name="dl_failed_network">NAS не отвечает. Проверьте, что он включён и в той же сети Wi-Fi, и повторите.</string>
     <string name="dl_failed_light">Этот телефон не может облегчить этот фильм: выберите исходное качество.</string>
     <string name="dl_retry">Повторить</string>
     <string name="dl_remove">Удалить</string>
@@ -520,6 +520,7 @@
     <string name="profile_kid">Детский профиль</string>
     <string name="profile_age_n">%1$d лет</string>
     <string name="profile_save">Сохранить</string>
+    <string name="dl_unreachable">«%1$s» не отвечает: он должен быть включён и в той же сети Wi-Fi, что и телефон.</string>
     <plurals name="browser_found">
         <item quantity="one">%d видео</item>
         <item quantity="few">%d видео</item>

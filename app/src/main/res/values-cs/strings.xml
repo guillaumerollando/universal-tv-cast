@@ -500,7 +500,7 @@
     <string name="dl_stop">Zastavit</string>
     <string name="dl_keep_going">Pokračovat</string>
     <string name="dl_failed_space">V telefonu došlo místo.</string>
-    <string name="dl_failed_network">NAS přestal odpovídat. Zkuste to znovu doma.</string>
+    <string name="dl_failed_network">NAS neodpovídá. Zkontrolujte, že je zapnutý a ve stejné Wi-Fi, a zkuste to znovu.</string>
     <string name="dl_failed_light">Tento telefon neumí tento film zmenšit: zvolte původní kvalitu.</string>
     <string name="dl_retry">Zkusit znovu</string>
     <string name="dl_remove">Odebrat</string>
@@ -520,6 +520,7 @@
     <string name="profile_kid">Dětský profil</string>
     <string name="profile_age_n">%1$d let</string>
     <string name="profile_save">Uložit</string>
+    <string name="dl_unreachable">„%1$s“ neodpovídá: musí být zapnutý a ve stejné Wi-Fi jako telefon.</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="few">%d videa</item>

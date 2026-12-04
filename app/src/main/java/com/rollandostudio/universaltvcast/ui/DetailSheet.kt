@@ -132,7 +132,9 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
     val maxH = (LocalConfiguration.current.screenHeightDp * 0.62f).dp
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         dragHandle = null) {
-        Column(Modifier.heightIn(max = maxH).navigationBarsPadding()) {
+        // Hauteur fixe : le résumé qui arrive après l'ouverture (annuaire en ligne) ne la fait pas grandir, ce qui
+        // laissait la fiche à moitié ouverte, les boutons hors de l'écran.
+        Column(Modifier.height(maxH).navigationBarsPadding()) {
             // L'image, assombrie en bas, avec le logo du titre (ou le titre écrit) par-dessus.
             Box(Modifier.fillMaxWidth().height(170.dp).background(c.surfaceContainerHigh)) {
                 RemoteImage(d.image, Modifier.fillMaxWidth().height(170.dp))
@@ -166,7 +168,7 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
                 if (plot != null) Text(plot, style = MaterialTheme.typography.bodyMedium, maxLines = if (open) 30 else 4,
                     overflow = TextOverflow.Ellipsis, modifier = Modifier.clickable { open = !open })
             }
-            Spacer(Modifier.weight(1f, fill = false))
+            Spacer(Modifier.weight(1f))
             // Le bouton sous le pouce : grand, en bas de la fiche.
             Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {

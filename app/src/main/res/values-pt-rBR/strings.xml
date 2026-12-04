@@ -403,7 +403,8 @@
     <string name="dl_stop">Parar</string>
     <string name="dl_keep_going">Continuar</string>
     <string name="dl_failed_space">O celular ficou sem espaço.</string>
-    <string name="dl_failed_network">O NAS parou de responder. Tente de novo em casa.</string>
+    <string name="dl_failed_network">O NAS não responde. Confira se está ligado e na mesma Wi-Fi e tente de novo.</string>
+    <string name="dl_unreachable">“%1$s” não responde: precisa estar ligado e na mesma Wi-Fi do celular.</string>
     <string name="dl_failed_light">Este celular não consegue deixar este filme mais leve: escolha a qualidade original.</string>
     <string name="dl_retry">Tentar de novo</string>
     <string name="dl_remove">Remover</string>

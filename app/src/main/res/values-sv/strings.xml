@@ -500,7 +500,7 @@
     <string name="dl_stop">Stoppa</string>
     <string name="dl_keep_going">Fortsätt</string>
     <string name="dl_failed_space">Telefonen fick slut på utrymme.</string>
-    <string name="dl_failed_network">NAS:en svarar inte längre. Försök igen hemma.</string>
+    <string name="dl_failed_network">NAS:en svarar inte. Kontrollera att den är på och i samma wifi, och försök igen.</string>
     <string name="dl_failed_light">Den här telefonen kan inte göra filmen lättare: välj originalkvalitet.</string>
     <string name="dl_retry">Försök igen</string>
     <string name="dl_remove">Ta bort</string>
@@ -520,6 +520,7 @@
     <string name="profile_kid">Barnprofil</string>
     <string name="profile_age_n">%1$d år</string>
     <string name="profile_save">Spara</string>
+    <string name="dl_unreachable">”%1$s” svarar inte: den måste vara på och i samma wifi som telefonen.</string>
     <plurals name="browser_found">
         <item quantity="one">%d video</item>
         <item quantity="other">%d videor</item>

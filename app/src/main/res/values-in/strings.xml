@@ -500,7 +500,7 @@
     <string name="dl_stop">Hentikan</string>
     <string name="dl_keep_going">Lanjutkan</string>
     <string name="dl_failed_space">Ruang ponsel habis.</string>
-    <string name="dl_failed_network">NAS tidak merespons lagi. Coba lagi di rumah.</string>
+    <string name="dl_failed_network">NAS tidak merespons. Pastikan menyala dan di Wi-Fi yang sama, lalu coba lagi.</string>
     <string name="dl_failed_light">Ponsel ini tidak bisa membuat film ini lebih ringan: pilih kualitas asli.</string>
     <string name="dl_retry">Coba lagi</string>
     <string name="dl_remove">Hapus</string>
@@ -520,6 +520,7 @@
     <string name="profile_kid">Profil anak</string>
     <string name="profile_age_n">%1$d tahun</string>
     <string name="profile_save">Simpan</string>
+    <string name="dl_unreachable">“%1$s” tidak merespons: harus menyala dan di Wi-Fi yang sama dengan ponsel.</string>
     <plurals name="browser_found">
         <item quantity="other">%d video</item>
     </plurals>

@@ -500,7 +500,7 @@
     <string name="dl_stop">إيقاف</string>
     <string name="dl_keep_going">متابعة</string>
     <string name="dl_failed_space">نفدت مساحة الهاتف.</string>
-    <string name="dl_failed_network">توقف جهاز NAS عن الاستجابة. أعد المحاولة في المنزل.</string>
+    <string name="dl_failed_network">جهاز NAS لا يستجيب. تأكد من أنه يعمل وعلى شبكة Wi-Fi نفسها، ثم أعد المحاولة.</string>
     <string name="dl_failed_light">لا يستطيع هذا الهاتف إنشاء نسخة أخف من هذا الفيلم: اختر الجودة الأصلية.</string>
     <string name="dl_retry">إعادة المحاولة</string>
     <string name="dl_remove">إزالة</string>
@@ -520,6 +520,7 @@
     <string name="profile_kid">ملف طفل</string>
     <string name="profile_age_n">%1$d سنوات</string>
     <string name="profile_save">حفظ</string>
+    <string name="dl_unreachable">«%1$s» لا يستجيب: يجب أن يكون قيد التشغيل وعلى شبكة Wi-Fi نفسها مع الهاتف.</string>
     <plurals name="browser_found">
         <item quantity="zero">%d فيديو</item>
         <item quantity="one">%d فيديو</item>

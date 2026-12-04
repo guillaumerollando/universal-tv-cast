@@ -500,7 +500,7 @@
     <string name="dl_stop">停止</string>
     <string name="dl_keep_going">続ける</string>
     <string name="dl_failed_space">スマホの容量がなくなりました。</string>
-    <string name="dl_failed_network">NAS が応答しなくなりました。自宅でもう一度お試しください。</string>
+    <string name="dl_failed_network">NAS が応答しません。電源が入っていて同じ Wi-Fi にあるか確認して、もう一度お試しください。</string>
     <string name="dl_failed_light">このスマホではこの映画を軽量化できません。元の画質を選んでください。</string>
     <string name="dl_retry">再試行</string>
     <string name="dl_remove">削除</string>
@@ -520,6 +520,7 @@
     <string name="profile_kid">キッズプロフィール</string>
     <string name="profile_age_n">%1$d歳</string>
     <string name="profile_save">保存</string>
+    <string name="dl_unreachable">「%1$s」が応答しません。電源が入っていて、スマホと同じ Wi-Fi にある必要があります。</string>
     <plurals name="browser_found">
         <item quantity="other">%d 本の動画</item>
     </plurals>

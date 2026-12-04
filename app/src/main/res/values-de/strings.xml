@@ -403,7 +403,8 @@
     <string name="dl_stop">Abbrechen</string>
     <string name="dl_keep_going">Weiterladen</string>
     <string name="dl_failed_space">Auf dem Handy ist kein Platz mehr.</string>
-    <string name="dl_failed_network">Das NAS antwortet nicht mehr. Versuch es zu Hause noch einmal.</string>
+    <string name="dl_failed_network">Das NAS antwortet nicht. Prüfe, ob es eingeschaltet und im selben WLAN ist, und versuch es erneut.</string>
+    <string name="dl_unreachable">„%1$s“ antwortet nicht: Es muss eingeschaltet und im selben WLAN wie das Handy sein.</string>
     <string name="dl_failed_light">Dieses Handy kann diesen Film nicht verkleinern: nimm die Originalqualität.</string>
     <string name="dl_retry">Erneut versuchen</string>
     <string name="dl_remove">Entfernen</string>

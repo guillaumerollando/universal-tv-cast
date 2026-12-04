@@ -742,7 +742,7 @@
   "dl_stop": "Oprește",
   "dl_keep_going": "Continuă",
   "dl_failed_space": "Telefonul a rămas fără spațiu.",
-  "dl_failed_network": "NAS-ul nu mai răspunde. Încearcă din nou acasă.",
+  "dl_failed_network": "NAS-ul nu răspunde. Verifică dacă e pornit și în aceeași rețea Wi-Fi, apoi reîncearcă.",
   "dl_failed_light": "Acest telefon nu poate face o versiune mai ușoară a filmului: alege calitatea originală.",
   "dl_retry": "Reîncearcă",
   "dl_remove": "Elimină",
@@ -766,7 +766,8 @@
   "profile_kid": "Profil de copil",
   "profile_kid_sub": "Doar filme și seriale potrivite vârstei, fără canale sau servicii",
   "profile_age_n": "%1$d ani",
-  "profile_save": "Salvează"
+  "profile_save": "Salvează",
+  "dl_unreachable": "„%1$s” nu răspunde: trebuie să fie pornit și în aceeași rețea Wi-Fi ca telefonul."
  },
  "plurals": {
   "browser_found": {

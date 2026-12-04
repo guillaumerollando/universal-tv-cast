@@ -742,7 +742,7 @@
   "dl_stop": "停止",
   "dl_keep_going": "繼續",
   "dl_failed_space": "手機空間已滿。",
-  "dl_failed_network": "NAS 沒有回應。請回家後再試一次。",
+  "dl_failed_network": "NAS 沒有回應。請確認它已開機並在同一個 Wi-Fi 中，然後再試一次。",
   "dl_failed_light": "這支手機無法壓縮這部影片：請選擇原始畫質。",
   "dl_retry": "重試",
   "dl_remove": "移除",
@@ -766,7 +766,8 @@
   "profile_kid": "兒童檔案",
   "profile_kid_sub": "只顯示適合其年齡的電影和影集，不含頻道和服務",
   "profile_age_n": "%1$d 歲",
-  "profile_save": "儲存"
+  "profile_save": "儲存",
+  "dl_unreachable": "「%1$s」沒有回應：它必須開機，並與手機在同一個 Wi-Fi 中。"
  },
  "plurals": {
   "browser_found": {

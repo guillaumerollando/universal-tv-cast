@@ -52,7 +52,7 @@ import kotlinx.coroutines.withContext
 /** Une vidéo du NAS qu'on peut garder sur le téléphone. */
 internal data class DlReq(val source: String, val name: String, val title: String, val poster: String?, val backdrop: String?,
                           val series: String? = null, val season: Int? = null, val episode: Int? = null, val durSec: Double? = null,
-                          val mime: String? = null)
+                          val mime: String? = null, val device: String? = null)
 
 /** Ce qu'on propose de télécharger depuis une fiche : un film, ou (série) le prochain épisode et la suite de sa saison. */
 internal data class DlScope(val label: String?, val items: List<DlReq>)
@@ -61,7 +61,8 @@ internal fun dlReqOf(i: Videotheque.Item, title: String = i.title): DlReq? {
     // Seulement ce qui vient d'un partage ou d'un serveur multimédia du réseau (pas un service de chaînes).
     if (!i.url.startsWith("content:") && !i.url.startsWith("http")) return null
     val p = com.rollandostudio.universaltvcast.lan.Catalog.parse(i.name)
-    return DlReq(i.url, i.name, title, i.poster, i.backdrop, i.seriesTitle.takeIf { i.series != null }, p.season, p.episode, i.dur, i.mime)
+    return DlReq(i.url, i.name, title, i.poster, i.backdrop, i.seriesTitle.takeIf { i.series != null }, p.season, p.episode, i.dur, i.mime,
+        Videotheque.roots.value.firstOrNull { it.key == i.root }?.deviceName)
 }
 
 /** Série : le prochain épisode, et la suite de sa saison (s'il en reste plus d'un). */
@@ -189,7 +190,18 @@ private fun ChooseDialog(scopes: List<DlScope>, close: () -> Unit) {
     var pick by remember { mutableStateOf(0) }
     val scope = scopes[pick.coerceIn(scopes.indices)]
     val free = remember { Downloads.freeBytes() }
-    val original by produceState<Long?>(null, scope) { value = scope.items.mapNotNull { sizeOf(ctx, it.source) }.takeIf { it.size == scope.items.size }?.sum() }
+    // Taille de l'original ; -1 : le NAS ne répond pas (éteint, ou pas sur ce Wi-Fi) : on le dit avant tout.
+    val original by produceState<Long?>(null, scope) {
+        val sizes = scope.items.map { sizeOf(ctx, it.source) }
+        value = if (sizes.first() == null) -1L else sizes.filterNotNull().sum()
+    }
+    if (original == -1L) {
+        AlertDialog(onDismissRequest = close,
+            title = { Text(stringResource(R.string.dl_title)) },
+            text = { Text(stringResource(R.string.dl_unreachable, scope.items.first().device ?: "NAS")) },
+            confirmButton = { TextButton(onClick = close) { Text(stringResource(R.string.action_ok)) } })
+        return
+    }
     // Version légère : d'après la durée (celle du premier, pour une saison) et le débit choisi.
     val light by produceState<Long?>(null, scope) {
         value = durationOf(ctx, scope.items.first())?.let { (it * lightBps() / 8).toLong() * scope.items.size }
@@ -203,10 +215,10 @@ private fun ChooseDialog(scopes: List<DlScope>, close: () -> Unit) {
                     scopes.forEachIndexed { i, s -> FilterChip(selected = i == pick, onClick = { pick = i }, label = { Text(s.label.orEmpty(), maxLines = 1) }) }
                 }
                 Option(stringResource(R.string.dl_original), stringResource(R.string.dl_original_sub, original?.let { Formatter.formatShortFileSize(ctx, it) } ?: "…"),
-                    enabled = original == null || original!! + MARGIN < free) { start(ctx, scope.items, light = false); close() }
+                    enabled = original != null && original!! + MARGIN < free, waiting = original == null) { start(ctx, scope.items, light = false); close() }
                 if (lightWorth || light == null) Option(stringResource(R.string.dl_light),
                     stringResource(R.string.dl_light_sub, light?.let { "≈ " + Formatter.formatShortFileSize(ctx, it) } ?: "…"),
-                    enabled = light != null && light!! + MARGIN < free) { start(ctx, scope.items, light = true); close() }
+                    enabled = light != null && light!! + MARGIN < free, waiting = light == null) { start(ctx, scope.items, light = true); close() }
                 Text(stringResource(R.string.dl_free, Formatter.formatShortFileSize(ctx, free)), style = MaterialTheme.typography.labelMedium,
                     color = if (original != null && original!! + MARGIN >= free) c.error else c.onSurfaceVariant)
             }
@@ -218,14 +230,15 @@ private fun ChooseDialog(scopes: List<DlScope>, close: () -> Unit) {
 private const val MARGIN = 300L * 1024 * 1024
 
 @Composable
-private fun Option(title: String, sub: String, enabled: Boolean, onClick: () -> Unit) {
+private fun Option(title: String, sub: String, enabled: Boolean, waiting: Boolean = false, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
     Surface(shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, c.outlineVariant), color = c.surfaceContainerHigh,
         modifier = Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick)) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall, color = if (enabled) c.onSurface else c.onSurface.copy(alpha = 0.4f))
-            Text(if (enabled) sub else stringResource(R.string.dl_no_space), style = MaterialTheme.typography.bodySmall,
-                color = if (enabled) c.onSurfaceVariant else c.error)
+            // En attente de la taille : « … », sans fausse alerte ; sinon, pas assez de place.
+            Text(if (enabled || waiting) sub else stringResource(R.string.dl_no_space), style = MaterialTheme.typography.bodySmall,
+                color = if (enabled || waiting) c.onSurfaceVariant else c.error)
         }
     }
 }

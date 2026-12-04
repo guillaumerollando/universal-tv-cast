@@ -742,7 +742,7 @@
   "dl_stop": "Zastavit",
   "dl_keep_going": "Pokračovat",
   "dl_failed_space": "V telefonu došlo místo.",
-  "dl_failed_network": "NAS přestal odpovídat. Zkuste to znovu doma.",
+  "dl_failed_network": "NAS neodpovídá. Zkontrolujte, že je zapnutý a ve stejné Wi-Fi, a zkuste to znovu.",
   "dl_failed_light": "Tento telefon neumí tento film zmenšit: zvolte původní kvalitu.",
   "dl_retry": "Zkusit znovu",
   "dl_remove": "Odebrat",
@@ -766,7 +766,8 @@
   "profile_kid": "Dětský profil",
   "profile_kid_sub": "Jen filmy a seriály pro jeho věk, bez kanálů a služeb",
   "profile_age_n": "%1$d let",
-  "profile_save": "Uložit"
+  "profile_save": "Uložit",
+  "dl_unreachable": "„%1$s“ neodpovídá: musí být zapnutý a ve stejné Wi-Fi jako telefon."
  },
  "plurals": {
   "browser_found": {

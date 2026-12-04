@@ -742,7 +742,7 @@
   "dl_stop": "Zatrzymaj",
   "dl_keep_going": "Kontynuuj",
   "dl_failed_space": "Na telefonie zabrakło miejsca.",
-  "dl_failed_network": "NAS przestał odpowiadać. Spróbuj ponownie w domu.",
+  "dl_failed_network": "NAS nie odpowiada. Sprawdź, czy jest włączony i w tej samej sieci Wi-Fi, i spróbuj ponownie.",
   "dl_failed_light": "Ten telefon nie potrafi odchudzić tego filmu: wybierz oryginalną jakość.",
   "dl_retry": "Spróbuj ponownie",
   "dl_remove": "Usuń",
@@ -766,7 +766,8 @@
   "profile_kid": "Profil dziecka",
   "profile_kid_sub": "Tylko filmy i seriale dla jego wieku, bez kanałów i serwisów",
   "profile_age_n": "%1$d lat",
-  "profile_save": "Zapisz"
+  "profile_save": "Zapisz",
+  "dl_unreachable": "„%1$s” nie odpowiada: musi być włączony i w tej samej sieci Wi-Fi co telefon."
  },
  "plurals": {
   "browser_found": {

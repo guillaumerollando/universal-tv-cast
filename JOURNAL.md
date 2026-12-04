@@ -2378,3 +2378,50 @@ même identifiant d'appli). Remis aussitôt en version téléphone (`adb install
 **Pas fait**
 - Rien de poussé.
 - **Une seule règle d'écarts pour toutes les vignettes** (`Tiles` dans `MediaCard.kt`) : marge de 16 dp sur les côtés (alignée sur les titres), 4 dp entre deux vignettes en largeur comme en hauteur, 8 dp en hauteur quand un nom est écrit sous la vignette, affiches en grille de 104 dp minimum. Appliquée à l'accueil (rangées, tuiles d'actions, tous les favoris, tout « Reprendre »), « Tout voir », la recherche, le catalogue d'un service, les dossiers du réseau, les favoris et sites, la mosaïque des chaînes (80 dp minimum pour garder quatre colonnes) et le navigateur. Toute nouvelle grille ou rangée de vignettes doit prendre ces valeurs.
+
+## 2026-12-04 (fin d'après-midi) — Grande relecture du code : une règle commune partout
+
+Demande de Guillaume : des règles communes pour les composants semblables, sur le téléphone comme sur la télé, et un code relu en entier (doublons, organisation, efficacité) pour qu'il dure.
+
+**Fait** (tout est fusionné dans main, rien n'est poussé)
+- Aides communes : `util/Text` (fold, key, words, clock) dans core, `Labels` (genre, durée, note) dans ui-common.
+- Profil enfant : les vidéos dont l'âge est inconnu sont cachées par défaut. L'interrupteur « Montrer aussi les vidéos sans âge connu » est dans la fiche du profil.
+- Données du moteur (fusion a9b0801) :
+  - caches sur fichier (`JsonFileCache`), écrits par lots, avec éviction des plus anciens ; migration des anciens caches au premier lancement ;
+  - écritures regroupées pendant la lecture et les téléchargements (au plus 30 s) ;
+  - sauvegarde complète : vidéothèque, profils, sources, films libres ;
+  - filtre Xtream appliqué dès l'import ;
+  - `Engine.init` comme point de départ unique ; `update {}` pour les mises à jour d'état.
+- Média et réseau (fusion 2171c3e) :
+  - une seule sonde par vidéo (`net/Probe`) ;
+  - cache d'images rangé par taille ;
+  - la grande liste de pubs est réparée (elle ne se chargeait jamais) et la télé l'a aussi ;
+  - `net/Upnp` et `net/Parallel` ; code mort retiré ; mémoire bornée pendant un long direct.
+- Téléphone (fusion 21d385b) :
+  - système de design : `Radius`, `AppShapes`, `AppColors`, `Palette`, `AppType` dans le thème ; `Design.kt` ; `Components.kt` (SectionTitle, ScreenHeader, AppSheet, BigButton, SettingRow, InfoCard, EmptyState, LoadingBlock, Pill…) ;
+  - découpage des gros fichiers ;
+  - fluidité : le cadre ne se redessine plus chaque seconde, et les classes du moteur sont déclarées stables ;
+  - catalogue `gradle/libs.versions.toml` ; 716 imports ; code et textes morts retirés.
+- Tuiles de chaînes à 80 dp partout (4 colonnes sur 375 dp).
+- Écran vide compact dans les fenêtres du bas : le choix de télé garde ses boutons visibles.
+- Logique commune (fusion be523be) :
+  - `Resume.at` : une seule règle de reprise, 5 s avant l'arrêt, du début si l'arrêt est avant 30 s ; elle vaut pour toutes les sources ;
+  - `Details` (fiche), `Browse` (recherche), `LanBrowser` (dossiers du réseau), `IptvStore.channelsWith`, `Skips.current`, `Resolver.mediaFor`, `Channel.toMedia`.
+- Vérifié sur l'émulateur :
+  - envoi d'un film du NAS vers la fausse Philips (ajoutée par IP) ;
+  - reprise, pause, avance, arrêt ;
+  - une seule sonde par vidéo, liste de pubs chargée ;
+  - accueil, recherche, fiche d'un film et d'une série.
+- Installé sur le téléphone de Guillaume ; Drive à jour.
+- Télé (session télé) : TvDims, TvColors et un seul bouton (766887e) ; code mort et clés (529c788) ; bascule en cours sur la logique commune, avec « Épisode suivant » sur la télé.
+
+**Pas fait / à vérifier sur les vrais appareils**
+- Sur la vraie Philips :
+  - MKV distant (voix, sous-titres, Dolby Vision) ;
+  - direct HLS long relayé ;
+  - flux à image et son séparés ;
+  - recherche automatique des télés ;
+  - dossiers SMB.
+- Premier lancement après mise à jour : vérifier que les affiches et « Reprendre » sont toujours là (migration des caches).
+- Fenêtre d'une série Xtream (« Réessayer ») : garde son propre chargement.
+- Nouveau format de sauvegarde (2) : une ancienne version de l'appli le refuse proprement.

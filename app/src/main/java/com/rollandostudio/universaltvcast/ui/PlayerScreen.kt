@@ -1,30 +1,20 @@
 package com.rollandostudio.universaltvcast.ui
 
-import com.rollandostudio.universaltvcast.core.R as CoreR
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.material.icons.rounded.SkipNext
-import androidx.compose.material.icons.rounded.Smartphone
-import androidx.compose.material.icons.rounded.VisibilityOff
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.blur
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.semantics.contentDescription
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,29 +25,25 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.ui.semantics.Role
-import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.animation.animateContentSize
 import androidx.compose.material.icons.automirrored.rounded.VolumeDown
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Cast
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Forward10
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Movie
@@ -65,12 +51,17 @@ import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Replay10
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Subtitles
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.Tv
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -80,44 +71,64 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.rollandostudio.universaltvcast.R
+import com.rollandostudio.universaltvcast.browser.Episodes
 import com.rollandostudio.universaltvcast.cast.CastState
-import com.rollandostudio.universaltvcast.cast.TvCast
 import com.rollandostudio.universaltvcast.cast.Intake
 import com.rollandostudio.universaltvcast.cast.Phase
+import com.rollandostudio.universaltvcast.cast.PhoneEngine
+import com.rollandostudio.universaltvcast.cast.TvCast
+import com.rollandostudio.universaltvcast.data.IptvStore
+import com.rollandostudio.universaltvcast.proxy.Dash
+import com.rollandostudio.universaltvcast.subs.SubtitleFinder
+import com.rollandostudio.universaltvcast.util.Text.clock
 import java.util.Locale
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.runtime.collectAsState
+import com.rollandostudio.universaltvcast.core.R as CoreR
 
 @Composable
 fun PlayerScreen(state: CastState, onChooseTv: () -> Unit) {
@@ -141,12 +152,12 @@ fun PlayerScreen(state: CastState, onChooseTv: () -> Unit) {
     val film = media.backdropUrl != null || (!channel && media.posterUrl != null)
     val iptvOpen by Nav.iptv.collectAsState()
     // Lueur aux couleurs de l'image : dessinée par l'éclairage de fond de l'appli (voir TvCastApp), en-tête compris.
-    LaunchedEffect(state.onPhone, media.url) { com.rollandostudio.universaltvcast.cast.PhoneEngine.glow.value = null }
+    LaunchedEffect(state.onPhone, media.url) { PhoneEngine.glow.value = null }
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
     // Sur le téléphone, la vidéo reste en haut pendant qu'on fait défiler le reste.
     if (state.onPhone) Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
-        PhoneVideo(state, active = iptvOpen == null, onGlow = { com.rollandostudio.universaltvcast.cast.PhoneEngine.glow.value = it.toArgb() })
+        PhoneVideo(state, active = iptvOpen == null, onGlow = { PhoneEngine.glow.value = it.toArgb() })
     }
     Box(Modifier.fillMaxWidth().weight(1f)) {
     // L'ambiance (image du film floutée) est dessinée derrière tout l'écran, en-tête compris : voir Ambient().
@@ -186,7 +197,7 @@ fun PlayerScreen(state: CastState, onChooseTv: () -> Unit) {
         if (state.onPhone && channel) Row(verticalAlignment = Alignment.CenterVertically) {
             ChannelArt(
                 name = media.channel ?: media.title, logo = media.posterUrl, streamUrl = media.url, pad = ChannelTiles.logoPad,
-                textStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold),
+                textStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
                 modifier = Modifier.width(ChannelTiles.width).aspectRatio(16f / 10f).clip(RoundedCornerShape(ChannelTiles.corner))
                     .semantics { contentDescription = media.channel ?: media.title },
             )
@@ -227,14 +238,14 @@ fun PlayerScreen(state: CastState, onChooseTv: () -> Unit) {
                     }
                     // Chaîne qui ne marche pas : la masquer d'un geste (elle se retrouve dans ⋮ › Chaînes masquées).
                     if (media.channel != null) {
-                        val hidden by com.rollandostudio.universaltvcast.data.IptvStore.hidden.collectAsState()
+                        val hidden by IptvStore.hidden.collectAsState()
                         val isHidden = media.url in hidden
                         Spacer(Modifier.weight(1f))
                         if (isHidden) Text(stringResource(R.string.iptv_hidden_done), style = MaterialTheme.typography.labelLarge,
                             color = c.onErrorContainer)
                         TextButton(onClick = {
-                            if (isHidden) com.rollandostudio.universaltvcast.data.IptvStore.unhide(media.url)
-                            else com.rollandostudio.universaltvcast.data.IptvStore.hide(media.url)
+                            if (isHidden) IptvStore.unhide(media.url)
+                            else IptvStore.hide(media.url)
                         }) {
                             if (!isHidden) { Icon(Icons.Rounded.VisibilityOff, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)) }
                             Text(stringResource(if (isHidden) R.string.action_undo else R.string.iptv_hide))
@@ -304,7 +315,7 @@ fun PlayerScreen(state: CastState, onChooseTv: () -> Unit) {
         }
         // Épisode suivant (lien repéré sur le site, ou déduit de l'adresse) : il s'ouvre dans le navigateur.
         val nextEp = remember(media.nextUrl, media.pageUrl) {
-            if (channel) null else media.nextUrl ?: media.pageUrl?.let { com.rollandostudio.universaltvcast.browser.Episodes.find(it)?.next?.takeIf { n -> n.isNotEmpty() } }
+            if (channel) null else media.nextUrl ?: media.pageUrl?.let { Episodes.find(it)?.next?.takeIf { n -> n.isNotEmpty() } }
         }
         // Chargé en arrière-plan : la vidéo en cours continue jusqu'à ce que l'épisode suivant prenne le relais.
         val nextLoading by Nav.nextLoading.collectAsState()
@@ -313,7 +324,7 @@ fun PlayerScreen(state: CastState, onChooseTv: () -> Unit) {
             enabled = !nextLoading,
             modifier = Modifier.fillMaxWidth().height(52.dp),
         ) {
-            if (nextLoading) androidx.compose.material3.CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+            if (nextLoading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
             else Icon(Icons.Rounded.SkipNext, null)
             Spacer(Modifier.width(10.dp))
             Text(stringResource(if (nextLoading) R.string.next_episode_loading else R.string.next_episode))
@@ -455,7 +466,7 @@ private fun ChannelHeader(s: CastState) {
         // qu'une ombre grise : les barres de « En lecture » suffisent).
         ChannelArt(
             name = m.channel ?: m.title, logo = m.posterUrl, streamUrl = m.url, pad = 56.dp,
-            textStyle = MaterialTheme.typography.displaySmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold),
+            textStyle = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.ExtraBold),
             modifier = Modifier.matchParentSize(),
             underlay = if (playing) ({ ink -> if (ink == Color.White) CastHalo(Color.White, size = 360.dp) }) else null,
         )
@@ -495,7 +506,7 @@ private fun LiveBar(s: CastState) {
             onValueChange = { dragging = true; dragValue = it },
             onValueChangeFinished = { dragging = false; TvCast.seekLive(max - dragValue) },
             valueRange = 0f..max.toFloat(),
-            colors = androidx.compose.material3.SliderDefaults.colors(thumbColor = red, activeTrackColor = red),
+            colors = SliderDefaults.colors(thumbColor = red, activeTrackColor = red),
             modifier = Modifier.semantics { stateDescription = if (atLive) liveLabel else delayText },
         )
         Row(Modifier.fillMaxWidth().padding(top = if (seekable) 0.dp else 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -574,7 +585,7 @@ private fun AudioCard(s: CastState) {
     var note by remember { mutableStateOf(false) }
     val current = s.audioTracks.getOrNull(s.audioIndex)?.name.orEmpty()
     // Voix d'un fichier (MKV, MP4, TS) lu sur la télé : c'est elle qui les propose, comme les sous-titres intégrés.
-    val fileVoices = s.audioTracks.none { it.uri.startsWith("http") || it.uri.startsWith(com.rollandostudio.universaltvcast.proxy.Dash.AUDIO) }
+    val fileVoices = s.audioTracks.none { it.uri.startsWith("http") || it.uri.startsWith(Dash.AUDIO) }
     val onTv = fileVoices && !s.onPhone
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -609,7 +620,7 @@ private fun AudioCard(s: CastState) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun OptionRow(
-    icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, value: String, active: Boolean,
+    icon: ImageVector, title: String, value: String, active: Boolean,
     onClick: () -> Unit, onLongClick: (() -> Unit)? = null, onLongClickLabel: String? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
@@ -653,22 +664,22 @@ private fun SubtitlesCard(s: CastState) {
         if (!expanded) TvCast.panelClosed()
     }
     // Sur le téléphone, les sous-titres intégrés à la vidéo se choisissent ici (piste ou aucune).
-    val phoneTracks by com.rollandostudio.universaltvcast.cast.PhoneEngine.textTracks.collectAsState()
-    val phoneSel by com.rollandostudio.universaltvcast.cast.PhoneEngine.textSelected.collectAsState()
+    val phoneTracks by PhoneEngine.textTracks.collectAsState()
+    val phoneSel by PhoneEngine.textSelected.collectAsState()
     val phoneEmbedded = s.onPhone && media.subs.isEmpty() && phoneTracks.isNotEmpty()
     fun trackName(i: Int) = phoneTracks.getOrNull(i)?.let { t ->
-        listOfNotNull(t.lang?.let { com.rollandostudio.universaltvcast.subs.SubtitleFinder.label(it) }, t.label?.takeIf { l -> l.isNotBlank() })
+        listOfNotNull(t.lang?.let { SubtitleFinder.label(it) }, t.label?.takeIf { l -> l.isNotBlank() })
             .distinct().joinToString(" · ").ifEmpty { "#${i + 1}" }
     }
     // Sous-titres déjà dans la vidéo (MKV) : sur la télé, on le dit simplement, ils se choisissent sur la télé.
     val inVideo = s.embeddedSubs.isNotEmpty() && !phoneEmbedded
     val none = stringResource(if (inVideo) R.string.subs_in_video else R.string.subs_none)
-    val inVideoLangs = s.embeddedSubs.distinct().joinToString { com.rollandostudio.universaltvcast.subs.SubtitleFinder.label(it) }
+    val inVideoLangs = s.embeddedSubs.distinct().joinToString { SubtitleFinder.label(it) }
     val current = if (phoneEmbedded) trackName(phoneSel) ?: stringResource(R.string.subs_none)
         else media.subs.getOrNull(s.subIndex)?.name ?: none
-    androidx.compose.runtime.LaunchedEffect(s.subIndex) { if (s.subIndex < 0 && !inVideo) expanded = false }
+    LaunchedEffect(s.subIndex) { if (s.subIndex < 0 && !inVideo) expanded = false }
     // Changer les sous-titres met la vidéo en pause ; refermer le réglage la relance.
-    androidx.compose.runtime.DisposableEffect(expanded) {
+    DisposableEffect(expanded) {
         val open = expanded // valeur figée : à la fermeture, `expanded` vaut déjà false
         onDispose { if (open) TvCast.panelClosed() }
     }
@@ -708,13 +719,13 @@ private fun SubtitlesCard(s: CastState) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.subs_none)) },
                         leadingIcon = { if (phoneSel < 0) Icon(Icons.Rounded.Check, null) },
-                        onClick = { list = false; com.rollandostudio.universaltvcast.cast.PhoneEngine.selectText(-1) },
+                        onClick = { list = false; PhoneEngine.selectText(-1) },
                     )
                     phoneTracks.indices.forEach { i ->
                         DropdownMenuItem(
                             text = { Text(trackName(i) ?: "") },
                             leadingIcon = { if (i == phoneSel) Icon(Icons.Rounded.Check, null) },
-                            onClick = { list = false; com.rollandostudio.universaltvcast.cast.PhoneEngine.selectText(i) },
+                            onClick = { list = false; PhoneEngine.selectText(i) },
                         )
                     }
                 }
@@ -778,7 +789,7 @@ private fun SubtitleDelay(delay: Double) {
             Icon(Icons.Rounded.Remove, stringResource(R.string.cd_subs_earlier))
         }
         Text(
-            value, style = MaterialTheme.typography.titleMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            value, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
             modifier = Modifier.width(76.dp).semantics { contentDescription = "$label : $value"; liveRegion = LiveRegionMode.Polite },
         )
         FilledTonalIconButton(onClick = { TvCast.shiftSubtitles(0.5) }, modifier = Modifier.size(44.dp)) {
@@ -813,5 +824,3 @@ private fun Empty() {
             color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
     }
 }
-
-private fun clock(sec: Double): String = com.rollandostudio.universaltvcast.util.Text.clock(sec)

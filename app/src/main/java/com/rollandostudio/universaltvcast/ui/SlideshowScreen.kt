@@ -1,6 +1,5 @@
 package com.rollandostudio.universaltvcast.ui
 
-import com.rollandostudio.universaltvcast.core.R as CoreR
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -26,8 +25,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.Slideshow
@@ -51,11 +50,14 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.rollandostudio.universaltvcast.R
 import com.rollandostudio.universaltvcast.cast.CastState
-import com.rollandostudio.universaltvcast.cast.TvCast
 import com.rollandostudio.universaltvcast.cast.Phase
+import com.rollandostudio.universaltvcast.cast.TvCast
+import com.rollandostudio.universaltvcast.util.Text.clock
+import com.rollandostudio.universaltvcast.core.R as CoreR
 
 /** Album photo sur la télé : photo affichée, précédente / suivante, diaporama, vignettes. */
 @Composable
@@ -110,7 +112,7 @@ fun SlideshowScreen(state: CastState) {
         Text(
             stringResource(if (sl.auto) R.string.slideshow_on else R.string.slideshow_off),
             style = MaterialTheme.typography.labelLarge, color = if (sl.auto) c.primary else c.onSurfaceVariant,
-            modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
         )
         if (sl.uris.size > 1) {
             LazyRow(state = strip, contentPadding = PaddingValues(horizontal = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -167,5 +169,3 @@ private fun AlbumVideoBar(s: CastState) {
         }
     }
 }
-
-private fun clock(sec: Double): String = com.rollandostudio.universaltvcast.util.Text.clock(sec)

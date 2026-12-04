@@ -1,60 +1,95 @@
 package com.rollandostudio.universaltvcast.ui
 
-import com.rollandostudio.universaltvcast.core.R as CoreR
 import android.app.Activity
 import android.content.pm.ActivityInfo
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Forward10
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.FullscreenExit
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Replay10
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.animation.core.VectorConverter
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.customActions
-import kotlinx.coroutines.launch
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.WindowCompat
@@ -64,26 +99,13 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.rollandostudio.universaltvcast.R
-import androidx.compose.ui.draw.shadow
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.runtime.key
-import androidx.compose.material.icons.rounded.Forward10
-import androidx.compose.material.icons.rounded.Replay10
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import com.rollandostudio.universaltvcast.cast.TvCast
 import com.rollandostudio.universaltvcast.cast.CastState
 import com.rollandostudio.universaltvcast.cast.Phase
 import com.rollandostudio.universaltvcast.cast.PhoneEngine
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.Spacer
+import com.rollandostudio.universaltvcast.cast.TvCast
+import com.rollandostudio.universaltvcast.data.Power
+import kotlinx.coroutines.launch
+import com.rollandostudio.universaltvcast.core.R as CoreR
 
 /**
  * La vidéo du téléphone, sans commandes (les commandes sont celles de l'écran de lecture). Un seul affichage à la
@@ -103,7 +125,7 @@ private fun VideoSurface(modifier: Modifier, active: Boolean = true, onColor: ((
         val handler = android.os.Handler(android.os.Looper.getMainLooper())
         while (true) {
             kotlinx.coroutines.delay(400)
-            if (PhoneEngine.last?.phase != Phase.PLAYING || com.rollandostudio.universaltvcast.data.Power.saving.value) continue
+            if (PhoneEngine.last?.phase != Phase.PLAYING || Power.saving.value) continue
             val sv = v.videoSurfaceView as? android.view.SurfaceView ?: continue
             if (!sv.holder.surface.isValid || sv.width == 0) continue
             val ok = kotlinx.coroutines.suspendCancellableCoroutine<Boolean> { cont ->
@@ -133,7 +155,7 @@ private fun VideoSurface(modifier: Modifier, active: Boolean = true, onColor: ((
 }
 
 /** Un saut en cours d'affichage : côté (−1 / 1), total cumulé (10, 20, 30…), point touché, numéro de l'appui. */
-private data class Skip(val side: Int, val total: Int, val at: androidx.compose.ui.geometry.Offset, val tap: Int)
+private data class Skip(val side: Int, val total: Int, val at: Offset, val tap: Int)
 
 /** État du retour visuel des sauts, partagé entre le geste et l'affichage. */
 private class SkipState {
@@ -148,7 +170,7 @@ private class SkipState {
  * (« 20 secondes », « 30 secondes »…), comme dans les lecteurs vidéo habituels. Simple appui sinon : [onTap].
  */
 private fun Modifier.skipGestures(skip: SkipState, onTap: () -> Unit) = pointerInput(skip) {
-    fun skipAt(o: androidx.compose.ui.geometry.Offset) {
+    fun skipAt(o: Offset) {
         val side = if (o.x < size.width / 2) -1 else 1
         val prev = skip.current
         val total = if (prev != null && prev.side == side && skip.seeking) prev.total + 10 else 10
@@ -176,28 +198,28 @@ private fun SkipOverlay(skip: SkipState, modifier: Modifier = Modifier) {
     var shown by remember { mutableStateOf<Skip?>(null) }
     if (s != null) shown = s
     val visible = s != null
-    val alpha by androidx.compose.animation.core.animateFloatAsState(if (visible) 1f else 0f,
-        androidx.compose.animation.core.tween(if (visible) 120 else 260), label = "skip")
+    val alpha by animateFloatAsState(if (visible) 1f else 0f,
+        tween(if (visible) 120 else 260), label = "skip")
     val k = shown ?: return
     if (alpha == 0f && !visible) return
     // Onde depuis le doigt, relancée à chaque appui.
-    val ripple = remember { androidx.compose.animation.core.Animatable(0f) }
-    LaunchedEffect(k.tap) { ripple.snapTo(0f); ripple.animateTo(1f, androidx.compose.animation.core.tween(500)) }
+    val ripple = remember { Animatable(0f) }
+    LaunchedEffect(k.tap) { ripple.snapTo(0f); ripple.animateTo(1f, tween(500)) }
     Box(modifier.fillMaxSize().graphicsLayer { this.alpha = alpha }) {
-        val density = androidx.compose.ui.platform.LocalDensity.current
-        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+        val density = LocalDensity.current
+        Canvas(Modifier.fillMaxSize()) {
             drawCircle(Color.White.copy(alpha = 0.22f * (1f - ripple.value)), radius = 90.dp.toPx() * ripple.value, center = k.at)
         }
         // Le « +10 » (et son anneau) part du doigt.
         val half = with(density) { 22.dp.roundToPx() }
-        Box(Modifier.offset { androidx.compose.ui.unit.IntOffset(k.at.x.toInt() - half, k.at.y.toInt() - half) }) {
+        Box(Modifier.offset { IntOffset(k.at.x.toInt() - half, k.at.y.toInt() - half) }) {
             SkipBurst(forward = k.side > 0, tap = k.tap, total = k.total) { _ ->
                 Box(Modifier.size(44.dp).semantics { contentDescription = "" })
             }
         }
         // Lecteurs d'écran : le saut est annoncé.
         val said = stringResource(R.string.skip_seconds, k.total)
-        Box(Modifier.size(1.dp).semantics { contentDescription = said; liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite })
+        Box(Modifier.size(1.dp).semantics { contentDescription = said; liveRegion = LiveRegionMode.Polite })
     }
 }
 
@@ -206,8 +228,8 @@ private fun Activity.orientation(o: Int) { requestedOrientation = o }
 /** Dans l'écran de lecture : la vidéo à la place du grand cadre, avec un bouton plein écran. */
 @Composable
 fun PhoneVideo(state: CastState, active: Boolean = true, onGlow: ((Color) -> Unit)? = null) {
-    val activity = androidx.activity.compose.LocalActivity.current
-    val portrait = androidx.compose.ui.platform.LocalConfiguration.current.orientation != android.content.res.Configuration.ORIENTATION_LANDSCAPE
+    val activity = LocalActivity.current
+    val portrait = LocalConfiguration.current.orientation != android.content.res.Configuration.ORIENTATION_LANDSCAPE
     val skip = remember { SkipState() }
     Box(
         Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(28.dp)).background(Color.Black)
@@ -237,7 +259,7 @@ fun PipVideo() {
 
 @Composable
 fun PhoneFullscreen(state: CastState) {
-    val activity = androidx.activity.compose.LocalActivity.current
+    val activity = LocalActivity.current
     var controls by remember { mutableStateOf(true) }
     LaunchedEffect(controls, state.phase) {
         if (controls && state.phase == Phase.PLAYING) { kotlinx.coroutines.delay(3500); controls = false }
@@ -277,14 +299,14 @@ fun PhoneFullscreen(state: CastState) {
                     verticalAlignment = Alignment.CenterVertically) {
                     if (m != null && state.live) ChannelArt(
                         name = m.channel ?: m.title, logo = m.posterUrl, streamUrl = m.url, pad = ChannelTiles.logoPad,
-                        textStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold),
+                        textStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
                         modifier = Modifier.size(width = ChannelTiles.width, height = ChannelTiles.width * 10 / 16)
                             .clip(RoundedCornerShape(ChannelTiles.corner)),
                     ) else Text(m?.title.orEmpty(), color = Color.White, style = MaterialTheme.typography.titleMedium,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (m != null && state.live) {
-                        androidx.compose.foundation.layout.Spacer(Modifier.size(14.dp))
-                        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides Color.White) {
+                        Spacer(Modifier.size(14.dp))
+                        CompositionLocalProvider(LocalContentColor provides Color.White) {
                             NowNext(m, Modifier.widthIn(max = 420.dp), compact = true)
                         }
                     }
@@ -320,7 +342,7 @@ private fun CenterControls(s: CastState, loading: Boolean, modifier: Modifier) {
         }
         Box(
             Modifier.size(68.dp).clip(CircleShape).background(c.primary)
-                .clickable(enabled = !loading, role = androidx.compose.ui.semantics.Role.Button, onClick = TvCast::togglePlay),
+                .clickable(enabled = !loading, role = Role.Button, onClick = TvCast::togglePlay),
             contentAlignment = Alignment.Center,
         ) {
             if (loading) CircularProgressIndicator(Modifier.size(30.dp), color = c.onPrimary, strokeWidth = 3.dp)
@@ -341,7 +363,7 @@ private fun CenterControls(s: CastState, loading: Boolean, modifier: Modifier) {
 
 /** Coin où se tient la vignette (gardé d'un écran à l'autre, le temps de la session). */
 private data class MiniCorner(val right: Boolean, val bottom: Boolean)
-private var miniCorner by androidx.compose.runtime.mutableStateOf(MiniCorner(right = true, bottom = true))
+private var miniCorner by mutableStateOf(MiniCorner(right = true, bottom = true))
 
 /**
  * Hors de l'écran de lecture (accueil, chaînes…) pendant une lecture sur le téléphone : la vidéo continue dans une
@@ -349,32 +371,32 @@ private var miniCorner by androidx.compose.runtime.mutableStateOf(MiniCorner(rig
  * le coin le plus proche), et on la jette hors de l'écran par un côté pour arrêter la lecture.
  */
 @Composable
-fun MiniPlayer(state: CastState, bottom: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier) {
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-    val density = androidx.compose.ui.platform.LocalDensity.current
+fun MiniPlayer(state: CastState, bottom: Dp, modifier: Modifier = Modifier) {
+    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
     val closeLabel = stringResource(CoreR.string.action_stop)
-    androidx.compose.foundation.layout.BoxWithConstraints(
+    BoxWithConstraints(
         modifier.fillMaxSize().statusBarsPadding().padding(start = 12.dp, end = 12.dp, top = 72.dp, bottom = bottom),
     ) {
         val w = with(density) { 192.dp.toPx() }
         val h = with(density) { 108.dp.toPx() }
         val maxX = (constraints.maxWidth - w).coerceAtLeast(0f)
         val maxY = (constraints.maxHeight - h).coerceAtLeast(0f)
-        fun spot(c: MiniCorner) = androidx.compose.ui.geometry.Offset(if (c.right) maxX else 0f, if (c.bottom) maxY else 0f)
-        val pos = remember { androidx.compose.animation.core.Animatable(spot(miniCorner), androidx.compose.ui.geometry.Offset.VectorConverter) }
+        fun spot(c: MiniCorner) = Offset(if (c.right) maxX else 0f, if (c.bottom) maxY else 0f)
+        val pos = remember { Animatable(spot(miniCorner), Offset.VectorConverter) }
         // La place change (bouton « 1 vidéo » du navigateur, rotation) : la vignette suit, en douceur.
-        LaunchedEffect(maxX, maxY) { if (!pos.isRunning) pos.animateTo(spot(miniCorner), androidx.compose.animation.core.tween(220)) }
+        LaunchedEffect(maxX, maxY) { if (!pos.isRunning) pos.animateTo(spot(miniCorner), tween(220)) }
         var leaving by remember { mutableStateOf(false) }
         fun dismiss(toRight: Boolean) {
             leaving = true
             scope.launch {
-                pos.animateTo(pos.value.copy(x = if (toRight) maxX + w * 1.4f else -w * 1.4f), androidx.compose.animation.core.tween(200))
+                pos.animateTo(pos.value.copy(x = if (toRight) maxX + w * 1.4f else -w * 1.4f), tween(200))
                 TvCast.stop()
             }
         }
         Box(
             Modifier
-                .offset { androidx.compose.ui.unit.IntOffset(pos.value.x.toInt(), pos.value.y.toInt()) }
+                .offset { IntOffset(pos.value.x.toInt(), pos.value.y.toInt()) }
                 .size(width = 192.dp, height = 108.dp)
                 .graphicsLayer {
                     // S'efface à mesure qu'elle sort de l'écran.
@@ -384,10 +406,10 @@ fun MiniPlayer(state: CastState, bottom: androidx.compose.ui.unit.Dp, modifier: 
                 .androidx_shadow()
                 .clip(RoundedCornerShape(16.dp)).background(Color.Black)
                 .pointerInput(maxX, maxY) {
-                    val tracker = androidx.compose.ui.input.pointer.util.VelocityTracker()
-                    var total = androidx.compose.ui.geometry.Offset.Zero
+                    val tracker = VelocityTracker()
+                    var total = Offset.Zero
                     detectDragGestures(
-                        onDragStart = { tracker.resetTracking(); total = androidx.compose.ui.geometry.Offset.Zero },
+                        onDragStart = { tracker.resetTracking(); total = Offset.Zero },
                         onDrag = { change, drag ->
                             change.consume()
                             total += drag
@@ -407,21 +429,21 @@ fun MiniPlayer(state: CastState, bottom: androidx.compose.ui.unit.Dp, modifier: 
                                 val c = MiniCorner(right = p.x + v.x * 0.12f > maxX / 2, bottom = p.y + v.y * 0.12f > maxY / 2)
                                 miniCorner = c
                                 scope.launch {
-                                    pos.animateTo(spot(c), androidx.compose.animation.core.spring(dampingRatio = 0.72f,
-                                        stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow),
-                                        initialVelocity = androidx.compose.ui.geometry.Offset(v.x, v.y))
+                                    pos.animateTo(spot(c), spring(dampingRatio = 0.72f,
+                                        stiffness = Spring.StiffnessMediumLow),
+                                        initialVelocity = Offset(v.x, v.y))
                                 }
                             }
                         },
                         onDragCancel = { scope.launch { pos.animateTo(spot(miniCorner)) } },
                     )
                 }
-                .clickable(enabled = !leaving, role = androidx.compose.ui.semantics.Role.Button, onClickLabel = state.media?.title) {
+                .clickable(enabled = !leaving, role = Role.Button, onClickLabel = state.media?.title) {
                     Nav.iptv.value = null
                     Nav.tab.value = Tab.PLAYER
                 }
                 .semantics {
-                    customActions = listOf(androidx.compose.ui.semantics.CustomAccessibilityAction(closeLabel) { TvCast.stop(); true })
+                    customActions = listOf(CustomAccessibilityAction(closeLabel) { TvCast.stop(); true })
                 },
         ) {
             VideoSurface(Modifier.fillMaxSize())

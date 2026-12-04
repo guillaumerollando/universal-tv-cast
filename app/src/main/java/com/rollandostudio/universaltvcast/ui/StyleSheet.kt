@@ -1,7 +1,5 @@
 package com.rollandostudio.universaltvcast.ui
 
-import com.rollandostudio.universaltvcast.core.R as CoreR
-import com.rollandostudio.universaltvcast.cast.AMBIANCE_COLOR
 import android.graphics.BitmapFactory
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
@@ -28,11 +26,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PhotoLibrary
@@ -49,10 +50,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -63,7 +64,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -73,8 +76,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.rollandostudio.universaltvcast.R
+import com.rollandostudio.universaltvcast.cast.AMBIANCE_COLOR
 import com.rollandostudio.universaltvcast.cast.IdleScreen
 import com.rollandostudio.universaltvcast.cast.TvCast
 import com.rollandostudio.universaltvcast.data.Look
@@ -83,6 +88,7 @@ import com.rollandostudio.universaltvcast.data.Supporter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.rollandostudio.universaltvcast.core.R as CoreR
 
 /**
  * Personnalisation (pack soutien) : couleur, noir OLED, écran d'attente de la télé, icône de l'appli.
@@ -119,7 +125,7 @@ fun StyleSheet(onDismiss: () -> Unit) {
     val dim = Modifier.alpha(if (enabled) 1f else 0.45f)
 
     ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.statusBarsPadding()) {
-        val list = androidx.compose.foundation.lazy.rememberLazyListState()
+        val list = rememberLazyListState()
         LazyColumn(Modifier.sheetScroll(list), state = list, contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 40.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             item {
@@ -200,7 +206,7 @@ fun StyleSheet(onDismiss: () -> Unit) {
                 val clockBg by Look.clockBg.collectAsState(); val theme by Look.theme.collectAsState()
                 val script by Look.script.collectAsState(); val place by Look.place.collectAsState()
                 val motif by Look.motif.collectAsState(); val sub by Look.subline.collectAsState(); val emblem by Look.emblem.collectAsState()
-                val img by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, unlocked, accent, idle, message, photos, clockBg, theme, script, place, motif, sub, emblem) {
+                val img by produceState<ImageBitmap?>(null, unlocked, accent, idle, message, photos, clockBg, theme, script, place, motif, sub, emblem) {
                     value = withContext(Dispatchers.Default) {
                         runCatching { IdleScreen.jpeg(context).let { BitmapFactory.decodeByteArray(it, 0, it.size) }.asImageBitmap() }.getOrNull()
                     }
@@ -227,19 +233,19 @@ fun StyleSheet(onDismiss: () -> Unit) {
                 val theme by Look.theme.collectAsState()
                 Column(dim, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.idle_theme), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    androidx.compose.foundation.lazy.LazyRow(Modifier.bleed(20.dp), contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    LazyRow(Modifier.bleed(20.dp), contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         items(Look.Theme.entries) { t ->
                             val (ca, cb) = if (t == Look.Theme.APP) accent.argb.toInt() to t.b.toInt() else t.a.toInt() to t.b.toInt()
                             val on = t == theme
                             Column(Modifier.width(84.dp).clickable(enabled = enabled, role = Role.RadioButton) { Look.setTheme(t) },
                                 horizontalAlignment = Alignment.CenterHorizontally) {
                                 Box(Modifier.size(56.dp).clip(CircleShape)
-                                    .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(ca), Color(cb))))
+                                    .background(Brush.linearGradient(listOf(Color(ca), Color(cb))))
                                     .border(BorderStroke(if (on) 3.dp else 0.dp, MaterialTheme.colorScheme.onSurface), CircleShape),
                                     contentAlignment = Alignment.Center) { if (on) Icon(Icons.Rounded.Check, null, tint = Color.White) }
                                 Spacer(Modifier.height(4.dp))
                                 Text(stringResource(themeLabel(t)), style = MaterialTheme.typography.labelMedium, maxLines = 2, minLines = 2,
-                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                    textAlign = TextAlign.Center,
                                     color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
@@ -267,7 +273,7 @@ fun StyleSheet(onDismiss: () -> Unit) {
                             Spacer(Modifier.width(8.dp))
                             Text(stringResource(if (emblem == null) R.string.emblem_add else R.string.emblem_change))
                         }
-                        if (emblem != null) androidx.compose.material3.TextButton(enabled = enabled,
+                        if (emblem != null) TextButton(enabled = enabled,
                             onClick = { scope.launch { withContext(Dispatchers.IO) { Look.setEmblem(null) } } }) { Text(stringResource(R.string.emblem_remove)) }
                     }
                 }

@@ -1,7 +1,5 @@
 package com.rollandostudio.universaltvcast.ui
 
-import com.rollandostudio.universaltvcast.cast.ChannelArtColors
-import com.rollandostudio.universaltvcast.net.Images
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -12,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -25,10 +24,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import com.rollandostudio.universaltvcast.cast.ChannelArtColors
 import com.rollandostudio.universaltvcast.data.Channels
 import com.rollandostudio.universaltvcast.data.IptvStore
+import com.rollandostudio.universaltvcast.net.Images
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** Un seul format de tuile de chaîne dans toute l'appli : accueil, mosaïque, récentes, zapping. */
 object ChannelTiles {
@@ -144,7 +145,7 @@ fun ChannelArt(
 ) {
     // Le logo fourni ; s'il manque ou ne se charge pas, celui de la même chaîne dans une liste importée.
     // Logo déjà prêt : posé tout de suite (pas de nom qui s'affiche puis se remplace à chaque retour sur l'écran).
-    val ready = androidx.compose.runtime.remember(logo) { logo?.let { u -> LogoLooks.peek(u)?.let { u to it } } }
+    val ready = remember(logo) { logo?.let { u -> LogoLooks.peek(u)?.let { u to it } } }
     val found by produceState(ready, name, logo, streamUrl) {
         value = logo?.let { u -> LogoLooks.get(u)?.let { u to it } }
             ?: IptvStore.logoFor(name, streamUrl)?.takeIf { it != logo }?.let { u -> LogoLooks.get(u)?.let { u to it } }

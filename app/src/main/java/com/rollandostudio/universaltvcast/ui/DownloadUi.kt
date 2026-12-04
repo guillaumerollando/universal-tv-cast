@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,8 +18,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.DownloadDone
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.DownloadDone
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -45,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import com.rollandostudio.universaltvcast.R
 import com.rollandostudio.universaltvcast.data.Downloads
 import com.rollandostudio.universaltvcast.download.DownloadService
+import com.rollandostudio.universaltvcast.lan.Catalog
 import com.rollandostudio.universaltvcast.lan.Videotheque
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -60,7 +62,7 @@ internal data class DlScope(val label: String?, val items: List<DlReq>)
 internal fun dlReqOf(i: Videotheque.Item, title: String = i.title): DlReq? {
     // Seulement ce qui vient d'un partage ou d'un serveur multimédia du réseau (pas un service de chaînes).
     if (!i.url.startsWith("content:") && !i.url.startsWith("http")) return null
-    val p = com.rollandostudio.universaltvcast.lan.Catalog.parse(i.name)
+    val p = Catalog.parse(i.name)
     return DlReq(i.url, i.name, title, i.poster, i.backdrop, i.seriesTitle.takeIf { i.series != null }, p.season, p.episode, i.dur, i.mime,
         Videotheque.roots.value.firstOrNull { it.key == i.root }?.deviceName)
 }
@@ -70,10 +72,10 @@ internal fun dlReqOf(i: Videotheque.Item, title: String = i.title): DlReq? {
 internal fun seriesScopes(t: Videotheque.Tile, next: Videotheque.Item?): List<DlScope> {
     val from = next ?: return emptyList()
     val eps = Videotheque.episodes(t)
-    val p = com.rollandostudio.universaltvcast.lan.Catalog.parse(from.name)
-    val rest = eps.drop(eps.indexOf(from).coerceAtLeast(0)).filter { com.rollandostudio.universaltvcast.lan.Catalog.parse(it.name).season == p.season }
-    fun req(e: Videotheque.Item) = dlReqOf(e, "${t.title} · S${com.rollandostudio.universaltvcast.lan.Catalog.parse(e.name).season ?: 1}" +
-        " E${com.rollandostudio.universaltvcast.lan.Catalog.parse(e.name).episode ?: 1}")
+    val p = Catalog.parse(from.name)
+    val rest = eps.drop(eps.indexOf(from).coerceAtLeast(0)).filter { Catalog.parse(it.name).season == p.season }
+    fun req(e: Videotheque.Item) = dlReqOf(e, "${t.title} · S${Catalog.parse(e.name).season ?: 1}" +
+        " E${Catalog.parse(e.name).episode ?: 1}")
     val one = listOfNotNull(req(from))
     val out = mutableListOf(DlScope(stringResource(R.string.dl_next_ep, p.season ?: 1, p.episode ?: 1), one))
     if (rest.size > 1) out += DlScope(stringResource(R.string.dl_season, p.season ?: 1) + " · " +
@@ -130,7 +132,7 @@ internal fun DownloadButton(scopes: List<DlScope>) {
     val done = mine.isNotEmpty() && mine.size == scopes.first().items.size && mine.all { it.done }
     var dialog by remember { mutableStateOf(false) }
     OutlinedButton(onClick = { dialog = true }, modifier = Modifier.height(58.dp), shape = RoundedCornerShape(18.dp),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp)) {
+        contentPadding = PaddingValues(horizontal = 16.dp)) {
         when {
             running.isNotEmpty() -> Box(contentAlignment = Alignment.Center) {
                 val f = running.firstOrNull { it.state == Downloads.State.RUNNING }?.fraction ?: 0f

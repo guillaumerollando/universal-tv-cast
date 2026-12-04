@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.rollandostudio.universaltvcast.R
+import com.rollandostudio.universaltvcast.browser.Episodes
 import com.rollandostudio.universaltvcast.cast.CastState
 import com.rollandostudio.universaltvcast.cast.Skips
 import com.rollandostudio.universaltvcast.cast.TvCast
@@ -28,7 +29,7 @@ import com.rollandostudio.universaltvcast.cast.TvCast
 internal fun nextEpisodeOf(s: CastState): String? {
     val m = s.media ?: return null
     if (s.live || m.channel != null) return null
-    return m.nextUrl ?: m.pageUrl?.let { com.rollandostudio.universaltvcast.browser.Episodes.find(it)?.next?.takeIf { n -> n.isNotEmpty() } }
+    return m.nextUrl ?: m.pageUrl?.let { Episodes.find(it)?.next?.takeIf { n -> n.isNotEmpty() } }
 }
 
 /**

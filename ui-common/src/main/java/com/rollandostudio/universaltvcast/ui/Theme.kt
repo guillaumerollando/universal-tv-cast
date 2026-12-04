@@ -1,18 +1,22 @@
 package com.rollandostudio.universaltvcast.ui
 
-import com.rollandostudio.universaltvcast.core.R as CoreR
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.em
+import com.rollandostudio.universaltvcast.data.Look
+import com.rollandostudio.universaltvcast.data.Supporter
+import com.rollandostudio.universaltvcast.core.R as CoreR
 
 // Ambre sur fond nuit, sarcelle en touche secondaire.
 private val Dark = darkColorScheme(
@@ -79,20 +83,20 @@ private val Type = Typography(
 @Composable
 fun TvCastTheme(content: @Composable () -> Unit) {
     // Parti pris : thème sombre uniquement (usage le soir devant la télé). Couleur d'accent et noir OLED : pack soutien.
-    val unlocked by com.rollandostudio.universaltvcast.data.Supporter.unlocked.collectAsState()
-    val accent by com.rollandostudio.universaltvcast.data.Look.accent.collectAsState()
-    val oled by com.rollandostudio.universaltvcast.data.Look.oled.collectAsState()
-    val scheme = androidx.compose.runtime.remember(unlocked, accent, oled) {
-        scheme(if (unlocked) accent else com.rollandostudio.universaltvcast.data.Look.Accent.AMBER, unlocked && oled)
+    val unlocked by Supporter.unlocked.collectAsState()
+    val accent by Look.accent.collectAsState()
+    val oled by Look.oled.collectAsState()
+    val scheme = remember(unlocked, accent, oled) {
+        scheme(if (unlocked) accent else Look.Accent.AMBER, unlocked && oled)
     }
     MaterialTheme(colorScheme = scheme, typography = Type, content = content)
 }
 
 /** Couleurs de l'appli pour un accent (et un fond noir OLED) : l'ambre d'origine reste exactement le même. */
-private fun scheme(a: com.rollandostudio.universaltvcast.data.Look.Accent, oled: Boolean): androidx.compose.material3.ColorScheme {
+private fun scheme(a: Look.Accent, oled: Boolean): ColorScheme {
     val p = Color(a.argb)
     fun mix(c1: Color, c2: Color, t: Float) = Color(c1.red + (c2.red - c1.red) * t, c1.green + (c2.green - c1.green) * t, c1.blue + (c2.blue - c1.blue) * t, 1f)
-    var s = if (a == com.rollandostudio.universaltvcast.data.Look.Accent.AMBER) Dark else Dark.copy(
+    var s = if (a == Look.Accent.AMBER) Dark else Dark.copy(
         primary = p,
         onPrimary = mix(p, Color.Black, 0.78f),
         primaryContainer = mix(p, Color(0xFF0F1115), 0.62f),

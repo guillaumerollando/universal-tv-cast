@@ -1,7 +1,6 @@
 package com.rollandostudio.universaltvcast.ui
 
 import android.net.Uri
-import com.rollandostudio.universaltvcast.util.Text.fold
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -26,29 +25,30 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.Sort
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ArrowDownward
+import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.ArrowDownward
-import androidx.compose.material.icons.rounded.ArrowUpward
-import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
@@ -57,6 +57,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -90,12 +91,15 @@ import androidx.compose.ui.unit.dp
 import com.rollandostudio.universaltvcast.R
 import com.rollandostudio.universaltvcast.cast.Media
 import com.rollandostudio.universaltvcast.cast.TvCast
+import com.rollandostudio.universaltvcast.lan.Catalog
 import com.rollandostudio.universaltvcast.lan.Lan
 import com.rollandostudio.universaltvcast.lan.LanDevice
 import com.rollandostudio.universaltvcast.lan.LanEntry
 import com.rollandostudio.universaltvcast.lan.LanStore
 import com.rollandostudio.universaltvcast.lan.MediaServers
 import com.rollandostudio.universaltvcast.lan.Smb
+import com.rollandostudio.universaltvcast.lan.Videotheque
+import com.rollandostudio.universaltvcast.util.Text.fold
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -200,7 +204,7 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
     // Ouvert depuis un dossier favori de l'accueil : directement dedans (« retour » mène à la liste des appareils).
     LaunchedEffect(start) { start?.let { go(Place(it.device(), it.ref.ifEmpty { null }, it.title)) } }
     val favs by LanStore.folders.collectAsState()
-    val libRoots by com.rollandostudio.universaltvcast.lan.Videotheque.roots.collectAsState()
+    val libRoots by Videotheque.roots.collectAsState()
     var sort by remember { mutableStateOf(LanStore.sort) }
     var sortDesc by remember { mutableStateOf(LanStore.sortDesc) }
     var hideWatched by remember { mutableStateOf(LanStore.hideWatched) }
@@ -211,7 +215,7 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
         if (path.isEmpty()) { entries = null; error = null; loading = false } else open(path.last())
     }
 
-    fun play(e: LanEntry, all: List<LanEntry>, infos: Map<String, com.rollandostudio.universaltvcast.lan.Catalog.Info> = emptyMap()) {
+    fun play(e: LanEntry, all: List<LanEntry>, infos: Map<String, Catalog.Info> = emptyMap()) {
         val d = e.device ?: return
         when (e.kind) {
             LanEntry.Kind.PHOTO -> {
@@ -226,7 +230,7 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
                 val order = all.filter { it.kind == LanEntry.Kind.VIDEO }
                 val watched = LanStore.watched.value
                 fun mediaOf(v: LanEntry, next: LanEntry?): Media {
-                    val i = infos[v.name] ?: com.rollandostudio.universaltvcast.lan.Catalog.parse(v.name)
+                    val i = infos[v.name] ?: Catalog.parse(v.name)
                     val title = when {
                         i.isEpisode && i.episodeTitle != null -> "${i.title} – ${i.episodeTitle}"
                         i.isEpisode -> "${i.title} S%02dE%02d".format(i.season, i.episode)
@@ -301,7 +305,7 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
                                     },
                                 )
                             }
-                            androidx.compose.material3.HorizontalDivider()
+                            HorizontalDivider()
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.lan_hide_watched)) },
                                 leadingIcon = { Checkbox(hideWatched, null) },
@@ -322,7 +326,7 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
                 path.lastOrNull()?.let { p ->
                     val homeOn = libRoots.any { it.key == "${p.device.kind.name}:${p.device.host}:${p.device.port}:${p.ref.orEmpty()}" }
                     IconButton(onClick = {
-                        com.rollandostudio.universaltvcast.lan.Videotheque.toggle(p.device, p.ref, p.title)
+                        Videotheque.toggle(p.device, p.ref, p.title)
                         android.widget.Toast.makeText(ctx, if (homeOn) R.string.lib_off_home else R.string.lib_on_home, android.widget.Toast.LENGTH_SHORT).show()
                     }) {
                         Icon(if (homeOn) Icons.Rounded.Home else Icons.Outlined.Home,
@@ -473,7 +477,7 @@ private fun Breadcrumb(path: List<Place>, onPick: (Int) -> Unit) {
         path.forEachIndexed { i, p -> add(i to p.title) }
     }
     if (steps.size < 2) return
-    Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState(Int.MAX_VALUE)),
+    Row(Modifier.horizontalScroll(rememberScrollState(Int.MAX_VALUE)),
         verticalAlignment = Alignment.CenterVertically) {
         steps.forEachIndexed { n, (i, title) ->
             val last = n == steps.lastIndex

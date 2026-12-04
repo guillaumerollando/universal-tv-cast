@@ -1,34 +1,37 @@
 package com.rollandostudio.universaltvcast.ui
 
 import android.provider.Settings
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.geometry.RoundRect
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.composed
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
-import androidx.compose.foundation.layout.requiredSize
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.dp
+import com.rollandostudio.universaltvcast.data.Power
 
 /** Réglage des animations de diffusion : immobiles (animations coupées dans Android), lentes (économie d'énergie). */
 @Composable
@@ -37,7 +40,7 @@ private fun castMotion(): Pair<Boolean, Boolean> {
     val still = remember {
         runCatching { Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE) == 0f }.getOrDefault(false)
     }
-    val saving by com.rollandostudio.universaltvcast.data.Power.saving.collectAsState()
+    val saving by Power.saving.collectAsState()
     return still to saving
 }
 
@@ -49,8 +52,8 @@ private fun castMotion(): Pair<Boolean, Boolean> {
 fun CastHalo(color: Color, modifier: Modifier = Modifier, size: Dp = 260.dp) {
     val (still, saving) = castMotion()
     val t = rememberInfiniteTransition(label = "halo")
-    val k by t.animateFloat(0f, 1f, infiniteRepeatable(tween(if (saving) 2600 else 1800, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-        androidx.compose.animation.core.RepeatMode.Reverse), label = "souffle")
+    val k by t.animateFloat(0f, 1f, infiniteRepeatable(tween(if (saving) 2600 else 1800, easing = FastOutSlowInEasing),
+        RepeatMode.Reverse), label = "souffle")
     Canvas(modifier.requiredSize(size)) {
         val b = if (still) 0.6f else k
         val r = this.size.minDimension / 2 * (0.82f + 0.26f * b)
@@ -92,7 +95,7 @@ fun EqualizerBars(active: Boolean, color: Color, modifier: Modifier = Modifier) 
     val t = rememberInfiniteTransition(label = "egaliseur")
     val periods = listOf(520, 680, 450, 610).map { if (saving) it * 3 / 2 else it }
     val heights = periods.mapIndexed { i, ms ->
-        t.animateFloat(0.25f, 1f, infiniteRepeatable(tween(ms, delayMillis = i * 90), androidx.compose.animation.core.RepeatMode.Reverse), label = "barre$i")
+        t.animateFloat(0.25f, 1f, infiniteRepeatable(tween(ms, delayMillis = i * 90), RepeatMode.Reverse), label = "barre$i")
     }
     Canvas(modifier.size(width = 18.dp, height = 14.dp)) {
         val n = heights.size
@@ -105,7 +108,7 @@ fun EqualizerBars(active: Boolean, color: Color, modifier: Modifier = Modifier) 
                 color = color,
                 topLeft = Offset(i * (w + gap), this.size.height - bh),
                 size = Size(w, bh),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(w / 2, w / 2),
+                cornerRadius = CornerRadius(w / 2, w / 2),
             )
         }
     }

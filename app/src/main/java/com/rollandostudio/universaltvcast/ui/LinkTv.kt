@@ -31,6 +31,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -65,7 +66,7 @@ fun LinkTvSheet(onDismiss: () -> Unit) {
                 linked.forEach { l ->
                     ListItem(headlineContent = { Text(l.name) }, leadingContent = { Icon(Icons.Rounded.Tv, null, tint = MaterialTheme.colorScheme.primary) },
                         trailingContent = { TextButton(onClick = { PhoneLink.forget(l.id) }) { Text(stringResource(R.string.tv_forget)) } },
-                        colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent))
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent))
                 }
             }
             val others = found.filter { f -> linked.none { it.id == f.id } }
@@ -75,7 +76,7 @@ fun LinkTvSheet(onDismiss: () -> Unit) {
             }
             others.forEach { tv ->
                 ListItem(headlineContent = { Text(tv.name) }, leadingContent = { Icon(Icons.Rounded.Tv, null) },
-                    colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     modifier = Modifier.clickable { chosen = tv; code = ""; result = null })
             }
             chosen?.let { tv ->

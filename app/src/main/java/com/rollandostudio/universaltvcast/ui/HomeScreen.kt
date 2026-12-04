@@ -1,21 +1,18 @@
 package com.rollandostudio.universaltvcast.ui
 
-import com.rollandostudio.universaltvcast.data.ResumeItem
-import com.rollandostudio.universaltvcast.data.resumeItems
-import com.rollandostudio.universaltvcast.data.SiteItem
-import com.rollandostudio.universaltvcast.data.siteItems
-
-import com.rollandostudio.universaltvcast.core.R as CoreR
-import com.rollandostudio.universaltvcast.cast.AMBIANCE_COLOR
-import androidx.compose.foundation.relocation.bringIntoViewRequester
-
-import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.runtime.remember
-import androidx.compose.foundation.combinedClickable
 import android.net.Uri
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,73 +27,107 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items as gridItems
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import com.rollandostudio.universaltvcast.browser.Episodes
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.Lan
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.LiveTv
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.PhotoLibrary
-import androidx.compose.material.icons.rounded.Lan
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VideoLibrary
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rollandostudio.universaltvcast.R
-import kotlinx.coroutines.launch
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.animation.core.animateFloat
+import com.rollandostudio.universaltvcast.browser.Episodes
+import com.rollandostudio.universaltvcast.cast.AMBIANCE_COLOR
+import com.rollandostudio.universaltvcast.cast.Ambiance
 import com.rollandostudio.universaltvcast.cast.TvCast
 import com.rollandostudio.universaltvcast.data.Bookmark
+import com.rollandostudio.universaltvcast.data.HomeFeed
+import com.rollandostudio.universaltvcast.data.Iptv
+import com.rollandostudio.universaltvcast.data.IptvStore
 import com.rollandostudio.universaltvcast.data.Library
+import com.rollandostudio.universaltvcast.data.OpenSources
+import com.rollandostudio.universaltvcast.data.Profiles
 import com.rollandostudio.universaltvcast.data.Recent
+import com.rollandostudio.universaltvcast.data.ResumeItem
+import com.rollandostudio.universaltvcast.data.SiteItem
+import com.rollandostudio.universaltvcast.data.Supporter
+import com.rollandostudio.universaltvcast.data.Xtream
+import com.rollandostudio.universaltvcast.data.orderedFavorites
+import com.rollandostudio.universaltvcast.data.resumeItems
+import com.rollandostudio.universaltvcast.data.siteItems
+import com.rollandostudio.universaltvcast.lan.LanStore
+import com.rollandostudio.universaltvcast.lan.Videotheque
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.lazy.grid.items as gridItems
+import com.rollandostudio.universaltvcast.core.R as CoreR
 
 @Composable
 fun HomeScreen(
@@ -110,25 +141,25 @@ fun HomeScreen(
     val bookmarks by Library.bookmarks.collectAsState()
     val c = MaterialTheme.colorScheme
     // Profil enfant : son « Reprendre » et la vidéothèque de son âge ; ni favoris, ni chaînes, ni services.
-    val profileNow by com.rollandostudio.universaltvcast.data.Profiles.current.collectAsState()
-    val profiles by com.rollandostudio.universaltvcast.data.Profiles.all.collectAsState()
-    val kid = remember(profileNow, profiles) { com.rollandostudio.universaltvcast.data.Profiles.kid }
+    val profileNow by Profiles.current.collectAsState()
+    val profiles by Profiles.all.collectAsState()
+    val kid = remember(profileNow, profiles) { Profiles.kid }
 
     val resume = resumeItems(recents, bookmarks)
     val sites = siteItems(bookmarks)
     val channels = recents.filter { it.live }
-    val folders by com.rollandostudio.universaltvcast.lan.LanStore.folders.collectAsState()
+    val folders by LanStore.folders.collectAsState()
     val favChannels by Library.favChannels.collectAsState()
     // « Mes favoris » : un seul ordre pour dossiers du réseau, chaînes et sites ; le dernier ajouté à gauche.
     val order by Library.favOrder.collectAsState()
     // Ambiances favorites (pack soutien) : des favoris comme les autres.
-    val presetsAll by com.rollandostudio.universaltvcast.cast.Ambiance.presets.collectAsState()
-    val packOn by com.rollandostudio.universaltvcast.data.Supporter.unlocked.collectAsState()
+    val presetsAll by Ambiance.presets.collectAsState()
+    val packOn by Supporter.unlocked.collectAsState()
     val presets = if (packOn) presetsAll else emptyList()
     val favs = remember(folders, favChannels, sites, order, presets) {
-        com.rollandostudio.universaltvcast.data.orderedFavorites(folders, favChannels, sites, presets, order)
+        orderedFavorites(folders, favChannels, sites, presets, order)
     }
-    androidx.compose.runtime.LaunchedEffect(favs) {
+    LaunchedEffect(favs) {
         val keys = favs.map { it.first }
         if (keys != order.filter { k -> keys.contains(k) } || order.isEmpty()) Library.setFavOrder(keys)
     }
@@ -145,14 +176,14 @@ fun HomeScreen(
             if (i < favs.size - 1) add(rightLabel to move(1))
         }
         when (val x = favs[i].second) {
-            is com.rollandostudio.universaltvcast.lan.LanStore.Folder -> FolderTile(x, extraMenu = moves)
+            is LanStore.Folder -> FolderTile(x, extraMenu = moves)
             is Library.FavChannel -> FavChannelTile(x, onBrowse, moves)
             is SiteItem -> SiteTile(x, extraMenu = moves, tile = true) { onBrowse(it) }
-            is com.rollandostudio.universaltvcast.cast.Ambiance.Preset -> PresetTile(x, moves)
+            is Ambiance.Preset -> PresetTile(x, moves)
         }
     }
     // « Tout voir » : 1 = tout « Reprendre », 2 = tous les favoris.
-    var showAll by rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
+    var showAll by rememberSaveable { mutableIntStateOf(0) }
     if (showAll == 1 && resume.isNotEmpty() || showAll == 2 && favs.isNotEmpty()) {
         BackHandler { showAll = 0 }
         if (showAll == 1) AllResume(resume, onBrowse) { showAll = 0 }
@@ -162,8 +193,8 @@ fun HomeScreen(
                 Text(stringResource(R.string.home_favorites), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
             }
             // Tous les favoris en grille, mêmes tuiles ; les déplacements s'y animent aussi.
-            androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
-                columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive(ChannelTiles.width),
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(ChannelTiles.width),
                 contentPadding = PaddingValues(start = Tiles.edge, end = Tiles.edge, top = 4.dp, bottom = 16.dp + LocalBottomInset.current),
                 horizontalArrangement = Arrangement.spacedBy(Tiles.gap, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(Tiles.gapUnderText),
@@ -175,19 +206,19 @@ fun HomeScreen(
     }
 
     // Abonnement IPTV « Xtream » : ses films et séries en rangées d'affiches, sous les chaînes (comme Netflix).
-    val iptvLists by com.rollandostudio.universaltvcast.data.IptvStore.lists.collectAsState()
-    val freeFilms by com.rollandostudio.universaltvcast.data.Xtream.freeOn.collectAsState()
-    val vodAccounts = remember(iptvLists, freeFilms) { com.rollandostudio.universaltvcast.data.Xtream.accounts(iptvLists, freeFilms) }
-    val vodData by androidx.compose.runtime.produceState(com.rollandostudio.universaltvcast.data.HomeFeed.VodData.EMPTY, vodAccounts) {
-        value = if (vodAccounts.isEmpty()) com.rollandostudio.universaltvcast.data.HomeFeed.VodData.EMPTY
-            else com.rollandostudio.universaltvcast.data.HomeFeed.vod(vodAccounts)
+    val iptvLists by IptvStore.lists.collectAsState()
+    val freeFilms by Xtream.freeOn.collectAsState()
+    val vodAccounts = remember(iptvLists, freeFilms) { Xtream.accounts(iptvLists, freeFilms) }
+    val vodData by produceState(HomeFeed.VodData.EMPTY, vodAccounts) {
+        value = if (vodAccounts.isEmpty()) HomeFeed.VodData.EMPTY
+            else HomeFeed.vod(vodAccounts)
     }
-    val libRoots by com.rollandostudio.universaltvcast.lan.Videotheque.roots.collectAsState()
+    val libRoots by Videotheque.roots.collectAsState()
     val hasLib = libRoots.any { it.on }
     // Sources ouvertes ajoutées (PeerTube, Internet Archive) : leurs rangées à elles, sous les films.
-    val openOn by com.rollandostudio.universaltvcast.data.OpenSources.on.collectAsState()
-    val openRows by androidx.compose.runtime.produceState(emptyList<com.rollandostudio.universaltvcast.data.OpenSources.Row>(), openOn) {
-        value = if (openOn.isEmpty()) emptyList() else com.rollandostudio.universaltvcast.data.OpenSources.homeRows()
+    val openOn by OpenSources.on.collectAsState()
+    val openRows by produceState(emptyList<OpenSources.Row>(), openOn) {
+        value = if (openOn.isEmpty()) emptyList() else OpenSources.homeRows()
     }
     var vodSeries by remember { mutableStateOf<VodItem?>(null) }
     vodSeries?.series?.let { sr -> SeriesSheet(vodSeries!!.account, sr, onDismiss = { vodSeries = null }, onPlayed = { vodSeries = null }) }
@@ -197,13 +228,13 @@ fun HomeScreen(
     if (resume.isNotEmpty() || sites.isNotEmpty() || channels.isNotEmpty() || folders.isNotEmpty() || favChannels.isNotEmpty() || vodAccounts.isNotEmpty() || openOn.isNotEmpty() || presets.isNotEmpty() || hasLib) {
         // « Coller un lien » de la carte des chaînes gratuites : l'accueil remonte jusqu'à la tuile « Lien » et la fait
         // briller, comme pour un nouveau venu (on saura où la trouver la prochaine fois).
-        val guideScope = androidx.compose.runtime.rememberCoroutineScope()
-        val linkSpot = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+        val guideScope = rememberCoroutineScope()
+        val linkSpot = remember { BringIntoViewRequester() }
         var showLink by remember { mutableStateOf(false) }
-        androidx.compose.runtime.LaunchedEffect(showLink) { if (showLink) { kotlinx.coroutines.delay(3200); showLink = false } }
+        LaunchedEffect(showLink) { if (showLink) { kotlinx.coroutines.delay(3200); showLink = false } }
         // Autre profil : un autre accueil, vu depuis le haut.
-        val homeList = androidx.compose.foundation.lazy.rememberLazyListState()
-        androidx.compose.runtime.LaunchedEffect(profileNow) { homeList.scrollToItem(0) }
+        val homeList = rememberLazyListState()
+        LaunchedEffect(profileNow) { homeList.scrollToItem(0) }
         LazyColumn(
             state = homeList,
             contentPadding = PaddingValues(top = 2.dp, bottom = 8.dp + LocalBottomInset.current),
@@ -250,7 +281,7 @@ fun HomeScreen(
             }
             // Reprendre, favoris, chaînes (une rangée de petites tuiles), puis le contenu, toutes sources mêlées comme
             // Canal+ : vidéothèque du réseau, films libres, services de chaînes dans les mêmes rangées.
-            item(key = "feed") { FeedRows(if (kid) com.rollandostudio.universaltvcast.data.HomeFeed.VodData.EMPTY else vodData) { v -> vodSeries = VodItem(v.account, null, v.series) } }
+            item(key = "feed") { FeedRows(if (kid) HomeFeed.VodData.EMPTY else vodData) { v -> vodSeries = VodItem(v.account, null, v.series) } }
             // Sources ouvertes (PeerTube, Internet Archive) : une rangée par chaîne ou collection.
             items(if (kid) 0 else openRows.size, key = { "o" + openRows[it].title }) { i ->
                 val row = openRows[i]
@@ -277,7 +308,7 @@ fun HomeScreen(
             // La découverte continue pas à pas : ce qui n'a pas encore été essayé reste proposé (une liste de chaînes,
             // un site), et disparaît une fois fait. Toujours en bas, même avec des sources : du contenu en plus.
             item {
-                val lists by com.rollandostudio.universaltvcast.data.IptvStore.lists.collectAsState()
+                val lists by IptvStore.lists.collectAsState()
                 // Sites gratuits suggérés tant que l'accueil n'est pas chargé (moins de 6 sites), sauf ceux déjà connus.
                 StarterSection(onBrowse = { onBrowse(it) }, onPasteLink = {
                     guideScope.launch { linkSpot.bringIntoView(); showLink = true }
@@ -292,10 +323,10 @@ fun HomeScreen(
 
     // « Coller un lien » de la carte des chaînes gratuites : on remonte jusqu'à la tuile et on la met en surbrillance,
     // pour montrer où elle se trouve (on la touchera soi-même la prochaine fois).
-    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
     var showLinkTile by remember { mutableStateOf(false) }
-    androidx.compose.runtime.LaunchedEffect(showLinkTile) { if (showLinkTile) { kotlinx.coroutines.delay(3200); showLinkTile = false } }
+    LaunchedEffect(showLinkTile) { if (showLinkTile) { kotlinx.coroutines.delay(3200); showLinkTile = false } }
     LazyColumn(
         state = listState,
         contentPadding = PaddingValues(top = 8.dp, bottom = 8.dp + LocalBottomInset.current),
@@ -404,7 +435,7 @@ private fun ResumeCard(r: ResumeItem, onBrowse: (String?) -> Unit, modifier: Mod
                 if (Nav.resuming.value == null) { Nav.resuming.value = page; Nav.nextEpisode.value = page }
             } else r.recent?.let {
                 // Vidéo du NAS ou de l'ordinateur : vérifiée (appareil allumé ?) avant d'être relancée.
-                if (com.rollandostudio.universaltvcast.lan.LanStore.isLan(it.url)) { Nav.nextEpisode.value = it.url; return@let }
+                if (LanStore.isLan(it.url)) { Nav.nextEpisode.value = it.url; return@let }
                 playNow(it.toMedia())
             }
         },
@@ -414,7 +445,7 @@ private fun ResumeCard(r: ResumeItem, onBrowse: (String?) -> Unit, modifier: Mod
 }
 
 /** Chaîne en favori : son logo, ouverte d'un appui (sur son site si elle en vient), retirée par appui long. */
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun FavChannelTile(ch: Library.FavChannel, onBrowse: (String?) -> Unit, extraMenu: List<Pair<String, () -> Unit>> = emptyList()) {
     var rename by remember { mutableStateOf(false) }
@@ -424,10 +455,10 @@ private fun FavChannelTile(ch: Library.FavChannel, onBrowse: (String?) -> Unit, 
     // La chaîne telle quelle : son logo sur son fond, comme dans « Chaînes ».
     FavTileFrame(ch.name, menu, showLabel = false, onClick = {
         if (ch.page != null) onBrowse(ch.page)
-        else playChannel(com.rollandostudio.universaltvcast.data.Iptv.Channel(ch.name, ch.url, ch.logo, headers = ch.headers))
+        else playChannel(Iptv.Channel(ch.name, ch.url, ch.logo, headers = ch.headers))
     }) {
         ChannelArt(name = ch.name, logo = ch.logo, streamUrl = ch.url, pad = ChannelTiles.logoPad,
-            textStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold),
+            textStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
             modifier = Modifier.matchParentSize())
     }
 }
@@ -436,14 +467,14 @@ private fun FavChannelTile(ch: Library.FavChannel, onBrowse: (String?) -> Unit, 
  * Chaîne en direct : tuile à sa couleur (connue, sinon tirée de son nom), son nom, « ● Direct ».
  * Un toucher la relance au direct ; appui long : favori, renommer, retirer.
  */
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ChannelTile(r: Recent, onBrowse: (String?) -> Unit) {
     val c = MaterialTheme.colorScheme
     val name = r.channelName
     var menu by remember { mutableStateOf(false) }
     var rename by remember { mutableStateOf(false) }
-    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val haptics = LocalHapticFeedback.current
     val renameLabel = stringResource(R.string.channel_rename)
     val removeLabel = stringResource(R.string.channel_remove)
     val liveLabel = stringResource(R.string.player_live)
@@ -457,13 +488,13 @@ private fun ChannelTile(r: Recent, onBrowse: (String?) -> Unit) {
                         if (page != null && page.startsWith("http")) onBrowse(page)
                         else { playNow(r.toMedia().copy(startSec = 0.0, title = name)) }
                     },
-                    onLongClick = { haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); menu = true },
+                    onLongClick = { haptics.performHapticFeedback(HapticFeedbackType.LongPress); menu = true },
                 )
                 .semantics {
                     contentDescription = "$name, $liveLabel"
                     customActions = listOf(
-                        androidx.compose.ui.semantics.CustomAccessibilityAction(renameLabel) { rename = true; true },
-                        androidx.compose.ui.semantics.CustomAccessibilityAction(removeLabel) { Library.removeRecent(r.key); true },
+                        CustomAccessibilityAction(renameLabel) { rename = true; true },
+                        CustomAccessibilityAction(removeLabel) { Library.removeRecent(r.key); true },
                     )
                 },
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -471,28 +502,28 @@ private fun ChannelTile(r: Recent, onBrowse: (String?) -> Unit) {
             Box(Modifier.fillMaxWidth().aspectRatio(16f / 10f).clip(RoundedCornerShape(ChannelTiles.corner))) {
                 ChannelArt(
                     name = name, logo = r.poster, streamUrl = r.url, pad = ChannelTiles.logoPad,
-                    textStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold),
+                    textStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
                     modifier = Modifier.matchParentSize(),
                 )
             }
         }
-        androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(16.dp)) {
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(16.dp)) {
             val fav = Library.favChannels.collectAsState().value.any { it.url == r.url }
-            androidx.compose.material3.DropdownMenuItem(
+            DropdownMenuItem(
                 text = { Text(stringResource(if (fav) R.string.cd_bookmark_remove else R.string.cd_bookmark_add)) },
                 onClick = { menu = false; Library.toggleFavChannel(Library.FavChannel(r.url, name, r.poster, r.headers, r.pageUrl?.takeIf { it.startsWith("http") })) },
             )
-            androidx.compose.material3.DropdownMenuItem(text = { Text(renameLabel) }, onClick = { menu = false; rename = true })
-            androidx.compose.material3.DropdownMenuItem(text = { Text(removeLabel) }, onClick = { menu = false; Library.removeRecent(r.key) })
+            DropdownMenuItem(text = { Text(renameLabel) }, onClick = { menu = false; rename = true })
+            DropdownMenuItem(text = { Text(removeLabel) }, onClick = { menu = false; Library.removeRecent(r.key) })
         }
     }
     if (rename) {
         var text by remember { mutableStateOf(name) }
-        androidx.compose.material3.AlertDialog(
+        AlertDialog(
             onDismissRequest = { rename = false },
             title = { Text(renameLabel) },
             text = {
-                androidx.compose.material3.OutlinedTextField(text, { text = it }, singleLine = true,
+                OutlinedTextField(text, { text = it }, singleLine = true,
                     label = { Text(stringResource(R.string.channel_name)) })
             },
             confirmButton = { TextButton(onClick = { Library.renameChannel(r.key, text); rename = false }) { Text(stringResource(R.string.action_ok)) } },
@@ -512,7 +543,7 @@ private fun ChannelTile(r: Recent, onBrowse: (String?) -> Unit) {
 private fun SectionHeader(title: String, action: String?, onAction: () -> Unit) {
     // Ligne de titre de hauteur fixe (avec ou sans lien à droite) : le même écart titre → contenu partout.
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 6.dp).height(SECTION_TITLE_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontSize = 20.sp),
+        Text(title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold, fontSize = 20.sp),
             modifier = Modifier.weight(1f).semantics { heading() })
         if (action != null) TextButton(onClick = onAction, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp)) {
             Text(action, style = MaterialTheme.typography.labelLarge)
@@ -525,7 +556,7 @@ private const val ROW_MAX = 8
 
 /** Dernière tuile d'une rangée : « Tout voir », au format de ses voisines. */
 @Composable
-internal fun SeeAllTile(label: String, modifier: Modifier, corner: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
+internal fun SeeAllTile(label: String, modifier: Modifier, corner: Dp, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
     Surface(onClick = onClick, shape = RoundedCornerShape(corner), color = c.surfaceContainerHigh, modifier = modifier) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
@@ -546,7 +577,7 @@ internal fun SeeAllTile(label: String, modifier: Modifier, corner: androidx.comp
 @Composable
 private fun SeeAllCard(onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
-    Column(Modifier.width(220.dp).clip(RoundedCornerShape(14.dp)).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)) {
+    Column(Modifier.width(220.dp).clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button, onClick = onClick)) {
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(c.surfaceContainerHigh),
             contentAlignment = Alignment.Center) {
             Box(Modifier.size(40.dp).clip(CircleShape).background(c.primary.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
@@ -554,7 +585,7 @@ private fun SeeAllCard(onClick: () -> Unit) {
             }
         }
         Spacer(Modifier.height(6.dp))
-        Text(stringResource(R.string.home_see_all), style = MaterialTheme.typography.titleSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+        Text(stringResource(R.string.home_see_all), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
             color = c.primary, maxLines = 1, modifier = Modifier.padding(horizontal = 2.dp))
     }
 }
@@ -606,8 +637,8 @@ private fun ActionTile(icon: ImageVector, label: String, color: Long, highlight:
 
 /** Une ambiance favorite : sa tuile à la couleur de l'Ambiance ; sans télé choisie, on la choisit d'abord. */
 @Composable
-private fun PresetTile(p: com.rollandostudio.universaltvcast.cast.Ambiance.Preset, extraMenu: List<Pair<String, () -> Unit>> = emptyList()) {
-    val A = com.rollandostudio.universaltvcast.cast.Ambiance
+private fun PresetTile(p: Ambiance.Preset, extraMenu: List<Pair<String, () -> Unit>> = emptyList()) {
+    val A = Ambiance
     var edit by remember { mutableStateOf(false) }
     if (edit) PresetStyleDialog(p) { edit = false }
     // Le nom en entier (sur deux lignes) : c'est lui qui distingue les ambiances. Appui long : personnaliser, déplacer, retirer.
@@ -622,8 +653,8 @@ private fun PresetTile(p: com.rollandostudio.universaltvcast.cast.Ambiance.Prese
             Icon(FolderStyle.icons.firstOrNull { it.first == p.icon }?.second ?: Icons.Rounded.AutoAwesome, null,
                 tint = Color.White.copy(alpha = 0.85f), modifier = Modifier.size(16.dp))
             Spacer(Modifier.height(3.dp))
-            Text(p.name, style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, lineHeight = 13.sp),
-                color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            Text(p.name, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, lineHeight = 13.sp),
+                color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
         }
     }
 }
@@ -644,7 +675,7 @@ private fun BigActionTile(icon: ImageVector, title: String, sub: String, color: 
                 Icon(icon, null, tint = Color.White, modifier = Modifier.size(24.dp))
             }
             Column {
-                Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+                Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(sub, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -655,22 +686,22 @@ private fun BigActionTile(icon: ImageVector, title: String, sub: String, color: 
 /**
  * « C'est ici » : une lueur ambrée qui pulse autour de la tuile (sans contour), allumée et éteinte en fondu.
  */
-private fun Modifier.highlightGlow(highlight: Boolean, corner: androidx.compose.ui.unit.Dp): Modifier = composed {
+private fun Modifier.highlightGlow(highlight: Boolean, corner: Dp): Modifier = composed {
     val c = MaterialTheme.colorScheme
-    val level by androidx.compose.animation.core.animateFloatAsState(
+    val level by animateFloatAsState(
         if (highlight) 1f else 0f,
-        androidx.compose.animation.core.tween(if (highlight) 450 else 1100, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+        tween(if (highlight) 450 else 1100, easing = FastOutSlowInEasing),
         label = "repère",
     )
-    val pulse = androidx.compose.animation.core.rememberInfiniteTransition(label = "repère")
-    val beat by pulse.animateFloat(0.25f, 1f, androidx.compose.animation.core.infiniteRepeatable(
-        androidx.compose.animation.core.tween(650), androidx.compose.animation.core.RepeatMode.Reverse), label = "repère")
+    val pulse = rememberInfiniteTransition(label = "repère")
+    val beat by pulse.animateFloat(0.25f, 1f, infiniteRepeatable(
+        tween(650), RepeatMode.Reverse), label = "repère")
     val glow = beat * level
     if (level <= 0f) this else this
         .drawBehind {
             val r = size.maxDimension * (0.95f + 0.35f * glow)
             drawCircle(
-                androidx.compose.ui.graphics.Brush.radialGradient(
+                Brush.radialGradient(
                     listOf(c.primary.copy(alpha = 0.85f * glow), c.primary.copy(alpha = 0.35f * glow), Color.Transparent),
                     center = center, radius = r,
                 ),

@@ -1,29 +1,42 @@
 package com.rollandostudio.universaltvcast.ui
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.LiveTv
+import androidx.compose.material.icons.rounded.Movie
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -33,23 +46,30 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.foundation.background
-import androidx.compose.animation.animateContentSize
-import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
 import com.rollandostudio.universaltvcast.R
+import com.rollandostudio.universaltvcast.data.Channels
 import com.rollandostudio.universaltvcast.data.IptvStore
+import com.rollandostudio.universaltvcast.data.Library
+import com.rollandostudio.universaltvcast.data.OpenSources
+import com.rollandostudio.universaltvcast.data.Xtream
+import kotlinx.coroutines.launch
 
 /**
  * Vidéos gratuites, légales, et autant que possible libres, où l'appli trouve bien la vidéo (chacun vérifié : vidéo
@@ -130,12 +150,12 @@ fun StarterSection(
     /** Sites déjà connus de l'utilisateur (« Mes sites ») : on ne les suggère plus. */
     known: Set<String> = emptySet(),
 ) {
-    val dismissed by com.rollandostudio.universaltvcast.data.Library.dismissedStarters.collectAsState()
+    val dismissed by Library.dismissedStarters.collectAsState()
     val sites = run { val ctx0 = LocalContext.current; remember(known, dismissed) { starterSitesFor(known, dismissed, phoneCountries(ctx0)) } }
     val channels = showChannels && FREE_TV !in dismissed
     // Le catalogue « Films libres » (domaine public, Blender) : proposé tant qu'il n'est pas ajouté.
-    val freeOn by com.rollandostudio.universaltvcast.data.Xtream.freeOn.collectAsState()
-    val openOn by com.rollandostudio.universaltvcast.data.OpenSources.on.collectAsState()
+    val freeOn by Xtream.freeOn.collectAsState()
+    val openOn by OpenSources.on.collectAsState()
     val films = !freeOn && openOn.isEmpty() && FREE_FILMS !in dismissed
     if (!channels && !films && !(showSites && sites.isNotEmpty())) return
     var freeTv by remember { mutableStateOf(false) }
@@ -144,19 +164,19 @@ fun StarterSection(
         SectionTitle(stringResource(R.string.start_title), Modifier.padding(horizontal = 16.dp).semantics { heading() })
         // Une rangée de cartes (plus larges que les tuiles : on présente ce qu'on ne connaît pas encore) : les chaînes
         // gratuites, puis des sites gratuits et légaux.
-        androidx.compose.foundation.lazy.LazyRow(contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Tiles.edge),
+        LazyRow(contentPadding = PaddingValues(horizontal = Tiles.edge),
             horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
             if (channels) item(key = FREE_TV) {
                 StarterCard(stringResource(R.string.start_tv_title), stringResource(R.string.start_tv_sub), ActionColors.LISTS,
                     dismissMenu(FREE_TV), onClick = { freeTv = true }) {
-                    Icon(Icons.Rounded.LiveTv, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(24.dp))
+                    Icon(Icons.Rounded.LiveTv, null, tint = Color.White, modifier = Modifier.size(24.dp))
                 }
             }
             if (films) item(key = FREE_FILMS) {
                 // Les sources ouvertes (Films libres, PeerTube, Internet Archive) : on choisit lesquelles ajouter.
                 StarterCard(stringResource(R.string.sources_card), stringResource(R.string.sources_card_sub), ActionColors.MOVIES,
                     dismissMenu(FREE_FILMS), onClick = { Nav.sources.value = true }) {
-                    Icon(Icons.Rounded.Movie, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(24.dp))
+                    Icon(Icons.Rounded.Movie, null, tint = Color.White, modifier = Modifier.size(24.dp))
                 }
             }
             if (showSites) items(sites.size, key = { sites[it].host }) { i -> StarterSiteCard(sites[i], onBrowse) }
@@ -167,31 +187,31 @@ fun StarterSection(
 /** « Ne plus proposer » (appui long) pour une suggestion. */
 @Composable
 private fun dismissMenu(id: String): List<Pair<String, () -> Unit>> =
-    listOf(stringResource(R.string.start_dismiss) to { com.rollandostudio.universaltvcast.data.Library.dismissStarter(id) })
+    listOf(stringResource(R.string.start_dismiss) to { Library.dismissStarter(id) })
 
 /**
  * Une suggestion de « Pour commencer » : plus large qu'une tuile, pour présenter ce qu'on ne connaît pas encore
  * (son icône, son nom, deux lignes qui donnent envie). Mêmes couleurs que les tuiles. Appui long : « Ne plus proposer ».
  */
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun StarterCard(
     title: String, desc: String, color: Long, menu: List<Pair<String, () -> Unit>>, onClick: () -> Unit,
     icon: @Composable () -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
-    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
-    androidx.compose.foundation.layout.Box {
+    val haptics = LocalHapticFeedback.current
+    Box {
         Column(
             Modifier.width(206.dp).height(112.dp).clip(RoundedCornerShape(ChannelTiles.corner + 2.dp))
-                .background(favBrush(androidx.compose.ui.graphics.Color(color)))
+                .background(favBrush(Color(color)))
                 .combinedClickable(
-                    role = androidx.compose.ui.semantics.Role.Button, onClick = onClick,
-                    onLongClick = { haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); open = true },
+                    role = Role.Button, onClick = onClick,
+                    onLongClick = { haptics.performHapticFeedback(HapticFeedbackType.LongPress); open = true },
                 )
                 .semantics {
                     contentDescription = "$title, $desc"
-                    customActions = menu.map { (l, a) -> androidx.compose.ui.semantics.CustomAccessibilityAction(l) { a(); true } }
+                    customActions = menu.map { (l, a) -> CustomAccessibilityAction(l) { a(); true } }
                 }
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -199,10 +219,10 @@ private fun StarterCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 icon()
                 Spacer(Modifier.width(8.dp))
-                Text(title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
-                    color = androidx.compose.ui.graphics.Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                    color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Text(desc, style = MaterialTheme.typography.bodySmall, color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f),
+            Text(desc, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.85f),
                 maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
         CardMenu(open, { open = false }, menu)
@@ -212,11 +232,11 @@ private fun StarterCard(
 /** Un site suggéré : sa carte, à sa couleur, avec sa description. */
 @Composable
 private fun StarterSiteCard(s: StarterSite, onBrowse: (String) -> Unit) {
-    StarterCard(s.name, stringResource(s.desc), com.rollandostudio.universaltvcast.data.Channels.colorFor(s.host), dismissMenu(s.host),
+    StarterCard(s.name, stringResource(s.desc), Channels.colorFor(s.host), dismissMenu(s.host),
         onClick = { onBrowse(s.url) }) {
-        androidx.compose.foundation.layout.Box(Modifier.size(24.dp)) {
+        Box(Modifier.size(24.dp)) {
             SiteIcon(s.host, size = 24)
-            RemoteImage(s.icon, Modifier.size(24.dp).clip(RoundedCornerShape(6.dp)), contentScale = androidx.compose.ui.layout.ContentScale.Crop, maxSide = 128)
+            RemoteImage(s.icon, Modifier.size(24.dp).clip(RoundedCornerShape(6.dp)), contentScale = ContentScale.Crop, maxSide = 128)
         }
     }
 }
@@ -230,7 +250,7 @@ private fun FreeChannelsDialog(onDismiss: () -> Unit, onPasteLink: () -> Unit) {
     val ctx = LocalContext.current
     var copied by remember { mutableStateOf(false) }
     val c = MaterialTheme.colorScheme
-    androidx.compose.material3.AlertDialog(
+    AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Rounded.LiveTv, null, tint = c.primary) },
         title = { Text(stringResource(R.string.start_tv_title)) },
@@ -238,9 +258,9 @@ private fun FreeChannelsDialog(onDismiss: () -> Unit, onPasteLink: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.start_tv_sub), style = MaterialTheme.typography.bodyMedium)
                 // Le lien, en entier, sélectionnable : c'est lui qu'on apprend à coller.
-                androidx.compose.material3.Surface(shape = RoundedCornerShape(12.dp), color = c.surfaceContainerHighest, modifier = Modifier.fillMaxWidth()) {
-                    androidx.compose.foundation.text.selection.SelectionContainer {
-                        Text(FREE_TV_LIST, style = MaterialTheme.typography.bodySmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
+                Surface(shape = RoundedCornerShape(12.dp), color = c.surfaceContainerHighest, modifier = Modifier.fillMaxWidth()) {
+                    SelectionContainer {
+                        Text(FREE_TV_LIST, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp))
                     }
                 }
@@ -248,10 +268,10 @@ private fun FreeChannelsDialog(onDismiss: () -> Unit, onPasteLink: () -> Unit) {
             }
         },
         confirmButton = {
-            androidx.compose.material3.TextButton(onClick = onPasteLink) { Text(stringResource(R.string.home_link)) }
+            TextButton(onClick = onPasteLink) { Text(stringResource(R.string.home_link)) }
         },
         dismissButton = {
-            androidx.compose.material3.TextButton(onClick = {
+            TextButton(onClick = {
                 (ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
                     .setPrimaryClip(android.content.ClipData.newPlainText("M3U", FREE_TV_LIST))
                 copied = true
@@ -264,12 +284,12 @@ private fun FreeChannelsDialog(onDismiss: () -> Unit, onPasteLink: () -> Unit) {
 @Composable
 fun StarterSites(onBrowse: (String) -> Unit, known: Set<String> = emptySet()) {
     val c = MaterialTheme.colorScheme
-    val dismissed by com.rollandostudio.universaltvcast.data.Library.dismissedStarters.collectAsState()
+    val dismissed by Library.dismissedStarters.collectAsState()
     val list = run { val ctx0 = LocalContext.current; remember(known, dismissed) { starterSitesFor(known, dismissed, phoneCountries(ctx0)) } }
     if (list.isEmpty()) return
     Text(stringResource(R.string.start_sites_title), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
     // Mêmes tuiles que sur l'accueil, et comme elles jusqu'au bord de l'écran (posées dans un bloc à marge de 16 dp).
-    androidx.compose.foundation.lazy.LazyRow(Modifier.bleed(Tiles.edge), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Tiles.edge),
+    LazyRow(Modifier.bleed(Tiles.edge), contentPadding = PaddingValues(horizontal = Tiles.edge),
         horizontalArrangement = Arrangement.spacedBy(Tiles.gap)) {
         items(list.size, key = { list[it].host }) { i -> StarterSiteCard(list[i], onBrowse) }
     }

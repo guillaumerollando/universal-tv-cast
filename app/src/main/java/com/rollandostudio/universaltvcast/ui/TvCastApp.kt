@@ -1,36 +1,41 @@
 package com.rollandostudio.universaltvcast.ui
 
-import com.rollandostudio.universaltvcast.core.R as CoreR
-import androidx.compose.foundation.clickable
-import androidx.compose.ui.draw.clip
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.ui.draw.blur
-import androidx.compose.ui.draw.alpha
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -43,15 +48,15 @@ import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.LinkOff
 import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Save
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.StarRate
 import androidx.compose.material.icons.rounded.Tv
+import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material.icons.rounded.WifiFind
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
@@ -79,45 +84,72 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import kotlinx.coroutines.launch
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.foundation.layout.requiredHeight
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.asPaddingValues
-import dev.chrisbanes.haze.hazeSource
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.flow.MutableStateFlow
 import com.rollandostudio.universaltvcast.BuildConfig
 import com.rollandostudio.universaltvcast.R
 import com.rollandostudio.universaltvcast.browser.BrowserController
 import com.rollandostudio.universaltvcast.browser.BrowserScreen
-import com.rollandostudio.universaltvcast.cast.TvCast
 import com.rollandostudio.universaltvcast.cast.Intake
 import com.rollandostudio.universaltvcast.cast.Media
+import com.rollandostudio.universaltvcast.cast.Phase
+import com.rollandostudio.universaltvcast.cast.PhoneEngine
+import com.rollandostudio.universaltvcast.cast.TvCast
+import com.rollandostudio.universaltvcast.data.Backup
+import com.rollandostudio.universaltvcast.data.IptvStore
 import com.rollandostudio.universaltvcast.data.Library
+import com.rollandostudio.universaltvcast.data.OpenSources
+import com.rollandostudio.universaltvcast.data.Power
+import com.rollandostudio.universaltvcast.data.ReviewPrompt
+import com.rollandostudio.universaltvcast.data.Xtream
+import com.rollandostudio.universaltvcast.lan.Catalog
+import com.rollandostudio.universaltvcast.lan.LanStore
+import com.rollandostudio.universaltvcast.lan.Tmdb
+import com.rollandostudio.universaltvcast.link.PhoneLink
+import com.rollandostudio.universaltvcast.net.Mime
+import dev.chrisbanes.haze.hazeSource
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import com.rollandostudio.universaltvcast.core.R as CoreR
 
 enum class Tab { HOME, SEARCH, BROWSER, PLAYER }
 
@@ -154,7 +186,7 @@ object Nav {
     /** Page « Réseau » (ordinateurs, NAS) ouverte par-dessus l'accueil. */
     val network = MutableStateFlow(false)
     /** Dossier favori à ouvrir directement en arrivant sur « Réseau ». */
-    val networkFolder = MutableStateFlow<com.rollandostudio.universaltvcast.lan.LanStore.Folder?>(null)
+    val networkFolder = MutableStateFlow<LanStore.Folder?>(null)
     /** Le navigateur affiche son bouton « N vidéos » (en bas à droite). */
     val browserVideoButton = MutableStateFlow(false)
 }
@@ -193,20 +225,20 @@ fun TvCastApp() {
     LaunchedEffect(nextRequest) {
         nextRequest?.let { url ->
             // Film ou épisode d'un abonnement IPTV (épisode suivant) : rouvert directement, sans le navigateur.
-            com.rollandostudio.universaltvcast.data.Xtream.mediaFor(url)?.let { m ->
+            Xtream.mediaFor(url)?.let { m ->
                 playNow(m)
                 Nav.nextEpisode.value = null; Nav.resuming.value = null; Nav.nextLoading.value = false
                 return@LaunchedEffect
             }
             // Vidéo du réseau (épisode suivant d'un dossier, « Reprendre ») : rouverte directement, sans le navigateur.
-            val lan = com.rollandostudio.universaltvcast.lan.LanStore.mediaFor(url)
+            val lan = LanStore.mediaFor(url)
             if (lan != null) {
                 // L'appareil d'abord : éteint ou hors du Wi-Fi, on le dit clairement plutôt qu'un échec de lecture.
-                val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.rollandostudio.universaltvcast.lan.LanStore.reachable(url) }
+                val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { LanStore.reachable(url) }
                 if (ok) { playNow(lan) }
                 // Message là où l'on a touché (accueil ou lecture), sans changer d'écran.
                 else android.widget.Toast.makeText(context, context.getString(R.string.net_unreachable,
-                    com.rollandostudio.universaltvcast.lan.LanStore.deviceName(url)), android.widget.Toast.LENGTH_LONG).show()
+                    LanStore.deviceName(url)), android.widget.Toast.LENGTH_LONG).show()
                 Nav.nextEpisode.value = null; Nav.resuming.value = null; Nav.nextLoading.value = false
                 return@LaunchedEffect
             }
@@ -242,12 +274,12 @@ fun TvCastApp() {
     }
 
     // Proposer de noter l'appli (version Play) : en revenant sur l'accueil, rien en lecture, après de bons moments.
-    val reviewActivity = androidx.activity.compose.LocalActivity.current
+    val reviewActivity = LocalActivity.current
     LaunchedEffect(tab, state.active) {
         if (tab != Tab.HOME || state.active || !StoreReview.AVAILABLE) return@LaunchedEffect
         kotlinx.coroutines.delay(1500) // le temps d'arriver : pas de fenêtre en plein mouvement
-        if (com.rollandostudio.universaltvcast.data.ReviewPrompt.due()) {
-            com.rollandostudio.universaltvcast.data.ReviewPrompt.asked()
+        if (ReviewPrompt.due()) {
+            ReviewPrompt.asked()
             reviewActivity?.let { StoreReview.ask(it) }
         }
     }
@@ -265,68 +297,68 @@ fun TvCastApp() {
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
     Ambient(state.media?.backdropUrl?.takeIf { tab == Tab.PLAYER && state.slides == null })
     // Vidéo sur le téléphone : sa lumière éclaire le haut de l'écran, en-tête compris, comme un éclairage d'ambiance.
-    val glowArgb by com.rollandostudio.universaltvcast.cast.PhoneEngine.glow.collectAsState()
+    val glowArgb by PhoneEngine.glow.collectAsState()
     val iptvNow by Nav.iptv.collectAsState()
-    val glowColor by androidx.compose.animation.animateColorAsState(
-        if (state.onPhone && tab == Tab.PLAYER && iptvNow == null && glowArgb != null && !com.rollandostudio.universaltvcast.data.Power.saving.collectAsState().value) androidx.compose.ui.graphics.Color(glowArgb!!)
-        else androidx.compose.ui.graphics.Color.Transparent,
+    val glowColor by animateColorAsState(
+        if (state.onPhone && tab == Tab.PLAYER && iptvNow == null && glowArgb != null && !Power.saving.collectAsState().value) Color(glowArgb!!)
+        else Color.Transparent,
         // Court : la lueur suit l'image presque en direct (une couleur toutes les 0,4 s, fondue en 0,45 s).
-        androidx.compose.animation.core.tween(450), label = "lueur",
+        tween(450), label = "lueur",
     )
-    val statusTop = androidx.compose.foundation.layout.WindowInsets.statusBars.getTop(androidx.compose.ui.platform.LocalDensity.current)
+    val statusTop = WindowInsets.statusBars.getTop(LocalDensity.current)
     if (glowColor.alpha > 0f) Box(
         Modifier.fillMaxWidth().height(700.dp).drawBehind {
             // Centrée sur la vidéo : barre d'état + en-tête (64 dp) + marge, puis le milieu de la vidéo (16:9).
             val videoH = (size.width - 32.dp.toPx()) * 9f / 16f
             val cy = statusTop + 72.dp.toPx() + videoH / 2
-            drawRect(androidx.compose.ui.graphics.Brush.radialGradient(
-                listOf(glowColor.copy(alpha = 0.6f * glowColor.alpha), glowColor.copy(alpha = 0.22f * glowColor.alpha), androidx.compose.ui.graphics.Color.Transparent),
-                center = androidx.compose.ui.geometry.Offset(size.width / 2, cy),
+            drawRect(Brush.radialGradient(
+                listOf(glowColor.copy(alpha = 0.6f * glowColor.alpha), glowColor.copy(alpha = 0.22f * glowColor.alpha), Color.Transparent),
+                center = Offset(size.width / 2, cy),
                 radius = size.width * 1.05f,
             ))
         },
     )
     // En-tête qui se cache quand on fait défiler vers le bas et revient dès qu'on remonte (comme les grandes applis) :
     // il rend sa hauteur au contenu. Le défilement est d'abord « pris » par l'en-tête tant qu'il bouge.
-    val headerPx = with(androidx.compose.ui.platform.LocalDensity.current) { 64.dp.toPx() }
-    var headerHidden by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    val headerPx = with(LocalDensity.current) { 64.dp.toPx() }
+    var headerHidden by remember { mutableFloatStateOf(0f) }
     // Barre d'onglets : comme sur le navigateur, elle s'escamote quand on descend et revient dès qu'on remonte
     // (plus de place pour le contenu), partout. Elle suit le doigt sans prendre le défilement.
-    val tabBarPx = with(androidx.compose.ui.platform.LocalDensity.current) { 96.dp.toPx() }
-    var tabBarHidden by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    val tabBarPx = with(LocalDensity.current) { 96.dp.toPx() }
+    var tabBarHidden by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(tab) { headerHidden = 0f; tabBarHidden = 0f }
     val headerScroll = remember(headerPx, tabBarPx) {
-        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
-            override fun onPreScroll(available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                 val before = headerHidden
                 tabBarHidden = (tabBarHidden - available.y).coerceIn(0f, tabBarPx)
                 headerHidden = (headerHidden - available.y).coerceIn(0f, headerPx)
-                return androidx.compose.ui.geometry.Offset(0f, before - headerHidden)
+                return Offset(0f, before - headerHidden)
             }
         }
     }
-    val headerDp = with(androidx.compose.ui.platform.LocalDensity.current) { (headerPx - headerHidden).toDp() }
+    val headerDp = with(LocalDensity.current) { (headerPx - headerHidden).toDp() }
     // Onglet « Rechercher » : seulement avec un abonnement IPTV (films, séries) ou le catalogue libre.
-    val iptvLists by com.rollandostudio.universaltvcast.data.IptvStore.lists.collectAsState()
-    val freeFilms by com.rollandostudio.universaltvcast.data.Xtream.freeOn.collectAsState()
-    val vodAccounts = remember(iptvLists, freeFilms) { com.rollandostudio.universaltvcast.data.Xtream.accounts(iptvLists, freeFilms) }
+    val iptvLists by IptvStore.lists.collectAsState()
+    val freeFilms by Xtream.freeOn.collectAsState()
+    val vodAccounts = remember(iptvLists, freeFilms) { Xtream.accounts(iptvLists, freeFilms) }
     // … ou une source ouverte (PeerTube, Internet Archive), ou un appareil du réseau (chercher dans son NAS).
-    val openSources by com.rollandostudio.universaltvcast.data.OpenSources.on.collectAsState()
-    val lanFolders by com.rollandostudio.universaltvcast.lan.LanStore.folders.collectAsState()
-    val hasLan = remember(tab, lanFolders) { com.rollandostudio.universaltvcast.data.OpenSources.hasLan() }
+    val openSources by OpenSources.on.collectAsState()
+    val lanFolders by LanStore.folders.collectAsState()
+    val hasLan = remember(tab, lanFolders) { OpenSources.hasLan() }
     val showSearch = vodAccounts.isNotEmpty() || openSources.isNotEmpty() || hasLan
     LaunchedEffect(showSearch) { if (!showSearch && Nav.tab.value == Tab.SEARCH) Nav.tab.value = Tab.HOME }
     // Part visible des barres du navigateur (adresse en haut, onglets en bas), qui suivent le doigt ensemble.
     val browserBars = browser.barShown
     Scaffold(
-        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        containerColor = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onBackground,
         topBar = {
             // Barre maison : le nom en deux étages (« UNIVERSAL » au-dessus de « TV Cast ») reste compact ;
             // c'est le nom de la télé qui se raccourcit.
             // Navigateur : pas d'en-tête d'appli, toute la place pour le site (la barre d'onglets permet d'en sortir).
             if (tab != Tab.BROWSER) {
-            Surface(color = androidx.compose.ui.graphics.Color.Transparent, contentColor = MaterialTheme.colorScheme.onSurface) {
+            Surface(color = Color.Transparent, contentColor = MaterialTheme.colorScheme.onSurface) {
                 // Hauteur qui suit le défilement ; la barre glisse vers le haut et s'efface.
                 Box(Modifier.fillMaxWidth().statusBarsPadding().height(headerDp).clipToBounds()
                     .graphicsLayer { alpha = 1f - headerHidden / headerPx }, contentAlignment = Alignment.BottomStart) {
@@ -353,8 +385,8 @@ fun TvCastApp() {
                     Spacer(Modifier.width(12.dp))
                     Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                         // Télé reliée choisie (appli sur la télé) : son nom, comme une télé ordinaire.
-                        val appTv by com.rollandostudio.universaltvcast.link.PhoneLink.selected.collectAsState()
-                        val linkedTvs by com.rollandostudio.universaltvcast.link.PhoneLink.linked.collectAsState()
+                        val appTv by PhoneLink.selected.collectAsState()
+                        val linkedTvs by PhoneLink.linked.collectAsState()
                         val appName = appTv?.let { id -> linkedTvs.firstOrNull { it.id == id }?.name }
                         TvChip(appName ?: state.renderer?.name, state.searching && appName == null, casting = state.active && !state.onPhone) { showTvs = true }
                     }
@@ -385,10 +417,10 @@ fun TvCastApp() {
             // clignoter. La page va jusqu'en bas, sous la barre (fond plein), qui s'escamote quand on fait défiler :
             // pas de bande noire autour de la barre, et la page n'est pas redimensionnée à chaque image quand elle revient.
             .then(if (tab != Tab.BROWSER) Modifier.hazeSource(haze) else Modifier)) {
-            androidx.compose.runtime.CompositionLocalProvider(LocalBottomInset provides if (tab == Tab.BROWSER) 0.dp else bottom) {
+            CompositionLocalProvider(LocalBottomInset provides if (tab == Tab.BROWSER) 0.dp else bottom) {
             // « Retour » ailleurs que sur l'accueil (lecture, recherche, navigateur sans page précédente) : on revient à
             // l'accueil plutôt que de quitter l'appli. Le navigateur garde la priorité tant qu'il a une page précédente.
-            androidx.activity.compose.BackHandler(enabled = tab != Tab.HOME) { Nav.iptv.value = null; Nav.tab.value = Tab.HOME }
+            BackHandler(enabled = tab != Tab.HOME) { Nav.iptv.value = null; Nav.tab.value = Tab.HOME }
             when (tab) {
                 Tab.HOME -> HomeScreen(
                     onBrowse = { url -> url?.let { browser.load(it) }; Nav.tab.value = Tab.BROWSER },
@@ -407,7 +439,7 @@ fun TvCastApp() {
     }
 
     // Lecture sur le téléphone, téléphone tourné : la vidéo en plein écran.
-    val landscape = androidx.compose.ui.platform.LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+    val landscape = LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
     if (state.onPhone && landscape && tab == Tab.PLAYER && Nav.iptv.collectAsState().value == null) PhoneFullscreen(state)
     // Petite fenêtre « image dans l'image » : la vidéo seule, par-dessus tout le reste (qui garde son état : pages
     // ouvertes du navigateur, réglages…).
@@ -420,12 +452,12 @@ fun TvCastApp() {
     if (networkOpen) NetworkScreen(onClose = { Nav.network.value = false; Nav.networkFolder.value = null },
         start = Nav.networkFolder.collectAsState().value)
     // Lecture sur le téléphone, ailleurs que sur l'écran de lecture : la vidéo continue en vignette.
-    val playingOnPhone = state.onPhone && (state.active || state.phase == com.rollandostudio.universaltvcast.cast.Phase.SENDING)
+    val playingOnPhone = state.onPhone && (state.active || state.phase == Phase.SENDING)
     if (playingOnPhone && !landscape && (tab != Tab.PLAYER || iptvOpen != null)) {
         // Sur le navigateur, quand le bouton « 1 vidéo » est affiché, la vignette se tient au-dessus de lui.
         val videoButton by Nav.browserVideoButton.collectAsState()
         val bottomBar = if (iptvOpen != null) 0.dp else if (tab == Tab.BROWSER && videoButton) 88.dp + 72.dp else 88.dp
-        MiniPlayer(state, bottom = bottomBar + 12.dp + androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())
+        MiniPlayer(state, bottom = bottomBar + 12.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())
     }
     if (showTvs) TvSheet(onDismiss = { showTvs = false })
     if (showSettings) SettingsSheet(onDismiss = { showSettings = false })
@@ -476,9 +508,9 @@ private fun TvSheet(onDismiss: () -> Unit) {
             Text(stringResource(R.string.tv_sheet_title), style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(12.dp))
             // Télés reliées qui ont l'appli (Android TV / Google TV), en tête : elles lisent les vidéos elles-mêmes.
-            val found by com.rollandostudio.universaltvcast.link.PhoneLink.found.collectAsState()
-            val linked by com.rollandostudio.universaltvcast.link.PhoneLink.linked.collectAsState()
-            val appSel by com.rollandostudio.universaltvcast.link.PhoneLink.selected.collectAsState()
+            val found by PhoneLink.found.collectAsState()
+            val linked by PhoneLink.linked.collectAsState()
+            val appSel by PhoneLink.selected.collectAsState()
             val apps = found.filter { f -> linked.any { it.id == f.id } }
             apps.forEach { tv ->
                 val selected = appSel == tv.id
@@ -489,7 +521,7 @@ private fun TvSheet(onDismiss: () -> Unit) {
                     trailingContent = { RadioButton(selected = selected, onClick = null) },
                     colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                     modifier = Modifier.padding(vertical = 3.dp).selectable(selected = selected, role = Role.RadioButton) {
-                        TvCast.disconnect(); com.rollandostudio.universaltvcast.link.PhoneLink.select(tv.id); onDismiss()
+                        TvCast.disconnect(); PhoneLink.select(tv.id); onDismiss()
                     },
                 )
             }
@@ -531,7 +563,7 @@ private fun TvSheet(onDismiss: () -> Unit) {
                             modifier = Modifier
                                 .padding(vertical = 3.dp)
                                 .selectable(selected = selected, role = Role.RadioButton) {
-                                    com.rollandostudio.universaltvcast.link.PhoneLink.select(null); TvCast.chooseTv(r); onDismiss()
+                                    PhoneLink.select(null); TvCast.chooseTv(r); onDismiss()
                                 },
                         )
                     }
@@ -588,7 +620,7 @@ private fun TvSheet(onDismiss: () -> Unit) {
 @Composable
 private fun LinkDialog(onDismiss: () -> Unit) {
     val ctx = LocalContext.current
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val scope = rememberCoroutineScope()
     var text by rememberSaveable { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -602,16 +634,16 @@ private fun LinkDialog(onDismiss: () -> Unit) {
         if (!valid) return
         val url = text.trim()
         // Fichier vidéo évident : on l'envoie tout de suite. Sinon, on regarde d'abord si c'est une liste de chaînes.
-        if (com.rollandostudio.universaltvcast.net.Mime.ext(url) in setOf("mp4", "mkv", "webm", "avi", "mov", "ts", "mp3", "m4v", "flv")) return cast(url)
+        if (Mime.ext(url) in setOf("mp4", "mkv", "webm", "avi", "mov", "ts", "mp3", "m4v", "flv")) return cast(url)
         busy = true
         scope.launch {
-            if (com.rollandostudio.universaltvcast.data.IptvStore.looksLikeList(url)) {
-                runCatching { com.rollandostudio.universaltvcast.data.IptvStore.import(ctx, url) }
+            if (IptvStore.looksLikeList(url)) {
+                runCatching { IptvStore.import(ctx, url) }
                     .onSuccess {
                         Nav.iptv.value = it.id; onDismiss()
                         // Un abonnement (films, séries) : la première fois, on dit où tout retrouver.
-                        if (com.rollandostudio.universaltvcast.data.Xtream.accountOf(url) != null &&
-                            com.rollandostudio.universaltvcast.data.OpenSources.firstAdd()) Nav.sourceAdded.value = true
+                        if (Xtream.accountOf(url) != null &&
+                            OpenSources.firstAdd()) Nav.sourceAdded.value = true
                     }
                     .onFailure { error = errLoad; busy = false }
             } else cast(url)
@@ -631,7 +663,7 @@ private fun LinkDialog(onDismiss: () -> Unit) {
                 )
                 when {
                     busy -> Row(verticalAlignment = Alignment.CenterVertically) {
-                        androidx.compose.material3.CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                        CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                         Spacer(Modifier.width(10.dp))
                         Text(stringResource(R.string.iptv_loading), style = MaterialTheme.typography.bodyMedium)
                     }
@@ -660,7 +692,7 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
     var showProfiles by remember { mutableStateOf(false) }
     if (showProfiles) ProfilesSheet(onDismiss = { showProfiles = false })
     ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.statusBarsPadding()) {
-        val list = androidx.compose.foundation.lazy.rememberLazyListState()
+        val list = rememberLazyListState()
         LazyColumn(Modifier.sheetScroll(list), state = list, contentPadding = PaddingValues(start = 8.dp, end = 8.dp, bottom = 32.dp)) {
             item {
                 Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.titleLarge,
@@ -672,7 +704,7 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
                     headlineContent = { Text(stringResource(R.string.style_title)) },
                     supportingContent = { Text(stringResource(R.string.style_sub)) },
                     leadingContent = { Icon(Icons.Rounded.Palette, null, tint = MaterialTheme.colorScheme.primary) },
-                    colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     modifier = Modifier.selectable(false, role = Role.Button) { showStyle = true },
                 )
             }
@@ -684,7 +716,7 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
                     headlineContent = { Text(stringResource(R.string.sources_title)) },
                     supportingContent = { Text(stringResource(R.string.sources_settings_sub)) },
                     leadingContent = { Icon(Icons.Rounded.VideoLibrary, null, tint = MaterialTheme.colorScheme.primary) },
-                    colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     modifier = Modifier.selectable(false, role = Role.Button) { onDismiss(); Nav.sources.value = true },
                 )
             }
@@ -694,7 +726,7 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
                     headlineContent = { Text(stringResource(R.string.link_tv_title)) },
                     supportingContent = { Text(stringResource(R.string.link_tv_sub)) },
                     leadingContent = { Icon(Icons.Rounded.Tv, null, tint = MaterialTheme.colorScheme.primary) },
-                    colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     modifier = Modifier.selectable(false, role = Role.Button) { showLink = true },
                 )
             }
@@ -711,7 +743,7 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
             item {
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.settings_clear)) },
-                    colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     modifier = Modifier.selectable(false, role = Role.Button) { Library.clearRecents() },
                 )
             }
@@ -724,10 +756,10 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
             }
             item {
                 // Affiches et vrais titres des vidéos du réseau : seul le titre nettoyé part vers l'annuaire de Stremio.
-                var art by remember { mutableStateOf(com.rollandostudio.universaltvcast.lan.Catalog.online) }
+                var art by remember { mutableStateOf(Catalog.online) }
                 SwitchRow(stringResource(R.string.settings_art), stringResource(R.string.settings_art_sub), art) {
-                    art = it; com.rollandostudio.universaltvcast.lan.Catalog.online = it
-                    if (!it) com.rollandostudio.universaltvcast.lan.Catalog.clear()
+                    art = it; Catalog.online = it
+                    if (!it) Catalog.clear()
                 }
             }
             item {
@@ -760,7 +792,7 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
                     headlineContent = { Text(title) },
                     supportingContent = { Text(stringResource(R.string.settings_share_sub)) },
                     leadingContent = { Icon(Icons.Rounded.Share, null) },
-                    colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     modifier = Modifier.selectable(false, role = Role.Button) {
                         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
                         runCatching { context.startActivity(Intent.createChooser(send, title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -769,12 +801,12 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
             }
             // Noter l'appli (version Play) : toujours accessible ici, juste après « Partager ».
             if (StoreReview.AVAILABLE) item {
-                val act = androidx.activity.compose.LocalActivity.current
+                val act = LocalActivity.current
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.settings_rate)) },
                     supportingContent = { Text(stringResource(R.string.settings_rate_sub)) },
                     leadingContent = { Icon(Icons.Rounded.StarRate, null) },
-                    colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     modifier = Modifier.selectable(false, role = Role.Button) { act?.let { StoreReview.openStore(it) } },
                 )
             }
@@ -792,9 +824,9 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
                     Text(stringResource(R.string.about_body), style = MaterialTheme.typography.bodyMedium)
                     // Mention exigée par TMDB (affiches, titres et résumés des films) : son logo officiel, plus discret que
                     // celui de l'appli, et sa phrase officielle (en anglais) ; le logo mène à themoviedb.org.
-                    if (com.rollandostudio.universaltvcast.lan.Tmdb.enabled) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        val uri = androidx.compose.ui.platform.LocalUriHandler.current
-                        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.tmdb_logo), "TMDB",
+                    if (Tmdb.enabled) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        val uri = LocalUriHandler.current
+                        Image(painterResource(R.drawable.tmdb_logo), "TMDB",
                             Modifier.height(12.dp).clickable { runCatching { uri.openUri("https://www.themoviedb.org") } })
                         Text("Film and series data and images: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -821,7 +853,7 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
                     Text(stringResource(R.string.about_made_by), style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(10.dp))
-                    androidx.compose.foundation.Image(
+                    Image(
                         painterResource(CoreR.drawable.rollando_studio), "Rollando Studio",
                         Modifier.width(210.dp),
                     )
@@ -839,7 +871,7 @@ private fun SwitchRow(title: String, sub: String, checked: Boolean, onChange: (B
         headlineContent = { Text(title) },
         supportingContent = { Text(sub) },
         trailingContent = { Switch(checked = checked, onCheckedChange = null) },
-        colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.selectable(checked, role = Role.Switch) { onChange(!checked) },
     )
 }
@@ -864,7 +896,7 @@ internal fun SectionTitle(text: String, modifier: Modifier = Modifier) {
 @Composable
 internal fun Ambient(backdrop: String?) {
     val c = MaterialTheme.colorScheme
-    androidx.compose.animation.Crossfade(backdrop, animationSpec = androidx.compose.animation.core.tween(600), label = "ambiance") { url ->
+    Crossfade(backdrop, animationSpec = tween(600), label = "ambiance") { url ->
         Box(Modifier.fillMaxWidth().height(460.dp)) {
             if (url != null) {
                 RemoteImage(
@@ -876,16 +908,16 @@ internal fun Ambient(backdrop: String?) {
             } else {
                 Box(
                     Modifier.matchParentSize().background(
-                        androidx.compose.ui.graphics.Brush.radialGradient(
-                            listOf(c.secondaryContainer.copy(alpha = 0.85f), androidx.compose.ui.graphics.Color.Transparent),
-                            center = androidx.compose.ui.geometry.Offset(160f, -80f), radius = 1300f,
+                        Brush.radialGradient(
+                            listOf(c.secondaryContainer.copy(alpha = 0.85f), Color.Transparent),
+                            center = Offset(160f, -80f), radius = 1300f,
                         )
                     )
                 )
             }
             Box(
                 Modifier.matchParentSize().background(
-                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                    Brush.verticalGradient(
                         0f to c.background.copy(alpha = 0.15f), 0.55f to c.background.copy(alpha = 0.6f), 1f to c.background,
                     )
                 )
@@ -898,15 +930,15 @@ internal fun Ambient(backdrop: String?) {
 @Composable
 private fun BackupRows() {
     val ctx = LocalContext.current
-    val activity = androidx.activity.compose.LocalActivity.current
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val activity = LocalActivity.current
+    val scope = rememberCoroutineScope()
     var restoreUri by remember { mutableStateOf<Uri?>(null) }
     fun toast(id: Int) = android.widget.Toast.makeText(ctx, id, android.widget.Toast.LENGTH_LONG).show()
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         uri ?: return@rememberLauncherForActivityResult
         scope.launch {
             val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                runCatching { com.rollandostudio.universaltvcast.data.Backup.export(ctx, uri) }.isSuccess
+                runCatching { Backup.export(ctx, uri) }.isSuccess
             }
             toast(if (ok) R.string.backup_done else R.string.backup_failed)
         }
@@ -917,14 +949,14 @@ private fun BackupRows() {
         headlineContent = { Text(stringResource(R.string.backup_save)) },
         supportingContent = { Text(stringResource(R.string.backup_save_sub)) },
         leadingContent = { Icon(Icons.Rounded.Save, null) },
-        colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.selectable(false, role = Role.Button) { save.launch("universal-tv-cast-$date.zip") },
     )
     ListItem(
         headlineContent = { Text(stringResource(R.string.backup_restore)) },
         supportingContent = { Text(stringResource(R.string.backup_restore_sub)) },
         leadingContent = { Icon(Icons.Rounded.Restore, null) },
-        colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.selectable(false, role = Role.Button) { open.launch(arrayOf("application/zip", "application/octet-stream")) },
     )
     restoreUri?.let { uri ->
@@ -937,10 +969,10 @@ private fun BackupRows() {
                     restoreUri = null
                     scope.launch {
                         val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                            runCatching { com.rollandostudio.universaltvcast.data.Backup.import(ctx, uri) }
+                            runCatching { Backup.import(ctx, uri) }
                         }
-                        if (r.isSuccess) activity?.let { com.rollandostudio.universaltvcast.data.Backup.restart(it) }
-                        else toast(if (r.exceptionOrNull() is com.rollandostudio.universaltvcast.data.Backup.BadFile) R.string.backup_bad_file else R.string.backup_failed)
+                        if (r.isSuccess) activity?.let { Backup.restart(it) }
+                        else toast(if (r.exceptionOrNull() is Backup.BadFile) R.string.backup_bad_file else R.string.backup_failed)
                     }
                 }) { Text(stringResource(R.string.backup_restore_go)) }
             },

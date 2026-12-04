@@ -1,82 +1,124 @@
 package com.rollandostudio.universaltvcast.ui
 
-import com.rollandostudio.universaltvcast.core.R as CoreR
-import com.rollandostudio.universaltvcast.cast.AMBIANCE_COLOR
-import com.rollandostudio.universaltvcast.cast.AMBIANCE_IDEAS
-import com.rollandostudio.universaltvcast.cast.ambianceColorOf
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BatteryAlert
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.material.icons.rounded.StarBorder
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.foundation.clickable
-import com.rollandostudio.universaltvcast.cast.MyMusic
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.LibraryMusic
-import androidx.compose.material.icons.rounded.Radio
-import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Forest
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Landscape
+import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.LocationCity
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.NightsStay
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Radio
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.Terrain
+import androidx.compose.material.icons.rounded.Texture
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Tv
+import androidx.compose.material.icons.rounded.Water
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -84,33 +126,25 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.rollandostudio.universaltvcast.R
+import com.rollandostudio.universaltvcast.cast.AMBIANCE_COLOR
+import com.rollandostudio.universaltvcast.cast.AMBIANCE_IDEAS
 import com.rollandostudio.universaltvcast.cast.Ambiance
+import com.rollandostudio.universaltvcast.cast.AmbianceIdea
 import com.rollandostudio.universaltvcast.cast.CastState
+import com.rollandostudio.universaltvcast.cast.MyMusic
 import com.rollandostudio.universaltvcast.cast.Phase
+import com.rollandostudio.universaltvcast.cast.RadioPreview
 import com.rollandostudio.universaltvcast.cast.TvCast
 import com.rollandostudio.universaltvcast.cast.Visualizer
-import androidx.compose.foundation.border
-import androidx.compose.animation.togetherWith
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.ui.draw.alpha
-import androidx.compose.material.icons.rounded.Forest
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Landscape
-import androidx.compose.material.icons.rounded.Texture
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Shuffle
-import androidx.compose.material.icons.rounded.LocationCity
-import androidx.compose.material.icons.rounded.NightsStay
-import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.Terrain
-import androidx.compose.material.icons.rounded.Water
+import com.rollandostudio.universaltvcast.cast.ambianceColorOf
 import com.rollandostudio.universaltvcast.data.Look
 import com.rollandostudio.universaltvcast.data.SupportStore
 import com.rollandostudio.universaltvcast.data.Supporter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.rollandostudio.universaltvcast.cast.Radio as CastRadio
+import com.rollandostudio.universaltvcast.core.R as CoreR
 
 /**
  * Mode Ambiance (pack soutien). Quatre rubriques de même allure (carte, pastille d'icône, titre) : les ambiances
@@ -138,8 +172,8 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
     var radioPicker by remember { mutableStateOf(false) }
     var manage by remember { mutableStateOf(false) }
     // Une radio qui ne se laisse pas écouter : on le dit (au lieu d'un bouton qui ne fait rien).
-    androidx.compose.runtime.LaunchedEffect(Unit) {
-        com.rollandostudio.universaltvcast.cast.RadioPreview.failed.collect {
+    LaunchedEffect(Unit) {
+        RadioPreview.failed.collect {
             android.widget.Toast.makeText(ctx, R.string.amb_preview_failed, android.widget.Toast.LENGTH_SHORT).show()
         }
     }
@@ -147,7 +181,7 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
     if (saving) SavePresetDialog(onDismiss = { saving = false })
     if (manage) ManageMusicDialog(onDismiss = { manage = false }, onAddRadio = { manage = false; radioPicker = true })
     if (radioPicker) RadioPickerDialog(onDismiss = { radioPicker = false })
-    val pickMusic = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+    val pickMusic = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) scope.launch(kotlinx.coroutines.Dispatchers.IO) { MyMusic.add(ctx, uris); Ambiance.setMood(Ambiance.Mood.MY_MUSIC) }
     }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(Look.MAX_PHOTOS)) { uris ->
@@ -162,12 +196,12 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
         if (!ok) Toast.makeText(ctx, R.string.pack_unavailable, Toast.LENGTH_LONG).show()
     }
     // Sans le pack, l'ambiance réglée est toujours une des idées, avec sa durée (sinon : la première).
-    androidx.compose.runtime.LaunchedEffect(unlocked) {
+    LaunchedEffect(unlocked) {
         if (!unlocked) (AMBIANCE_IDEAS.firstOrNull { it.matches(Ambiance.theme.value, Ambiance.mood.value, Ambiance.vizSet.value) } ?: AMBIANCE_IDEAS.first()).apply()
     }
-    val sheet = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, modifier = Modifier.statusBarsPadding()) {
-        val list = androidx.compose.foundation.lazy.rememberLazyListState()
+        val list = rememberLazyListState()
         LazyColumn(Modifier.sheetScroll(list), state = list, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
@@ -191,7 +225,7 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
                 AmbCard(Icons.Rounded.Favorite, stringResource(if (unlocked) R.string.amb_presets else R.string.amb_ideas)) {
                     if (!unlocked) AmbNote(stringResource(R.string.amb_free_hint))
                     else if (presets.isEmpty()) AmbNote(stringResource(R.string.amb_presets_hint))
-                    else androidx.compose.foundation.lazy.LazyRow(Modifier.bleed(16.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    else LazyRow(Modifier.bleed(16.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(presets.size) { i ->
                             val p = presets[i]
                             PresetCard(p, enabled = true) {
@@ -201,7 +235,7 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
                         }
                     }
                     if (unlocked) AmbLabel(stringResource(R.string.amb_ideas))
-                    androidx.compose.foundation.lazy.LazyRow(Modifier.bleed(16.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    LazyRow(Modifier.bleed(16.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(AMBIANCE_IDEAS.size) { i ->
                             val idea = AMBIANCE_IDEAS[i]
                             IdeaCard(idea, selected = idea.matches(theme, mood, vizSet)) { idea.apply() }
@@ -246,7 +280,7 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
                                 leadingIcon = { Icon(Icons.Rounded.Radio, null, Modifier.size(16.dp)) },
                                 label = { Text(st.name, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 180.dp)) })
                         }
-                        androidx.compose.material3.AssistChip(onClick = { radioPicker = true },
+                        AssistChip(onClick = { radioPicker = true },
                             leadingIcon = { Icon(Icons.Rounded.Add, null, Modifier.size(16.dp)) },
                             label = { Text(stringResource(if (mine.isEmpty()) R.string.amb_add_radio_first else R.string.amb_add_radio)) })
                     }
@@ -262,7 +296,7 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
                                 if (m == Ambiance.Mood.MY_MUSIC && MyMusic.tracks.value.isEmpty()) pickMusic.launch(arrayOf("audio/*"))
                             }, label = { Text(stringResource(m.label)) })
                         }
-                        androidx.compose.material3.AssistChip(onClick = { manage = true },
+                        AssistChip(onClick = { manage = true },
                             leadingIcon = { Icon(Icons.Rounded.Tune, null, Modifier.size(16.dp)) },
                             label = { Text(stringResource(R.string.amb_manage)) })
                     }
@@ -274,9 +308,9 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
                             Spacer(Modifier.width(10.dp))
                             Text(pluralStringResource(R.plurals.amb_music_count, tracks.size, tracks.size),
                                 style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                            androidx.compose.material3.TextButton(onClick = { pickMusic.launch(arrayOf("audio/*")) }) { Text(stringResource(R.string.amb_pick_music)) }
+                            TextButton(onClick = { pickMusic.launch(arrayOf("audio/*")) }) { Text(stringResource(R.string.amb_pick_music)) }
                         }
-                        if (tracks.isNotEmpty()) androidx.compose.material3.TextButton(onClick = { MyMusic.clear() }) { Text(stringResource(R.string.amb_music_clear)) }
+                        if (tracks.isNotEmpty()) TextButton(onClick = { MyMusic.clear() }) { Text(stringResource(R.string.amb_music_clear)) }
                         AmbNote(stringResource(R.string.amb_music_note))
                     }
                 }
@@ -338,8 +372,8 @@ fun AmbianceSheet(onDismiss: () -> Unit) {
  * n'importe où sur la carte présente le pack ([onLocked]) au lieu de changer un réglage.
  */
 @Composable
-private fun AmbCard(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, locked: Boolean = false, onLocked: () -> Unit = {},
-                    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+private fun AmbCard(icon: ImageVector, title: String, locked: Boolean = false, onLocked: () -> Unit = {},
+                    content: @Composable ColumnScope.() -> Unit) {
     val c = MaterialTheme.colorScheme
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.surfaceContainerHigh)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -405,9 +439,9 @@ private fun themeIcon(t: Ambiance.Theme) = when (t) {
  * Carte d'ambiance (gardée ou idée), même allure pour les deux : dégradé à la couleur de l'ambiance (ou la sienne),
  * icône, nom, puis la musique en petit. [selected] : un liseré blanc (les réglages actuels sont ceux-là).
  */
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun AmbTile(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, sub: String, color: Color = Color(AMBIANCE_COLOR),
+private fun AmbTile(icon: ImageVector, title: String, sub: String, color: Color = Color(AMBIANCE_COLOR),
                     selected: Boolean = false, enabled: Boolean = true, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
     Column(Modifier.width(140.dp).height(92.dp).clip(RoundedCornerShape(16.dp)).background(favBrush(color))
         .then(if (selected) Modifier.border(2.dp, Color.White, RoundedCornerShape(16.dp)) else Modifier)
@@ -423,7 +457,7 @@ private fun AmbTile(icon: androidx.compose.ui.graphics.vector.ImageVector, title
 }
 
 @Composable
-private fun IdeaCard(idea: com.rollandostudio.universaltvcast.cast.AmbianceIdea, selected: Boolean, onClick: () -> Unit) =
+private fun IdeaCard(idea: AmbianceIdea, selected: Boolean, onClick: () -> Unit) =
     // Toujours la musique en titre, puis ce qu'on voit (« Électro » / « Visualiseur », « Jazz » / « Villes ») :
     // c'est elle qui distingue les idées, et on sait à quoi s'attendre d'une tuile à l'autre.
     AmbTile(themeIcon(idea.theme), stringResource(idea.mood.label), stringResource(idea.theme.label), color = Color(idea.color), selected = selected, onClick = onClick)
@@ -437,8 +471,8 @@ private fun PresetCard(p: Ambiance.Preset, enabled: Boolean, onClick: () -> Unit
         AmbTile(FolderStyle.icons.firstOrNull { it.first == p.icon }?.second ?: themeIcon(p.theme), p.name, sub,
             color = Color(p.color ?: AMBIANCE_COLOR),
             enabled = enabled, onLongClick = { menu = true }, onClick = onClick)
-        androidx.compose.material3.DropdownMenu(menu, onDismissRequest = { menu = false }) {
-            androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.amb_radio_forget)) },
+        DropdownMenu(menu, onDismissRequest = { menu = false }) {
+            DropdownMenuItem(text = { Text(stringResource(R.string.amb_radio_forget)) },
                 leadingIcon = { Icon(Icons.Rounded.Close, null) }, onClick = { menu = false; Ambiance.deletePreset(p) })
         }
     }
@@ -454,7 +488,7 @@ private fun VizPicker(set: List<Visualizer.Style>, needMusic: Boolean) {
     var last by remember { mutableStateOf(set.first()) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         AmbNoteWeighted(stringResource(R.string.amb_viz_hint))
-        androidx.compose.material3.TextButton(onClick = {
+        TextButton(onClick = {
             if (set.size == Visualizer.Style.entries.size) Ambiance.setVizSet(listOf(last)) else Ambiance.setVizSet(Visualizer.Style.entries)
         }) { Text(stringResource(if (set.size == Visualizer.Style.entries.size) R.string.amb_viz_one else R.string.amb_viz_all)) }
     }
@@ -476,7 +510,7 @@ private fun VizPicker(set: List<Visualizer.Style>, needMusic: Boolean) {
 }
 
 @Composable
-private fun androidx.compose.foundation.layout.RowScope.AmbNoteWeighted(text: String) =
+private fun RowScope.AmbNoteWeighted(text: String) =
     Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
 /**
@@ -496,7 +530,7 @@ fun AmbiancePlayer(state: CastState) {
             if (bmp != null) Image(bmp.asImageBitmap(), null, Modifier.fillMaxWidth().aspectRatio(16f / 9f), contentScale = ContentScale.Crop)
             else Box(Modifier.size(88.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
                 // En préparation : un indicateur qui tourne autour de l'icône.
-                if (state.phase == Phase.SENDING) androidx.compose.material3.CircularProgressIndicator(Modifier.size(88.dp), color = Color.White, strokeWidth = 3.dp)
+                if (state.phase == Phase.SENDING) CircularProgressIndicator(Modifier.size(88.dp), color = Color.White, strokeWidth = 3.dp)
                 Icon(Icons.Rounded.AutoAwesome, null, tint = Color.White, modifier = Modifier.size(40.dp))
             }
             Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.7f))))
@@ -517,18 +551,18 @@ fun AmbiancePlayer(state: CastState) {
                     )
                 }
             }
-            if (state.phase == Phase.SENDING) androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.BottomCenter))
+            if (state.phase == Phase.SENDING) LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.BottomCenter))
             }
     }
     // Le morceau, la radio et les commandes.
-    val controls: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
+    val controls: @Composable ColumnScope.() -> Unit = {
         // Le morceau qui passe (quand la radio le dit).
         // Changement de morceau : l'ancien glisse vers le bas en s'effaçant, le nouveau monte en apparaissant.
-        androidx.compose.animation.AnimatedContent(now.track, label = "morceau", transitionSpec = {
-            (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(500, 150)) +
-                androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(500, 150)) { -it / 2 })
-                .togetherWith(androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(250)) +
-                    androidx.compose.animation.slideOutVertically(androidx.compose.animation.core.tween(250)) { it / 3 })
+        AnimatedContent(now.track, label = "morceau", transitionSpec = {
+            (fadeIn(tween(500, 150)) +
+                slideInVertically(tween(500, 150)) { -it / 2 })
+                .togetherWith(fadeOut(tween(250)) +
+                    slideOutVertically(tween(250)) { it / 3 })
         }) { t ->
             if (t != null) Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.MusicNote, null, tint = col, modifier = Modifier.size(18.dp))
@@ -543,26 +577,26 @@ fun AmbiancePlayer(state: CastState) {
             val busyRadio by Ambiance.radioBusy.collectAsState()
             var open by remember { mutableStateOf(false) }
             val ctx = LocalContext.current
-            androidx.compose.runtime.LaunchedEffect(Unit) {
+            LaunchedEffect(Unit) {
                 Ambiance.radioFailed.collect { Toast.makeText(ctx, R.string.amb_preview_failed, Toast.LENGTH_SHORT).show() }
             }
             Box {
-                androidx.compose.material3.AssistChip(onClick = { open = true }, enabled = !busyRadio,
+                AssistChip(onClick = { open = true }, enabled = !busyRadio,
                     leadingIcon = {
-                        if (busyRadio) androidx.compose.material3.CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                        if (busyRadio) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                         else Icon(Icons.Rounded.Radio, null, Modifier.size(16.dp))
                     },
                     label = { Text(stringResource(R.string.amb_pick_radio)) })
-                androidx.compose.material3.DropdownMenu(open, onDismissRequest = { open = false }, modifier = Modifier.heightIn(max = 420.dp)) {
-                    val choices by androidx.compose.runtime.produceState<List<com.rollandostudio.universaltvcast.cast.Radio.Station>?>(null, open) {
+                DropdownMenu(open, onDismissRequest = { open = false }, modifier = Modifier.heightIn(max = 420.dp)) {
+                    val choices by produceState<List<CastRadio.Station>?>(null, open) {
                         value = if (open) withContext(Dispatchers.IO) { Ambiance.radioChoices() } else null
                     }
                     val list = choices
                     if (list == null) Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                        androidx.compose.material3.CircularProgressIndicator(Modifier.size(24.dp))
+                        CircularProgressIndicator(Modifier.size(24.dp))
                     } else list.forEach { st ->
                         val on = st.url == Ambiance.currentRadioUrl
-                        androidx.compose.material3.DropdownMenuItem(
+                        DropdownMenuItem(
                             text = { Text(st.name, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = if (on) FontWeight.SemiBold else null,
                                 modifier = Modifier.widthIn(max = 260.dp)) },
                             leadingIcon = { if (on) Icon(Icons.Rounded.Check, null, tint = c.primary) else Icon(Icons.Rounded.Radio, null) },
@@ -586,23 +620,23 @@ fun AmbiancePlayer(state: CastState) {
         }
         var settings by remember { mutableStateOf(false) }
         if (settings) AmbianceSheet(onDismiss = { settings = false })
-        androidx.compose.material3.TextButton(onClick = { settings = true }) { Text(stringResource(R.string.amb_change)) }
+        TextButton(onClick = { settings = true }) { Text(stringResource(R.string.amb_change)) }
     }
-    val landscape = androidx.compose.ui.platform.LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+    val landscape = LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
     if (landscape) {
         // Téléphone couché : l'aperçu à gauche (à la hauteur de l'écran), les commandes à droite, qu'on peut faire défiler.
         Row(Modifier.fillMaxSize().padding(bottom = LocalBottomInset.current).padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1.15f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+            BoxWithConstraints(Modifier.weight(1.15f).fillMaxHeight(), contentAlignment = Alignment.Center) {
                 // Le plus grand 16/9 qui tienne dans la place (ni sous l'en-tête, ni sous la barre d'onglets).
                 val w = minOf(maxWidth, maxHeight * 16f / 9f)
                 previewBox(Modifier.width(w))
             }
-            Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(androidx.compose.foundation.rememberScrollState()),
+            Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically), content = controls)
         }
     } else {
-        Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState())
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp + LocalBottomInset.current),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             previewBox(Modifier.fillMaxWidth())
@@ -624,7 +658,7 @@ private val DURATIONS = listOf(10, 15, 20, 30, 45, 60, 90) + (2..9).map { it * 6
 
 /** Durée de chaque photo (ou de chaque visualiseur) : un curseur, la valeur à droite du titre. */
 @Composable
-private fun DurationSlider(@androidx.annotation.StringRes title: Int) {
+private fun DurationSlider(@StringRes title: Int) {
     val seconds by Ambiance.seconds.collectAsState()
     var i by remember(seconds) { mutableStateOf(DURATIONS.indexOfFirst { it >= seconds }.takeIf { it >= 0 } ?: DURATIONS.lastIndex) }
     Column {
@@ -632,7 +666,7 @@ private fun DurationSlider(@androidx.annotation.StringRes title: Int) {
             Text(stringResource(title), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
             Text(durationLabel(DURATIONS[i]), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold), color = Color(AMBIANCE_COLOR))
         }
-        androidx.compose.material3.Slider(value = i.toFloat(), onValueChange = { i = it.toInt() },
+        Slider(value = i.toFloat(), onValueChange = { i = it.toInt() },
             onValueChangeFinished = { Ambiance.setSeconds(DURATIONS[i]) },
             valueRange = 0f..DURATIONS.lastIndex.toFloat(), steps = DURATIONS.size - 2)
     }
@@ -648,26 +682,26 @@ private fun RadioPickerDialog(onDismiss: () -> Unit) {
     var query by remember { mutableStateOf("") }
     var url by remember { mutableStateOf("") }
     val mine by Ambiance.myRadios.collectAsState()
-    val found by androidx.compose.runtime.produceState<List<com.rollandostudio.universaltvcast.cast.Radio.Station>?>(emptyList(), query) {
+    val found by produceState<List<CastRadio.Station>?>(emptyList(), query) {
         if (query.trim().length < 2) { value = emptyList(); return@produceState }
         value = null
         kotlinx.coroutines.delay(450)
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.rollandostudio.universaltvcast.cast.Radio.search(query) }
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { CastRadio.search(query) }
     }
-    fun pick(st: com.rollandostudio.universaltvcast.cast.Radio.Station) { Ambiance.pickRadio(st); onDismiss() }
-    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { com.rollandostudio.universaltvcast.cast.RadioPreview.stop() } }
-    androidx.compose.material3.AlertDialog(
+    fun pick(st: CastRadio.Station) { Ambiance.pickRadio(st); onDismiss() }
+    DisposableEffect(Unit) { onDispose { RadioPreview.stop() } }
+    AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.amb_pick_radio)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                androidx.compose.material3.OutlinedTextField(query, { query = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                OutlinedTextField(query, { query = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                     leadingIcon = { Icon(Icons.Rounded.Search, null) }, label = { Text(stringResource(R.string.amb_radio_search)) })
                 val list = if (query.trim().length < 2) mine else found.orEmpty()
                 if (query.trim().length < 2 && mine.isNotEmpty())
                     Text(stringResource(R.string.amb_my_radios), style = MaterialTheme.typography.titleSmall, color = c.primary)
-                androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().height(260.dp)) {
-                    if (found == null) item { Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { androidx.compose.material3.CircularProgressIndicator(Modifier.size(24.dp)) } }
+                LazyColumn(Modifier.fillMaxWidth().height(260.dp)) {
+                    if (found == null) item { Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(24.dp)) } }
                     items(list.size) { i ->
                         val st = list[i]
                         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { pick(st) }.padding(horizontal = 8.dp, vertical = 10.dp),
@@ -679,7 +713,7 @@ private fun RadioPickerDialog(onDismiss: () -> Unit) {
                                 st.country?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant) }
                             }
                             PreviewButton(st.url)
-                            if (query.trim().length < 2) androidx.compose.material3.IconButton(onClick = { Ambiance.forgetRadio(st) }) {
+                            if (query.trim().length < 2) IconButton(onClick = { Ambiance.forgetRadio(st) }) {
                                 Icon(Icons.Rounded.Close, stringResource(R.string.amb_radio_forget), Modifier.size(18.dp))
                             }
                         }
@@ -687,16 +721,16 @@ private fun RadioPickerDialog(onDismiss: () -> Unit) {
                 }
                 // Ou l'adresse d'un flux (MP3 ou AAC), pour une radio absente de l'annuaire.
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    androidx.compose.material3.OutlinedTextField(url, { url = it.trim() }, singleLine = true, modifier = Modifier.weight(1f),
+                    OutlinedTextField(url, { url = it.trim() }, singleLine = true, modifier = Modifier.weight(1f),
                         label = { Text(stringResource(R.string.amb_radio_url)) }, placeholder = { Text("https://…") })
-                    androidx.compose.material3.TextButton(enabled = url.startsWith("http"), onClick = {
-                        pick(com.rollandostudio.universaltvcast.cast.Radio.Station(android.net.Uri.parse(url).host?.removePrefix("www.") ?: url, url))
+                    TextButton(enabled = url.startsWith("http"), onClick = {
+                        pick(CastRadio.Station(android.net.Uri.parse(url).host?.removePrefix("www.") ?: url, url))
                     }) { Text(stringResource(R.string.action_add)) }
                 }
             }
         },
         confirmButton = {},
-        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -706,12 +740,12 @@ private fun ManageMusicDialog(onDismiss: () -> Unit, onAddRadio: () -> Unit) {
     val c = MaterialTheme.colorScheme
     val hidden by Ambiance.hiddenMoods.collectAsState()
     val mine by Ambiance.myRadios.collectAsState()
-    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { com.rollandostudio.universaltvcast.cast.RadioPreview.stop() } }
-    androidx.compose.material3.AlertDialog(
+    DisposableEffect(Unit) { onDispose { RadioPreview.stop() } }
+    AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.amb_manage)) },
         text = {
-            androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 460.dp)) {
+            LazyColumn(Modifier.heightIn(max = 460.dp)) {
                 item { Text(stringResource(R.string.amb_my_radios), style = MaterialTheme.typography.titleSmall, color = c.primary, modifier = Modifier.padding(vertical = 4.dp)) }
                 if (mine.isEmpty()) item { Text(stringResource(R.string.amb_no_radio_chosen), color = c.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
                 items(mine.size) { i ->
@@ -721,24 +755,24 @@ private fun ManageMusicDialog(onDismiss: () -> Unit, onAddRadio: () -> Unit) {
                         Spacer(Modifier.width(10.dp))
                         Text(st.name, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         PreviewButton(st.url)
-                        androidx.compose.material3.IconButton(onClick = { Ambiance.forgetRadio(st) }) {
+                        IconButton(onClick = { Ambiance.forgetRadio(st) }) {
                             Icon(Icons.Rounded.Close, stringResource(R.string.amb_radio_forget), Modifier.size(18.dp))
                         }
                     }
                 }
-                item { androidx.compose.material3.TextButton(onClick = onAddRadio) { Text(stringResource(R.string.amb_add_radio)) } }
+                item { TextButton(onClick = onAddRadio) { Text(stringResource(R.string.amb_add_radio)) } }
                 item { Text(stringResource(R.string.amb_styles), style = MaterialTheme.typography.titleSmall, color = c.primary, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)) }
                 val styles = Ambiance.Mood.entries.filter { it != Ambiance.Mood.MY_RADIO && it != Ambiance.Mood.NONE }
                 items(styles.size) { i ->
                     val m = styles[i]
                     Row(Modifier.fillMaxWidth().clickable { Ambiance.setHidden(m, m !in hidden) }, verticalAlignment = Alignment.CenterVertically) {
-                        androidx.compose.material3.Checkbox(m !in hidden, { Ambiance.setHidden(m, !it) })
+                        Checkbox(m !in hidden, { Ambiance.setHidden(m, !it) })
                         Text(stringResource(m.label))
                     }
                 }
             }
         },
-        confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },
     )
 }
 
@@ -746,34 +780,34 @@ private fun ManageMusicDialog(onDismiss: () -> Unit, onAddRadio: () -> Unit) {
 @Composable
 private fun SavePresetDialog(onDismiss: () -> Unit) {
     var name by remember { mutableStateOf(Ambiance.suggestedName()) }
-    androidx.compose.material3.AlertDialog(
+    AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.amb_save_preset)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.amb_save_preset_sub), style = MaterialTheme.typography.bodyMedium)
-                androidx.compose.material3.OutlinedTextField(name, { name = it.take(40) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                OutlinedTextField(name, { name = it.take(40) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(R.string.amb_preset_name)) })
             }
         },
         // Gardée depuis une idée : elle en garde la couleur (sur l'accueil aussi).
-        confirmButton = { androidx.compose.material3.TextButton(onClick = {
+        confirmButton = { TextButton(onClick = {
             val c = AMBIANCE_IDEAS.firstOrNull { it.matches(Ambiance.theme.value, Ambiance.mood.value, Ambiance.vizSet.value) }?.color
             Ambiance.savePreset(name, c); onDismiss()
         }) { Text(stringResource(R.string.action_save)) } },
-        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
 /** Écouter la radio sur le téléphone avant de la choisir : ▶ / ■ (un cercle qui tourne pendant la connexion). */
 @Composable
 private fun PreviewButton(url: String) {
-    val playing by com.rollandostudio.universaltvcast.cast.RadioPreview.playing.collectAsState()
-    val loading by com.rollandostudio.universaltvcast.cast.RadioPreview.loading.collectAsState()
+    val playing by RadioPreview.playing.collectAsState()
+    val loading by RadioPreview.loading.collectAsState()
     val c = MaterialTheme.colorScheme
-    androidx.compose.material3.IconButton(onClick = { com.rollandostudio.universaltvcast.cast.RadioPreview.toggle(url) }) {
+    IconButton(onClick = { RadioPreview.toggle(url) }) {
         when {
-            loading == url -> androidx.compose.material3.CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+            loading == url -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
             playing == url -> Icon(Icons.Rounded.Stop, stringResource(R.string.amb_preview_stop), tint = c.primary)
             else -> Icon(Icons.Rounded.PlayArrow, stringResource(R.string.amb_preview))
         }
@@ -783,14 +817,14 @@ private fun PreviewButton(url: String) {
 /** Écouter le style choisi (une de ses radios) sur le téléphone : ▶ / ■, avec son nom. */
 @Composable
 private fun StylePreviewButton(m: Ambiance.Mood) {
-    val playing by com.rollandostudio.universaltvcast.cast.RadioPreview.playing.collectAsState()
-    val loading by com.rollandostudio.universaltvcast.cast.RadioPreview.loading.collectAsState()
+    val playing by RadioPreview.playing.collectAsState()
+    val loading by RadioPreview.loading.collectAsState()
     val key = "style:" + m.name
     val c = MaterialTheme.colorScheme
-    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { com.rollandostudio.universaltvcast.cast.RadioPreview.stop() } }
-    androidx.compose.material3.TextButton(onClick = { com.rollandostudio.universaltvcast.cast.RadioPreview.toggleStyle(key, m) }) {
+    DisposableEffect(Unit) { onDispose { RadioPreview.stop() } }
+    TextButton(onClick = { RadioPreview.toggleStyle(key, m) }) {
         when {
-            loading == key -> androidx.compose.material3.CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+            loading == key -> CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
             playing == key -> Icon(Icons.Rounded.Stop, null, Modifier.size(18.dp), tint = c.primary)
             else -> Icon(Icons.Rounded.PlayArrow, null, Modifier.size(18.dp))
         }

@@ -1,46 +1,48 @@
 package com.rollandostudio.universaltvcast.ui
 
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.rounded.BugReport
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Switch
-import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.ErrorOutline
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.toggleable
-import com.rollandostudio.universaltvcast.cast.TvCast
-import com.rollandostudio.universaltvcast.net.Net
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BatteryAlert
-import androidx.compose.material.icons.rounded.SettingsRemote
+import androidx.compose.material.icons.rounded.BugReport
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.SettingsRemote
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -51,11 +53,16 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.rollandostudio.universaltvcast.R
 import com.rollandostudio.universaltvcast.cast.CastState
+import com.rollandostudio.universaltvcast.cast.TvCast
 import com.rollandostudio.universaltvcast.data.Background
 import com.rollandostudio.universaltvcast.data.Library
+import com.rollandostudio.universaltvcast.net.Mime
+import com.rollandostudio.universaltvcast.net.Net
 
 /**
  * Conseil préventif : l'appli qui sert la vidéo ou la nôtre risque d'être mis en veille
@@ -97,7 +104,7 @@ fun BackgroundTip(s: CastState) {
             // Boutons l'un sous l'autre : le libellé (« Ouvrir les réglages de … ») est long sur un petit écran.
             FilledTonalButton(onClick = { Background.openSettings(context, pkg) }, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.action_source_settings, name), maxLines = 2,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    textAlign = TextAlign.Center)
             }
             TextButton(onClick = { Library.dismissTip(key) }, modifier = Modifier.align(Alignment.End)) {
                 Text(stringResource(R.string.action_dont_show))
@@ -113,8 +120,8 @@ fun needsNotificationTip(s: CastState): Boolean {
     val dismissed by Library.dismissedTips.collectAsState()
     if (android.os.Build.VERSION.SDK_INT < 33 || !s.active || "notif" in dismissed) return false
     // Revérifié à chaque retour dans l'appli (l'autorisation a pu être donnée dans les réglages).
-    val resumed = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState().value
-    return androidx.compose.runtime.remember(resumed) {
+    val resumed = LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState().value
+    return remember(resumed) {
         context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
     }
 }
@@ -126,9 +133,9 @@ fun needsNotificationTip(s: CastState): Boolean {
  */
 @Composable
 fun NotificationTip() {
-    var asked by androidx.compose.runtime.remember { mutableStateOf(false) }
-    val ask = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    var asked by remember { mutableStateOf(false) }
+    val ask = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
     ) { granted -> asked = true; if (!granted) Library.dismissTip("notif") }
     if (asked) return
     val c = MaterialTheme.colorScheme
@@ -171,11 +178,11 @@ private val HELP = listOf(
 @Composable
 fun HelpSheet(onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val state by com.rollandostudio.universaltvcast.cast.TvCast.state.collectAsState()
+    val state by TvCast.state.collectAsState()
     // Toujours ouvert en grand : déplier une réponse ne fait plus redescendre le panneau.
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, modifier = Modifier.statusBarsPadding()) {
-        val list = androidx.compose.foundation.lazy.rememberLazyListState()
+        val list = rememberLazyListState()
         LazyColumn(Modifier.sheetScroll(list), state = list, contentPadding = PaddingValues(bottom = 32.dp)) {
             item {
                 Text(stringResource(R.string.help_title), style = MaterialTheme.typography.titleLarge,
@@ -269,8 +276,8 @@ private fun DiagPanel(d: Diag, s: CastState, onClose: () -> Unit) {
                         val r = s.renderer
                         val fmt = when {
                             s.isHls -> "HLS"
-                            else -> com.rollandostudio.universaltvcast.net.Mime.ext(m.fileName ?: m.title).ifEmpty {
-                                com.rollandostudio.universaltvcast.net.Mime.ext(m.url)
+                            else -> Mime.ext(m.fileName ?: m.title).ifEmpty {
+                                Mime.ext(m.url)
                             }.uppercase().ifEmpty { "?" }
                         }
                         val via = when {

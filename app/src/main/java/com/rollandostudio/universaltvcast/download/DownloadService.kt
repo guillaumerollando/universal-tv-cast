@@ -44,6 +44,10 @@ import androidx.media3.transformer.VideoEncoderSettings
 import com.rollandostudio.universaltvcast.R
 import com.rollandostudio.universaltvcast.data.Downloads
 import com.rollandostudio.universaltvcast.lan.Smb
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import kotlin.coroutines.resume
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -51,10 +55,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import java.io.File
-import java.io.FileOutputStream
-import java.io.IOException
-import kotlin.coroutines.resume
+import com.rollandostudio.universaltvcast.core.R as CoreR
 
 /**
  * Fait les téléchargements de [Downloads], un à la fois, au premier plan (notification avec l'avancement) : l'écran
@@ -281,7 +282,7 @@ class DownloadService : Service() {
 
     private fun notification(d: Downloads.Dl?, fraction: Float, indeterminate: Boolean = false): Notification =
         Notification.Builder(this, CHANNEL)
-            .setSmallIcon(com.rollandostudio.universaltvcast.core.R.drawable.ic_notif)
+            .setSmallIcon(CoreR.drawable.ic_notif)
             .setContentTitle(d?.title ?: getString(R.string.dl_channel))
             .apply {
                 if (d != null) setContentText(getString(if (d.light) R.string.dl_converting else R.string.dl_copying, (fraction * 100).toInt()))
@@ -298,7 +299,7 @@ class DownloadService : Service() {
 
     /** « Prêt à regarder sans réseau » : une notification à part, qui reste. */
     private fun done(d: Downloads.Dl) = nm.notify(d.source.hashCode(), Notification.Builder(this, CHANNEL)
-        .setSmallIcon(com.rollandostudio.universaltvcast.core.R.drawable.ic_notif)
+        .setSmallIcon(CoreR.drawable.ic_notif)
         .setContentTitle(d.title).setContentText(getString(R.string.dl_ready))
         .setContentIntent(openApp()).setAutoCancel(true).build())
 

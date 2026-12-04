@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarViewDay
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -58,12 +59,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
 import com.rollandostudio.universaltvcast.R
 import com.rollandostudio.universaltvcast.data.Epg
 import com.rollandostudio.universaltvcast.data.Iptv
 import java.util.Calendar
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 /** Ce qui désigne une chaîne dans les guides des programmes. */
 data class GuideKey(val name: String, val country: String?, val tvgId: String?)
@@ -260,7 +261,7 @@ fun ScheduleSheet(key: GuideKey, logo: String?, onDismiss: () -> Unit) {
                             Text(
                                 dayLabel(r.at, now),
                                 style = MaterialTheme.typography.titleSmall, color = c.primary,
-                                modifier = Modifier.fillMaxWidth().background(androidx.compose.material3.BottomSheetDefaults.ContainerColor)
+                                modifier = Modifier.fillMaxWidth().background(BottomSheetDefaults.ContainerColor)
                                     .padding(start = 12.dp, top = 10.dp, bottom = 6.dp).semantics { heading() },
                             )
                         } else if (r is Epg.Prog) item {

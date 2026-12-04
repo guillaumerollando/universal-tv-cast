@@ -24,6 +24,7 @@ import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -41,7 +42,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -49,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import com.rollandostudio.universaltvcast.R
 import com.rollandostudio.universaltvcast.lan.Catalog
 import com.rollandostudio.universaltvcast.lan.LanStore
+import com.rollandostudio.universaltvcast.lan.Videotheque
 
 /**
  * Ce que montre la fiche d'un film ou d'une série. [watchUrl] : vidéo du réseau (reprise, « vu ») ; [lookup] : titre
@@ -75,8 +80,8 @@ internal data class Detail(
     /** Série : la liste des épisodes (bouton « Épisodes »). */
     val onEpisodes: (() -> Unit)? = null,
     /** Vidéo du NAS (film) ou série du NAS : bouton « Télécharger » (pour la regarder sans réseau). */
-    val dlItem: com.rollandostudio.universaltvcast.lan.Videotheque.Item? = null,
-    val dlTile: com.rollandostudio.universaltvcast.lan.Videotheque.Tile? = null,
+    val dlItem: Videotheque.Item? = null,
+    val dlTile: Videotheque.Tile? = null,
 )
 
 /** Une série vue de la fiche : [next] épisode à lancer (saison, épisode), [resume] s'il est commencé, [started] si on a déjà vu un épisode. */
@@ -110,10 +115,10 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
         val avg = info.avgSec?.let { (it / 60).toInt() }
         val allEps = extra?.episodes?.takeIf { it > info.episodes }
         val allSeasons = extra?.seasons?.takeIf { allEps != null && it >= info.seasons } ?: info.seasons
-        listOfNotNull(androidx.compose.ui.res.pluralStringResource(R.plurals.lan_seasons, allSeasons, allSeasons),
-            if (allEps == null) androidx.compose.ui.res.pluralStringResource(R.plurals.lan_episodes, info.episodes, info.episodes)
-            else androidx.compose.ui.res.pluralStringResource(R.plurals.lan_episodes, allEps, allEps) + " (" +
-                androidx.compose.ui.res.pluralStringResource(R.plurals.detail_available, info.episodes, info.episodes) + ")",
+        listOfNotNull(pluralStringResource(R.plurals.lan_seasons, allSeasons, allSeasons),
+            if (allEps == null) pluralStringResource(R.plurals.lan_episodes, info.episodes, info.episodes)
+            else pluralStringResource(R.plurals.lan_episodes, allEps, allEps) + " (" +
+                pluralStringResource(R.plurals.detail_available, info.episodes, info.episodes) + ")",
             avg?.let { stringResource(R.string.detail_avg, it) } ?: extra?.runtime?.let { "≈ $it" })
     }
     val duration = (if (d.series) null else runtimeLabel(d.durationSec?.takeIf { it > 60 })) ?: extra?.runtime
@@ -140,13 +145,13 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
                 Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 18.dp, vertical = 10.dp)) {
                     var logoOk by remember(logo) { mutableStateOf(false) }
                     if (logo != null) RemoteImage(logo, Modifier.height(if (logoOk) 54.dp else 0.dp).width(220.dp),
-                        contentScale = androidx.compose.ui.layout.ContentScale.Fit, alignment = Alignment.BottomStart, onState = { logoOk = it })
+                        contentScale = ContentScale.Fit, alignment = Alignment.BottomStart, onState = { logoOk = it })
                     if (!logoOk || logo == null) Text(title, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold,
-                        shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.6f), blurRadius = 12f)), maxLines = 2,
+                        shadow = Shadow(Color.Black.copy(alpha = 0.6f), blurRadius = 12f)), maxLines = 2,
                         overflow = TextOverflow.Ellipsis)
                     // Sous le titre, sur l'image : l'année et la durée (ou les saisons), en petit.
                     if (onImage.isNotEmpty()) Text(onImage, style = MaterialTheme.typography.labelLarge.copy(
-                        shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.7f), blurRadius = 10f)),
+                        shadow = Shadow(Color.Black.copy(alpha = 0.7f), blurRadius = 10f)),
                         color = c.onSurface.copy(alpha = 0.85f), modifier = Modifier.padding(top = 2.dp))
                 }
                 // La note, dans un petit encadré en haut à droite de l'image (elle vient de l'annuaire, cité dans « À propos »).
@@ -182,7 +187,7 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
                             else stringResource(R.string.detail_play), Modifier.size(34.dp))
                         // Déjà commencé : une petite barre dit où la lecture reprendra.
                         w?.progress?.let { p ->
-                            androidx.compose.material3.LinearProgressIndicator(progress = { p }, modifier = Modifier.width(44.dp).height(3.dp),
+                            LinearProgressIndicator(progress = { p }, modifier = Modifier.width(44.dp).height(3.dp),
                                 color = c.onPrimary, trackColor = c.onPrimary.copy(alpha = 0.3f), drawStopIndicator = {})
                         }
                     } else Icon(if (d.series && info == null) Icons.Rounded.VideoLibrary else Icons.Rounded.PlayArrow, null, Modifier.size(26.dp))
@@ -216,7 +221,7 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
                     }
                 }
                 // Garder sur le téléphone : le film, ou (série) le prochain épisode et la suite de la saison.
-                val scopes = d.dlTile?.let { seriesScopes(it, com.rollandostudio.universaltvcast.lan.Videotheque.nextEpisode(it, watched)) }
+                val scopes = d.dlTile?.let { seriesScopes(it, Videotheque.nextEpisode(it, watched)) }
                     ?: d.dlItem?.let { dlReqOf(it) }?.let { listOf(DlScope(null, listOf(it))) }.orEmpty()
                 DownloadButton(scopes)
             }

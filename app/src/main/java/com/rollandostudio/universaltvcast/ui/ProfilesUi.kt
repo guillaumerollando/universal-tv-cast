@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.rollandostudio.universaltvcast.R
 import com.rollandostudio.universaltvcast.data.Profiles
+import com.rollandostudio.universaltvcast.lan.Videotheque
 
 /** Âges proposés pour un profil enfant. */
 private val AGES = listOf(6, 10, 12, 16)
@@ -144,8 +147,8 @@ private fun ProfileDialog(p: Profiles.Profile?, close: () -> Unit) {
                     Spacer(Modifier.width(8.dp))
                     Switch(kid, { kid = it })
                 }
-                @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-                if (kid) androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                @OptIn(ExperimentalLayoutApi::class)
+                if (kid) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     AGES.forEach { a -> FilterChip(selected = age == a, onClick = { age = a }, label = { Text(stringResource(R.string.profile_age_n, a)) }) }
                 }
                 // Vidéos dont l'âge est inconnu (vidéos perso, fichiers non reconnus) : cachées, sauf si on les permet.
@@ -165,7 +168,7 @@ private fun ProfileDialog(p: Profiles.Profile?, close: () -> Unit) {
                 val max = if (kid) age else null
                 if (p == null) Profiles.add(name, max, unknown) else Profiles.edit(p.id, name, max, unknown)
                 // Un profil enfant : l'âge conseillé de chaque titre de la vidéothèque est cherché.
-                if (kid) com.rollandostudio.universaltvcast.lan.Videotheque.refreshAges()
+                if (kid) Videotheque.refreshAges()
                 close()
             }) { Text(stringResource(R.string.profile_save)) }
         },

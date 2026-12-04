@@ -1,5 +1,8 @@
 package com.rollandostudio.universaltvcast.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,19 +18,24 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Casino
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.Casino
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Movie
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,30 +43,36 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.rollandostudio.universaltvcast.R
 import com.rollandostudio.universaltvcast.lan.Catalog
+import com.rollandostudio.universaltvcast.lan.Lan
 import com.rollandostudio.universaltvcast.lan.LanDevice
 import com.rollandostudio.universaltvcast.lan.LanEntry
 import com.rollandostudio.universaltvcast.lan.LanStore
-import com.rollandostudio.universaltvcast.lan.Lan
 import com.rollandostudio.universaltvcast.lan.Smb
 import com.rollandostudio.universaltvcast.net.Mime
 import kotlinx.coroutines.launch
@@ -126,7 +140,7 @@ internal fun LanFolderView(
 
     val episodesMode = videos0.isNotEmpty() && videos0.count { Catalog.parse(it.name).isEpisode } * 2 >= videos0.size
     // Genre choisi (puces) : seulement pour les films.
-    var genre by androidx.compose.runtime.saveable.rememberSaveable(entries) { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    var genre by rememberSaveable(entries) { mutableStateOf<String?>(null) }
     val visible = videos0.filter { !hideWatched || watched[it.url]?.finished != true }
         .filter { genre == null || genre in info(it).genres }
     // Croissant : A→Z, plus ancien, plus petite note ; « décroissant » inverse. Le titre départage toujours de A à Z.
@@ -161,7 +175,7 @@ internal fun LanFolderView(
     val seriesRoot = seasonFolders.isNotEmpty() && seasonFolders.size * 2 >= entries.count { it.folder } && videos0.size <= 2
     val seasonEps = remember(entries) { mutableStateMapOf<String, List<LanEntry>>() }
     val expanded = remember(entries) { mutableStateMapOf<String, Boolean>() }
-    var seriesInfo by remember(entries) { androidx.compose.runtime.mutableStateOf<Catalog.Info?>(null) }
+    var seriesInfo by remember(entries) { mutableStateOf<Catalog.Info?>(null) }
     if (seriesRoot) LaunchedEffect(entries) {
         launch { seriesInfo = parents.lastOrNull()?.let { Catalog.series(it) } ?: parents.lastOrNull()?.let { Catalog.Info(it) } }
         seasonFolders.forEach { s ->
@@ -205,15 +219,15 @@ internal fun LanFolderView(
         horizontalArrangement = Arrangement.spacedBy(Tiles.gap),
         verticalArrangement = Arrangement.spacedBy(if (showDetails) Tiles.gapUnderText else Tiles.gap),
     ) {
-        val full: (androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope) -> GridItemSpan = { GridItemSpan(it.maxLineSpan) }
+        val full: (LazyGridItemSpanScope) -> GridItemSpan = { GridItemSpan(it.maxLineSpan) }
         if (episodesMode) {
             item(span = full) { SeriesHeader(videos0.firstOrNull()?.let { info(it) }, folderPoster?.let(::uriOf)) }
         }
         // « Au hasard » (un film pas encore vu, parmi ceux affichés) et les genres présents dans le dossier.
         if (!episodesMode && videos0.size >= 2) item(span = full, key = "chips") {
-            androidx.compose.foundation.lazy.LazyRow(Modifier.bleed(Tiles.edge), contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            LazyRow(Modifier.bleed(Tiles.edge), contentPadding = PaddingValues(horizontal = Tiles.edge), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 item {
-                    androidx.compose.material3.AssistChip(
+                    AssistChip(
                         onClick = {
                             val pool = videos.filter { watched[it.url]?.finished != true }.ifEmpty { videos }
                             pool.randomOrNull()?.let(play)
@@ -224,12 +238,12 @@ internal fun LanFolderView(
                 }
                 if (genres.size >= 2) {
                     item {
-                        androidx.compose.material3.FilterChip(selected = genre == null, onClick = { genre = null },
+                        FilterChip(selected = genre == null, onClick = { genre = null },
                             label = { Text(stringResource(R.string.lan_all)) })
                     }
                     items(genres.size) { i ->
                         val g = genres[i]
-                        androidx.compose.material3.FilterChip(selected = genre == g, onClick = { genre = if (genre == g) null else g },
+                        FilterChip(selected = genre == g, onClick = { genre = if (genre == g) null else g },
                             label = { Text(genreLabel(g)) })
                     }
                 }
@@ -295,7 +309,7 @@ private val LanEntry.url: String
 internal fun lanUrl(e: LanEntry): String = e.url
 
 @Composable
-private fun PosterArt(poster: String?, local: String?, fallback: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier) {
+private fun PosterArt(poster: String?, local: String?, fallback: String, icon: ImageVector, modifier: Modifier) {
     val c = MaterialTheme.colorScheme
     Box(modifier.clip(RoundedCornerShape(12.dp))
         .background(Brush.verticalGradient(listOf(c.surfaceContainerHighest, c.surfaceContainerHigh)))) {
@@ -317,13 +331,13 @@ private fun PosterArt(poster: String?, local: String?, fallback: String, icon: a
 /** Jaquette déjà réduite et rangée dans le cache de l'appli. */
 @Composable
 private fun FileImage(path: String, modifier: Modifier) {
-    val img by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, path) {
+    val img by produceState<ImageBitmap?>(null, path) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             runCatching { android.graphics.BitmapFactory.decodeFile(path)?.asImageBitmap() }.getOrNull()
         }
     }
-    androidx.compose.animation.AnimatedVisibility(img != null, modifier = modifier, enter = androidx.compose.animation.fadeIn()) {
-        img?.let { androidx.compose.foundation.Image(it, null, contentScale = androidx.compose.ui.layout.ContentScale.Crop) }
+    AnimatedVisibility(img != null, modifier = modifier, enter = fadeIn()) {
+        img?.let { Image(it, null, contentScale = ContentScale.Crop) }
     }
 }
 
@@ -358,7 +372,7 @@ private fun PosterTile(v: LanEntry, info: Catalog.Info, local: String?, w: LanSt
             PosterArt(info.poster ?: v.thumb, local, info.title, Icons.Rounded.Movie, Modifier.fillMaxSize())
             WatchOverlay(w, Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)), checkAtStart = badge != null && !details)
             if (badge != null && !details) Text(
-                badge, style = MaterialTheme.typography.labelMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                badge, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
                 color = Color.White,
                 modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).clip(RoundedCornerShape(8.dp))
                     .background(Color.Black.copy(alpha = 0.62f)).padding(horizontal = 7.dp, vertical = 2.dp),
@@ -426,11 +440,11 @@ private fun SeasonHeader(title: String, count: Int?, seen: Int, open: Boolean, o
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
             if (count != null) Text(
-                if (seen > 0) "${androidx.compose.ui.res.pluralStringResource(R.plurals.lan_episodes, count, count)} · $seen ✓"
-                else androidx.compose.ui.res.pluralStringResource(R.plurals.lan_episodes, count, count),
+                if (seen > 0) "${pluralStringResource(R.plurals.lan_episodes, count, count)} · $seen ✓"
+                else pluralStringResource(R.plurals.lan_episodes, count, count),
                 style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
         }
-        if (count == null) androidx.compose.material3.CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+        if (count == null) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
         else Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, tint = c.onSurfaceVariant)
     }
 }

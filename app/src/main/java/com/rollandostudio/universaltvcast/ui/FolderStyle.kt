@@ -1,7 +1,5 @@
 package com.rollandostudio.universaltvcast.ui
 
-import com.rollandostudio.universaltvcast.core.R as CoreR
-import com.rollandostudio.universaltvcast.cast.AMBIANCE_COLOR
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,13 +13,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Radio
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChildCare
 import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.Dns
@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Photo
+import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.SportsSoccer
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.VideoLibrary
@@ -38,6 +39,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,15 +51,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.rollandostudio.universaltvcast.R
+import com.rollandostudio.universaltvcast.cast.AMBIANCE_COLOR
+import com.rollandostudio.universaltvcast.cast.Ambiance
 import com.rollandostudio.universaltvcast.lan.LanDevice
 import com.rollandostudio.universaltvcast.lan.LanStore
+import com.rollandostudio.universaltvcast.core.R as CoreR
 
 /** Icônes proposées pour un favori du réseau (clé enregistrée, image, nom pour l'accessibilité). */
 internal object FolderStyle {
@@ -99,10 +108,10 @@ internal fun FolderStyleDialog(f: LanStore.Folder, justAdded: Boolean, onDismiss
 
 /** Personnaliser une ambiance favorite : nom, icône, couleur (par défaut celles de l'Ambiance). */
 @Composable
-internal fun PresetStyleDialog(p: com.rollandostudio.universaltvcast.cast.Ambiance.Preset, onDismiss: () -> Unit) =
-    StyleDialog(p.name, p.name, p.icon, p.color, androidx.compose.material.icons.Icons.Rounded.AutoAwesome, defaultKey = "ambiance",
+internal fun PresetStyleDialog(p: Ambiance.Preset, onDismiss: () -> Unit) =
+    StyleDialog(p.name, p.name, p.icon, p.color, Icons.Rounded.AutoAwesome, defaultKey = "ambiance",
         defaultColor = AMBIANCE_COLOR, justAdded = false, onDismiss = onDismiss) { name, icon, color ->
-        com.rollandostudio.universaltvcast.cast.Ambiance.customizePreset(p.id, name, icon, color)
+        Ambiance.customizePreset(p.id, name, icon, color)
     }
 
 /**
@@ -125,7 +134,7 @@ private fun StyleDialog(
         title = { Text(stringResource(if (justAdded) R.string.fav_added_title else R.string.fav_customize_title)) },
         text = {
             // Défilable : avec le clavier ouvert, les boutons restent atteignables.
-            Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 // Aperçu de la tuile, comme sur l'accueil.
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(52.dp).clip(RoundedCornerShape(15.dp)).background(tint.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
@@ -135,18 +144,18 @@ private fun StyleDialog(
                     Spacer(Modifier.width(12.dp))
                     Text(name.ifBlank { fallback }, style = MaterialTheme.typography.titleMedium, maxLines = 2)
                 }
-                val focus = androidx.compose.ui.platform.LocalFocusManager.current
+                val focus = LocalFocusManager.current
                 // Champ au style des tuiles de l'appli : fond plein arrondi, sans contour.
-                androidx.compose.material3.TextField(name, { name = it.take(40) }, Modifier.fillMaxWidth(), singleLine = true,
+                TextField(name, { name = it.take(40) }, Modifier.fillMaxWidth(), singleLine = true,
                     label = { Text(stringResource(R.string.fav_name)) },
                     shape = RoundedCornerShape(14.dp),
-                    colors = androidx.compose.material3.TextFieldDefaults.colors(
+                    colors = TextFieldDefaults.colors(
                         focusedContainerColor = c.surfaceContainerHighest, unfocusedContainerColor = c.surfaceContainerHighest,
                         focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent),
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                        capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Sentences,
-                        imeAction = androidx.compose.ui.text.input.ImeAction.Done),
-                    keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { focus.clearFocus() }))
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Sentences,
+                        imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }))
                 Text(stringResource(R.string.fav_icon), style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     FolderStyle.icons.forEach { (key, img, label) ->
@@ -191,21 +200,21 @@ private fun StyleDialog(
 internal fun RenameDialog(current: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
     val c = MaterialTheme.colorScheme
     var name by remember { mutableStateOf(current) }
-    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    val focus = LocalFocusManager.current
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.fav_rename)) },
         text = {
-            androidx.compose.material3.TextField(name, { name = it.take(40) }, Modifier.fillMaxWidth(), singleLine = true,
+            TextField(name, { name = it.take(40) }, Modifier.fillMaxWidth(), singleLine = true,
                 label = { Text(stringResource(R.string.fav_name)) },
                 shape = RoundedCornerShape(14.dp),
-                colors = androidx.compose.material3.TextFieldDefaults.colors(
+                colors = TextFieldDefaults.colors(
                     focusedContainerColor = c.surfaceContainerHighest, unfocusedContainerColor = c.surfaceContainerHighest,
                     focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent),
-                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                    capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Sentences,
-                    imeAction = androidx.compose.ui.text.input.ImeAction.Done),
-                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { focus.clearFocus() }))
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                    imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }))
         },
         confirmButton = { TextButton(onClick = { onSave(name); onDismiss() }) { Text(stringResource(R.string.action_save)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },

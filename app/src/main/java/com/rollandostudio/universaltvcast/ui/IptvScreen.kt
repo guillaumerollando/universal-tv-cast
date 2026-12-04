@@ -4,34 +4,40 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -39,19 +45,19 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.LiveTv
-import androidx.compose.material.icons.rounded.Movie
-import androidx.compose.material.icons.rounded.VideoLibrary
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.CalendarViewDay
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shuffle
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -68,10 +74,15 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -80,46 +91,60 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
 import com.rollandostudio.universaltvcast.R
-import com.rollandostudio.universaltvcast.cast.TvCast
 import com.rollandostudio.universaltvcast.cast.Media
+import com.rollandostudio.universaltvcast.cast.TvCast
 import com.rollandostudio.universaltvcast.data.Channels
+import com.rollandostudio.universaltvcast.data.Epg
 import com.rollandostudio.universaltvcast.data.Iptv
 import com.rollandostudio.universaltvcast.data.IptvStore
+import com.rollandostudio.universaltvcast.data.Library
+import com.rollandostudio.universaltvcast.data.OpenSources
+import com.rollandostudio.universaltvcast.data.Power
+import com.rollandostudio.universaltvcast.data.Xtream
 import com.rollandostudio.universaltvcast.util.Text.fold
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.foundation.layout.offset
-import androidx.compose.ui.semantics.selected
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
+import kotlinx.coroutines.launch
 
 /** Liste officielle de chaînes gratuites (Free-TV), proposée pour essayer sans rien chercher. */
 val FREE_TV_LIST: String get() = freeChannelsList()
@@ -143,7 +168,7 @@ fun freeChannelsList(locale: java.util.Locale = java.util.Locale.getDefault()): 
 @Composable
 fun rememberAllChannels(tick: Int = 0): List<Iptv.Channel>? {
     val lists by IptvStore.lists.collectAsState()
-    val recents by com.rollandostudio.universaltvcast.data.Library.recents.collectAsState()
+    val recents by Library.recents.collectAsState()
     val fromLists by produceState<List<Iptv.Channel>?>(null, lists, tick) { value = IptvStore.allChannels() }
     return remember(fromLists, recents) {
         fromLists?.let { base ->
@@ -171,13 +196,13 @@ fun IptvScreen(onClose: () -> Unit, startWith: String? = null) {
     var showLists by remember { mutableStateOf(false) }
     var showHidden by remember { mutableStateOf(false) }
     var guideFor by remember { mutableStateOf<IptvStore.Playlist?>(null) }
-    var refreshTick by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    var refreshTick by remember { mutableIntStateOf(0) }
     val errNotList = stringResource(R.string.iptv_err_not_list)
     val errLoad = stringResource(R.string.iptv_err_load)
     val all = rememberAllChannels(refreshTick)
-    val freeOn by com.rollandostudio.universaltvcast.data.Xtream.freeOn.collectAsState()
+    val freeOn by Xtream.freeOn.collectAsState()
     // Des films ou des séries en plus des chaînes (abonnement, Films libres) : c'est l'écran des « Sources ».
-    val vodHere = freeOn || lists.any { com.rollandostudio.universaltvcast.data.Xtream.accountOf(it.source) != null }
+    val vodHere = freeOn || lists.any { Xtream.accountOf(it.source) != null }
     val myLists = if (vodHere) R.string.iptv_my_sources else R.string.iptv_my_lists
 
     fun import(source: String) {
@@ -189,8 +214,8 @@ fun IptvScreen(onClose: () -> Unit, startWith: String? = null) {
                 .onSuccess {
                     adding = false; refreshTick++
                     // Un abonnement (films, séries) : la première fois, on dit où tout retrouver.
-                    if (com.rollandostudio.universaltvcast.data.Xtream.accountOf(source) != null &&
-                        com.rollandostudio.universaltvcast.data.OpenSources.firstAdd()) Nav.sourceAdded.value = true
+                    if (Xtream.accountOf(source) != null &&
+                        OpenSources.firstAdd()) Nav.sourceAdded.value = true
                 }
                 .onFailure { error = if (it is IptvStore.NotAList) errNotList else errLoad }
             busy = false
@@ -264,7 +289,7 @@ fun IptvScreen(onClose: () -> Unit, startWith: String? = null) {
                             Text(stringResource(R.string.free_sub), style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
-                        TextButton(onClick = { com.rollandostudio.universaltvcast.data.Xtream.setFree(false) }) { Text(stringResource(R.string.iptv_remove)) }
+                        TextButton(onClick = { Xtream.setFree(false) }) { Text(stringResource(R.string.iptv_remove)) }
                     }
                 }
                 items(lists, key = { it.id }) { p ->
@@ -397,15 +422,15 @@ private fun ChannelBrowser(channels: List<Iptv.Channel>?, onClose: () -> Unit) {
     var onNow by rememberSaveable { mutableStateOf(false) }
     // Abonnement « Xtream » : ses films et ses séries, à côté des chaînes (puces Chaînes / Films / Séries).
     val lists by IptvStore.lists.collectAsState()
-    val freeOn by com.rollandostudio.universaltvcast.data.Xtream.freeOn.collectAsState()
-    val accounts = remember(lists, freeOn) { com.rollandostudio.universaltvcast.data.Xtream.accounts(lists, freeOn) }
+    val freeOn by Xtream.freeOn.collectAsState()
+    val accounts = remember(lists, freeOn) { Xtream.accounts(lists, freeOn) }
     // Arrivé par « Tout voir » d'une rangée Films ou Séries de l'accueil : directement là, sur sa catégorie.
     val start = remember { Nav.vodStart.value.also { Nav.vodStart.value = null } }
     var section by rememberSaveable { mutableStateOf(start?.first ?: "MOVIES".takeIf { lists.isEmpty() }) } // null : chaînes ; "MOVIES" / "SERIES"
-    val vodKind = section?.let { com.rollandostudio.universaltvcast.data.Xtream.Kind.valueOf(it) }
+    val vodKind = section?.let { Xtream.Kind.valueOf(it) }
     var vodCats by remember(section) { mutableStateOf<List<String>>(emptyList()) }
     var vodCat by rememberSaveable(section) { mutableStateOf(start?.takeIf { it.first == section }?.second) }
-    val vodState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+    val vodState = rememberLazyGridState()
     val all = channels.orEmpty()
     val groups = remember(all) {
         // Le pays du téléphone en premier (les listes classées par pays les nomment en anglais), puis les plus fournis.
@@ -416,7 +441,7 @@ private fun ChannelBrowser(channels: List<Iptv.Channel>?, onClose: () -> Unit) {
             .map { it.key }.take(60)
     }
     val hidden by IptvStore.hidden.collectAsState()
-    val recents by com.rollandostudio.universaltvcast.data.Library.recents.collectAsState()
+    val recents by Library.recents.collectAsState()
     val recent = remember(all, recents, hidden) {
         val byUrl = all.associateBy { it.url }
         // Par son flux, sinon par son nom (une chaîne présente dans deux listes n'en garde qu'un).
@@ -436,25 +461,25 @@ private fun ChannelBrowser(channels: List<Iptv.Channel>?, onClose: () -> Unit) {
     fun play(ch: Iptv.Channel) { playChannel(ch); onClose() }
     fun hide(ch: Iptv.Channel) { IptvStore.hide(ch.url); lastHidden = ch.url }
     // Recherche et catégories : elles s'effacent quand on descend dans la mosaïque et reviennent dès qu'on remonte.
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    var headerPx by remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    var shift by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    val density = LocalDensity.current
+    var headerPx by remember { mutableIntStateOf(0) }
+    var shift by remember { mutableFloatStateOf(0f) }
     val conn = remember {
-        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
-            override fun onPreScroll(available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                 shift = (shift + available.y).coerceIn(-headerPx.toFloat(), 0f)
-                return androidx.compose.ui.geometry.Offset.Zero
+                return Offset.Zero
             }
         }
     }
     val headerDp = with(density) { headerPx.toDp() }
     val glass = remember { dev.chrisbanes.haze.HazeState() }
     val c = MaterialTheme.colorScheme
-    val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
-    val nowState = androidx.compose.foundation.lazy.rememberLazyListState()
-    val saving by com.rollandostudio.universaltvcast.data.Power.saving.collectAsState()
+    val gridState = rememberLazyGridState()
+    val nowState = rememberLazyListState()
+    val saving by Power.saving.collectAsState()
     // Rien dessous tant qu'on est tout en haut : pas de verre fumé (pas de bandeau inutile).
-    val overContent by remember { androidx.compose.runtime.derivedStateOf {
+    val overContent by remember { derivedStateOf {
         if (vodKind != null) vodState.firstVisibleItemIndex > 0 || vodState.firstVisibleItemScrollOffset > 0
         else if (onNow) nowState.firstVisibleItemIndex > 0 || nowState.firstVisibleItemScrollOffset > 0
         else gridState.firstVisibleItemIndex > 0 || gridState.firstVisibleItemScrollOffset > 0
@@ -462,11 +487,11 @@ private fun ChannelBrowser(channels: List<Iptv.Channel>?, onClose: () -> Unit) {
     Box(Modifier.fillMaxSize().nestedScroll(conn).clipToBounds()) {
         Box(Modifier.fillMaxSize().hazeSource(glass)) {
         when {
-            vodKind != null -> com.rollandostudio.universaltvcast.ui.XtreamCatalog(
+            vodKind != null -> XtreamCatalog(
                 kind = vodKind, accounts = accounts, query = query, category = vodCat, onCategories = { vodCats = it },
                 state = vodState,
                 contentPadding = PaddingValues(top = headerDp,
-                    bottom = 16.dp + androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
+                    bottom = 16.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
                 onClose = onClose,
             )
             channels == null -> Box(Modifier.fillMaxWidth().padding(top = headerDp + 32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -477,7 +502,7 @@ private fun ChannelBrowser(channels: List<Iptv.Channel>?, onClose: () -> Unit) {
                 },
                 state = nowState,
                 contentPadding = PaddingValues(top = headerDp, end = 4.dp,
-                    bottom = 16.dp + androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
+                    bottom = 16.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
                 onPlay = ::play, onHide = ::hide,
             )
             shown.isEmpty() -> Text(stringResource(R.string.iptv_none_found), modifier = Modifier.padding(start = 16.dp, top = headerDp + 16.dp),
@@ -487,7 +512,7 @@ private fun ChannelBrowser(channels: List<Iptv.Channel>?, onClose: () -> Unit) {
                 state = gridState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = ChannelTiles.edge, end = ChannelTiles.edge, top = headerDp,
-                    bottom = 16.dp + androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
+                    bottom = 16.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
                 horizontalArrangement = Arrangement.spacedBy(ChannelTiles.gap),
                 verticalArrangement = Arrangement.spacedBy(ChannelTiles.gap),
             ) {
@@ -499,7 +524,7 @@ private fun ChannelBrowser(channels: List<Iptv.Channel>?, onClose: () -> Unit) {
                     // En mosaïque, comme toutes les chaînes : on les voit d'un coup d'œil, sans faire défiler.
                     items(recent, key = { "r" + it.url }) { ch ->
                         ChannelTile(ch, Modifier, onClick = { play(ch) }, onHide = { hide(ch) }, onForget = {
-                            recents.firstOrNull { it.url == ch.url }?.let { com.rollandostudio.universaltvcast.data.Library.removeRecent(it.key) }
+                            recents.firstOrNull { it.url == ch.url }?.let { Library.removeRecent(it.key) }
                         })
                     }
                     item(span = { GridItemSpan(maxLineSpan) }) {
@@ -516,7 +541,7 @@ private fun ChannelBrowser(channels: List<Iptv.Channel>?, onClose: () -> Unit) {
         Column(
             Modifier.fillMaxWidth()
                 .onSizeChanged { headerPx = it.height }
-                .offset { androidx.compose.ui.unit.IntOffset(0, shift.toInt()) }
+                .offset { IntOffset(0, shift.toInt()) }
                 .onGloballyPositioned { topInRoot = it.positionInRoot().y }
                 .then(if (overContent) Modifier.drawBehind {
                     clipRect {
@@ -524,10 +549,10 @@ private fun ChannelBrowser(channels: List<Iptv.Channel>?, onClose: () -> Unit) {
                         translate(top = -topInRoot) {
                             val h = 460.dp.toPx()
                             drawRect(Brush.radialGradient(listOf(c.secondaryContainer.copy(alpha = 0.85f), Color.Transparent),
-                                center = androidx.compose.ui.geometry.Offset(160f, -80f), radius = 1300f),
-                                size = androidx.compose.ui.geometry.Size(size.width, h))
+                                center = Offset(160f, -80f), radius = 1300f),
+                                size = Size(size.width, h))
                             drawRect(Brush.verticalGradient(0f to c.background.copy(alpha = 0.15f), 0.55f to c.background.copy(alpha = 0.6f),
-                                1f to c.background, startY = 0f, endY = h), size = androidx.compose.ui.geometry.Size(size.width, h))
+                                1f to c.background, startY = 0f, endY = h), size = Size(size.width, h))
                         }
                     }
                 } else Modifier)
@@ -542,7 +567,7 @@ private fun ChannelBrowser(channels: List<Iptv.Channel>?, onClose: () -> Unit) {
                     if (lists.isNotEmpty()) item { Pill(stringResource(R.string.home_channels), section == null, icon = Icons.Rounded.LiveTv) { section = null } }
                     item { Pill(stringResource(R.string.fav_icon_movie), section == "MOVIES", icon = Icons.Rounded.Movie) { section = "MOVIES" } }
                     // Pas de puce « Séries » quand aucun compte n'en a (catalogue libre seul).
-                    if (accounts.any { it != com.rollandostudio.universaltvcast.data.Xtream.FREE })
+                    if (accounts.any { it != Xtream.FREE })
                         item { Pill(stringResource(R.string.fav_icon_series), section == "SERIES", icon = Icons.Rounded.VideoLibrary) { section = "SERIES" } }
                     item { Box(Modifier.padding(horizontal = 4.dp).width(1.dp).height(20.dp).background(c.outlineVariant)) }
                 }
@@ -585,14 +610,14 @@ private fun ChannelBrowser(channels: List<Iptv.Channel>?, onClose: () -> Unit) {
 @Composable
 internal fun SearchPill(query: String, onChange: (String) -> Unit, hint: Int = R.string.iptv_search) {
     val c = MaterialTheme.colorScheme
-    androidx.compose.material3.TextField(
+    TextField(
         value = query, onValueChange = onChange, singleLine = true,
         leadingIcon = { Icon(Icons.Rounded.Search, null) },
         trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { onChange("") }) { Icon(Icons.Rounded.Close, stringResource(R.string.cd_clear)) } },
         placeholder = { Text(stringResource(hint)) },
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         shape = RoundedCornerShape(50),
-        colors = androidx.compose.material3.TextFieldDefaults.colors(
+        colors = TextFieldDefaults.colors(
             focusedContainerColor = c.surfaceContainerHigh.copy(alpha = 0.9f), unfocusedContainerColor = c.surfaceContainerHigh.copy(alpha = 0.9f),
             focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
         ),
@@ -602,14 +627,14 @@ internal fun SearchPill(query: String, onChange: (String) -> Unit, hint: Int = R
 
 /** Filtre rapide, aux couleurs des onglets : ambré quand il est choisi. */
 @Composable
-internal fun Pill(label: String, selected: Boolean, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, onClick: () -> Unit) {
+internal fun Pill(label: String, selected: Boolean, icon: ImageVector? = null, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
     Surface(
         onClick = onClick, shape = RoundedCornerShape(50),
         // La vue (avec icône) choisie : contour et texte ambrés ; un filtre choisi : fond ambré.
         color = if (selected && icon == null) c.primary else c.surfaceContainerHigh.copy(alpha = 0.9f),
         contentColor = if (selected) (if (icon == null) c.onPrimary else c.primary) else c.onSurfaceVariant,
-        border = if (selected && icon != null) androidx.compose.foundation.BorderStroke(1.5.dp, c.primary) else null,
+        border = if (selected && icon != null) BorderStroke(1.5.dp, c.primary) else null,
         modifier = Modifier.height(36.dp).semantics { this.selected = selected },
     ) {
         Row(Modifier.padding(start = if (icon != null) 10.dp else 14.dp, end = 14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -626,23 +651,23 @@ internal fun Pill(label: String, selected: Boolean, icon: androidx.compose.ui.gr
 @Composable
 fun NowNext(media: Media, modifier: Modifier = Modifier, compact: Boolean = false) {
     val pool = rememberAllChannels().orEmpty()
-    val wanted = com.rollandostudio.universaltvcast.data.Epg.key(media.channel ?: media.title)
+    val wanted = Epg.key(media.channel ?: media.title)
     val ch = remember(pool, media.url) {
-        pool.firstOrNull { it.url == media.url } ?: pool.firstOrNull { com.rollandostudio.universaltvcast.data.Epg.key(it.name) == wanted }
+        pool.firstOrNull { it.url == media.url } ?: pool.firstOrNull { Epg.key(it.name) == wanted }
     }
     val name = ch?.name ?: media.channel ?: media.title
     val country = ch?.country ?: java.util.Locale.getDefault().country.lowercase()
-    var tick by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    var tick by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(60_000); tick++ } }
     // Remis à zéro à chaque changement de chaîne : jamais le programme de la chaîne d'avant.
-    var nn by remember(name, country) { mutableStateOf<Pair<com.rollandostudio.universaltvcast.data.Epg.Prog, com.rollandostudio.universaltvcast.data.Epg.Prog?>?>(null) }
+    var nn by remember(name, country) { mutableStateOf<Pair<Epg.Prog, Epg.Prog?>?>(null) }
     var source by remember(name, country) { mutableStateOf<GuideKey?>(null) }
     LaunchedEffect(name, country, tick) {
         // Chaque fiche de la chaîne (elle peut venir de plusieurs listes, chacune avec son guide) ; la première qui répond.
         runCatching {
             val cands = (listOfNotNull(ch) + IptvStore.entries(media.url, name)).distinctBy { Triple(it.name, it.tvgId, it.country) }
                 .map { GuideKey(it.name, it.country ?: country, it.tvgId) } + GuideKey(name, country, null)
-            cands.firstNotNullOfOrNull { k -> com.rollandostudio.universaltvcast.data.Epg.nowNext(k.name, k.country, k.tvgId)?.let { k to it } }
+            cands.firstNotNullOfOrNull { k -> Epg.nowNext(k.name, k.country, k.tvgId)?.let { k to it } }
         }.getOrNull().let { found -> nn = found?.second; source = found?.first }
     }
     val (now, next) = nn ?: return
@@ -689,7 +714,7 @@ fun playChannel(ch: Iptv.Channel) {
 fun ZapSection(media: Media) {
     val lists by IptvStore.lists.collectAsState()
     val hidden by IptvStore.hidden.collectAsState()
-    val recents by com.rollandostudio.universaltvcast.data.Library.recents.collectAsState()
+    val recents by Library.recents.collectAsState()
     // Toutes les chaînes, d'où qu'elles viennent ; la chaîne en cours retrouvée par son flux ou son nom.
     val pool = rememberAllChannels().orEmpty()
     val currentName = fold(media.channel ?: media.title)
@@ -750,25 +775,25 @@ fun ZapSection(media: Media) {
 }
 
 /** Case de la mosaïque : le logo (ou le nom) et le nom dessous. Appui long : masquer, ou retirer des récentes. */
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ChannelTile(ch: Iptv.Channel, modifier: Modifier, onClick: () -> Unit, onHide: () -> Unit, onForget: (() -> Unit)? = null) {
     var menu by remember { mutableStateOf(false) }
-    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val haptics = LocalHapticFeedback.current
     val hideLabel = stringResource(R.string.iptv_hide)
     val forgetLabel = stringResource(R.string.iptv_remove_recent)
     Box(modifier) {
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(ChannelTiles.corner))
                 .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = {
-                    haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); menu = true
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress); menu = true
                 })
                 .semantics {
                     // Le logo suffit à l'œil ; le nom reste lu par le lecteur d'écran.
                     contentDescription = ch.name
                     customActions = listOfNotNull(
-                        androidx.compose.ui.semantics.CustomAccessibilityAction(hideLabel) { onHide(); true },
-                        onForget?.let { f -> androidx.compose.ui.semantics.CustomAccessibilityAction(forgetLabel) { f(); true } },
+                        CustomAccessibilityAction(hideLabel) { onHide(); true },
+                        onForget?.let { f -> CustomAccessibilityAction(forgetLabel) { f(); true } },
                     )
                 }
                 .padding(0.dp),
@@ -782,11 +807,11 @@ private fun ChannelTile(ch: Iptv.Channel, modifier: Modifier, onClick: () -> Uni
         }
         DropdownMenu(menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(16.dp)) {
             // Une chaîne est une source : elle peut aller dans « Mes favoris » de l'accueil.
-            val fav = com.rollandostudio.universaltvcast.data.Library.favChannels.collectAsState().value.any { it.url == ch.url }
+            val fav = Library.favChannels.collectAsState().value.any { it.url == ch.url }
             DropdownMenuItem(text = { Text(stringResource(if (fav) R.string.cd_bookmark_remove else R.string.cd_bookmark_add)) }, onClick = {
                 menu = false
-                com.rollandostudio.universaltvcast.data.Library.toggleFavChannel(
-                    com.rollandostudio.universaltvcast.data.Library.FavChannel(ch.url, ch.name, ch.logo, ch.headers))
+                Library.toggleFavChannel(
+                    Library.FavChannel(ch.url, ch.name, ch.logo, ch.headers))
             })
             if (onForget != null) DropdownMenuItem(text = { Text(forgetLabel) }, onClick = { menu = false; onForget() })
             DropdownMenuItem(text = { Text(hideLabel) }, onClick = { menu = false; onHide() })

@@ -25,6 +25,7 @@ import com.rollandostudio.universaltvcast.ui.TvCastApp
 import com.rollandostudio.universaltvcast.ui.TvCastTheme
 import com.rollandostudio.universaltvcast.ui.Nav
 import com.rollandostudio.universaltvcast.ui.Tab
+import com.rollandostudio.universaltvcast.ui.playNow
 import com.rollandostudio.universaltvcast.ui.WidgetKit
 
 class TvCastApplication : Application() {
@@ -211,14 +212,14 @@ class MainActivity : ComponentActivity(), SensorEventListener {
                     // Page d'un site : rouverte en arrière-plan, la vidéo part seule (l'accueil montre la reprise).
                     Nav.tab.value = Tab.HOME
                     if (Nav.resuming.value == null) { Nav.resuming.value = page; Nav.nextEpisode.value = page }
-                } else r.recent?.let { TvCast.open(it.toMedia()); Nav.tab.value = Tab.PLAYER }
+                } else r.recent?.let { playNow(it.toMedia()) }
             }
             WidgetKit.ACTION_CHANNEL -> {
                 key ?: return true
                 val c = Library.recents.value.firstOrNull { it.key == key && it.live } ?: return true
                 val page = c.pageUrl
                 if (page != null && page.startsWith("http")) Nav.openUrl.value = page
-                else { TvCast.open(c.toMedia().copy(startSec = 0.0, title = c.channelName)); Nav.tab.value = Tab.PLAYER }
+                else { playNow(c.toMedia().copy(startSec = 0.0, title = c.channelName)) }
             }
             WidgetKit.ACTION_SITE -> intent.getStringExtra(WidgetKit.EXTRA_URL)?.let { Nav.openUrl.value = it }
             // Photos et vidéos : le sélecteur d'Android s'ouvre tout de suite (voir TvCastApp).
@@ -230,8 +231,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
 
     /** Une autre appli nous envoie une vidéo (« Caster sur la télé ») : la télé est le choix explicite. */
     private fun play(media: com.rollandostudio.universaltvcast.cast.Media) {
-        TvCast.open(media, toTv = true)
-        Nav.tab.value = Tab.PLAYER
+        playNow(media, toTv = true)
     }
 
     /** Les boutons de volume du téléphone règlent le son de la télé pendant la diffusion. */

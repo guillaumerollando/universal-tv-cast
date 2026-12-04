@@ -94,7 +94,7 @@ internal fun MediaCard(
                 .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f))))
                 .padding(start = 8.dp, end = 8.dp, top = 18.dp, bottom = 8.dp),
         )
-        (badge ?: rating?.let { r -> "★ %.1f".format(if (r > 10) r / 10 else r) })?.let { b ->
+        (badge ?: rating?.let { Labels.rating(it) })?.let { b ->
             Text(b, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
                 color = Color.White, modifier = Modifier.align(Alignment.TopEnd).padding(6.dp)
                     .clip(RoundedCornerShape(8.dp)).background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 6.dp, vertical = 2.dp))

@@ -125,10 +125,9 @@ private fun DownloadedRow(all: List<Videotheque.Item>, roots: List<Videotheque.R
                         if (tile != null) open(HomeFeed.Lib(tile))
                         else g.firstOrNull { it.done }?.let { x ->
                             val w = LanStore.watched.value[x.source]
-                            TvCast.open(com.rollandostudio.universaltvcast.cast.Media(url = x.url, title = x.title, fileName = java.io.File(x.file).name,
+                            playNow(com.rollandostudio.universaltvcast.cast.Media(url = x.url, title = x.title, fileName = java.io.File(x.file).name,
                                 posterUrl = x.poster, backdropUrl = x.backdrop, season = x.season, episode = x.episode,
                                 startSec = if (w?.progress != null) w.pos - 5 else 0.0))
-                            Nav.tab.value = Tab.PLAYER
                         }
                     }
                 }
@@ -156,9 +155,12 @@ private fun LibHeader(title: String, more: Boolean, onMore: () -> Unit) {
     }
 }
 
+/** Une série (de la vidéothèque ou d'un service) plutôt qu'un film. */
+internal fun isSeries(i: HomeFeed.Item) = (i as? HomeFeed.Lib)?.tile?.episodes != null || (i as? HomeFeed.Vod)?.series != null
+
 @Composable
 internal fun FeedCard(i: HomeFeed.Item, badge: String? = null, onClick: () -> Unit) {
-    val series = (i as? HomeFeed.Lib)?.tile?.episodes != null || (i as? HomeFeed.Vod)?.series != null
+    val series = isSeries(i)
     // Film libre dont l'« affiche » est une image tirée du film (Internet Archive) : le titre est écrit dessus,
     // sinon on ne sait pas ce que c'est. Pas de note : sans source affichée, elle n'apprend rien.
     val v = i as? HomeFeed.Vod
@@ -241,7 +243,7 @@ private fun libSeries(t: Videotheque.Tile): SeriesInfo {
             val from = next ?: return@SeriesInfo
             val (medias, at, d) = Videotheque.playEpisodes(t, from) ?: return@SeriesInfo
             medias.forEach { LanStore.remember(it, d) }
-            TvCast.open(medias[at]); Nav.tab.value = Tab.PLAYER
+            playNow(medias[at])
         })
 }
 
@@ -252,13 +254,13 @@ private suspend fun vodSeries(a: com.rollandostudio.universaltvcast.data.Xtream.
     val medias = com.rollandostudio.universaltvcast.data.Xtream.episodeMedias(a, s, si)
     val first = si.episodes.first()
     return SeriesInfo(si.episodes.map { it.season }.distinct().size, si.episodes.size, null, first.season to first.number,
-        resume = false, started = false, play = { TvCast.open(medias[0]); Nav.tab.value = Tab.PLAYER })
+        resume = false, started = false, play = { playNow(medias[0]) })
 }
 
 /** Un film d'un service : lu tout de suite ; une série : sa fiche (saisons, épisodes). */
 private fun openVod(v: HomeFeed.Vod, onSeries: (HomeFeed.Vod) -> Unit) {
     val m = v.movie
-    if (m != null) { TvCast.open(com.rollandostudio.universaltvcast.data.Xtream.movieMedia(v.account, m)); Nav.tab.value = Tab.PLAYER }
+    if (m != null) { playNow(com.rollandostudio.universaltvcast.data.Xtream.movieMedia(v.account, m)) }
     else onSeries(v)
 }
 
@@ -268,7 +270,6 @@ private fun openTile(t: Videotheque.Tile) {
     if (movie != null) {
         val (m, d) = Videotheque.play(movie) ?: return
         LanStore.remember(m, d)
-        TvCast.open(m)
-        Nav.tab.value = Tab.PLAYER
+        playNow(m)
     } else Videotheque.seriesFolder(t)?.let { Nav.networkFolder.value = it; Nav.network.value = true }
 }

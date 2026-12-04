@@ -1,6 +1,7 @@
 package com.rollandostudio.universaltvcast.ui
 
 import android.net.Uri
+import com.rollandostudio.universaltvcast.util.Text.fold
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -415,10 +416,10 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
                     var query by remember(path.size, path.lastOrNull()?.ref) { mutableStateOf("") }
                     val all = entries.orEmpty()
                     if (all.count { it.kind != LanEntry.Kind.PHOTO } > 12) SearchPill(query, { query = it }, R.string.xtream_search)
-                    val q = java.text.Normalizer.normalize(query.trim(), java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase()
+                    val q = fold(query.trim())
                     val shownEntries = remember(all, q) {
                         if (q.isEmpty()) all else all.filter { e -> e.kind == LanEntry.Kind.PHOTO ||
-                            java.text.Normalizer.normalize(e.name, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase()
+                            fold(e.name)
                                 .replace(Regex("[._]+"), " ").contains(q) }
                     }
                     LanFolderView(
@@ -503,25 +504,10 @@ internal fun EntryRow(e: LanEntry, onClick: () -> Unit) {
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(e.name, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            val info = listOfNotNull(e.duration?.let { formatLanDuration(it) }, e.size?.takeIf { it > 0 }?.let { formatLanSize(it) })
+            val info = listOfNotNull(e.duration?.let { runtimeLabel(it) }, e.size?.takeIf { it > 0 }?.let { sizeLabel(it) })
             if (info.isNotEmpty()) Text(info.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
         }
     }
-}
-
-internal fun formatLanDuration(s: Double): String {
-    val t = s.toLong()
-    return when {
-        t >= 3600 -> "%d h %02d".format(t / 3600, t % 3600 / 60)
-        t >= 60 -> "%d min".format(t / 60)
-        else -> "%d s".format(t)
-    }
-}
-
-internal fun formatLanSize(b: Long): String = when {
-    b >= 1L shl 30 -> "%.1f Go".format(b / (1L shl 30).toDouble())
-    b >= 1L shl 20 -> "%d Mo".format(b / (1L shl 20))
-    else -> "%d ko".format((b / 1024).coerceAtLeast(1))
 }
 
 /** Comment partager un dossier depuis un ordinateur : Windows, Mac, NAS. Ouvert d'office tant que rien n'est trouvé. */

@@ -159,6 +159,12 @@ object Nav {
     val browserVideoButton = MutableStateFlow(false)
 }
 
+/** Lance une vidéo (sur la télé ou le téléphone, selon le choix en cours) et montre l'écran de lecture. */
+fun playNow(m: Media, toTv: Boolean = false) {
+    TvCast.open(m, toTv = toTv)
+    Nav.tab.value = Tab.PLAYER
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TvCastApp() {
@@ -188,7 +194,7 @@ fun TvCastApp() {
         nextRequest?.let { url ->
             // Film ou épisode d'un abonnement IPTV (épisode suivant) : rouvert directement, sans le navigateur.
             com.rollandostudio.universaltvcast.data.Xtream.mediaFor(url)?.let { m ->
-                TvCast.open(m); Nav.tab.value = Tab.PLAYER
+                playNow(m)
                 Nav.nextEpisode.value = null; Nav.resuming.value = null; Nav.nextLoading.value = false
                 return@LaunchedEffect
             }
@@ -197,7 +203,7 @@ fun TvCastApp() {
             if (lan != null) {
                 // L'appareil d'abord : éteint ou hors du Wi-Fi, on le dit clairement plutôt qu'un échec de lecture.
                 val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.rollandostudio.universaltvcast.lan.LanStore.reachable(url) }
-                if (ok) { TvCast.open(lan); Nav.tab.value = Tab.PLAYER }
+                if (ok) { playNow(lan) }
                 // Message là où l'on a touché (accueil ou lecture), sans changer d'écran.
                 else android.widget.Toast.makeText(context, context.getString(R.string.net_unreachable,
                     com.rollandostudio.universaltvcast.lan.LanStore.deviceName(url)), android.widget.Toast.LENGTH_LONG).show()
@@ -215,14 +221,12 @@ fun TvCastApp() {
     val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         uri ?: return@rememberLauncherForActivityResult
         runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-        TvCast.open(Media(url = uri.toString(), title = Intake.nameOf(context, uri), mime = context.contentResolver.getType(uri)))
-        Nav.tab.value = Tab.PLAYER
+        playNow(Media(url = uri.toString(), title = Intake.nameOf(context, uri), mime = context.contentResolver.getType(uri)))
     }
     // Sélecteur de photos et vidéos d'Android : fiable sur tous les téléphones, sans autorisation à demander.
     val pickVideo = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
         uri ?: return@rememberLauncherForActivityResult
-        TvCast.open(Media(url = uri.toString(), title = Intake.nameOf(context, uri), mime = context.contentResolver.getType(uri)))
-        Nav.tab.value = Tab.PLAYER
+        playNow(Media(url = uri.toString(), title = Intake.nameOf(context, uri), mime = context.contentResolver.getType(uri)))
     }
     // L'album : une vidéo seule se lit comme une vidéo (reprise, sous-titres…) ; plusieurs éléments font un diaporama.
     val pickPhotos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(100)) { uris: List<Uri> ->
@@ -591,8 +595,7 @@ private fun LinkDialog(onDismiss: () -> Unit) {
     val errLoad = stringResource(R.string.iptv_err_load)
     val valid = text.trim().startsWith("http") && !busy
     fun cast(url: String) {
-        TvCast.open(Media(url = url, title = Uri.decode(url.substringBefore('?').substringAfterLast('/')).ifBlank { url }))
-        Nav.tab.value = Tab.PLAYER
+        playNow(Media(url = url, title = Uri.decode(url.substringBefore('?').substringAfterLast('/')).ifBlank { url }))
         onDismiss()
     }
     fun go() {

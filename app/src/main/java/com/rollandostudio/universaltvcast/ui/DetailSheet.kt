@@ -123,7 +123,7 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
     // Titre dans la langue du téléphone ; s'il diffère, le logo (le titre d'origine dessiné) n'est pas montré.
     val title = extra?.title ?: d.title
     val logo = d.logo?.takeIf { extra?.title == null || extra?.title.equals(d.title, ignoreCase = true) }
-    val rating = (d.rating ?: extra?.rating)?.let { if (it > 10) it / 10 else it }?.takeIf { it > 0 }
+    val rating = Labels.ratingValue(d.rating ?: extra?.rating)
     // Sur l'image, sous le titre : année, puis la durée (film) ou les saisons (série).
     val onImage = (listOfNotNull(year?.toString()) + listOfNotNull(if (d.series) seriesMeta?.firstOrNull() else duration)).joinToString("  ·  ")
     var open by remember { mutableStateOf(false) }
@@ -154,7 +154,7 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
                     .background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 9.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Star, null, tint = Color(0xFFFFC94D), modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text(String.format(java.util.Locale.getDefault(), "%.1f", rating), style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                    Text(Labels.ratingNumber(rating), style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                         color = Color.White)
                 }
             }

@@ -108,7 +108,7 @@ import com.rollandostudio.universaltvcast.cast.Media
 import com.rollandostudio.universaltvcast.data.Channels
 import com.rollandostudio.universaltvcast.data.Iptv
 import com.rollandostudio.universaltvcast.data.IptvStore
-import java.text.Normalizer
+import com.rollandostudio.universaltvcast.util.Text.fold
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.ui.draw.clipToBounds
@@ -135,7 +135,6 @@ fun freeChannelsList(locale: java.util.Locale = java.util.Locale.getDefault()): 
     return "https://iptv-org.github.io/iptv/languages/$lang.m3u"
 }
 
-private fun fold(s: String) = com.rollandostudio.universaltvcast.util.Text.fold(s)
 
 /**
  * Toutes les chaînes, quelle que soit la liste d'où elles viennent, plus celles regardées par leur lien.
@@ -676,11 +675,10 @@ fun NowNext(media: Media, modifier: Modifier = Modifier, compact: Boolean = fals
 
 /** Lance une chaîne d'une liste sur la télé et passe à l'écran de lecture. */
 fun playChannel(ch: Iptv.Channel) {
-    TvCast.open(Media(
+    playNow(Media(
         url = ch.url, title = ch.name, headers = ch.headers, posterUrl = ch.logo, channel = ch.name,
         mime = if (ch.url.substringBefore('?').endsWith(".m3u8", true)) "application/vnd.apple.mpegurl" else null,
     ))
-    Nav.tab.value = Tab.PLAYER
 }
 
 /**

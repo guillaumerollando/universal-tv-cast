@@ -267,7 +267,7 @@ internal fun LanFolderView(
             // Badge sur l'affiche : ce qui sert au tri en cours (année, note).
             val badge: (Catalog.Info) -> String? = when (sort) {
                 "year" -> { i -> i.year?.toString() }
-                "rating" -> { i -> i.rating?.let { "★ %.1f".format(it) } }
+                "rating" -> { i -> i.rating?.let { Labels.rating(it) } }
                 else -> { _ -> null }
             }
             items(videos, key = { "v" + it.ref }) { v ->
@@ -352,7 +352,7 @@ private fun WatchOverlay(w: LanStore.Watch?, modifier: Modifier = Modifier, chec
 @Composable
 private fun PosterTile(v: LanEntry, info: Catalog.Info, local: String?, w: LanStore.Watch?, details: Boolean, badge: String?, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
-    val desc = listOfNotNull(info.title, info.year?.toString(), info.rating?.let { "★ %.1f".format(it) }).joinToString(", ")
+    val desc = listOfNotNull(info.title, info.year?.toString(), info.rating?.let { Labels.rating(it) }).joinToString(", ")
     Column(Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).semantics { contentDescription = desc }) {
         Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f)) {
             PosterArt(info.poster ?: v.thumb, local, info.title, Icons.Rounded.Movie, Modifier.fillMaxSize())
@@ -367,7 +367,7 @@ private fun PosterTile(v: LanEntry, info: Catalog.Info, local: String?, w: LanSt
         if (details) {
             Spacer(Modifier.height(6.dp))
             Text(info.title, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            val sub = listOfNotNull(info.year?.toString(), info.rating?.let { "★ %.1f".format(it) })
+            val sub = listOfNotNull(info.year?.toString(), info.rating?.let { Labels.rating(it) })
             if (sub.isNotEmpty()) Text(sub.joinToString("  ·  "), style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant)
         }
     }
@@ -449,7 +449,7 @@ private fun EpisodeRow(v: LanEntry, info: Catalog.Info, local: String?, w: LanSt
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 color = if (w?.finished == true) c.onSurfaceVariant else c.onSurface)
-            val sub = listOfNotNull(v.duration?.let { formatLanDuration(it) }, v.size?.takeIf { it > 0 }?.let { formatLanSize(it) },
+            val sub = listOfNotNull(v.duration?.let { runtimeLabel(it) }, v.size?.takeIf { it > 0 }?.let { sizeLabel(it) },
                 Mime.ext(v.name).uppercase().takeIf { it.isNotEmpty() })
             if (sub.isNotEmpty()) Text(sub.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
         }

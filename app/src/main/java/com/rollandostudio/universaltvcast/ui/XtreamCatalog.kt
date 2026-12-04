@@ -74,7 +74,7 @@ import com.rollandostudio.universaltvcast.R
 import com.rollandostudio.universaltvcast.cast.TvCast
 import com.rollandostudio.universaltvcast.data.Xtream
 import com.rollandostudio.universaltvcast.data.OpenSources
-import java.text.Normalizer
+import com.rollandostudio.universaltvcast.util.Text.fold
 
 /** Un film ou une série d'un des comptes, pour la mosaïque. */
 internal data class VodItem(val account: Xtream.Account, val movie: Xtream.Movie?, val series: Xtream.Series?) {
@@ -85,7 +85,6 @@ internal data class VodItem(val account: Xtream.Account, val movie: Xtream.Movie
     val key get() = account.key + (movie?.id?.let { "m$it" } ?: "s${series?.id}")
 }
 
-private fun fold(s: String) = com.rollandostudio.universaltvcast.util.Text.fold(s)
 
 /**
  * Films ou séries ([kind] null : les deux) des abonnements IPTV (Xtream), en mur d'affiches comme la vidéothèque du réseau : catégories du
@@ -162,7 +161,7 @@ internal fun XtreamCatalog(
             items(shown, key = { it.key }) { v ->
                 VodTile(v) {
                     if (v.movie != null) {
-                        TvCast.open(Xtream.movieMedia(v.account, v.movie)); Nav.tab.value = Tab.PLAYER; onClose()
+                        playNow(Xtream.movieMedia(v.account, v.movie)); onClose()
                     } else open = v
                 }
             }
@@ -196,7 +195,7 @@ internal fun SeriesSheet(a: Xtream.Account, s: Xtream.Series, onDismiss: () -> U
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(s.name, style = MaterialTheme.typography.titleLarge, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                    listOfNotNull(s.year, s.rating?.let { "★ %.1f".format(if (it > 10) it / 10 else it) }).joinToString(" · ").takeIf { it.isNotEmpty() }?.let {
+                    listOfNotNull(s.year, s.rating?.let { Labels.rating(it) }).joinToString(" · ").takeIf { it.isNotEmpty() }?.let {
                         Text(it, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
                     }
                     (info?.getOrNull()?.plot ?: s.plot)?.let {
@@ -226,7 +225,7 @@ internal fun SeriesSheet(a: Xtream.Account, s: Xtream.Series, onDismiss: () -> U
                     LazyColumn(Modifier.height(420.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(eps, key = { it.value.id }) { (i, e) ->
                             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surfaceContainerLow)
-                                .clickable { TvCast.open(medias[i]); Nav.tab.value = Tab.PLAYER; onPlayed() }.padding(8.dp),
+                                .clickable { playNow(medias[i]); onPlayed() }.padding(8.dp),
                                 verticalAlignment = Alignment.CenterVertically) {
                                 Box(Modifier.width(112.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(10.dp)).background(c.surfaceContainerHighest),
                                     contentAlignment = Alignment.Center) {
@@ -381,8 +380,6 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
                 value = if (vodAccs.isEmpty()) com.rollandostudio.universaltvcast.data.HomeFeed.VodData.EMPTY else com.rollandostudio.universaltvcast.data.HomeFeed.vod(vodAccs)
             }
             val watched by com.rollandostudio.universaltvcast.lan.LanStore.watched.collectAsState()
-            fun isSeries(i: com.rollandostudio.universaltvcast.data.HomeFeed.Item) =
-                (i as? com.rollandostudio.universaltvcast.data.HomeFeed.Lib)?.tile?.episodes != null || (i as? com.rollandostudio.universaltvcast.data.HomeFeed.Vod)?.series != null
             val everything = remember(lib, vod) { lib + vod.movies + vod.series }
             val all = remember(everything, k) {
                 everything.filter { when (k) { Xtream.Kind.MOVIES -> !isSeries(it); Xtream.Kind.SERIES -> isSeries(it); else -> true } }
@@ -425,7 +422,7 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
             // Sur l'affiche : ce qui sert au tri (l'année, la note), comme dans un dossier du réseau.
             val badge: (com.rollandostudio.universaltvcast.data.HomeFeed.Item) -> String? = when (sort) {
                 "year" -> { i -> com.rollandostudio.universaltvcast.data.HomeFeed.year(i)?.toString() }
-                "rating" -> { i -> i.rating?.let { r -> "★ " + String.format(java.util.Locale.getDefault(), "%.1f", if (r > 10) r / 10 else r) } }
+                "rating" -> { i -> i.rating?.let { Labels.rating(it) } }
                 else -> { _ -> null }
             }
             BrowseGrid(shown, sections = sort == "source", badge = badge, state = grid, open = openItem)
@@ -547,13 +544,13 @@ private fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<Op
         if (!free.isNullOrEmpty()) {
             header(tFree)
             items(free!!, key = { it.key }) { v ->
-                VodTile(v) { if (v.movie != null) { TvCast.open(Xtream.movieMedia(v.account, v.movie)); Nav.tab.value = Tab.PLAYER } else series = v }
+                VodTile(v) { if (v.movie != null) { playNow(Xtream.movieMedia(v.account, v.movie)) } else series = v }
             }
         }
         if (!vod.isNullOrEmpty()) {
             header(tYours)
             items(vod!!, key = { it.key }) { v ->
-                VodTile(v) { if (v.movie != null) { TvCast.open(Xtream.movieMedia(v.account, v.movie)); Nav.tab.value = Tab.PLAYER } else series = v }
+                VodTile(v) { if (v.movie != null) { playNow(Xtream.movieMedia(v.account, v.movie)) } else series = v }
             }
         }
         if (!tv.isNullOrEmpty()) {
@@ -585,7 +582,7 @@ internal fun HitCard(h: OpenSources.Hit, modifier: Modifier = Modifier) {
         scope.launch {
             val m = runCatching { h.open() }.getOrNull()
             busy = false
-            if (m != null) { TvCast.open(m); Nav.tab.value = Tab.PLAYER }
+            if (m != null) { playNow(m) }
             else android.widget.Toast.makeText(ctx, R.string.search_unavailable, android.widget.Toast.LENGTH_SHORT).show()
         }
     }

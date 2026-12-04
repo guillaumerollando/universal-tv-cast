@@ -405,8 +405,7 @@ private fun ResumeCard(r: ResumeItem, onBrowse: (String?) -> Unit, modifier: Mod
             } else r.recent?.let {
                 // Vidéo du NAS ou de l'ordinateur : vérifiée (appareil allumé ?) avant d'être relancée.
                 if (com.rollandostudio.universaltvcast.lan.LanStore.isLan(it.url)) { Nav.nextEpisode.value = it.url; return@let }
-                TvCast.open(it.toMedia())
-                Nav.tab.value = Tab.PLAYER
+                playNow(it.toMedia())
             }
         },
         menu = menu, modifier = modifier, progress = r.progress,
@@ -456,7 +455,7 @@ private fun ChannelTile(r: Recent, onBrowse: (String?) -> Unit) {
                     onClick = {
                         val page = r.pageUrl
                         if (page != null && page.startsWith("http")) onBrowse(page)
-                        else { TvCast.open(r.toMedia().copy(startSec = 0.0, title = name)); Nav.tab.value = Tab.PLAYER }
+                        else { playNow(r.toMedia().copy(startSec = 0.0, title = name)) }
                     },
                     onLongClick = { haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); menu = true },
                 )

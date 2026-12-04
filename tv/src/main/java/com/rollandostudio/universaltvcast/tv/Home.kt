@@ -118,12 +118,15 @@ fun HomeScreen() {
     val presetsAll by Ambiance.presets.collectAsState()
     val packOn by Supporter.unlocked.collectAsState()
     val resume = remember(recents, bookmarks) { resumeItems(recents, bookmarks).filter { it.recent != null } }
-    val channels = remember(recents) { recents.filter { it.live } }
+    // Profil enfant : son « Reprendre » et la vidéothèque de son âge ; ni favoris, ni chaînes, ni services.
+    val kid = kidProfile()
+    val channels = remember(recents, kid) { if (kid) emptyList() else recents.filter { it.live } }
     // Pas de navigateur sur la télé : les sites en favori restent sur le téléphone.
-    val favs = remember(folders, favChannels, order, presetsAll, packOn) {
+    val favs = remember(folders, favChannels, order, presetsAll, packOn, kid) {
+        if (kid) return@remember emptyList()
         orderedFavorites(folders, favChannels, emptyList(), if (packOn) presetsAll else emptyList(), order)
     }
-    val feed = feedRows()
+    val feed = feedRows(kid)
     val activity = LocalContext.current as? android.app.Activity
     LaunchedEffect(feed) { prefetchHeroes(feed) }
 
@@ -513,16 +516,18 @@ fun PosterCard(poster: String?, title: String, modifier: Modifier = Modifier, ba
 // ------------------------------------------------------------------ contenu (films, séries, toutes sources)
 
 @Composable
-private fun feedRows(): List<HomeFeed.Row> {
+private fun feedRows(kid: Boolean): List<HomeFeed.Row> {
     val iptvLists by com.rollandostudio.universaltvcast.data.IptvStore.lists.collectAsState()
     val freeFilms by Xtream.freeOn.collectAsState()
-    val accounts = remember(iptvLists, freeFilms) { Xtream.accounts(iptvLists, freeFilms) }
+    // Profil enfant : ni services ni films libres (pas d'âge conseillé fiable) ; la vidéothèque est filtrée par âge.
+    val accounts = remember(iptvLists, freeFilms, kid) { if (kid) emptyList() else Xtream.accounts(iptvLists, freeFilms) }
     val vod by produceState(HomeFeed.VodData.EMPTY, accounts) { value = if (accounts.isEmpty()) HomeFeed.VodData.EMPTY else HomeFeed.vod(accounts) }
     val all by Videotheque.items.collectAsState()
     val roots by Videotheque.roots.collectAsState()
     val watched by LanStore.watched.collectAsState()
     val ctx = LocalContext.current
-    return remember(all, roots, watched, vod) {
+    val profile by com.rollandostudio.universaltvcast.data.Profiles.current.collectAsState()
+    return remember(all, roots, watched, vod, profile) {
         val name = { code: String ->
             val id = ctx.resources.getIdentifier("genre_" + code.replace("-", "").replace(" ", "").lowercase(), "string", ctx.packageName)
             if (id != 0) ctx.getString(id) else code
@@ -603,4 +608,12 @@ internal fun playFeed(i: HomeFeed.Item) {
         }
         is HomeFeed.Vod -> i.movie?.let { play(Xtream.movieMedia(i.account, it)) }
     }
+}
+
+/** Le profil choisi sur cette télé est-il un profil enfant ? (relu quand on change de profil ou que la liste change) */
+@Composable
+internal fun kidProfile(): Boolean {
+    val now by com.rollandostudio.universaltvcast.data.Profiles.current.collectAsState()
+    val all by com.rollandostudio.universaltvcast.data.Profiles.all.collectAsState()
+    return remember(now, all) { com.rollandostudio.universaltvcast.data.Profiles.kid }
 }

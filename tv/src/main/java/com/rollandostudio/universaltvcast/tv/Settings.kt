@@ -16,6 +16,13 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
@@ -54,6 +61,7 @@ fun SettingsScreen() {
             Pill(if (UiSounds.on) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff,
                 stringResource(if (UiSounds.on) R.string.tv_sounds_on else R.string.tv_sounds_off)) { UiSounds.toggle(!UiSounds.on) }
         }
+        ProfileSection()
         SupportSection()
         AboutSection { qr = it }
     }
@@ -83,5 +91,46 @@ private fun SupportSection() {
         }
         Text(stringResource(if (failed) R.string.pack_unavailable else R.string.pack_once), style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/**
+ * Le profil de cette télé (chacun son « Reprendre » et ses « vu » ; un profil enfant ne voit que les films et séries de
+ * son âge). Les profils se créent et se règlent sur le téléphone, et arrivent ici ; la télé en choisit un.
+ */
+@Composable
+private fun ProfileSection() {
+    val all by com.rollandostudio.universaltvcast.data.Profiles.all.collectAsState()
+    val now by com.rollandostudio.universaltvcast.data.Profiles.current.collectAsState()
+    val c = MaterialTheme.colorScheme
+    Text(stringResource(R.string.profile_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 18.dp))
+    val list = all.filter { !it.gone }
+    if (list.isEmpty()) {
+        Text(stringResource(R.string.profile_explain), style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant)
+        return
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        ProfilePill(stringResource(R.string.profile_main), null, now == com.rollandostudio.universaltvcast.data.Profiles.MAIN) {
+            com.rollandostudio.universaltvcast.data.Profiles.switchTo(com.rollandostudio.universaltvcast.data.Profiles.MAIN)
+        }
+        list.forEach { p ->
+            ProfilePill(p.name, p.maxAge?.let { stringResource(R.string.profile_kid_until, it) }, now == p.id, Color(p.color)) {
+                com.rollandostudio.universaltvcast.data.Profiles.switchTo(p.id)
+            }
+        }
+    }
+}
+
+/** Un profil : son nom (et « Enfant · jusqu'à 10 ans »), plein à la couleur de l'appli quand c'est celui de la télé. */
+@Composable
+private fun ProfilePill(name: String, sub: String?, on: Boolean, dot: Color? = null, onClick: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Row(Modifier.height(52.dp).tvSelectable(corner = 26.dp, scale = 1.06f, onClick = onClick).clip(RoundedCornerShape(26.dp))
+        .background(if (on) c.primary else Color.White.copy(alpha = 0.16f)).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+        dot?.let { androidx.compose.foundation.layout.Box(Modifier.size(12.dp).clip(androidx.compose.foundation.shape.CircleShape).background(it)); androidx.compose.foundation.layout.Spacer(Modifier.width(10.dp)) }
+        Column {
+            Text(name, color = if (on) c.onPrimary else Color.White, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+            sub?.let { Text(it, color = (if (on) c.onPrimary else Color.White).copy(alpha = 0.75f), style = MaterialTheme.typography.labelSmall, maxLines = 1) }
+        }
     }
 }

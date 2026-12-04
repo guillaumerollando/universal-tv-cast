@@ -42,6 +42,16 @@ object Profiles {
         _current.value = local.getString("current", MAIN)!!.takeIf { it == MAIN || _all.value.any { p -> p.id == it } } ?: MAIN
     }
 
+    /**
+     * Relit la liste et le profil choisi : après une recopie du téléphone appliquée au démarrage de la télé (les profils
+     * ont été lus juste avant, par le fournisseur de contenu qui démarre avec le moteur).
+     */
+    fun reload() {
+        if (!::shared.isInitialized) return
+        _all.value = read(shared.getString("list", "[]")!!).filter { !it.gone }
+        _current.value = local.getString("current", MAIN)!!.takeIf { it == MAIN || _all.value.any { p -> p.id == it } } ?: MAIN
+    }
+
     /** Le profil choisi (null : celui de départ). */
     fun profile(): Profile? = _all.value.firstOrNull { it.id == _current.value }
     val kid: Boolean get() = profile()?.kid == true

@@ -45,7 +45,9 @@ fun ChannelsScreen() {
     val favs by com.rollandostudio.universaltvcast.data.Library.favChannels.collectAsState()
     val recents by com.rollandostudio.universaltvcast.data.Library.recents.collectAsState()
     val peers by com.rollandostudio.universaltvcast.link.TvLink.peers.collectAsState()
-    val shown = remember(all, hidden, favs, recents) {
+    val kid = kidProfile()
+    val shown = remember(all, hidden, favs, recents, kid) {
+        if (kid) return@remember emptyList()
         all?.let { lists ->
             (favs.map { Ch(it.url, it.name, it.logo, it.headers, it.page) } +
                 recents.filter { it.live }.map { Ch(it.url, it.channelName, it.poster, it.headers, it.pageUrl) } +
@@ -59,9 +61,9 @@ fun ChannelsScreen() {
         when {
             shown == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = MaterialTheme.colorScheme.primary) }
             shown.isEmpty() -> Column(Modifier.padding(start = 40.dp, top = 14.dp, end = 300.dp)) {
-                Text(stringResource(R.string.tv_channels_empty), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(if (kid) R.string.profile_kid_sub else R.string.tv_channels_empty), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 // Un bouton qui reçoit la sélection (sinon le menu restait ouvert sur un écran vide).
-                if (peers.isEmpty()) Box(Modifier.padding(top = 24.dp)) {
+                if (peers.isEmpty() && !kid) Box(Modifier.padding(top = 24.dp)) {
                     Pill(Icons.Rounded.PhoneAndroid, stringResource(R.string.tv_link_phone), Modifier.focusRequester(first)) { TvNav.go(Screen.Link) }
                 }
             }

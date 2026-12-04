@@ -24,7 +24,7 @@ n'est publié** (accord de Guillaume avant tout envoi).
 | Lecture/pause de la télécommande | fait (lecteur) |
 | Format AAB, versionCode distinct du téléphone | `:tv:bundlePlayRelease`, versionCode 100001 |
 | API cible 36 (Android 16) | fait |
-| **Pages mémoire de 16 Ko** (obligatoire depuis novembre 2025) | **BLOQUANT** : `librtmp-jni.so` (lecture des flux RTMP, `media3-datasource-rtmp`, client antmedia 3.2.0, dernière version) n'est pas aligné. Touche aussi la version téléphone. À trancher : retirer la lecture RTMP (rare dans les listes de chaînes) ou recompiler la bibliothèque |
+| Pages mémoire de 16 Ko (obligatoire depuis novembre 2025) | fait : la lecture RTMP, dont la bibliothèque n'était pas alignée, a été retirée (décision de Guillaume, 2026-12-04) ; il ne reste que `libandroidx.graphics.path.so`, aligné |
 | Au moins une capture télé, bannière 1280 × 720 | dans ce dossier |
 | Les 4 incontournables (partager, noter, signaler, signature) | Réglages › À propos (QR codes, la télé n'a ni mail ni partage) |
 

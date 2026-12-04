@@ -90,13 +90,15 @@ fun SearchScreen() {
 
     val iptvLists by com.rollandostudio.universaltvcast.data.IptvStore.lists.collectAsState()
     val freeFilms by Xtream.freeOn.collectAsState()
-    val accounts = remember(iptvLists, freeFilms) { Xtream.accounts(iptvLists, freeFilms) }
+    val kid = kidProfile()
+    val profile by com.rollandostudio.universaltvcast.data.Profiles.current.collectAsState()
+    val accounts = remember(iptvLists, freeFilms, kid) { if (kid) emptyList() else Xtream.accounts(iptvLists, freeFilms) }
     val vod by produceState(HomeFeed.VodData.EMPTY, accounts) { value = if (accounts.isEmpty()) HomeFeed.VodData.EMPTY else HomeFeed.vod(accounts) }
     val libItems by Videotheque.items.collectAsState()
     val libRoots by Videotheque.roots.collectAsState()
     val watched by LanStore.watched.collectAsState()
     val q = remember(query) { fold(query.trim()) }
-    val lib = remember(libItems, libRoots, q) {
+    val lib = remember(libItems, libRoots, q, profile) {
         (if (q.length >= 2) Videotheque.search(query, libItems, libRoots) else Videotheque.browse(libItems, libRoots)).map { HomeFeed.Lib(it) }
     }
     val everything = remember(lib, vod, q) {

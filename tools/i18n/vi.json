@@ -751,7 +751,22 @@
   "dl_next_ep": "P%1$d T%2$d",
   "dl_season": "Phần %1$d",
   "home_downloads": "Đã tải",
-  "cd_download": "Tải xuống"
+  "cd_download": "Tải xuống",
+  "profile_title": "Hồ sơ",
+  "profile_main": "Chính",
+  "profile_sub_none": "Mỗi người một hồ sơ: ai cũng có “Xem tiếp” riêng",
+  "profile_explain": "Mỗi hồ sơ có “Xem tiếp” và danh sách đã xem riêng. Hồ sơ trẻ em chỉ hiện phim và loạt phim hợp lứa tuổi.",
+  "profile_kid_until": "Trẻ em · đến %1$d tuổi",
+  "profile_edit": "Sửa hồ sơ",
+  "profile_add": "Thêm hồ sơ",
+  "profile_delete_q": "Xóa “%1$s”?",
+  "profile_delete_sub": "“Xem tiếp” và danh sách đã xem sẽ bị xóa.",
+  "profile_delete": "Xóa hồ sơ",
+  "profile_name": "Tên",
+  "profile_kid": "Hồ sơ trẻ em",
+  "profile_kid_sub": "Chỉ phim và loạt phim hợp lứa tuổi, không có kênh hay dịch vụ",
+  "profile_age_n": "%1$d tuổi",
+  "profile_save": "Lưu"
  },
  "plurals": {
   "browser_found": {

@@ -654,6 +654,8 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
     if (showStyle) StyleSheet(onDismiss = { showStyle = false })
     var showLink by remember { mutableStateOf(false) }
     if (showLink) LinkTvSheet(onDismiss = { showLink = false })
+    var showProfiles by remember { mutableStateOf(false) }
+    if (showProfiles) ProfilesSheet(onDismiss = { showProfiles = false })
     ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.statusBarsPadding()) {
         val list = androidx.compose.foundation.lazy.rememberLazyListState()
         LazyColumn(Modifier.sheetScroll(list), state = list, contentPadding = PaddingValues(start = 8.dp, end = 8.dp, bottom = 32.dp)) {
@@ -671,6 +673,8 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
                     modifier = Modifier.selectable(false, role = Role.Button) { showStyle = true },
                 )
             }
+            // Profils de la famille : chacun son « Reprendre » ; un profil enfant ne voit que ce qui est de son âge.
+            item { ProfileSettingsRow { showProfiles = true } }
             item {
                 // Sources : ce que l'appli parcourt et cherche (sources ouvertes, abonnements, réseau).
                 ListItem(

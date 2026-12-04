@@ -751,7 +751,22 @@
   "dl_next_ep": "S%1$d D%2$d",
   "dl_season": "Řada %1$d",
   "home_downloads": "Stažené",
-  "cd_download": "Stáhnout"
+  "cd_download": "Stáhnout",
+  "profile_title": "Profil",
+  "profile_main": "Hlavní",
+  "profile_sub_none": "Jeden na osobu: každý má své „Pokračovat“",
+  "profile_explain": "Každý profil má své „Pokračovat“ a zhlédnuté. Dětský profil ukazuje jen filmy a seriály pro jeho věk.",
+  "profile_kid_until": "Dítě · do %1$d let",
+  "profile_edit": "Upravit profil",
+  "profile_add": "Přidat profil",
+  "profile_delete_q": "Smazat „%1$s“?",
+  "profile_delete_sub": "Jeho „Pokračovat“ a zhlédnuté budou smazány.",
+  "profile_delete": "Smazat profil",
+  "profile_name": "Jméno",
+  "profile_kid": "Dětský profil",
+  "profile_kid_sub": "Jen filmy a seriály pro jeho věk, bez kanálů a služeb",
+  "profile_age_n": "%1$d let",
+  "profile_save": "Uložit"
  },
  "plurals": {
   "browser_found": {

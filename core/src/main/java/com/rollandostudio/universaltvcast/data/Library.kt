@@ -137,8 +137,11 @@ object Library {
 
     fun init(ctx: Context) {
         if (::prefs.isInitialized) return
+        Profiles.init(ctx)
         prefs = ctx.getSharedPreferences("library", Context.MODE_PRIVATE)
-        _recents.value = runCatching { readRecents(JSONArray(prefs.getString("recents", "[]"))) }.getOrDefault(emptyList())
+        _recents.value = runCatching { readRecents(JSONArray(prefs.getString(Profiles.key("recents"), "[]"))) }.getOrDefault(emptyList())
+        // Autre profil : son « Reprendre » à lui.
+        Profiles.onSwitch { _recents.value = runCatching { readRecents(JSONArray(prefs.getString(Profiles.key("recents"), "[]"))) }.getOrDefault(emptyList()) }
         _bookmarks.value = runCatching { readBookmarks(JSONArray(prefs.getString("bookmarks", "[]"))) }.getOrDefault(emptyList())
         _adBlock.value = prefs.getBoolean("adblock", true)
         _continuous.value = prefs.getBoolean("continuous", true)
@@ -322,7 +325,36 @@ object Library {
     fun clearRecents() { _recents.value = emptyList(); saveRecents() }
 
     /** Historique au format enregistré (JSON), pour la télé reliée (voir link/Snapshot). */
-    fun recentsJson(): String = prefs.getString("recents", "[]") ?: "[]"
+    fun recentsJson(): String = prefs.getString(Profiles.key("recents"), "[]") ?: "[]"
+
+    /** Les historiques de tous les profils (« recents », « recents:<profil> »), pour l'autre appareil. */
+    fun allRecentsJson(): JSONObject = JSONObject().apply {
+        prefs.all.forEach { (k, v) -> if ((k == "recents" || k.startsWith("recents:")) && v is String) put(k, v) }
+    }
+
+    /** Les historiques de chaque profil venus de l'autre appareil, fusionnés avec ceux d'ici. */
+    fun mergeAllRecents(o: JSONObject) {
+        val mine = Profiles.key("recents")
+        val e = prefs.edit()
+        o.keys().forEach { k ->
+            if (k != "recents" && !k.startsWith("recents:")) return@forEach
+            if (k == mine) mergeRecents(o.getString(k))
+            else e.putString(k, mergeRecentsJson(prefs.getString(k, "[]"), o.getString(k)))
+        }
+        e.apply()
+    }
+
+    /** Deux historiques enregistrés (JSON) en un, sans les charger à l'écran. */
+    fun mergeRecentsJson(a: String?, b: String?): String {
+        val x = runCatching { readRecents(JSONArray(a ?: "[]")) }.getOrDefault(emptyList())
+        val y = runCatching { readRecents(JSONArray(b ?: "[]")) }.getOrDefault(emptyList())
+        val keep = mergeRecentLists(x, y).map { it.url }.toSet()
+        // Les entrées gardées, au format enregistré (on reprend l'objet JSON d'origine : rien de perdu).
+        val raw = (runCatching { JSONArray(a ?: "[]") }.getOrDefault(JSONArray()).let { j -> (0 until j.length()).map { j.getJSONObject(it) } } +
+            runCatching { JSONArray(b ?: "[]") }.getOrDefault(JSONArray()).let { j -> (0 until j.length()).map { j.getJSONObject(it) } })
+        return JSONArray(raw.filter { it.optString("url") in keep }.groupBy { it.optString("url") }.values
+            .map { g -> g.maxBy { it.optLong("time") } }.sortedByDescending { it.optLong("time") }).toString()
+    }
 
     /**
      * Fusionne l'historique d'un autre appareil (téléphone ↔ télé reliée) : pour chaque vidéo, l'entrée la plus
@@ -431,7 +463,7 @@ object Library {
             put("live", r.live); put("channel", r.channel ?: ""); put("next", r.nextUrl ?: "")
             put("time", r.time); put("headers", JSONObject(r.headers as Map<*, *>))
         })
-        prefs.edit().putString("recents", arr.toString()).apply()
+        prefs.edit().putString(Profiles.key("recents"), arr.toString()).apply()
     }
 
     private fun readRecents(a: JSONArray) = (0 until a.length()).map { i ->

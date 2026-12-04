@@ -26,6 +26,7 @@ import java.io.FileNotFoundException
 class SmbProvider : ContentProvider() {
     override fun onCreate(): Boolean {
         Smb.init(context!!) // avant tout le reste : Android crée ce fournisseur au démarrage, avant les écrans
+        com.rollandostudio.universaltvcast.data.Profiles.init(context!!) // avant « vu » et l'historique, propres à chaque profil
         LanStore.init(context!!)
         Catalog.init(context!!)
         com.rollandostudio.universaltvcast.data.ReviewPrompt.init(context!!)

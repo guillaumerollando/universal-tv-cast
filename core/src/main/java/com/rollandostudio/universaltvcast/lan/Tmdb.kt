@@ -247,6 +247,34 @@ object Tmdb {
                 e.optString("o").ifEmpty { null }, e.optInt("r").takeIf { it > 0 }) } } }.toMap()
     }
 
+    /**
+     * Classifications d'un film ou d'une série : celle du pays du téléphone et celle des États-Unis (pour les profils
+     * enfants, qui retiennent la plus stricte). Demandées une fois, gardées ; null : TMDB injoignable.
+     */
+    suspend fun certs(id: Int, series: Boolean): Pair<String?, String?>? {
+        if (!enabled) return null
+        load()
+        val key = "r|${if (series) "s" else "m"}|$id"
+        val o = cache[key] ?: withContext(Dispatchers.IO) {
+            gate.withPermit {
+                cache[key] ?: runCatching {
+                    val a = get(if (series) "tv/$id/content_ratings" else "movie/$id/release_dates").optJSONArray("results") ?: JSONArray()
+                    val all = (0 until a.length()).map { a.getJSONObject(it) }
+                    fun of(c: String): String? = all.firstOrNull { it.optString("iso_3166_1") == c }?.let { r ->
+                        if (series) r.optString("rating").ifEmpty { null }
+                        else r.optJSONArray("release_dates")?.let { d -> (0 until d.length()).map { d.getJSONObject(it).optString("certification") } }
+                            ?.firstOrNull { it.isNotBlank() }
+                    }
+                    val o = JSONObject()
+                    of(Locale.getDefault().country.ifEmpty { "US" })?.let { o.put("here", it) }
+                    of("US")?.let { o.put("us", it) }
+                    cache[key] = o; save(); o
+                }.getOrNull()
+            }
+        } ?: return null
+        return o.optString("here").ifEmpty { null } to o.optString("us").ifEmpty { null }
+    }
+
     /** Titre et image d'un épisode (saison demandée une fois). */
     suspend fun episode(tvId: Int, season: Int, episode: Int): Pair<String?, String?>? {
         if (!enabled) return null

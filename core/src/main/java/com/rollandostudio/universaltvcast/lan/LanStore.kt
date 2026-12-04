@@ -32,7 +32,12 @@ object LanStore {
     private lateinit var app: Context
     private val prefs get() = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    fun init(ctx: Context) { app = ctx.applicationContext }
+    fun init(ctx: Context) {
+        app = ctx.applicationContext
+        // Autre profil : ses « vu » à lui.
+        if (!switchHooked) { switchHooked = true; com.rollandostudio.universaltvcast.data.Profiles.onSwitch { watchLoaded = false; watched } }
+    }
+    @Volatile private var switchHooked = false
 
     /** Tri des dossiers (« name », « recent », « year ») et « masquer les vus », retenus d'une fois sur l'autre. */
     var sort: String
@@ -106,7 +111,7 @@ object LanStore {
     val watched: kotlinx.coroutines.flow.StateFlow<Map<String, Watch>> get() {
         if (!watchLoaded) {
             watchLoaded = true
-            _watched.value = parseWatched(prefs.getString("watched", "{}")!!)
+            _watched.value = parseWatched(prefs.getString(com.rollandostudio.universaltvcast.data.Profiles.key("watched"), "{}")!!)
         }
         return _watched
     }
@@ -189,7 +194,7 @@ object LanStore {
 
     private fun storeWatched(next: Map<String, Watch>) {
         _watched.value = if (next.size > MAX_WATCH) next.entries.sortedBy { it.value.at }.drop(next.size - MAX_WATCH).associate { it.key to it.value } else next
-        prefs.edit().putString("watched", watchedJson(_watched.value)).apply()
+        prefs.edit().putString(com.rollandostudio.universaltvcast.data.Profiles.key("watched"), watchedJson(_watched.value)).apply()
     }
 
     private fun parseWatched(json: String): Map<String, Watch> = runCatching {
@@ -218,6 +223,25 @@ object LanStore {
             if (c == null || w.at > c.at || (w.at == c.at && ((w.done && !c.done) || (w.done == c.done && w.pos > c.pos)))) out[k] = w
         }
         return watchedJson(out)
+    }
+
+    /** Les relevés de tous les profils (« watched », « watched:<profil> »), pour l'autre appareil. */
+    fun allWatchedJson(): JSONObject = JSONObject().apply {
+        prefs.all.forEach { (k, v) -> if ((k == "watched" || k.startsWith("watched:")) && v is String) put(k, v) }
+        put(com.rollandostudio.universaltvcast.data.Profiles.key("watched"), watchedJson())
+    }
+
+    /** Téléphone : les relevés de chaque profil venus de la télé rejoignent ceux du téléphone. */
+    @Synchronized
+    fun mergeAllWatched(o: JSONObject) {
+        val mine = com.rollandostudio.universaltvcast.data.Profiles.key("watched")
+        val e = prefs.edit()
+        o.keys().forEach { k ->
+            if (k != "watched" && !k.startsWith("watched:")) return@forEach
+            if (k == mine) storeWatched(parseWatched(mergeWatchedJson(watchedJson(), o.getString(k))))
+            else e.putString(k, mergeWatchedJson(prefs.getString(k, null), o.getString(k)))
+        }
+        e.apply()
     }
 
     /** Téléphone : ce que la télé a vu (et où elle en est) rejoint le relevé du téléphone. */

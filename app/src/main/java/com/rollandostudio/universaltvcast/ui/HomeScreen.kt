@@ -109,6 +109,10 @@ fun HomeScreen(
     val recents by Library.recents.collectAsState()
     val bookmarks by Library.bookmarks.collectAsState()
     val c = MaterialTheme.colorScheme
+    // Profil enfant : son « Reprendre » et la vidéothèque de son âge ; ni favoris, ni chaînes, ni services.
+    val profileNow by com.rollandostudio.universaltvcast.data.Profiles.current.collectAsState()
+    val profiles by com.rollandostudio.universaltvcast.data.Profiles.all.collectAsState()
+    val kid = remember(profileNow, profiles) { com.rollandostudio.universaltvcast.data.Profiles.kid }
 
     val resume = resumeItems(recents, bookmarks)
     val sites = siteItems(bookmarks)
@@ -197,7 +201,11 @@ fun HomeScreen(
         val linkSpot = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
         var showLink by remember { mutableStateOf(false) }
         androidx.compose.runtime.LaunchedEffect(showLink) { if (showLink) { kotlinx.coroutines.delay(3200); showLink = false } }
+        // Autre profil : un autre accueil, vu depuis le haut.
+        val homeList = androidx.compose.foundation.lazy.rememberLazyListState()
+        androidx.compose.runtime.LaunchedEffect(profileNow) { homeList.scrollToItem(0) }
         LazyColumn(
+            state = homeList,
             contentPadding = PaddingValues(top = 2.dp, bottom = 8.dp + LocalBottomInset.current),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
@@ -214,7 +222,7 @@ fun HomeScreen(
                 }
             }
             // « Mes favoris » juste sous « Reprendre » : dossiers du réseau mis en ★ (NAS, ordinateur), chaînes en ★, sites.
-            if (favs.isNotEmpty()) item {
+            if (favs.isNotEmpty() && !kid) item {
                 Column {
                     SectionHeader(stringResource(if (folders.isEmpty() && favChannels.isEmpty() && presets.isEmpty()) R.string.home_sites else R.string.home_favorites), null) {}
                     // Même rangée que les chaînes : tuiles 16:10 serrées ; un favori déplacé glisse à sa nouvelle place.
@@ -226,7 +234,7 @@ fun HomeScreen(
                     }
                 }
             }
-            if (channels.isNotEmpty()) item {
+            if (channels.isNotEmpty() && !kid) item {
                 Column {
                     SectionHeader(stringResource(R.string.home_channels), null) {}
                     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(ChannelTiles.gap)) {
@@ -242,9 +250,9 @@ fun HomeScreen(
             }
             // Reprendre, favoris, chaînes (une rangée de petites tuiles), puis le contenu, toutes sources mêlées comme
             // Canal+ : vidéothèque du réseau, films libres, services de chaînes dans les mêmes rangées.
-            item(key = "feed") { FeedRows(vodData) { v -> vodSeries = VodItem(v.account, null, v.series) } }
+            item(key = "feed") { FeedRows(if (kid) com.rollandostudio.universaltvcast.data.HomeFeed.VodData.EMPTY else vodData) { v -> vodSeries = VodItem(v.account, null, v.series) } }
             // Sources ouvertes (PeerTube, Internet Archive) : une rangée par chaîne ou collection.
-            items(openRows.size, key = { "o" + openRows[it].title }) { i ->
+            items(if (kid) 0 else openRows.size, key = { "o" + openRows[it].title }) { i ->
                 val row = openRows[i]
                 Column {
                     SectionHeader(stringResource(row.title), null) {}

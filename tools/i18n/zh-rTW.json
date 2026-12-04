@@ -751,7 +751,22 @@
   "dl_next_ep": "第%1$d季 第%2$d集",
   "dl_season": "第 %1$d 季",
   "home_downloads": "已下載",
-  "cd_download": "下載"
+  "cd_download": "下載",
+  "profile_title": "個人檔案",
+  "profile_main": "主要",
+  "profile_sub_none": "每人一個：各自的「繼續觀看」",
+  "profile_explain": "每個檔案都有自己的「繼續觀看」和已看紀錄。兒童檔案只顯示適合其年齡的電影和影集。",
+  "profile_kid_until": "兒童 · %1$d 歲以下",
+  "profile_edit": "編輯檔案",
+  "profile_add": "新增檔案",
+  "profile_delete_q": "要刪除「%1$s」嗎？",
+  "profile_delete_sub": "其「繼續觀看」和已看紀錄將被清除。",
+  "profile_delete": "刪除檔案",
+  "profile_name": "名字",
+  "profile_kid": "兒童檔案",
+  "profile_kid_sub": "只顯示適合其年齡的電影和影集，不含頻道和服務",
+  "profile_age_n": "%1$d 歲",
+  "profile_save": "儲存"
  },
  "plurals": {
   "browser_found": {

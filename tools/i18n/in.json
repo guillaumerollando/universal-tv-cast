@@ -751,7 +751,22 @@
   "dl_next_ep": "M%1$d E%2$d",
   "dl_season": "Musim %1$d",
   "home_downloads": "Diunduh",
-  "cd_download": "Unduh"
+  "cd_download": "Unduh",
+  "profile_title": "Profil",
+  "profile_main": "Utama",
+  "profile_sub_none": "Satu per orang: masing-masing punya “Lanjutkan” sendiri",
+  "profile_explain": "Setiap profil punya “Lanjutkan” dan daftar tontonan sendiri. Profil anak hanya menampilkan film dan serial sesuai usianya.",
+  "profile_kid_until": "Anak · hingga %1$d tahun",
+  "profile_edit": "Edit profil",
+  "profile_add": "Tambah profil",
+  "profile_delete_q": "Hapus “%1$s”?",
+  "profile_delete_sub": "“Lanjutkan” dan daftar tontonannya akan dihapus.",
+  "profile_delete": "Hapus profil",
+  "profile_name": "Nama",
+  "profile_kid": "Profil anak",
+  "profile_kid_sub": "Hanya film dan serial sesuai usianya, tanpa saluran atau layanan",
+  "profile_age_n": "%1$d tahun",
+  "profile_save": "Simpan"
  },
  "plurals": {
   "browser_found": {

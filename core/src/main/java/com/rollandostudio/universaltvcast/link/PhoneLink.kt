@@ -147,9 +147,15 @@ object PhoneLink {
     /** Recopie les réglages vers la télé ; elle renvoie son historique, fusionné ici (le plus récent gagne). */
     suspend fun sync(tv: Tv): Boolean {
         val r = request(tv, JSONObject().put("t", "sync").put("snap", Snapshot.export(app))) ?: return false
-        r.optString("recents").takeIf { it.startsWith("[") }?.let { com.rollandostudio.universaltvcast.data.Library.mergeRecents(it) }
+        // (Télé d'avant les profils : son historique seul ; sinon, celui de chaque profil plus bas.)
+        if (!r.has("recentsAll")) r.optString("recents").takeIf { it.startsWith("[") }?.let { com.rollandostudio.universaltvcast.data.Library.mergeRecents(it) }
         // Ce qui a été vu sur la télé (et où elle en est) : la reprise et « vu » valent aussi sur le téléphone.
-        r.optString("watched").takeIf { it.startsWith("{") }?.let { com.rollandostudio.universaltvcast.lan.LanStore.mergeWatched(it) }
+        // Télé qui connaît les profils : chaque profil, et la liste des profils ; sinon, le relevé seul.
+        val all = r.optJSONObject("watchedAll")
+        if (all != null) com.rollandostudio.universaltvcast.lan.LanStore.mergeAllWatched(all)
+        else r.optString("watched").takeIf { it.startsWith("{") }?.let { com.rollandostudio.universaltvcast.lan.LanStore.mergeWatched(it) }
+        r.optJSONObject("recentsAll")?.let { com.rollandostudio.universaltvcast.data.Library.mergeAllRecents(it) }
+        r.optString("profiles").takeIf { it.startsWith("[") }?.let { com.rollandostudio.universaltvcast.data.Profiles.mergeFrom(it) }
         return r.optBoolean("ok")
     }
     suspend fun play(tv: Tv, m: Media): Boolean = send(tv, JSONObject().put("t", "play").put("media", MediaJson.write(m)))

@@ -396,7 +396,8 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
         if (settled.length >= 2) {
             MixedResults(settled, accounts, open, picked.toSet())
         } else if (browsing) {
-            fun on(k: String) = picked.isEmpty() || k in picked
+            // Profil enfant : seulement la vidéothèque (filtrée par âge), pas les services ni les sources ouvertes.
+            fun on(k: String) = (picked.isEmpty() || k in picked) && (!com.rollandostudio.universaltvcast.data.Profiles.kid || k == "videos")
             val browseLib = libOn && on("videos")
             val vodAccs = accounts.filter { if (it == Xtream.FREE) on("free") else on("services") }
             val libItems by com.rollandostudio.universaltvcast.lan.Videotheque.items.collectAsState()
@@ -515,7 +516,7 @@ private fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<Op
     // [src] : une seule source (« videos » : NAS et ordinateurs ; « free » : films libres ; « services » : services de
     // chaînes ; « tv », « pt », « ia ») ou toutes ; les autres ne sont pas interrogées.
     // Toutes les sources sont cherchées une fois ; le filtre ne fait que montrer ou cacher (immédiat).
-    fun on(k: String) = picked.isEmpty() || k in picked
+    fun on(k: String) = (picked.isEmpty() || k in picked) && (!com.rollandostudio.universaltvcast.data.Profiles.kid || k == "videos")
     val freeAcc = accounts.filter { it == Xtream.FREE }; val servAcc = accounts.filter { it != Xtream.FREE }
     val free0 by produceState<List<VodItem>?>(null, q, accounts) { value = if (freeAcc.isEmpty()) emptyList() else vodSearch(freeAcc, q) }
     val vod0 by produceState<List<VodItem>?>(null, q, accounts) { value = if (servAcc.isEmpty()) emptyList() else vodSearch(servAcc, q) }
@@ -529,7 +530,7 @@ private fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<Op
     }
     // Une source décochée compte comme vide (ni affichée, ni attendue).
     val free = if (on("free")) free0 else emptyList(); val vod = if (on("services")) vod0 else emptyList()
-    val tv = if (on("tv")) tv0 else emptyList(); val lan = if (on("videos")) lan0 else emptyList()
+    val tv = if (on("tv")) tv0 else emptyList(); val lan = if (on("videos") && !com.rollandostudio.universaltvcast.data.Profiles.kid) lan0 else emptyList()
     val pt = if (on("pt")) pt0 else emptyList(); val ia = if (on("ia")) ia0 else emptyList()
     var series by remember { mutableStateOf<VodItem?>(null) }
     series?.series?.let { sr -> SeriesSheet(series!!.account, sr, onDismiss = { series = null }, onPlayed = { series = null }) }

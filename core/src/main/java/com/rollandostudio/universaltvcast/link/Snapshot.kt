@@ -15,7 +15,7 @@ import java.io.File
  * ne lise ses réglages ; l'appli redémarre d'elle-même si on n'est pas en train de regarder.
  */
 object Snapshot {
-    private val PREFS = listOf("library", "lan", "iptv", "xtream", "sources", "ambiance", "look", "videotheque")
+    private val PREFS = listOf("library", "lan", "iptv", "xtream", "sources", "ambiance", "look", "videotheque", "profiles")
     private const val PENDING = "link-pending.json"
 
     fun export(ctx: Context): JSONObject {
@@ -75,9 +75,11 @@ object Snapshot {
         for (name in PREFS) {
             val o = snap.optJSONObject(name) ?: continue
             // L'historique de la télé n'est pas remplacé : il est fusionné avec celui du téléphone (le plus récent gagne).
-            val tvRecents = if (name == "library") ctx.getSharedPreferences(name, Context.MODE_PRIVATE).getString("recents", null) else null
-            // De même pour ce qui a été vu, et où l'on en est : la télé garde ce qu'elle a vu elle-même.
-            val tvWatched = if (name == "lan") ctx.getSharedPreferences(name, Context.MODE_PRIVATE).getString("watched", null) else null
+            // De même pour ce qui a été vu, et où l'on en est, et pour la liste des profils (un par clé : chaque profil
+            // a son historique et ses « vu ») : la télé garde ce qu'elle a vu elle-même.
+            fun merged(k: String) = (name == "library" && (k == "recents" || k.startsWith("recents:"))) ||
+                (name == "lan" && (k == "watched" || k.startsWith("watched:"))) || (name == "profiles" && k == "list")
+            val tvOwn = ctx.getSharedPreferences(name, Context.MODE_PRIVATE).all.filter { (k, v) -> merged(k) && v is String }.mapValues { it.value as String }
             val e = ctx.getSharedPreferences(name, Context.MODE_PRIVATE).edit()
             // Les mots de passe déjà enregistrés sur la télé restent ; le reste est remplacé par celui du téléphone.
             val keepPw = ctx.getSharedPreferences(name, Context.MODE_PRIVATE).all.filterKeys { it.startsWith("pw:") }
@@ -94,10 +96,14 @@ object Snapshot {
                     t.has("set") -> e.putStringSet(k, t.getJSONArray("set").let { a -> (0 until a.length()).map { a.getString(it) }.toSet() })
                 }
             }
-            if (tvRecents != null) o.optJSONObject("recents")?.optString("s")?.let { phone ->
-                e.putString("recents", mergeJson(tvRecents, phone))
+            tvOwn.forEach { (k, tv) ->
+                val phone = o.optJSONObject(k)?.optString("s")
+                e.putString(k, when (name) {
+                    "library" -> if (phone != null) mergeJson(tv, phone) else tv
+                    "lan" -> LanStore.mergeWatchedJson(tv, phone)
+                    else -> com.rollandostudio.universaltvcast.data.Profiles.mergeJson(tv, phone)
+                })
             }
-            if (tvWatched != null) e.putString("watched", LanStore.mergeWatchedJson(tvWatched, o.optJSONObject("watched")?.optString("s")))
             e.commit()
         }
         snap.optJSONObject("files")?.let { files ->

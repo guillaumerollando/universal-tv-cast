@@ -510,6 +510,21 @@
     <string name="dl_season">第 %1$d 季</string>
     <string name="home_downloads">已下載</string>
     <string name="cd_download">下載</string>
+    <string name="profile_title">個人檔案</string>
+    <string name="profile_main">主要</string>
+    <string name="profile_sub_none">每人一個：各自的「繼續觀看」</string>
+    <string name="profile_explain">每個檔案都有自己的「繼續觀看」和已看紀錄。兒童檔案只顯示適合其年齡的電影和影集。</string>
+    <string name="profile_kid_until">兒童 · %1$d 歲以下</string>
+    <string name="profile_edit">編輯檔案</string>
+    <string name="profile_add">新增檔案</string>
+    <string name="profile_delete_q">要刪除「%1$s」嗎？</string>
+    <string name="profile_delete_sub">其「繼續觀看」和已看紀錄將被清除。</string>
+    <string name="profile_delete">刪除檔案</string>
+    <string name="profile_name">名字</string>
+    <string name="profile_kid">兒童檔案</string>
+    <string name="profile_kid_sub">只顯示適合其年齡的電影和影集，不含頻道和服務</string>
+    <string name="profile_age_n">%1$d 歲</string>
+    <string name="profile_save">儲存</string>
     <plurals name="browser_found">
         <item quantity="other">%d 部影片</item>
     </plurals>

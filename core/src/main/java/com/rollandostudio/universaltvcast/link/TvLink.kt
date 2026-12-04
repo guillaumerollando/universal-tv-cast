@@ -147,6 +147,10 @@ object TvLink {
         // Recopie : la télé renvoie son historique (où l'on en est dans ce qu'on a regardé sur elle).
         if (m.optString("t") == "sync") reply.put("recents", com.rollandostudio.universaltvcast.data.Library.recentsJson())
             .put("watched", com.rollandostudio.universaltvcast.lan.LanStore.watchedJson())
+            // Tous les profils : historique, « vu », et la liste des profils elle-même.
+            .put("recentsAll", com.rollandostudio.universaltvcast.data.Library.allRecentsJson())
+            .put("watchedAll", com.rollandostudio.universaltvcast.lan.LanStore.allWatchedJson())
+            .put("profiles", com.rollandostudio.universaltvcast.data.Profiles.listJson())
         if (m.optString("t") == "status") TvCast.state.value.let { st ->
             reply.put("active", st.media != null && st.phase in setOf(Phase.LOADING, Phase.SENDING, Phase.BUFFERING, Phase.PLAYING, Phase.PAUSED))
                 .put("playing", st.phase == Phase.PLAYING).put("pos", st.position).put("dur", st.duration).put("live", st.live)

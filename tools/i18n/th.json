@@ -751,7 +751,22 @@
   "dl_next_ep": "S%1$d E%2$d",
   "dl_season": "ซีซัน %1$d",
   "home_downloads": "ดาวน์โหลดแล้ว",
-  "cd_download": "ดาวน์โหลด"
+  "cd_download": "ดาวน์โหลด",
+  "profile_title": "โปรไฟล์",
+  "profile_main": "หลัก",
+  "profile_sub_none": "คนละหนึ่ง: ทุกคนมี “ดูต่อ” ของตัวเอง",
+  "profile_explain": "แต่ละโปรไฟล์มี “ดูต่อ” และรายการที่ดูแล้วของตัวเอง โปรไฟล์เด็กจะแสดงเฉพาะภาพยนตร์และซีรีส์ที่เหมาะกับวัย",
+  "profile_kid_until": "เด็ก · ไม่เกิน %1$d ปี",
+  "profile_edit": "แก้ไขโปรไฟล์",
+  "profile_add": "เพิ่มโปรไฟล์",
+  "profile_delete_q": "ลบ “%1$s” ไหม",
+  "profile_delete_sub": "“ดูต่อ” และรายการที่ดูแล้วจะถูกลบ",
+  "profile_delete": "ลบโปรไฟล์",
+  "profile_name": "ชื่อ",
+  "profile_kid": "โปรไฟล์เด็ก",
+  "profile_kid_sub": "เฉพาะภาพยนตร์และซีรีส์ที่เหมาะกับวัย ไม่มีช่องหรือบริการ",
+  "profile_age_n": "%1$d ปี",
+  "profile_save": "บันทึก"
  },
  "plurals": {
   "browser_found": {

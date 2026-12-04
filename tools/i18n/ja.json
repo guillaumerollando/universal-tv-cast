@@ -751,7 +751,22 @@
   "dl_next_ep": "S%1$d E%2$d",
   "dl_season": "シーズン %1$d",
   "home_downloads": "ダウンロード済み",
-  "cd_download": "ダウンロード"
+  "cd_download": "ダウンロード",
+  "profile_title": "プロフィール",
+  "profile_main": "メイン",
+  "profile_sub_none": "1人に1つ：それぞれ自分の「続きを見る」",
+  "profile_explain": "プロフィールごとに「続きを見る」と視聴済みが分かれます。キッズプロフィールでは年齢に合った映画とシリーズだけが表示されます。",
+  "profile_kid_until": "キッズ・%1$d歳まで",
+  "profile_edit": "プロフィールを編集",
+  "profile_add": "プロフィールを追加",
+  "profile_delete_q": "「%1$s」を削除しますか？",
+  "profile_delete_sub": "「続きを見る」と視聴済みが消去されます。",
+  "profile_delete": "プロフィールを削除",
+  "profile_name": "名前",
+  "profile_kid": "キッズプロフィール",
+  "profile_kid_sub": "年齢に合った映画とシリーズのみ。チャンネルやサービスは表示しません",
+  "profile_age_n": "%1$d歳",
+  "profile_save": "保存"
  },
  "plurals": {
   "browser_found": {

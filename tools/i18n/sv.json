@@ -751,7 +751,22 @@
   "dl_next_ep": "S%1$d A%2$d",
   "dl_season": "Säsong %1$d",
   "home_downloads": "Nedladdat",
-  "cd_download": "Ladda ned"
+  "cd_download": "Ladda ned",
+  "profile_title": "Profil",
+  "profile_main": "Huvudprofil",
+  "profile_sub_none": "En per person: alla får sin egen ”Fortsätt”",
+  "profile_explain": "Varje profil har sin egen ”Fortsätt” och sina sedda titlar. En barnprofil visar bara filmer och serier för sin ålder.",
+  "profile_kid_until": "Barn · upp till %1$d år",
+  "profile_edit": "Redigera profil",
+  "profile_add": "Lägg till profil",
+  "profile_delete_q": "Radera ”%1$s”?",
+  "profile_delete_sub": "Dess ”Fortsätt” och sedda titlar raderas.",
+  "profile_delete": "Radera profil",
+  "profile_name": "Namn",
+  "profile_kid": "Barnprofil",
+  "profile_kid_sub": "Bara filmer och serier för sin ålder, utan kanaler och tjänster",
+  "profile_age_n": "%1$d år",
+  "profile_save": "Spara"
  },
  "plurals": {
   "browser_found": {

@@ -510,6 +510,21 @@
     <string name="dl_season">ซีซัน %1$d</string>
     <string name="home_downloads">ดาวน์โหลดแล้ว</string>
     <string name="cd_download">ดาวน์โหลด</string>
+    <string name="profile_title">โปรไฟล์</string>
+    <string name="profile_main">หลัก</string>
+    <string name="profile_sub_none">คนละหนึ่ง: ทุกคนมี “ดูต่อ” ของตัวเอง</string>
+    <string name="profile_explain">แต่ละโปรไฟล์มี “ดูต่อ” และรายการที่ดูแล้วของตัวเอง โปรไฟล์เด็กจะแสดงเฉพาะภาพยนตร์และซีรีส์ที่เหมาะกับวัย</string>
+    <string name="profile_kid_until">เด็ก · ไม่เกิน %1$d ปี</string>
+    <string name="profile_edit">แก้ไขโปรไฟล์</string>
+    <string name="profile_add">เพิ่มโปรไฟล์</string>
+    <string name="profile_delete_q">ลบ “%1$s” ไหม</string>
+    <string name="profile_delete_sub">“ดูต่อ” และรายการที่ดูแล้วจะถูกลบ</string>
+    <string name="profile_delete">ลบโปรไฟล์</string>
+    <string name="profile_name">ชื่อ</string>
+    <string name="profile_kid">โปรไฟล์เด็ก</string>
+    <string name="profile_kid_sub">เฉพาะภาพยนตร์และซีรีส์ที่เหมาะกับวัย ไม่มีช่องหรือบริการ</string>
+    <string name="profile_age_n">%1$d ปี</string>
+    <string name="profile_save">บันทึก</string>
     <plurals name="browser_found">
         <item quantity="other">%d วิดีโอ</item>
     </plurals>

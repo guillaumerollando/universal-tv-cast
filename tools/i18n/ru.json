@@ -751,7 +751,22 @@
   "dl_next_ep": "С%1$d Э%2$d",
   "dl_season": "Сезон %1$d",
   "home_downloads": "Скачанное",
-  "cd_download": "Скачать"
+  "cd_download": "Скачать",
+  "profile_title": "Профиль",
+  "profile_main": "Основной",
+  "profile_sub_none": "Один на человека: у каждого своё «Продолжить»",
+  "profile_explain": "У каждого профиля своё «Продолжить» и свои просмотренные. Детский профиль показывает только фильмы и сериалы по возрасту.",
+  "profile_kid_until": "Детский · до %1$d лет",
+  "profile_edit": "Изменить профиль",
+  "profile_add": "Добавить профиль",
+  "profile_delete_q": "Удалить «%1$s»?",
+  "profile_delete_sub": "Его «Продолжить» и просмотренные будут удалены.",
+  "profile_delete": "Удалить профиль",
+  "profile_name": "Имя",
+  "profile_kid": "Детский профиль",
+  "profile_kid_sub": "Только фильмы и сериалы по возрасту, без каналов и сервисов",
+  "profile_age_n": "%1$d лет",
+  "profile_save": "Сохранить"
  },
  "plurals": {
   "browser_found": {

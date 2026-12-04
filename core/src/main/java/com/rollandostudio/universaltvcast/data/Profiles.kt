@@ -1,0 +1,129 @@
+package com.rollandostudio.universaltvcast.data
+
+import android.content.Context
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * Les profils de la famille : chacun son « Reprendre » et ses « vu ». Un profil enfant ne montre que ce qui est de
+ * son âge (âge conseillé de TMDB ; inconnu : caché), sans les services de chaînes.
+ *
+ * Discret : sans profil ajouté, rien ne change (le profil de départ, sans nom, garde les réglages d'avant). La liste
+ * est recopiée sur la télé reliée ; le profil choisi reste propre à chaque appareil.
+ */
+object Profiles {
+    /** [maxAge] : profil enfant, âge conseillé maximal (6, 10, 12, 16) ; null : profil adulte. [gone] : supprimé (pour la recopie). */
+    data class Profile(val id: String, val name: String, val maxAge: Int? = null, val color: Long = 0xFFFFB74D, val gone: Boolean = false) {
+        val kid: Boolean get() = maxAge != null
+    }
+
+    /** Le profil de départ : ses données gardent les clés d'avant les profils. */
+    const val MAIN = ""
+
+    private lateinit var shared: android.content.SharedPreferences
+    private lateinit var local: android.content.SharedPreferences
+    private val _all = MutableStateFlow<List<Profile>>(emptyList())
+    /** Profils ajoutés (le profil de départ n'y est pas) ; vide : pas de profils. */
+    val all: StateFlow<List<Profile>> = _all
+    private val _current = MutableStateFlow(MAIN)
+    val current: StateFlow<String> = _current
+
+    /** Appelés au changement de profil (historique, « vu »…) pour relire leurs données. */
+    private val listeners = mutableListOf<() -> Unit>()
+    fun onSwitch(f: () -> Unit) { synchronized(listeners) { listeners += f } }
+
+    fun init(ctx: Context) {
+        if (::shared.isInitialized) return
+        shared = ctx.getSharedPreferences("profiles", Context.MODE_PRIVATE)
+        local = ctx.getSharedPreferences("profile_here", Context.MODE_PRIVATE)
+        _all.value = read(shared.getString("list", "[]")!!).filter { !it.gone }
+        _current.value = local.getString("current", MAIN)!!.takeIf { it == MAIN || _all.value.any { p -> p.id == it } } ?: MAIN
+    }
+
+    /** Le profil choisi (null : celui de départ). */
+    fun profile(): Profile? = _all.value.firstOrNull { it.id == _current.value }
+    val kid: Boolean get() = profile()?.kid == true
+    val maxAge: Int? get() = profile()?.maxAge
+
+    /** Clé d'une donnée propre au profil choisi (« recents » → « recents:k3f… »). */
+    fun key(base: String): String = if (_current.value == MAIN) base else "$base:${_current.value}"
+
+    /** Ce qui peut être montré au profil choisi : tout pour un adulte ; pour un enfant, l'âge connu et pas au-dessus. */
+    fun allows(age: Int?): Boolean = maxAge?.let { m -> age != null && age >= 0 && age <= m } ?: true
+
+    fun switchTo(id: String) {
+        if (id == _current.value || (id != MAIN && _all.value.none { it.id == id })) return
+        _current.value = id
+        local.edit().putString("current", id).apply()
+        synchronized(listeners) { listeners.toList() }.forEach { runCatching { it() } }
+    }
+
+    fun add(name: String, maxAge: Int?): Profile {
+        val colors = listOf(0xFF4FC3F7, 0xFF81C784, 0xFFF06292, 0xFFBA68C8, 0xFFFFD54F, 0xFF4DB6AC)
+        val p = Profile(java.util.UUID.randomUUID().toString().take(8), name.trim().take(30), maxAge, colors[_all.value.size % colors.size])
+        save(raw() + p)
+        return p
+    }
+
+    fun edit(id: String, name: String, maxAge: Int?) = save(raw().map { if (it.id == id) it.copy(name = name.trim().take(30), maxAge = maxAge) else it })
+
+    /** Supprime un profil (ses « vu » et son historique partent avec lui). */
+    fun remove(id: String) {
+        if (_current.value == id) switchTo(MAIN)
+        save(raw().map { if (it.id == id) it.copy(gone = true) else it })
+    }
+
+    private fun raw() = read(shared.getString("list", "[]")!!)
+
+    private fun save(list: List<Profile>) {
+        shared.edit().putString("list", write(list)).apply()
+        _all.value = list.filter { !it.gone }
+    }
+
+    /** La liste enregistrée (avec les profils supprimés), pour l'autre appareil. */
+    fun listJson(): String = if (::shared.isInitialized) shared.getString("list", "[]")!! else "[]"
+
+    /** Téléphone : les profils créés sur la télé (ou supprimés) rejoignent la liste. */
+    fun mergeFrom(json: String) {
+        if (!::shared.isInitialized) return
+        save(read(mergeJson(listJson(), json)))
+        if (_current.value != MAIN && _all.value.none { it.id == _current.value }) switchTo(MAIN)
+    }
+
+    /** Deux listes (téléphone et télé) en une : tous les profils, un supprimé l'est partout. */
+    fun mergeJson(a: String?, b: String?): String {
+        val x = read(a ?: "[]"); val y = read(b ?: "[]")
+        val out = LinkedHashMap<String, Profile>()
+        (x + y).forEach { p -> val o = out[p.id]; out[p.id] = if (o == null) p else if (p.gone || o.gone) o.copy(gone = true) else p }
+        return write(out.values.toList())
+    }
+
+    private fun read(json: String): List<Profile> = runCatching {
+        val a = JSONArray(json)
+        (0 until a.length()).map { a.getJSONObject(it) }.map { o ->
+            Profile(o.getString("id"), o.optString("name"), o.optInt("age", -1).takeIf { it >= 0 }, o.optLong("color", 0xFFFFB74D), o.optBoolean("gone"))
+        }
+    }.getOrDefault(emptyList())
+
+    private fun write(list: List<Profile>) = JSONArray(list.map { p ->
+        JSONObject().put("id", p.id).put("name", p.name).put("age", p.maxAge ?: -1).put("color", p.color).put("gone", p.gone)
+    }).toString()
+
+    /**
+     * Âge conseillé d'une classification, quel que soit le pays : « 12 », « -12 », « FSK 16 », « PG-13 », « TV-14 »,
+     * « TP », « U », « G » (tous publics : 0), « PG » (7), « R », « TV-MA » (17)… null : inconnu.
+     */
+    fun ageOf(cert: String?): Int? {
+        val c = cert?.trim()?.uppercase() ?: return null
+        if (c.isEmpty() || c in setOf("NR", "NOT RATED", "UNRATED", "E", "EXEMPT")) return null
+        when (c) {
+            "TP", "U", "G", "TV-G", "TV-Y", "AL", "T", "L", "ATP", "TOUS PUBLICS", "A", "ALL", "BTL", "S", "K-3" -> return 0
+            "PG", "TV-PG", "TV-Y7", "TV-Y7-FV", "UC", "M" -> return 7
+            "R", "TV-MA", "NC-17", "MA15+" -> return 17
+            "X", "XXX", "R18+", "R21" -> return 18
+        }
+        return Regex("(\\d{1,2})").find(c)?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it in 0..21 }
+    }
+}

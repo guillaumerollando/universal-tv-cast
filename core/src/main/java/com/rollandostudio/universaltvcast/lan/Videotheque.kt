@@ -45,6 +45,8 @@ object Videotheque {
          * logo. Ses images passent avant celles de l'annuaire, sa fiche dit de quel film il s'agit.
          */
         val nfo: String? = null, val lp: String? = null, val lb: String? = null, val ll: String? = null,
+        /** Âge conseillé (demandé seulement s'il y a un profil enfant) ; -1 : demandé, inconnu. */
+        val age: Int? = null,
     ) {
         val local: List<String?> get() = listOf(nfo, lp, lb, ll)
     }
@@ -71,6 +73,7 @@ object Videotheque {
                 _scanning.value = true
                 try { enrich() } finally { writeItems(_items.value); _scanning.value = false }
             }
+            runCatching { ensureAges() }
         }
     }
 
@@ -103,8 +106,41 @@ object Videotheque {
     /** Ce que montre l'accueil : les vidéos des dossiers allumés. */
     fun visible(all: List<Item>, roots: List<Root>): List<Item> {
         val on = roots.filter { it.on }.map { it.key }.toSet()
-        return all.filter { it.root in on }
+        // Profil enfant : seulement ce dont l'âge conseillé est connu et de son âge.
+        return all.filter { it.root in on && com.rollandostudio.universaltvcast.data.Profiles.allows(it.age) }
     }
+
+    /**
+     * L'âge conseillé de chaque film et série reconnus, pour les profils enfants (rien n'est demandé sans profil
+     * enfant). Une demande à TMDB par titre, gardée ensuite.
+     */
+    suspend fun ensureAges() {
+        if (!::app.isInitialized || !Tmdb.enabled || com.rollandostudio.universaltvcast.data.Profiles.all.value.none { it.kid }) return
+        val todo = _items.value.filter { it.age == null && it.known }
+        if (todo.isEmpty()) return
+        val ages = HashMap<String, Int>()
+        for ((_, g) in todo.groupBy { it.series?.let { s -> it.root + "|" + s } ?: it.url }) {
+            val f = g.first()
+            val series = f.series != null
+            val p = Catalog.parse(f.name)
+            val meta = runCatching {
+                f.imdb?.let { Tmdb.pin(null, it, series, emptyList()) } ?: Tmdb.find(p.title, if (series) null else f.year ?: p.year, series)
+            }.getOrNull()
+            // Pas trouvé ou réseau coupé : on réessaiera (et en attendant, caché au profil enfant).
+            // Le plus strict de la classification du pays et de celle des États-Unis (la française met presque tout en
+            // « tous publics ») ; aucune des deux : inconnu (caché au profil enfant).
+            val age = if (meta == null) continue else runCatching { Tmdb.certs(meta.id, series) }.getOrNull()?.let { (here, us) ->
+                listOfNotNull(com.rollandostudio.universaltvcast.data.Profiles.ageOf(here), com.rollandostudio.universaltvcast.data.Profiles.ageOf(us)).maxOrNull() ?: -1
+            } ?: continue
+            g.forEach { ages[it.url] = age }
+            if (ages.size % 40 == 0) { _items.value = _items.value.map { i -> ages[i.url]?.let { i.copy(age = it) } ?: i } }
+        }
+        _items.value = _items.value.map { i -> ages[i.url]?.let { i.copy(age = it) } ?: i }
+        writeItems(_items.value)
+    }
+
+    /** Un profil enfant vient d'être ajouté : les âges, en arrière-plan. */
+    fun refreshAges() { if (::app.isInitialized) scope.launch { runCatching { ensureAges() } } }
 
     private fun readRoots(): List<Root> = runCatching {
         val a = JSONArray(prefs.getString("roots", "[]"))
@@ -152,6 +188,7 @@ object Videotheque {
                 _items.value = next.toList()
                 // Affiches et genres des vidéos nouvelles, par paquets (l'accueil se remplit au fur et à mesure).
                 enrich()
+                ensureAges()
                 prefs.edit().putLong("scannedAt", System.currentTimeMillis()).apply()
             } catch (e: Exception) {
                 Log.w(TAG, "inventaire", e)
@@ -433,7 +470,7 @@ object Videotheque {
                 s("s"), s("sr"), s("st"), o.getString("t"), o.optInt("y").takeIf { it > 0 }, s("p"), s("b"), s("l"),
                 o.optJSONArray("g")?.let { g -> (0 until g.length()).map { g.getString(it) } } ?: emptyList(),
                 o.optDouble("ra").takeIf { !it.isNaN() }, o.optBoolean("k"), s("im"), s("lg"), o.optDouble("du").takeIf { !it.isNaN() },
-                s("nf"), s("lp"), s("lb"), s("ll"))
+                s("nf"), s("lp"), s("lb"), s("ll"), o.optInt("ag2", -2).takeIf { it >= -1 })
         } }.also { list -> list.filter { it.known || it.poster != null }.forEach { asked += it.url } }
     }.getOrDefault(emptyList())
 
@@ -449,6 +486,7 @@ object Videotheque {
             if (i.genres.isNotEmpty()) o.put("g", JSONArray(i.genres)); i.rating?.let { o.put("ra", it) }
             i.imdb?.let { o.put("im", it) }; i.lang?.let { o.put("lg", it) }; i.dur?.let { o.put("du", it) }
             i.nfo?.let { o.put("nf", it) }; i.lp?.let { o.put("lp", it) }; i.lb?.let { o.put("lb", it) }; i.ll?.let { o.put("ll", it) }
+            i.age?.let { o.put("ag2", it) }
             a.put(o)
         }
         runCatching { val tmp = File(file.path + ".tmp"); tmp.writeText(a.toString()); tmp.renameTo(file) }

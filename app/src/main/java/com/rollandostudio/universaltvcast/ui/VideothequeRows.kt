@@ -58,7 +58,9 @@ internal fun FeedRows(vod: HomeFeed.VodData, onVodSeries: (HomeFeed.Vod) -> Unit
     val scanning by Videotheque.scanning.collectAsState()
     val watched by LanStore.watched.collectAsState()
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    val rows = remember(all, roots, watched, vod) {
+    // Autre profil (enfant : la vidéothèque de son âge) : rangées refaites.
+    val profileNow by com.rollandostudio.universaltvcast.data.Profiles.current.collectAsState()
+    val rows = remember(all, roots, watched, vod, profileNow) {
         val name = { code: String ->
             val id = ctx.resources.getIdentifier("genre_" + code.replace("-", "").replace(" ", "").lowercase(), "string", ctx.packageName)
             if (id != 0) ctx.getString(id) else code
@@ -102,8 +104,14 @@ private const val ROW = 20
 private fun DownloadedRow(all: List<Videotheque.Item>, roots: List<Videotheque.Root>, open: (HomeFeed.Item) -> Unit) {
     val dls by com.rollandostudio.universaltvcast.data.Downloads.list.collectAsState()
     if (dls.isEmpty()) return
-    val tiles = remember(all, roots) { Videotheque.browse(all, roots) }
-    val groups = dls.groupBy { it.series ?: it.source }.values.toList()
+    val profileNow by com.rollandostudio.universaltvcast.data.Profiles.current.collectAsState()
+    val tiles = remember(all, roots, profileNow) { Videotheque.browse(all, roots) }
+    // Profil enfant : seulement les téléchargements de son âge.
+    val groups = dls.groupBy { it.series ?: it.source }.values.toList().filter { g ->
+        !com.rollandostudio.universaltvcast.data.Profiles.kid ||
+            tiles.any { t -> t.movie?.url == g.first().source || t.episodes?.any { e -> e.url == g.first().source } == true }
+    }
+    if (groups.isEmpty()) return
     Column {
         LibHeader(stringResource(R.string.home_downloads), false) {}
         LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(ChannelTiles.gap)) {

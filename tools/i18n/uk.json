@@ -751,7 +751,22 @@
   "dl_next_ep": "С%1$d Е%2$d",
   "dl_season": "Сезон %1$d",
   "home_downloads": "Завантажене",
-  "cd_download": "Завантажити"
+  "cd_download": "Завантажити",
+  "profile_title": "Профіль",
+  "profile_main": "Основний",
+  "profile_sub_none": "Один на людину: у кожного своє «Продовжити»",
+  "profile_explain": "Кожен профіль має своє «Продовжити» й переглянуте. Дитячий профіль показує лише фільми й серіали за віком.",
+  "profile_kid_until": "Дитячий · до %1$d років",
+  "profile_edit": "Змінити профіль",
+  "profile_add": "Додати профіль",
+  "profile_delete_q": "Видалити «%1$s»?",
+  "profile_delete_sub": "Його «Продовжити» й переглянуте буде видалено.",
+  "profile_delete": "Видалити профіль",
+  "profile_name": "Ім’я",
+  "profile_kid": "Дитячий профіль",
+  "profile_kid_sub": "Лише фільми й серіали за віком, без каналів і сервісів",
+  "profile_age_n": "%1$d років",
+  "profile_save": "Зберегти"
  },
  "plurals": {
   "browser_found": {

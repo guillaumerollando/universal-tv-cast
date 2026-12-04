@@ -751,7 +751,22 @@
   "dl_next_ep": "S%1$d E%2$d",
   "dl_season": "Sezonul %1$d",
   "home_downloads": "Descărcate",
-  "cd_download": "Descarcă"
+  "cd_download": "Descarcă",
+  "profile_title": "Profil",
+  "profile_main": "Principal",
+  "profile_sub_none": "Unul de persoană: fiecare cu „Continuă” al lui",
+  "profile_explain": "Fiecare profil are „Continuă” și vizionările lui. Un profil de copil arată doar filme și seriale potrivite vârstei.",
+  "profile_kid_until": "Copil · până la %1$d ani",
+  "profile_edit": "Editează profilul",
+  "profile_add": "Adaugă un profil",
+  "profile_delete_q": "Ștergi „%1$s”?",
+  "profile_delete_sub": "„Continuă” și vizionările lui vor fi șterse.",
+  "profile_delete": "Șterge profilul",
+  "profile_name": "Nume",
+  "profile_kid": "Profil de copil",
+  "profile_kid_sub": "Doar filme și seriale potrivite vârstei, fără canale sau servicii",
+  "profile_age_n": "%1$d ani",
+  "profile_save": "Salvează"
  },
  "plurals": {
   "browser_found": {

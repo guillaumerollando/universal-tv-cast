@@ -751,7 +751,22 @@
   "dl_next_ep": "S%1$d B%2$d",
   "dl_season": "%1$d. sezon",
   "home_downloads": "İndirilenler",
-  "cd_download": "İndir"
+  "cd_download": "İndir",
+  "profile_title": "Profil",
+  "profile_main": "Ana profil",
+  "profile_sub_none": "Kişi başına bir tane: herkesin kendi “Devam et”i",
+  "profile_explain": "Her profilin kendi “Devam et”i ve izlenenleri var. Çocuk profili yalnızca yaşına uygun film ve dizileri gösterir.",
+  "profile_kid_until": "Çocuk · %1$d yaşa kadar",
+  "profile_edit": "Profili düzenle",
+  "profile_add": "Profil ekle",
+  "profile_delete_q": "“%1$s” silinsin mi?",
+  "profile_delete_sub": "“Devam et” listesi ve izlenenleri silinecek.",
+  "profile_delete": "Profili sil",
+  "profile_name": "Ad",
+  "profile_kid": "Çocuk profili",
+  "profile_kid_sub": "Yalnızca yaşına uygun film ve diziler, kanal ve servis yok",
+  "profile_age_n": "%1$d yaş",
+  "profile_save": "Kaydet"
  },
  "plurals": {
   "browser_found": {

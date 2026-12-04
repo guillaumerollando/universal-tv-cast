@@ -751,7 +751,22 @@
   "dl_next_ep": "م%1$d ح%2$d",
   "dl_season": "الموسم %1$d",
   "home_downloads": "المُنزَّلة",
-  "cd_download": "تنزيل"
+  "cd_download": "تنزيل",
+  "profile_title": "الملف الشخصي",
+  "profile_main": "الرئيسي",
+  "profile_sub_none": "ملف لكل شخص: لكلٍّ «متابعة» خاصة به",
+  "profile_explain": "لكل ملف «متابعة» وقائمة مشاهدات خاصة به. ملف الطفل لا يعرض إلا الأفلام والمسلسلات المناسبة لعمره.",
+  "profile_kid_until": "طفل · حتى %1$d سنوات",
+  "profile_edit": "تعديل الملف",
+  "profile_add": "إضافة ملف",
+  "profile_delete_q": "حذف «%1$s»؟",
+  "profile_delete_sub": "ستُمحى «متابعة» ومشاهداته.",
+  "profile_delete": "حذف الملف",
+  "profile_name": "الاسم",
+  "profile_kid": "ملف طفل",
+  "profile_kid_sub": "فقط الأفلام والمسلسلات المناسبة لعمره، دون قنوات أو خدمات",
+  "profile_age_n": "%1$d سنوات",
+  "profile_save": "حفظ"
  },
  "plurals": {
   "browser_found": {

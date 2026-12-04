@@ -2207,3 +2207,17 @@ navigateur pas vérifiée en mouvement ; pas poussé.
   non traduites. Certains films mal reconnus par l'annuaire (« Bienvenue chez les Ch'tis » → un autre film).
 - Pas vérifié sur la vraie télé : la vidéothèque après le découpage en modules (testée sur émulateur et faux NAS).
 - Rien poussé (≈ 35 commits) : attend l'accord de Guillaume.
+
+## 2026-12-04 (nuit) — TMDB
+**Fait** (commit d0b5dc4, pas poussé ; installé sur le téléphone)
+- `core/lan/Tmdb.kt` : affiches, logos, fonds, titres, synopsis, durée, genres, note dans la langue du téléphone ;
+  séries (saisons, épisodes, titres et images d'épisodes). Clé de Contrechamp (décision de Guillaume, provisoire), lue
+  dans `local.properties` (`tmdb.key`) ou `TMDB_API_KEY` → `BuildConfig.TMDB_KEY` de core ; jamais dans le dépôt. Sans
+  clé : Cinemeta + Wikidata/Wikipédia comme avant. Réseau coupé : `Tmdb.Unreachable`, rien n'est écrasé, réessai plus tard.
+- Inventaire : tout est refait une fois avec TMDB (marque `tmdb2-<langue>`) ; un même film en plusieurs fichiers = une tuile.
+- Fiche : note « ★ x TMDB ». Mention TMDB (texte officiel) dans « À propos ». Vérifié sur émulateur + faux NAS :
+  « Les Évadés », « Le Voyage de Chihiro », « Dune : Deuxième partie », Breaking Bad en français.
+
+**Pas fait**
+- Logo TMDB dans « À propos » (texte seulement) ; page de confidentialité à écrire (TMDB) avant publication.
+- Compte TMDB propre à Contrechamp, à créer plus tard (noté dans A-faire.md).

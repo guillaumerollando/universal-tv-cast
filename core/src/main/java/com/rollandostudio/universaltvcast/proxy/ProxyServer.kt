@@ -79,6 +79,7 @@ class ProxyServer(private val ctx: Context) {
     fun reset() {
         stopLive()
         remotes.clear(); idsByUrl.clear(); locals.clear(); metas.clear(); embedded.clear(); heads.clear()
+        refs.clear(); synchronized(dropped) { dropped.clear() }
         subtitle = null; subtitleUrl = null; mimeOverride = null
     }
 
@@ -88,6 +89,29 @@ class ProxyServer(private val ctx: Context) {
             remotes[id] = Remote(url, headers, kind, audio)
             id
         }
+
+    /**
+     * Ce que chaque liste HLS a référencé à sa dernière réécriture. Un direct ajoute sans cesse des morceaux : ceux
+     * sortis de sa fenêtre (absents de la liste depuis un moment) sont oubliés, sans quoi le relais grossirait sans fin.
+     */
+    private val refs = ConcurrentHashMap<String, Set<String>>()
+    /** Identifiants sortis des listes, gardés encore un temps (une télé en retard peut les demander). */
+    private val dropped = ArrayDeque<String>()
+
+    private fun track(listId: String, ids: Set<String>) {
+        val old = refs.put(listId, ids) ?: return
+        val gone = old - ids
+        if (gone.isEmpty()) return
+        synchronized(dropped) {
+            dropped.addAll(gone)
+            while (dropped.size > DROPPED_KEPT) {
+                val id = dropped.removeFirst()
+                if (refs.values.any { id in it }) continue // revenu dans une liste
+                remotes.remove(id)?.let { r -> idsByUrl.remove("${r.kind}|${r.url}", id) }
+                refs.remove(id)
+            }
+        }
+    }
 
     /**
      * Interroge la source une fois (premier octet seulement) pour connaître taille et type.
@@ -267,7 +291,7 @@ class ProxyServer(private val ctx: Context) {
             ) {
                 val bytes = conn.inputStream.use { it.readBytes() }
                 if (Hls.isPlaylist(bytes)) {
-                    val body = rewritePlaylist(String(bytes, Charsets.UTF_8), conn.url.toString(), r.headers)
+                    val body = rewritePlaylist(id, String(bytes, Charsets.UTF_8), conn.url.toString(), r.headers)
                         .toByteArray(Charsets.UTF_8)
                     head(out, 200, "OK", listOf(
                         "Content-Type" to "application/vnd.apple.mpegurl",
@@ -331,10 +355,11 @@ class ProxyServer(private val ctx: Context) {
         if (req.method != "HEAD") out.write(bytes)
     }
 
-    private fun rewritePlaylist(text: String, base: String, headers: Map<String, String>): String {
+    private fun rewritePlaylist(listId: String, text: String, base: String, headers: Map<String, String>): String {
         var nextIsPlaylist = false
         // Adresse du relais cherchée une fois par liste (elle parcourt les interfaces réseau), pas à chaque ligne.
         val relay = baseUrl()
+        val ids = HashSet<String>()
         return text.lines().joinToString("\n") { raw ->
             val line = raw.trim()
             when {
@@ -349,21 +374,22 @@ class ProxyServer(private val ctx: Context) {
                         else -> Kind.PLAYLIST
                     }
                     URI_ATTR.replace(raw) { m ->
-                        "URI=\"" + proxied(relay, Hls.resolve(base, m.groupValues[1]), headers, kind) + "\""
+                        "URI=\"" + proxied(relay, Hls.resolve(base, m.groupValues[1]), headers, kind, ids) + "\""
                     }
                 }
                 else -> {
                     val abs = Hls.resolve(base, line)
                     val kind = if (nextIsPlaylist || Mime.ext(abs) == "m3u8") Kind.PLAYLIST else Kind.SEGMENT
                     nextIsPlaylist = false
-                    proxied(relay, abs, headers, kind)
+                    proxied(relay, abs, headers, kind, ids)
                 }
             }
-        }
+        }.also { track(listId, ids) }
     }
 
-    private fun proxied(relay: String, abs: String, headers: Map<String, String>, kind: Kind): String {
+    private fun proxied(relay: String, abs: String, headers: Map<String, String>, kind: Kind, ids: MutableSet<String>): String {
         val id = register(abs, headers, kind)
+        ids += id
         val name = when (kind) {
             Kind.PLAYLIST -> "index.m3u8"
             Kind.KEY -> "key.bin"
@@ -628,7 +654,8 @@ class ProxyServer(private val ctx: Context) {
         runCatching {
             cr.openFileDescriptor(uri, "r")!!.use { pfd ->
                 LocalFile(pfd.statSize, type) { off ->
-                    java.io.FileInputStream(cr.openFileDescriptor(uri, "r")!!.fileDescriptor).also { skipFully(it, off) }
+                    // Le descripteur se ferme avec le flux (un FileInputStream sur son fileDescriptor le laissait ouvert).
+                    android.os.ParcelFileDescriptor.AutoCloseInputStream(cr.openFileDescriptor(uri, "r")!!).also { skipFully(it, off) }
                 }
             }
         }.onSuccess { return it }.onFailure { Log.i(TAG, "fichier local (méthode 2) : ${it.message}") }
@@ -942,6 +969,8 @@ class ProxyServer(private val ctx: Context) {
 
     companion object {
         private const val TAG = "TvCastProxy"
+        /** Morceaux de direct sortis des listes encore servis : quelques minutes de direct. */
+        private const val DROPPED_KEPT = 500
         // Expressions compilées une fois : elles servent à chaque requête de la télé et à chaque ligne de liste.
         private val RANGE_START = Regex("bytes=(\\d+)-")
         private val RANGE = Regex("bytes=(\\d*)-(\\d*)")

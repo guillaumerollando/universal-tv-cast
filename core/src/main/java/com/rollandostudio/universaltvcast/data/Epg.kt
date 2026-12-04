@@ -23,7 +23,15 @@ object Epg {
     data class Prog(val title: String, val start: Long, val stop: Long)
 
     private lateinit var dir: File
-    private val mem = HashMap<String, Map<String, List<Prog>>>()
+    /** Un guide lu (index par chaîne) et quand. */
+    private class Loaded(val at: Long, val idx: Map<String, List<Prog>>)
+    /**
+     * Guides gardés en mémoire : les 4 derniers servis (un guide complet pèse lourd), et pas plus longtemps que leur
+     * fraîcheur (12 h) : l'appli restée ouverte relit ensuite le guide du jour.
+     */
+    private val mem = object : LinkedHashMap<String, Loaded>(8, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Loaded>?) = size > 4
+    }
     private val lock = Mutex()
     private const val FRESH = 12 * 3600 * 1000L
 
@@ -105,15 +113,16 @@ object Epg {
     private val failed = HashMap<String, Long>()
 
     private suspend fun load(url: String, cc: String?): Map<String, List<Prog>>? = lock.withLock {
-        mem[url]?.let { return it }
+        mem[url]?.takeIf { System.currentTimeMillis() - it.at < FRESH }?.let { return it.idx }
         failed[url]?.let { if (System.currentTimeMillis() - it < 3600_000) return null }
         val name = url.hashCode().toUInt().toString(16)
         val cache = File(dir, "$name.v4.tsv")
-        val idx = if (cache.exists() && System.currentTimeMillis() - cache.lastModified() < FRESH) readCache(cache)
+        val fromCache = cache.exists() && System.currentTimeMillis() - cache.lastModified() < FRESH
+        val idx = if (fromCache) readCache(cache)
             else runCatching { download(url, cache, cc) }.onFailure { Log.w("TvCastEpg", "guide $url : ${it.message}") }.getOrNull()
                 ?: if (cache.exists()) readCache(cache) else null
         if (idx == null) failed[url] = System.currentTimeMillis()
-        idx?.also { mem[url] = it }
+        idx?.also { mem[url] = Loaded(if (fromCache) cache.lastModified() else System.currentTimeMillis(), it) }
     }
 
     private fun download(url: String, cache: File, cc: String?): Map<String, List<Prog>> {

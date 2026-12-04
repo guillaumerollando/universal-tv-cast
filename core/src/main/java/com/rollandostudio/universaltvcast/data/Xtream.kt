@@ -116,7 +116,9 @@ object Xtream {
     private fun save() {
         val p = prefs ?: return
         val o = JSONObject()
-        known.values.toList().takeLast(400).forEach { m ->
+        // Copie prise sous le verrou : une autre lecture (fil d'écran, téléchargement) peut l'enrichir en même temps.
+        val list = synchronized(known) { known.values.toList() }
+        list.takeLast(400).forEach { m ->
             o.put(m.url, JSONObject().put("t", m.title).put("p", m.posterUrl ?: "").put("b", m.backdropUrl ?: "")
                 .put("f", m.fileName ?: "").put("s", m.season ?: -1).put("e", m.episode ?: -1).put("n", m.nextUrl ?: ""))
         }
@@ -289,8 +291,11 @@ object Xtream {
 
     // ---- Épisode suivant, « Reprendre » ----
     /** Ce qu'il faut pour rouvrir un film ou un épisode d'après son adresse (épisode suivant, reprise). */
-    private val known = java.util.Collections.synchronizedMap(LinkedHashMap<String, Media>())
-    private fun remember(m: Media) { known.remove(m.url); known[m.url] = m }
+    private val known: MutableMap<String, Media> = java.util.Collections.synchronizedMap(object : LinkedHashMap<String, Media>() {
+        // Les 2 000 derniers en mémoire (de quoi suivre une longue série) ; les 400 derniers sont gardés sur le téléphone.
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Media>?) = size > 2000
+    })
+    private fun remember(m: Media) = synchronized(known) { known.remove(m.url); known[m.url] = m }
     fun mediaFor(url: String): Media? = known[url]
 
     fun movieMedia(a: Account, m: Movie): Media =

@@ -203,17 +203,17 @@ object Ambiance {
     fun savePreset(name: String, color: Long? = null) {
         val p = Preset(name.trim().ifEmpty { suggestedName() }.take(40), theme.value, mood.value, myRadio.value.takeIf { mood.value == Mood.MY_RADIO },
             clock.value, seconds.value, viz = vizSet.value.takeIf { theme.value == Theme.VISUALIZER }, color = color)
-        _presets.value = (_presets.value.filter { it.name != p.name } + p).take(12)
+        _presets.update { l -> (l.filter { it.name != p.name } + p).take(12) }
         writePresets()
     }
 
     /** Personnalise une ambiance favorite (nom, icône, couleur), comme les autres favoris. */
     fun customizePreset(id: String, name: String, icon: String?, color: Long?) {
-        _presets.value = _presets.value.map { if (it.id == id) it.copy(name = name.trim().ifEmpty { it.name }.take(40), icon = icon, color = color) else it }
+        _presets.update { l -> l.map { if (it.id == id) it.copy(name = name.trim().ifEmpty { it.name }.take(40), icon = icon, color = color) else it } }
         writePresets()
     }
 
-    fun deletePreset(p: Preset) { _presets.value = _presets.value - p; writePresets() }
+    fun deletePreset(p: Preset) { _presets.update { it - p }; writePresets() }
 
     /** Remet les réglages de [p] (et lance l'ambiance si [start]). */
     fun applyPreset(p: Preset, start: Boolean) {
@@ -237,7 +237,7 @@ object Ambiance {
     private val _hiddenMoods = MutableStateFlow<Set<Mood>>(emptySet())
     val hiddenMoods: StateFlow<Set<Mood>> = _hiddenMoods
     fun setHidden(m: Mood, hidden: Boolean) {
-        _hiddenMoods.value = if (hidden) _hiddenMoods.value + m else _hiddenMoods.value - m
+        _hiddenMoods.update { if (hidden) it + m else it - m }
         prefs.edit().putStringSet("hidden_moods", _hiddenMoods.value.map { it.name }.toSet()).apply()
     }
 
@@ -251,14 +251,14 @@ object Ambiance {
     /** Ajoute une radio à « Mes radios » (en tête, 20 au plus) et la choisit. */
     fun pickRadio(st: Radio.Station) {
         _myRadio.value = st
-        _myRadios.value = (listOf(st) + _myRadios.value.filter { it.url != st.url }).take(20)
+        _myRadios.update { l -> (listOf(st) + l.filter { it.url != st.url }).take(20) }
         val a = org.json.JSONArray(); _myRadios.value.forEach { a.put(org.json.JSONObject().put("n", it.name).put("u", it.url).put("l", it.logo ?: "")) }
         prefs.edit().putString("my_radios", a.toString()).putString("my_radio", st.url).apply()
         setMood(Mood.MY_RADIO)
     }
 
     fun forgetRadio(st: Radio.Station) {
-        _myRadios.value = _myRadios.value.filter { it.url != st.url }
+        _myRadios.update { l -> l.filter { it.url != st.url } }
         if (_myRadio.value?.url == st.url) _myRadio.value = _myRadios.value.firstOrNull()
         val a = org.json.JSONArray(); _myRadios.value.forEach { a.put(org.json.JSONObject().put("n", it.name).put("u", it.url).put("l", it.logo ?: "")) }
         prefs.edit().putString("my_radios", a.toString()).putString("my_radio", _myRadio.value?.url ?: "").apply()

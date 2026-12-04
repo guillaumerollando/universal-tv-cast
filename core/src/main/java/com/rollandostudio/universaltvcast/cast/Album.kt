@@ -244,7 +244,6 @@ internal object Album {
         TvCast.pollJob?.cancel()
         val uri = Uri.parse(sl.uris[idx])
         stopStream()
-        TvCast.proxy.reset()
         TvCast.forgetSource()
         val m = Media(url = uri.toString(), title = Intake.nameOf(TvCast.app, uri), mime = TvCast.app.contentResolver.getType(uri))
         TvCast._state.update {

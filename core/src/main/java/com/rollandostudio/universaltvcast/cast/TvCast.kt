@@ -56,20 +56,21 @@ object TvCast {
     val state: StateFlow<CastState> = _state
 
     internal val proxy by lazy { ProxyServer(app) }
-    private var remoteId: String? = null
-    private var hlsDuration = 0.0
-    private var fmp4 = false
+    // État de la vidéo en cours : écrit par le fil des commandes, lu par le suivi de la télé (autre fil), d'où @Volatile.
+    @Volatile private var remoteId: String? = null
+    @Volatile private var hlsDuration = 0.0
+    @Volatile private var fmp4 = false
     /** La vidéo est un manifeste DASH (envoyé à la télé en flux continu). */
-    private var dash = false
-    private var startOffset = 0.0
-    private var castTime = 0L
-    private var subVersion = 0
+    @Volatile private var dash = false
+    @Volatile private var startOffset = 0.0
+    @Volatile private var castTime = 0L
+    @Volatile private var subVersion = 0
     internal var pollJob: Job? = null
     /**
      * Envoi demandé alors qu'aucune télé n'était trouvée : il part dès qu'elle apparaît, mais seulement dans les
      * 2 minutes. Plus tard, la télé retrouvée (rallumée, revenue sur le Wi-Fi) ne doit pas se lancer toute seule.
      */
-    private var pendingSince = 0L
+    @Volatile private var pendingSince = 0L
     private var pendingCast: Boolean
         get() = pendingSince > 0 && System.currentTimeMillis() - pendingSince < 120_000
         set(v) { pendingSince = if (v) System.currentTimeMillis() else 0L }
@@ -460,11 +461,7 @@ object TvCast {
                 position = 0.0, duration = 0.0, notice = null, continuous = Library.continuousHls.value, subDelay = 0.0,
                 embeddedSubs = emptyList(), skips = emptyList(), live = false, liveBehind = 0.0, liveWindow = 0.0, audioTracks = emptyList(), audioIndex = -1)
         }
-        proxy.reset()
-        remoteId = null
-        hlsDuration = 0.0
-        fmp4 = false
-        dash = false
+        forgetSource()
         if (!media.isLocal) {
             remoteId = proxy.register(media.url, media.headers, audio = media.audioUrl)
             // Multicast ou RTSP : un direct, sans durée ni retour en arrière.
@@ -784,8 +781,11 @@ object TvCast {
     fun nextPhoto(delta: Int) = Album.nextPhoto(delta)
     fun toggleSlideshow() = Album.toggleSlideshow()
 
-    /** Nouvelle vidéo : on oublie tout ce qui concernait la précédente côté relais. */
-    internal fun forgetSource() { remoteId = null; hlsDuration = 0.0; fmp4 = false; rawSubtitle = null }
+    /** Nouvelle vidéo (ou album) : on oublie tout ce qui concernait la précédente, côté relais compris. */
+    internal fun forgetSource() {
+        proxy.reset()
+        remoteId = null; hlsDuration = 0.0; fmp4 = false; dash = false; rawSubtitle = null
+    }
 
     // ------------------------------------------------------------------ fin de lecture et écran d'attente
 
@@ -840,7 +840,7 @@ object TvCast {
     // ------------------------------------------------------------------ sous-titres (chargement)
 
     /** Sous-titres choisis, avant décalage. */
-    private var rawSubtitle: ByteArray? = null
+    @Volatile private var rawSubtitle: ByteArray? = null
 
     private fun applySubtitle() {
         proxy.subtitle = rawSubtitle?.let { Subtitles.shift(it, (_state.value.subDelay * 1000).toLong()) }

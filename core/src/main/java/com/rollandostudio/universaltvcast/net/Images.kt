@@ -3,18 +3,40 @@ package com.rollandostudio.universaltvcast.net
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.sync.withPermit
-import kotlinx.coroutines.withContext
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Chargement d'images (logos, affiches, fonds) : réduites à la taille utile, gardées en mémoire (24 Mo au plus) et
  * sur le téléphone (dossier cache, 30 Mo au plus) : un logo déjà vu s'affiche aussitôt, même après un redémarrage.
  */
 object Images {
+    /**
+     * Rangées par adresse et taille, comme sur le disque : une affiche chargée en petit (vignette) n'est pas resservie
+     * floue en grand (fond d'écran).
+     */
     private val cache = object : LruCache<String, Bitmap>(24 * 1024 * 1024) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
+        override fun entryRemoved(evicted: Boolean, key: String, oldValue: Bitmap, newValue: Bitmap?) {
+            if (newValue == null) sidesOf(key.substringAfter('|')).remove(key.substringBefore('|').toIntOrNull())
+        }
     }
+    /** Tailles gardées en mémoire pour chaque adresse (pour [peek] sans taille). */
+    private val sides = ConcurrentHashMap<String, MutableSet<Int>>()
+    private fun sidesOf(url: String) = sides.getOrPut(url) { ConcurrentHashMap.newKeySet() }
+
+    /** Clé d'une image en mémoire : sa taille et son adresse (comme le nom du fichier sur le disque). */
+    internal fun key(url: String, maxSide: Int) = "$maxSide|$url"
+
+    /** Une même image (adresse, taille) demandée par plusieurs écrans à la fois : un seul téléchargement. */
+    private val inFlight = ConcurrentHashMap<String, Deferred<Bitmap?>>()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val missing = HashSet<String>()
     /**
      * Pas plus de 3 téléchargements par serveur à la fois : un mur d'affiches en demande des dizaines d'un coup, et
@@ -42,21 +64,45 @@ object Images {
     }
 
     private fun fileFor(url: String, maxSide: Int): java.io.File? = dir?.let { d ->
-        val h = java.security.MessageDigest.getInstance("SHA-1").digest("$maxSide|$url".toByteArray())
+        val h = java.security.MessageDigest.getInstance("SHA-1").digest(key(url, maxSide).toByteArray())
         java.io.File(d, h.joinToString("") { "%02x".format(it) } + ".webp")
     }
 
-    fun peek(url: String?): Bitmap? = url?.let { cache.get(it) }
+    private fun remember(url: String, maxSide: Int, b: Bitmap) {
+        sidesOf(url) += maxSide
+        cache.put(key(url, maxSide), b)
+    }
 
-    suspend fun load(url: String, maxSide: Int = 1280): Bitmap? = withContext(Dispatchers.IO) {
-        cache.get(url)?.let { return@withContext it }
-        if (synchronized(missing) { url in missing }) return@withContext null
+    /**
+     * Image déjà en mémoire, pour l'afficher sans attendre : à cette taille, ou sans taille la plus grande gardée
+     * ([load] donne ensuite celle demandée).
+     */
+    fun peek(url: String?, maxSide: Int? = null): Bitmap? {
+        url ?: return null
+        if (maxSide != null) return cache.get(key(url, maxSide))
+        return sides[url]?.sortedDescending()?.firstNotNullOfOrNull { cache.get(key(url, it)) }
+    }
+
+    suspend fun load(url: String, maxSide: Int = 1280): Bitmap? {
+        val k = key(url, maxSide)
+        cache.get(k)?.let { return it }
+        // Lancé à part (et à la demande, une fois rangé) : l'écran qui l'a demandé peut disparaître sans priver les autres.
+        val job = inFlight.computeIfAbsent(k) {
+            scope.async(start = CoroutineStart.LAZY) { fetch(url, maxSide) }.also { d -> d.invokeOnCompletion { inFlight.remove(k, d) } }
+        }
+        job.start()
+        return job.await()
+    }
+
+    private suspend fun fetch(url: String, maxSide: Int): Bitmap? {
+        cache.get(key(url, maxSide))?.let { return it }
+        if (synchronized(missing) { url in missing }) return null
         val file = fileFor(url, maxSide)
         if (file != null && file.exists()) {
             BitmapFactory.decodeFile(file.path)?.let { b ->
                 file.setLastModified(System.currentTimeMillis())
-                cache.put(url, b)
-                return@withContext b
+                remember(url, maxSide, b)
+                return b
             }
         }
         // Erreur passagère (serveur occupé, réseau lent) : on réessaiera plus tard ; seule une vraie absence est retenue.
@@ -84,7 +130,7 @@ object Images {
             transient = e is java.io.IOException && !(e is com.rollandostudio.universaltvcast.net.HttpError && e.code in 400..499 && e.code != 429)
         }.getOrNull()
         if (bmp == null) { if (!transient) synchronized(missing) { missing += url } } else {
-            cache.put(url, bmp)
+            remember(url, maxSide, bmp)
             if (file != null) runCatching {
                 @Suppress("DEPRECATION")
                 // Logos : sans perte (traits nets) ; affiches et fonds : compressées.
@@ -98,6 +144,6 @@ object Images {
                 tmp.renameTo(file)
             }
         }
-        bmp
+        return bmp
     }
 }

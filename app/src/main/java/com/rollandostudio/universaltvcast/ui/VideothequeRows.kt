@@ -137,10 +137,9 @@ private fun DownloadedRow(all: List<Videotheque.Item>, roots: List<Videotheque.R
                         icon = if (d.series != null) Icons.Rounded.VideoLibrary else Icons.Rounded.Movie) {
                         if (tile != null) open(HomeFeed.Lib(tile))
                         else g.firstOrNull { it.done }?.let { x ->
-                            val w = LanStore.watched.value[x.source]
                             playNow(Media(url = x.url, title = x.title, fileName = java.io.File(x.file).name,
                                 posterUrl = x.poster, backdropUrl = x.backdrop, season = x.season, episode = x.episode,
-                                startSec = if (w?.progress != null) w.pos - 5 else 0.0))
+                                startSec = LanStore.resumeAt(x.source)))
                         }
                     }
                 }
@@ -260,7 +259,7 @@ private suspend fun vodSeries(a: Xtream.Account, s: Xtream.Series): SeriesInfo? 
         resume = false, started = false, play = { playNow(medias[0]) })
 }
 
-/** Un film d'un service : lu tout de suite ; une série : sa fiche (saisons, épisodes). */
+/** Un film d'un service : lu tout de suite (repris là où l'on s'était arrêté) ; une série : sa fiche (saisons, épisodes). */
 private fun openVod(v: HomeFeed.Vod, onSeries: (HomeFeed.Vod) -> Unit) {
     val m = v.movie
     if (m != null) { playNow(Xtream.movieMedia(v.account, m)) }

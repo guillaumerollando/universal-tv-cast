@@ -7,6 +7,7 @@ import android.util.Base64
 import com.rollandostudio.universaltvcast.cast.Media
 import com.rollandostudio.universaltvcast.data.Downloads
 import com.rollandostudio.universaltvcast.data.Profiles
+import com.rollandostudio.universaltvcast.data.Resume
 import com.rollandostudio.universaltvcast.data.Xtream
 import com.rollandostudio.universaltvcast.util.DelayedWrite
 import com.rollandostudio.universaltvcast.util.JsonFileCache
@@ -106,9 +107,14 @@ object LanStore {
     /** Où l'on en est d'une vidéo du réseau (pour la mosaïque : barre d'avancement, « vu »). */
     /** [at] : quand (ms), pour fusionner avec l'autre appareil (téléphone ↔ télé) ; 0 : avant qu'on le note. */
     data class Watch(val pos: Double, val dur: Double, val done: Boolean, val at: Long = 0L) {
-        val finished: Boolean get() = done || (dur > 60 && pos >= dur - minOf(300.0, dur * 0.08))
-        val progress: Float? get() = if (dur > 0 && pos >= 30 && !finished) (pos / dur).toFloat() else null
+        val finished: Boolean get() = Resume.finished(pos, dur, done)
+        val progress: Float? get() = if (dur > 0 && pos >= Resume.MIN && !finished) (pos / dur).toFloat() else null
+        /** Où reprendre (la règle commune, [Resume]). */
+        val resumeAt: Double get() = Resume.at(pos, dur, finished)
     }
+
+    /** Où reprendre cette vidéo (sa copie téléchargée compte pour l'original), ou 0. */
+    fun resumeAt(url: String): Double = watched.value[Downloads.sourceOf(url) ?: url]?.resumeAt ?: 0.0
 
     private const val MAX_WATCH = 800
     private val _watched = kotlinx.coroutines.flow.MutableStateFlow<Map<String, Watch>>(emptyMap())
@@ -172,7 +178,7 @@ object LanStore {
             season = o.optInt("season", -1).takeIf { it >= 0 }, episode = o.optInt("episode", -1).takeIf { it >= 0 },
             nextUrl = s("next"),
             // Reprendre là où l'on s'était arrêté (quelques secondes avant).
-            startSec = watched.value[url]?.takeIf { it.progress != null }?.let { it.pos - 5 } ?: 0.0,
+            startSec = resumeAt(url),
         )
     }
 
@@ -202,7 +208,7 @@ object LanStore {
         // Ce qu'on suit : les vidéos du réseau, les films et épisodes des services et des films libres, et ce qu'on
         // a marqué « vu » à la main ; pas chaque vidéo d'un site.
         val tracked = isLan(url) || url != url0 || force || watched.value.containsKey(url) ||
-            Xtream.mediaFor(url) != null
+            Xtream.knows(url)
         if (!tracked) return
         val cur = watched.value
         val w = Watch(pos, dur, done || cur[url]?.done == true && pos < 1, System.currentTimeMillis())

@@ -36,16 +36,19 @@ data class Recent(
         ?: Library.hostOf(pageUrl ?: url).substringBefore('.').replaceFirstChar { it.uppercase() }
 
     /** Fini, ou presque (le générique) : 5 minutes avant la fin d'un film, environ 8 % pour un épisode. */
-    val finished: Boolean get() = done || (dur > 60 && pos >= dur - minOf(300.0, dur * 0.08))
+    val finished: Boolean get() = Resume.finished(pos, dur, done)
+
+    /** Où reprendre (la règle commune, [Resume]). */
+    val resumeAt: Double get() = Resume.at(pos, dur, finished)
 
     /** Page d'un site (pas une vidéo d'une autre appli). */
     val isWeb: Boolean get() = web
 
     fun toMedia() = Media(url = url, title = title, mime = mime, headers = headers, pageUrl = pageUrl, posterUrl = poster, backdropUrl = if (live) null else poster, fileName = fileName, channel = channel, nextUrl = nextUrl,
-        startSec = if (finished || pos < 30) 0.0 else pos - 5)
+        startSec = resumeAt)
 
     /** Avancement (0 à 1) si la vidéo est commencée et pas finie. */
-    val progress: Float? get() = if (dur > 0 && pos >= 30 && !finished) (pos / dur).toFloat() else null
+    val progress: Float? get() = if (dur > 0 && pos >= Resume.MIN && !finished) (pos / dur).toFloat() else null
 
     private val web: Boolean get() = pageUrl?.startsWith("http") == true
 
@@ -323,7 +326,7 @@ object Library {
     /** Position où reprendre la vidéo de cette page (quelques secondes avant l'arrêt), ou 0. */
     fun resumeAt(pageUrl: String): Double {
         val r = _recents.value.firstOrNull { it.pageUrl == pageUrl } ?: return 0.0
-        return if (r.finished || r.pos < 30) 0.0 else r.pos - 5
+        return r.resumeAt
     }
 
     fun markFinished(url: String) {

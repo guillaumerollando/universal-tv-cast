@@ -206,7 +206,6 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
                 // Toutes les vidéos du dossier sont retenues dans l'ordre : « Épisode suivant » et « Reprendre » les
                 // rouvrent sans repasser par le dossier.
                 val order = all.filter { it.kind == LanEntry.Kind.VIDEO }
-                val watched = LanStore.watched.value
                 fun mediaOf(v: LanEntry, next: LanEntry?): Media {
                     val i = infos[v.name] ?: Catalog.parse(v.name)
                     val title = when {
@@ -215,12 +214,11 @@ fun NetworkScreen(onClose: () -> Unit, start: LanStore.Folder? = null) {
                         else -> i.title
                     }
                     val url = lanUrl(v)
-                    val w = watched[url]
                     return Media(url = url, title = title, mime = v.mime, fileName = v.name,
                         posterUrl = i.poster ?: v.thumb, backdropUrl = i.still ?: i.backdrop, logoUrl = i.logo,
                         // « Épisode suivant » : seulement d'un épisode à l'autre, pas entre deux films.
                         season = i.season, episode = i.episode, nextUrl = next?.takeIf { i.isEpisode }?.let(::lanUrl),
-                        startSec = if (w != null && w.progress != null) w.pos - 5 else 0.0)
+                        startSec = LanStore.resumeAt(url))
                 }
                 val list = order.mapIndexed { n, v -> mediaOf(v, order.getOrNull(n + 1)) }
                 list.forEach { LanStore.remember(it, d) }

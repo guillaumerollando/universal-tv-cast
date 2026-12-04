@@ -2234,3 +2234,32 @@ navigateur pas vérifiée en mouvement ; pas poussé.
 **Pas fait**
 - Fiche du téléphone pas vue à l'écran (émulateur pris par l'appli télé, même paquet).
 - Télé : série d'un service (liste des épisodes), aura autour de l'image de la fiche (attend Aura.kt de dev-6c).
+
+## 2026-12-04 (nuit) — Appli télé : premiers écrans, liaison avec le téléphone, aura (session dev-6c)
+**Fait** (commité, pas poussé)
+- Modules `ui-common` (thème partagé, textes de la télé) et `tv` (Android TV / Google TV, même identifiant,
+  versions 100001+) ; ressources visibles des modules dépendants (`nonTransitiveRClass=false`) ; `tools/strings.py`
+  répartit les textes entre core, ui-common et app.
+- Télé : menu de gauche à 5 entrées (s'ouvre sur l'entrée en cours), accueil comme le téléphone (Reprendre, Mes
+  favoris, Chaînes + Tout voir, films et séries de toutes sources), sélection animée (agrandie, liseré), **aura** de la
+  vignette sélectionnée (ses couleurs floutées qui débordent, demande de Guillaume à la place de l'image en fond, jugée
+  très moche), lecteur plein écran (commandes qui s'effacent, « Passer le générique » au-dessus de la barre et
+  sélectionné d'office, message « je n'arrive pas à lire cette vidéo ici » après 10 s), dossiers du NAS depuis les
+  favoris (dossiers techniques cachés), toutes les chaînes, réglages, accueil vide (relier / films libres).
+- Liaison téléphone ↔ télé sans serveur (`core/link`) : mDNS, code à 4 chiffres (ECDH + HMAC, 5 essais), puis AES-GCM ;
+  recopie des réglages (favoris, historique, NAS avec mots de passe rechiffrés, listes de chaînes M3U, sources,
+  ambiances, style, pack soutien), appliquée au démarrage de la télé (redémarrage éclair, pas pendant la lecture,
+  recopie identique ignorée) ; envoi d'une vidéo. Téléphone : « Relier une télé » dans les réglages, télés reliées en
+  tête de la fenêtre « Télés » (la vidéo ouverte part à l'appli de la télé, sinon envoi habituel).
+- Moteur : `HomeModel.kt` (Reprendre, sites, ordre des favoris partagés), `TvCast.thisDevice` / `appRoute`,
+  `Videotheque.technicalFolder`, catalogue des films libres dans `core/src/main/assets`.
+- Essais : émulateur Google TV (`tvcast-tv`, sans fenêtre), faux téléphone `tools/test-tele/fakephone.py` (liaison,
+  mauvais code refusé, envoi de Sintel, recopie d'un favori NAS et d'Arte), faux NAS ; versions de publication play et
+  libre (R8) construites, play lancée sur l'émulateur ; 68 tests verts.
+
+**Pas fait / pas vérifié**
+- Pas essayé avec un vrai téléphone et une vraie télé ensemble (un seul émulateur à la fois) ; la fenêtre « Relier une
+  télé » du téléphone n'a pas été vue à l'écran.
+- À faire : Ambiance dessinée par la télé, reprise des vidéos de sites qui retrouve la vidéo de la page, commandes du
+  téléphone pendant que la télé lit, recopie dans l'autre sens (où on en est), micro pour la recherche, reçu d'achat
+  signé pour le pack (aujourd'hui : « pack pris » recopié tel quel depuis le téléphone relié).

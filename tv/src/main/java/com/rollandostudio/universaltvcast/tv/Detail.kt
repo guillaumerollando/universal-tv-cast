@@ -219,7 +219,7 @@ fun DetailScreen(s: Screen.Detail) {
                     val seen = w?.finished == true
                     Pill(if (seen) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
                         stringResource(if (seen) R.string.detail_seen else R.string.detail_mark_seen)) {
-                        if (seen) LanStore.progress(watchUrl, 0.0, w?.dur ?: 0.0, done = false) else LanStore.finished(watchUrl)
+                        if (seen) LanStore.unmark(watchUrl) else LanStore.finished(watchUrl)
                     }
                 }
             }

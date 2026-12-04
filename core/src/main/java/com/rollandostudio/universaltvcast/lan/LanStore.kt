@@ -256,6 +256,17 @@ object LanStore {
 
     fun finished(url: String) { val w = watched.value[url]; progress(url, w?.pos ?: 0.0, w?.dur ?: 0.0, done = true, force = true) }
 
+    /**
+     * « Pas vu » (bouton « Vu » touché de nouveau) : on repart du début. Pas avec [progress], qui garde « vu » à la
+     * position 0 (une lecture qui démarre ne doit pas l'effacer) ; daté de maintenant, pour l'emporter à la fusion
+     * avec l'autre appareil.
+     */
+    fun unmark(url: String) {
+        val cur = watched.value
+        val w = cur[url] ?: return
+        storeWatched((cur - url) + (url to Watch(0.0, w.dur, false, System.currentTimeMillis())))
+    }
+
     // ------------------------------------------------------------------ dossiers favoris
 
     /** Un dossier du réseau mis en favori (★) : il ressort sur l'accueil, ouvert d'un appui. */

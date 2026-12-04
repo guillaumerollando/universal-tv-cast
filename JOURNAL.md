@@ -2364,3 +2364,16 @@ même identifiant d'appli). Remis aussitôt en version téléphone (`adb install
 - Profil enfant sans code : on peut repasser au profil principal librement.
 - Play Console : déclarer le service au premier plan « dataSync » (téléchargement lancé par l'utilisateur).
 - RTMP (bibliothèque refusée par Play, pages de 16 Ko) : retrait conseillé, en attente de l'accord de Guillaume.
+
+## 2026-12-04 (après-midi) — Téléphone : retours de Guillaume
+
+**Fait**
+- Téléchargement : **réservé au NAS** (décision de Guillaume : « tu télécharges ce que tu détiens toi-même »). Pas de téléchargement pour les films libres, PeerTube ni les services.
+- « Marquer vu » marche pour tout (NAS, films libres, services) ; retoucher « Vu » le retire.
+- Recherche : le tri et le filtre ne font plus qu'**un bouton** (la recherche tient sur une ligne) ; le menu montre « Trier », « Masquer les vus », puis « Chercher dans ».
+- Fiche d'un film : le bouton de lecture n'affiche plus que ▶ (« Lire » était coupé à côté de « Marquer vu » et du téléchargement) ; un film commencé a une petite barre de reprise sous ▶.
+- « Tout voir » d'une rangée : trois colonnes comme la recherche (au lieu de deux) ; la fiche s'ouvre par-dessus la grille, le retour y ramène, « Lire » ferme la grille.
+- Essayé sur l'émulateur, installé sur le téléphone, Drive à jour (commit 987d2c2, pas poussé).
+
+**Pas fait**
+- Rien de poussé.

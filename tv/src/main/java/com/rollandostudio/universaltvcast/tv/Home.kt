@@ -285,6 +285,10 @@ private fun FavTile(f: Any, modifier: Modifier, setHero: (Hero) -> Unit) {
 @Composable
 private fun ChannelTile(r: Recent, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) = ChannelLike(r.channelName, r.poster, modifier, onFocus, onClick)
 
+/** Tuile de chaîne, pour d'autres écrans (toutes les chaînes). */
+@Composable
+fun ChannelTileFor(name: String, logo: String?, modifier: Modifier, onClick: () -> Unit) = ChannelLike(name, logo, modifier, {}, onClick)
+
 /** Une chaîne : son logo sur fond sombre, sinon son nom. */
 @Composable
 private fun ChannelLike(name: String, logo: String?, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {

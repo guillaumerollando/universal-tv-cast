@@ -72,7 +72,8 @@ fun TvApp() {
         }, label = "screen") { s ->
             when (s) {
                 Screen.Home -> WithMenu(s) { HomeScreen() }
-                Screen.Search, Screen.Channels, Screen.Ambiance -> WithMenu(s) { SoonScreen(s) }
+                Screen.Channels -> WithMenu(s) { ChannelsScreen() }
+                Screen.Search, Screen.Ambiance -> WithMenu(s) { SoonScreen(s) }
                 Screen.Settings -> WithMenu(s) { SettingsScreen() }
                 Screen.Link -> PairScreen()
                 is Screen.Folder -> WithMenu(Screen.Home) { FolderScreen(s) }

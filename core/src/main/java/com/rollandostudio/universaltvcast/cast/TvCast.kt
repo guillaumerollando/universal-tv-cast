@@ -84,6 +84,12 @@ object TvCast {
      */
     @Volatile var thisDevice = false
 
+    /**
+     * Télé reliée qui a l'appli, choisie comme destination (téléphone) : une vidéo ouverte lui est envoyée directement
+     * (elle la lit elle-même). Rend false si elle n'a pas pu la prendre (pas joignable…) : l'envoi habituel suit.
+     */
+    @Volatile var appRoute: (suspend (Media) -> Boolean)? = null
+
     fun init(ctx: Context) {
         if (::app.isInitialized) return
         app = ctx.applicationContext
@@ -404,6 +410,15 @@ object TvCast {
      * @param toTv l'utilisateur a explicitement demandé la télé (« Caster sur la télé » depuis une autre appli).
      */
     fun open(media: Media, autoCast: Boolean = true, toTv: Boolean = false) = exec {
+        // Télé avec l'appli choisie : elle lit la vidéo elle-même. Les fichiers du téléphone restent ici (la télé
+        // ne les voit pas) ; ceux du réseau (NAS) passent, la télé reliée en a les accès.
+        val route = appRoute
+        if (route != null && autoCast && (!media.isLocal || media.url.startsWith("content://" + app.packageName + ".smb")) && route(media)) {
+            if (_state.value.onPhone) PhoneEngine.stop()
+            _state.update { it.copy(media = media, onPhone = false, phase = Phase.IDLE, notice = Notice(R.string.notice_sent_tv_app)) }
+            Library.addRecent(media, live = false)
+            return@exec
+        }
         if (toTv) { playOnTv = true; if (_state.value.onPhone) { PhoneEngine.stop(); _state.update { it.copy(onPhone = false) } } }
         pollJob?.cancel()
         Album.slideJob?.cancel()

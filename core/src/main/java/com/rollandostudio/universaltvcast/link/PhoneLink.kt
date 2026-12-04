@@ -54,6 +54,7 @@ object PhoneLink {
             val a = JSONArray(prefs.getString("tvs", "[]"))
             (0 until a.length()).map { a.getJSONObject(it).let { o -> Linked(o.getString("id"), o.getString("name"), Wire.unb64(o.getString("key"))) } }
         }.getOrDefault(emptyList())
+        prefs.getString("selected", null)?.takeIf { s -> _linked.value.any { it.id == s } }?.let { select(it) }
     }
 
     /** Recherche des télés avec l'appli (à l'écran de liaison, et au démarrage pour la recopie). */
@@ -116,7 +117,20 @@ object PhoneLink {
         }.getOrElse { Log.w(TAG, "liaison impossible : ${it.message}"); PairResult.UNREACHABLE }
     }
 
-    fun forget(id: String) = save(_linked.value.filter { it.id != id })
+    fun forget(id: String) { save(_linked.value.filter { it.id != id }); if (_selected.value == id) select(null) }
+
+    private val _selected = MutableStateFlow<String?>(null)
+    /** Télé reliée choisie comme destination des vidéos (null : les télés habituelles, DLNA / Cast). */
+    val selected: StateFlow<String?> = _selected
+
+    fun select(id: String?) {
+        _selected.value = id
+        prefs.edit().putString("selected", id).apply()
+        com.rollandostudio.universaltvcast.cast.TvCast.appRoute = if (id == null) null else { m ->
+            val tv = _found.value.firstOrNull { it.id == id }
+            tv != null && play(tv, m)
+        }
+    }
 
     suspend fun sync(tv: Tv): Boolean = send(tv, JSONObject().put("t", "sync").put("snap", Snapshot.export(app)))
     suspend fun play(tv: Tv, m: Media): Boolean = send(tv, JSONObject().put("t", "play").put("media", MediaJson.write(m)))

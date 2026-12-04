@@ -40,8 +40,19 @@ object Snapshot {
         out.put("pw", JSONObject(LanStore.exportPasswords() as Map<*, *>))
         val owned = ctx.getSharedPreferences("support", Context.MODE_PRIVATE).getBoolean("owned", false)
         out.put("pack", owned)
+        // Les listes de chaînes elles-mêmes (fichiers M3U gardés par le téléphone, compressés), 6 Mo au plus.
+        val files = JSONObject(); var total = 0L
+        File(ctx.filesDir, "iptv").listFiles()?.sortedBy { it.length() }?.forEach { f ->
+            if (total + f.length() > 6_000_000L) return@forEach
+            total += f.length()
+            files.put("iptv/" + f.name, Wire.b64(gzip(f.readBytes())))
+        }
+        out.put("files", files)
         return out
     }
+
+    private fun gzip(b: ByteArray): ByteArray = java.io.ByteArrayOutputStream().also { o -> java.util.zip.GZIPOutputStream(o).use { it.write(b) } }.toByteArray()
+    private fun gunzip(b: ByteArray): ByteArray = java.util.zip.GZIPInputStream(b.inputStream()).use { it.readBytes() }
 
     /** Télé : garde la recopie pour le prochain démarrage. */
     fun keep(ctx: Context, snap: JSONObject) = File(ctx.filesDir, PENDING).writeText(snap.toString())
@@ -72,6 +83,12 @@ object Snapshot {
                 }
             }
             e.commit()
+        }
+        snap.optJSONObject("files")?.let { files ->
+            files.keys().forEach { k ->
+                if (!k.startsWith("iptv/") || k.contains("..")) return@forEach
+                File(ctx.filesDir, k).apply { parentFile?.mkdirs() }.writeBytes(gunzip(Wire.unb64(files.getString(k))))
+            }
         }
         LanStore.init(ctx)
         snap.optJSONObject("pw")?.let { pw -> LanStore.importPasswords(pw.keys().asSequence().associateWith { pw.getString(it) }) }

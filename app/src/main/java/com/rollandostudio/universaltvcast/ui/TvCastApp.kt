@@ -467,7 +467,25 @@ private fun TvSheet(onDismiss: () -> Unit) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp)) {
             Text(stringResource(R.string.tv_sheet_title), style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(12.dp))
-            if (state.renderers.isEmpty()) {
+            // Télés reliées qui ont l'appli (Android TV / Google TV), en tête : elles lisent les vidéos elles-mêmes.
+            val found by com.rollandostudio.universaltvcast.link.PhoneLink.found.collectAsState()
+            val linked by com.rollandostudio.universaltvcast.link.PhoneLink.linked.collectAsState()
+            val appSel by com.rollandostudio.universaltvcast.link.PhoneLink.selected.collectAsState()
+            val apps = found.filter { f -> linked.any { it.id == f.id } }
+            apps.forEach { tv ->
+                val selected = appSel == tv.id
+                ListItem(
+                    headlineContent = { Text(tv.name) },
+                    supportingContent = { Text(stringResource(R.string.tv_type_app)) },
+                    leadingContent = { Icon(Icons.Rounded.Tv, null, tint = MaterialTheme.colorScheme.primary) },
+                    trailingContent = { RadioButton(selected = selected, onClick = null) },
+                    colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                    modifier = Modifier.padding(vertical = 3.dp).selectable(selected = selected, role = Role.RadioButton) {
+                        TvCast.disconnect(); com.rollandostudio.universaltvcast.link.PhoneLink.select(tv.id); onDismiss()
+                    },
+                )
+            }
+            if (state.renderers.isEmpty() && apps.isEmpty()) {
                 Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     if (state.searching) {
                         CircularProgressIndicator()
@@ -504,7 +522,9 @@ private fun TvSheet(onDismiss: () -> Unit) {
                             colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                             modifier = Modifier
                                 .padding(vertical = 3.dp)
-                                .selectable(selected = selected, role = Role.RadioButton) { TvCast.chooseTv(r); onDismiss() },
+                                .selectable(selected = selected, role = Role.RadioButton) {
+                                    com.rollandostudio.universaltvcast.link.PhoneLink.select(null); TvCast.chooseTv(r); onDismiss()
+                                },
                         )
                     }
                 }

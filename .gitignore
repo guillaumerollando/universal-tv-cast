@@ -7,3 +7,4 @@ local.properties
 .idea/
 .kotlin/
 __pycache__/
+tools/test-tele/fakephone.key

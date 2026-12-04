@@ -131,7 +131,7 @@ internal fun DownloadButton(scopes: List<DlScope>) {
     val failed = everything.firstOrNull { it.state == Downloads.State.FAILED }
     val done = mine.isNotEmpty() && mine.size == scopes.first().items.size && mine.all { it.done }
     var dialog by remember { mutableStateOf(false) }
-    OutlinedButton(onClick = { dialog = true }, modifier = Modifier.height(58.dp), shape = RoundedCornerShape(18.dp),
+    OutlinedButton(onClick = { dialog = true }, modifier = Modifier.height(Buttons.heroHeight),
         contentPadding = PaddingValues(horizontal = 16.dp)) {
         when {
             running.isNotEmpty() -> Box(contentAlignment = Alignment.Center) {
@@ -234,7 +234,7 @@ private const val MARGIN = 300L * 1024 * 1024
 @Composable
 private fun Option(title: String, sub: String, enabled: Boolean, waiting: Boolean = false, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
-    Surface(shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, c.outlineVariant), color = c.surfaceContainerHigh,
+    Surface(shape = RoundedCornerShape(Radius.row), border = BorderStroke(1.dp, c.outlineVariant), color = c.surfaceContainerHigh,
         modifier = Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick)) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall, color = if (enabled) c.onSurface else c.onSurface.copy(alpha = 0.4f))

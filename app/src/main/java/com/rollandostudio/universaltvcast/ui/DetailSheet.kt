@@ -133,8 +133,7 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
     val onImage = (listOfNotNull(year?.toString()) + listOfNotNull(if (d.series) seriesMeta?.firstOrNull() else duration)).joinToString("  ·  ")
     var open by remember { mutableStateOf(false) }
     val maxH = (LocalConfiguration.current.screenHeightDp * 0.62f).dp
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        dragHandle = null) {
+    AppSheetFrame(onDismiss, full = true, dragHandle = false) {
         // Hauteur fixe : le résumé qui arrive après l'ouverture (annuaire en ligne) ne la fait pas grandir, ce qui
         // laissait la fiche à moitié ouverte, les boutons hors de l'écran.
         Column(Modifier.height(maxH).navigationBarsPadding()) {
@@ -146,22 +145,16 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
                     var logoOk by remember(logo) { mutableStateOf(false) }
                     if (logo != null) RemoteImage(logo, Modifier.height(if (logoOk) 54.dp else 0.dp).width(220.dp),
                         contentScale = ContentScale.Fit, alignment = Alignment.BottomStart, onState = { logoOk = it })
-                    if (!logoOk || logo == null) Text(title, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold,
+                    if (!logoOk || logo == null) Text(title, style = MaterialTheme.typography.headlineSmall.copy(
                         shadow = Shadow(Color.Black.copy(alpha = 0.6f), blurRadius = 12f)), maxLines = 2,
                         overflow = TextOverflow.Ellipsis)
                     // Sous le titre, sur l'image : l'année et la durée (ou les saisons), en petit.
                     if (onImage.isNotEmpty()) Text(onImage, style = MaterialTheme.typography.labelLarge.copy(
                         shadow = Shadow(Color.Black.copy(alpha = 0.7f), blurRadius = 10f)),
-                        color = c.onSurface.copy(alpha = 0.85f), modifier = Modifier.padding(top = 2.dp))
+                        color = c.onSurface.copy(alpha = Alpha.onColorSecondary), modifier = Modifier.padding(top = 2.dp))
                 }
                 // La note, dans un petit encadré en haut à droite de l'image (elle vient de l'annuaire, cité dans « À propos »).
-                if (rating != null) Row(Modifier.align(Alignment.TopEnd).padding(12.dp).clip(RoundedCornerShape(10.dp))
-                    .background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 9.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Star, null, tint = Color(0xFFFFC94D), modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(Labels.ratingNumber(rating), style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                        color = Color.White)
-                }
+                if (rating != null) RatingBadge(rating, Modifier.align(Alignment.TopEnd).padding(12.dp), large = true)
             }
             Column(Modifier.padding(horizontal = 18.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 // Sous l'image : les épisodes de la série, puis les genres ; le reste est déjà sur l'image.
@@ -174,13 +167,12 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
             Spacer(Modifier.weight(1f))
             // Le bouton sous le pouce : grand, en bas de la fiche.
             Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                horizontalArrangement = Arrangement.spacedBy(Gaps.stack), verticalAlignment = Alignment.CenterVertically) {
                 // Série : on lance l'épisode qui va bien (le premier, celui en cours, ou le suivant) ; la liste est à côté.
                 val info = si
                 // Film : le bouton ▶ seul (« Lire » ne tenait pas à côté de « Marquer vu » et du téléchargement).
                 val iconOnly = !d.series
-                Button(onClick = { onDismiss(); info?.play?.invoke() ?: d.onPlay() }, modifier = Modifier.weight(1f).height(58.dp),
-                    shape = RoundedCornerShape(18.dp)) {
+                Button(onClick = { onDismiss(); info?.play?.invoke() ?: d.onPlay() }, modifier = Modifier.weight(1f).height(Buttons.heroHeight)) {
                     val resume = w?.progress?.let { (w.pos / 60).toInt() }
                     if (iconOnly) Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(Icons.Rounded.PlayArrow, if (resume != null && resume >= 1) stringResource(R.string.detail_resume, resume)
@@ -192,7 +184,7 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
                         }
                     } else Icon(if (d.series && info == null) Icons.Rounded.VideoLibrary else Icons.Rounded.PlayArrow, null, Modifier.size(26.dp))
                     val n = info?.next
-                    if (!iconOnly) Spacer(Modifier.width(8.dp))
+                    if (!iconOnly) Spacer(Modifier.width(Buttons.iconGap))
                     if (!iconOnly) Text(when {
                         d.series && n != null && info.resume -> stringResource(R.string.detail_resume_ep, n.first, n.second)
                         d.series && n != null && info.started -> stringResource(R.string.detail_next_ep, n.first, n.second)
@@ -203,9 +195,9 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
                     }, style = MaterialTheme.typography.titleMedium, maxLines = 1)
                 }
                 if (d.series && d.onEpisodes != null && info != null) {
-                    OutlinedButton(onClick = { onDismiss(); d.onEpisodes.invoke() }, modifier = Modifier.height(58.dp), shape = RoundedCornerShape(18.dp)) {
-                        Icon(Icons.Rounded.VideoLibrary, null, tint = c.onSurfaceVariant)
-                        Spacer(Modifier.width(6.dp))
+                    OutlinedButton(onClick = { onDismiss(); d.onEpisodes.invoke() }, modifier = Modifier.height(Buttons.heroHeight)) {
+                        Icon(Icons.Rounded.VideoLibrary, null, Modifier.size(Buttons.icon), tint = c.onSurfaceVariant)
+                        Spacer(Modifier.width(Buttons.iconGap))
                         Text(stringResource(R.string.detail_ep_list))
                     }
                 }
@@ -213,10 +205,10 @@ internal fun DetailSheet(d: Detail, onDismiss: () -> Unit) {
                     val seen = w?.finished == true
                     OutlinedButton(onClick = {
                         if (seen) LanStore.unmark(d.watchUrl) else LanStore.finished(d.watchUrl)
-                    }, modifier = Modifier.height(58.dp), shape = RoundedCornerShape(18.dp)) {
-                        Icon(if (seen) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, null,
+                    }, modifier = Modifier.height(Buttons.heroHeight)) {
+                        Icon(if (seen) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, null, Modifier.size(Buttons.icon),
                             tint = if (seen) c.primary else c.onSurfaceVariant)
-                        Spacer(Modifier.width(6.dp))
+                        Spacer(Modifier.width(Buttons.iconGap))
                         Text(stringResource(if (seen) R.string.detail_seen else R.string.detail_mark_seen))
                     }
                 }

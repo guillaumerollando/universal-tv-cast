@@ -362,8 +362,8 @@ internal fun EmptyText(text: String, modifier: Modifier = Modifier, error: Boole
 
 /** Un échec de chargement, et de quoi réessayer. */
 @Composable
-internal fun RetryText(text: String, onRetry: () -> Unit, modifier: Modifier = Modifier) {
-    Row(modifier.padding(start = Screen.edge, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+internal fun RetryText(text: String, onRetry: () -> Unit, modifier: Modifier = Modifier, inset: Dp = Screen.edge) {
+    Row(modifier.padding(start = inset, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error, modifier = Modifier.weight(1f))
         TextButton(onClick = onRetry) { Text(stringResource(R.string.web_retry)) }
     }

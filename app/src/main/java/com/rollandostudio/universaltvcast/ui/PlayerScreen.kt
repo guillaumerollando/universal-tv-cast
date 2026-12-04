@@ -173,7 +173,7 @@ fun PlayerScreen(state: CastState, onChooseTv: () -> Unit) {
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
-                .clip(RoundedCornerShape(28.dp))
+                .clip(RoundedCornerShape(Radius.hero))
                 .background(Brush.linearGradient(listOf(c.primaryContainer, c.surfaceContainerHighest, c.secondaryContainer))),
             contentAlignment = Alignment.Center,
         ) {
@@ -215,85 +215,56 @@ fun PlayerScreen(state: CastState, onChooseTv: () -> Unit) {
         if (needsNotificationTip(state)) NotificationTip() else BackgroundTip(state)
 
         state.notice?.let { n ->
-            Card(
-                colors = CardDefaults.cardColors(containerColor = if (n.error) c.errorContainer else c.secondaryContainer),
-                shape = RoundedCornerShape(20.dp),
+            InfoCard(
+                title = null,
+                body = n.arg.let { a -> if (a != null) stringResource(n.res, a) else stringResource(n.res) },
+                icon = if (n.error) Icons.Rounded.ErrorOutline else Icons.Rounded.Info,
+                tone = if (n.error) Tone.Problem else Tone.Info,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
-            ) {
-                Row(Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(if (n.error) Icons.Rounded.ErrorOutline else Icons.Rounded.Info, null,
-                        tint = if (n.error) c.onErrorContainer else c.onSecondaryContainer)
-                    Spacer(Modifier.width(12.dp))
-                    Text(
-                        n.arg.let { a -> if (a != null) stringResource(n.res, a) else stringResource(n.res) },
-                        style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f),
-                        color = if (n.error) c.onErrorContainer else c.onSecondaryContainer,
-                    )
-                    IconButton(onClick = TvCast::dismissNotice) { Icon(Icons.Rounded.Close, stringResource(R.string.cd_dismiss)) }
-                }
-                if (n.error) Row(Modifier.padding(start = 8.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { Nav.help.value = true }) {
-                        Text(stringResource(R.string.action_help))
-                    }
-                    // Chaîne qui ne marche pas : la masquer d'un geste (elle se retrouve dans ⋮ › Chaînes masquées).
-                    if (media.channel != null) {
-                        val hidden by IptvStore.hidden.collectAsState()
-                        val isHidden = media.url in hidden
-                        Spacer(Modifier.weight(1f))
-                        if (isHidden) Text(stringResource(R.string.iptv_hidden_done), style = MaterialTheme.typography.labelLarge,
-                            color = c.onErrorContainer)
-                        TextButton(onClick = {
-                            if (isHidden) IptvStore.unhide(media.url)
-                            else IptvStore.hide(media.url)
-                        }) {
-                            if (!isHidden) { Icon(Icons.Rounded.VisibilityOff, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)) }
-                            Text(stringResource(if (isHidden) R.string.action_undo else R.string.iptv_hide))
+                onDismiss = TvCast::dismissNotice,
+                actions = if (!n.error && !(n.res == CoreR.string.notice_source_asleep && media.sourceApp != null)) null else ({
+                    if (n.error) Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { Nav.help.value = true }) { Text(stringResource(R.string.action_help)) }
+                        // Chaîne qui ne marche pas : la masquer d'un geste (elle se retrouve dans ⋮ › Chaînes masquées).
+                        if (media.channel != null) {
+                            val hidden by IptvStore.hidden.collectAsState()
+                            val isHidden = media.url in hidden
+                            Spacer(Modifier.weight(1f))
+                            if (isHidden) Text(stringResource(R.string.iptv_hidden_done), style = MaterialTheme.typography.labelLarge)
+                            TextButton(onClick = { if (isHidden) IptvStore.unhide(media.url) else IptvStore.hide(media.url) }) {
+                                if (!isHidden) { Icon(Icons.Rounded.VisibilityOff, null, Modifier.size(Buttons.icon)); Spacer(Modifier.width(Gaps.chip)) }
+                                Text(stringResource(if (isHidden) R.string.action_undo else R.string.iptv_hide))
+                            }
                         }
                     }
-                }
-                val pkg = media.sourceApp
-                if (n.res == CoreR.string.notice_source_asleep && pkg != null) {
-                    val context = LocalContext.current
-                    TextButton(
-                        onClick = {
+                    val pkg = media.sourceApp
+                    if (n.res == CoreR.string.notice_source_asleep && pkg != null) {
+                        val context = LocalContext.current
+                        TextButton(onClick = {
                             runCatching {
                                 context.startActivity(
                                     Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg"))
                                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                 )
                             }
-                        },
-                        modifier = Modifier.padding(start = 8.dp, bottom = 4.dp),
-                    ) { Text(stringResource(R.string.action_source_settings, n.arg ?: "")) }
-                }
-            }
+                        }) { Text(stringResource(R.string.action_source_settings, n.arg ?: "")) }
+                    }
+                }),
+            )
         }
 
         // Une télé à qui envoyer : celle choisie, ou une déjà vue sur le Wi-Fi, même si elle semble en veille (certaines,
         // comme les Philips Titan OS, ne répondent pas à la recherche une fois au repos). Sans aucune télé : le téléphone.
         val tvAvailable = state.renderer != null || state.renderers.isNotEmpty()
         if (!state.active && !state.onPhone && !tvAvailable) {
-            Button(
-                onClick = { TvCast.toPhone() },
-                enabled = state.phase != Phase.LOADING,
-                modifier = Modifier.fillMaxWidth().height(56.dp),
-            ) {
-                Icon(Icons.Rounded.Smartphone, null)
-                Spacer(Modifier.width(10.dp))
-                Text(stringResource(R.string.phone_watch), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
+            BigButton(stringResource(R.string.phone_watch), icon = Icons.Rounded.Smartphone, enabled = state.phase != Phase.LOADING,
+                onClick = { TvCast.toPhone() })
         } else if (!state.active) {
-            Button(
-                onClick = { if (state.renderer == null && !state.onPhone) { TvCast.castWhenTvChosen(); onChooseTv() } else TvCast.cast() },
-                enabled = state.phase != Phase.LOADING,
-                modifier = Modifier.fillMaxWidth().height(56.dp),
-            ) {
-                Icon(if (state.onPhone) Icons.Rounded.Smartphone else Icons.Rounded.Cast, null)
-                Spacer(Modifier.width(10.dp))
-                Text(if (state.onPhone) stringResource(R.string.phone_play_here)
-                    else state.renderer?.let { stringResource(R.string.action_cast_to, it.name) } ?: stringResource(R.string.action_cast_pick),
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
+            BigButton(
+                if (state.onPhone) stringResource(R.string.phone_play_here)
+                else state.renderer?.let { stringResource(R.string.action_cast_to, it.name) } ?: stringResource(R.string.action_cast_pick),
+                icon = if (state.onPhone) Icons.Rounded.Smartphone else Icons.Rounded.Cast, enabled = state.phase != Phase.LOADING,
+                onClick = { if (state.renderer == null && !state.onPhone) { TvCast.castWhenTvChosen(); onChooseTv() } else TvCast.cast() })
         }
 
         // « Passer l'intro / le récap / le générique » : juste au-dessus de la barre, à droite.
@@ -301,33 +272,20 @@ fun PlayerScreen(state: CastState, onChooseTv: () -> Unit) {
         Progress(state)
         Controls(state)
         // Un seul écran pour les deux : sur la télé, ou sur ce téléphone (finir l'épisode dans son lit), au même endroit.
-        if (tvAvailable || (state.active && !state.onPhone)) OutlinedButton(
-            onClick = {
-                if (state.onPhone) { TvCast.toTv(); if (state.renderer == null) onChooseTv() } else TvCast.toPhone()
-            },
+        if (tvAvailable || (state.active && !state.onPhone)) BigButton(
+            stringResource(if (state.onPhone) R.string.phone_watch_tv else R.string.phone_watch),
+            icon = if (state.onPhone) Icons.Rounded.Cast else Icons.Rounded.Smartphone, kind = ButtonKind.Outlined,
             enabled = state.phase != Phase.LOADING,
-            modifier = Modifier.fillMaxWidth().height(52.dp),
-        ) {
-            Icon(if (state.onPhone) Icons.Rounded.Cast else Icons.Rounded.Smartphone, null)
-            Spacer(Modifier.width(10.dp))
-            Text(stringResource(if (state.onPhone) R.string.phone_watch_tv else R.string.phone_watch))
-        }
+            onClick = { if (state.onPhone) { TvCast.toTv(); if (state.renderer == null) onChooseTv() } else TvCast.toPhone() })
         // Épisode suivant (lien repéré sur le site, ou déduit de l'adresse) : il s'ouvre dans le navigateur.
         val nextEp = remember(media.nextUrl, media.pageUrl) {
             if (channel) null else media.nextUrl ?: media.pageUrl?.let { Episodes.find(it)?.next?.takeIf { n -> n.isNotEmpty() } }
         }
         // Chargé en arrière-plan : la vidéo en cours continue jusqu'à ce que l'épisode suivant prenne le relais.
         val nextLoading by Nav.nextLoading.collectAsState()
-        if (nextEp != null) OutlinedButton(
-            onClick = { Nav.nextEpisode.value = nextEp },
-            enabled = !nextLoading,
-            modifier = Modifier.fillMaxWidth().height(52.dp),
-        ) {
-            if (nextLoading) InlineSpinner()
-            else Icon(Icons.Rounded.SkipNext, null)
-            Spacer(Modifier.width(10.dp))
-            Text(stringResource(if (nextLoading) R.string.next_episode_loading else R.string.next_episode))
-        }
+        if (nextEp != null) BigButton(stringResource(if (nextLoading) R.string.next_episode_loading else R.string.next_episode),
+            icon = Icons.Rounded.SkipNext, kind = ButtonKind.Outlined, enabled = !nextLoading, loading = nextLoading,
+            onClick = { Nav.nextEpisode.value = nextEp })
         // Direct : pas de sous-titres à régler ; à la place, de quoi zapper. Le mode de lecture des listes HLS
         // (flux continu ou non) se règle seulement dans les Réglages.
         // Langue et sous-titres : deux réglages de même nature, rapprochés.
@@ -349,7 +307,7 @@ private fun FilmHeader(state: CastState) {
         Modifier
             .fillMaxWidth()
             .aspectRatio(16f / 9f)
-            .clip(RoundedCornerShape(28.dp))
+            .clip(RoundedCornerShape(Radius.hero))
             .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             .semantics(mergeDescendants = true) { contentDescription = desc; liveRegion = LiveRegionMode.Polite },
     ) {
@@ -357,7 +315,7 @@ private fun FilmHeader(state: CastState) {
         RemoteImage(media.backdropUrl ?: media.posterUrl, Modifier.matchParentSize())
         Box(
             Modifier.matchParentSize().background(
-                Brush.verticalGradient(0f to Color.Transparent, 0.45f to Color.Black.copy(alpha = 0.15f), 1f to Color.Black.copy(alpha = 0.85f))
+                Brush.verticalGradient(0f to Color.Transparent, 0.45f to Color.Black.copy(alpha = 0.15f), 1f to Color.Black.copy(alpha = Alpha.scrimStrong))
             )
         )
         Column(Modifier.align(Alignment.BottomStart).padding(18.dp)) {
@@ -400,14 +358,14 @@ private fun CastStatus(state: CastState, color: Color) {
     }
 }
 
-/** Petit point « à l'antenne » qui pulse pendant la lecture. */
+/** Petit point « à l'antenne » : rouge du direct, qui pulse pendant la lecture ; éteint (gris) sinon, comme dans LiveBar. */
 @Composable
 private fun LiveDot(active: Boolean) {
     val t = rememberInfiniteTransition(label = "direct")
     val a by t.animateFloat(1f, 0.35f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "alpha")
     Box(
         Modifier.size(9.dp).clip(CircleShape)
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = if (active) a else 0.6f))
+            .background(if (active) AppColors.live.copy(alpha = a) else MaterialTheme.colorScheme.onSurfaceVariant)
     )
 }
 
@@ -457,7 +415,7 @@ private fun ChannelHeader(s: CastState) {
     val m = s.media ?: return
     val playing = s.phase == Phase.PLAYING && !s.onPhone
     Box(
-        Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(28.dp))
+        Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(Radius.hero))
             .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
     ) {
         // Le logo de la chaîne (ou son nom) sur un fond assorti, comme sur l'accueil.
@@ -471,7 +429,7 @@ private fun ChannelHeader(s: CastState) {
         )
         // Voile sombre en bas : l'état de la lecture reste lisible sur n'importe quel fond.
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(64.dp)
-            .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f)))))
+            .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = Alpha.scrim)))))
         Box(Modifier.align(Alignment.BottomStart).padding(18.dp)) { CastStatus(s, Color.White.copy(alpha = 0.92f)) }
         if (s.phase == Phase.LOADING || s.phase == Phase.SENDING || s.phase == Phase.BUFFERING) {
             LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.BottomCenter))
@@ -487,7 +445,7 @@ private fun ChannelHeader(s: CastState) {
 @Composable
 private fun LiveBar(s: CastState) {
     val c = MaterialTheme.colorScheme
-    val red = Color(0xFFE53935)
+    val red = AppColors.live
     val max = TvCast.maxLiveBack(s)
     val seekable = s.active && s.continuous && max > 5
     var dragging by remember { mutableStateOf(false) }
@@ -510,7 +468,7 @@ private fun LiveBar(s: CastState) {
         )
         Row(Modifier.fillMaxWidth().padding(top = if (seekable) 0.dp else 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(
-                Modifier.clip(RoundedCornerShape(50))
+                Modifier.clip(Radius.pill)
                     .background(if (atLive) red else c.surfaceContainerHighest)
                     .padding(horizontal = 10.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -527,7 +485,7 @@ private fun LiveBar(s: CastState) {
             if (!atLive && s.active) TextButton(onClick = TvCast::goLive) {
                 Text(stringResource(R.string.live_back))
                 Spacer(Modifier.width(4.dp))
-                Icon(Icons.Rounded.SkipNext, null, Modifier.size(18.dp))
+                Icon(Icons.Rounded.SkipNext, null, Modifier.size(IconSize.small))
             }
         }
     }
@@ -539,11 +497,8 @@ internal fun Controls(s: CastState) {
     // (Aussi quand la télé n'a jamais démarré, en veille par exemple : on doit pouvoir abandonner.)
     if (s.phase == Phase.LOADING || s.phase == Phase.SENDING || s.notice?.res == CoreR.string.notice_tv_not_starting) {
         Box(Modifier.fillMaxWidth().height(80.dp), contentAlignment = Alignment.Center) {
-            OutlinedButton(onClick = TvCast::cancel, modifier = Modifier.height(56.dp)) {
-                Icon(Icons.Rounded.Close, null, Modifier.size(20.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.action_cancel), style = MaterialTheme.typography.titleMedium)
-            }
+            BigButton(stringResource(R.string.action_cancel), icon = Icons.Rounded.Close, kind = ButtonKind.Outlined,
+                modifier = Modifier, onClick = TvCast::cancel)
         }
         return
     }
@@ -588,7 +543,7 @@ private fun AudioCard(s: CastState) {
     val onTv = fileVoices && !s.onPhone
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(Radius.panel),
         modifier = Modifier.animateContentSize(),
     ) {
         Column {
@@ -596,7 +551,7 @@ private fun AudioCard(s: CastState) {
                 OptionRow(Icons.Rounded.Translate, stringResource(R.string.audio_language),
                     if (onTv) s.audioTracks.joinToString { it.name } else current.replaceFirstChar { it.titlecase() },
                     active = !onTv, onClick = { if (onTv) note = !note else open = true })
-                DropdownMenu(open && !onTv, onDismissRequest = { open = false }) {
+                DropdownMenu(open && !onTv, onDismissRequest = { open = false }, shape = MenuShape) {
                     s.audioTracks.forEachIndexed { i, t ->
                         DropdownMenuItem(
                             text = { Text(t.name.replaceFirstChar { it.titlecase() }) },
@@ -691,7 +646,7 @@ private fun SubtitlesCard(s: CastState) {
     val c = MaterialTheme.colorScheme
     Card(
         colors = CardDefaults.cardColors(containerColor = c.surfaceContainerLow),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(Radius.panel),
         modifier = Modifier.animateContentSize(),
     ) {
         Column {
@@ -714,7 +669,7 @@ private fun SubtitlesCard(s: CastState) {
                     }) else null,
                 )
                 // Vidéo lue sur le téléphone avec ses propres sous-titres : on choisit la piste, ou aucune.
-                if (phoneEmbedded) DropdownMenu(expanded = list, onDismissRequest = { list = false }) {
+                if (phoneEmbedded) DropdownMenu(expanded = list, onDismissRequest = { list = false }, shape = MenuShape) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.subs_none)) },
                         leadingIcon = { if (phoneSel < 0) Icon(Icons.Rounded.Check, null) },
@@ -729,7 +684,7 @@ private fun SubtitlesCard(s: CastState) {
                     }
                 }
                 // La liste, en un appui.
-                else DropdownMenu(expanded = list, onDismissRequest = { list = false }) {
+                else DropdownMenu(expanded = list, onDismissRequest = { list = false }, shape = MenuShape) {
                     DropdownMenuItem(
                         text = { Text(none) },
                         leadingIcon = { if (s.subIndex < 0) Icon(Icons.Rounded.Check, null) },
@@ -750,7 +705,7 @@ private fun SubtitlesCard(s: CastState) {
                     )
                 }
                 // Les options, à l'appui long.
-                DropdownMenu(expanded = options, onDismissRequest = { options = false }) {
+                DropdownMenu(expanded = options, onDismissRequest = { options = false }, shape = MenuShape) {
                     DropdownMenuItem(
                         text = { Text(addLabel) },
                         leadingIcon = { Icon(Icons.Rounded.Add, null) },
@@ -807,19 +762,7 @@ private fun SubtitleDelay(delay: Double) {
 
 @Composable
 private fun Empty() {
-    Column(
-        Modifier.fillMaxSize().padding(bottom = LocalBottomInset.current).padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Box(
-            Modifier.size(112.dp).clip(RoundedCornerShape(36.dp)).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
-            contentAlignment = Alignment.Center,
-        ) { Icon(Icons.Rounded.Cast, null, Modifier.size(56.dp), tint = MaterialTheme.colorScheme.primary) }
-        Spacer(Modifier.height(20.dp))
-        Text(stringResource(R.string.player_empty_title), style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.height(6.dp))
-        Text(stringResource(R.string.player_empty_body), style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+    Box(Modifier.fillMaxSize().padding(bottom = LocalBottomInset.current).padding(32.dp), contentAlignment = Alignment.Center) {
+        EmptyState(Icons.Rounded.Cast, stringResource(R.string.player_empty_title), stringResource(R.string.player_empty_body))
     }
 }

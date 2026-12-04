@@ -165,17 +165,9 @@ internal fun XtreamCatalog(
     var open by remember { mutableStateOf<VodItem?>(null) }
     val c = MaterialTheme.colorScheme
     when {
-        loaded == null -> Column(Modifier.fillMaxWidth().padding(contentPadding).padding(top = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator()
-            Spacer(Modifier.height(12.dp))
-            Text(stringResource(R.string.xtream_loading), color = c.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-        }
-        loaded!!.first.isEmpty() -> Column(Modifier.fillMaxWidth().padding(contentPadding).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(R.string.xtream_empty), color = c.onSurfaceVariant, textAlign = TextAlign.Center)
-            TextButton(onClick = { attempt++ }) { Text(stringResource(R.string.web_retry)) }
-        }
-        shown.isEmpty() -> Text(stringResource(R.string.iptv_none_found), color = c.onSurfaceVariant,
-            modifier = Modifier.padding(contentPadding).padding(16.dp))
+        loaded == null -> LoadingBlock(stringResource(R.string.xtream_loading), Modifier.padding(contentPadding))
+        loaded!!.first.isEmpty() -> RetryText(stringResource(R.string.xtream_empty), onRetry = { attempt++ }, Modifier.padding(contentPadding))
+        shown.isEmpty() -> EmptyText(stringResource(R.string.iptv_none_found), Modifier.padding(contentPadding))
         else -> LazyVerticalGrid(
             columns = GridCells.Adaptive(Tiles.poster),
             state = state,
@@ -213,12 +205,17 @@ internal fun SeriesSheet(a: Xtream.Account, s: Xtream.Series, onDismiss: () -> U
     var attempt by remember { mutableIntStateOf(0) }
     val info by produceState<Result<Xtream.SeriesInfo>?>(null, s.id, attempt) { value = runCatching { Xtream.seriesInfo(a, s) } }
     var season by remember { mutableStateOf<Int?>(null) }
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
-            Row(verticalAlignment = Alignment.Top) {
-                Box(Modifier.width(96.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(12.dp)).background(c.surfaceContainerHighest)) {
-                    RemoteImage(s.cover, Modifier.fillMaxSize(), maxSide = 400)
-                }
+    val r = info
+    val si = r?.getOrNull()?.takeIf { it.episodes.isNotEmpty() }
+    // Hors de la composition : episodeMedias retient les épisodes (préférences écrites).
+    val medias by produceState(emptyList<Media>(), si) { value = si?.let { Xtream.episodeMedias(a, s, it) }.orEmpty() }
+    val seasons = remember(si) { si?.episodes?.map { it.season }?.distinct().orEmpty() }
+    val current = season ?: seasons.firstOrNull()
+    // Les épisodes sont des rangées de la fenêtre elle-même : elle défile d'un seul tenant, sans liste de hauteur fixe dedans.
+    AppSheet(onDismiss, gap = Gaps.chip) {
+        item(key = "head") {
+            Row(Modifier.padding(bottom = Gaps.stack), verticalAlignment = Alignment.Top) {
+                MediaArt(s.name, s.cover, Modifier.width(96.dp).aspectRatio(2f / 3f), icon = Icons.Rounded.VideoLibrary)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(s.name, style = MaterialTheme.typography.titleLarge, maxLines = 3, overflow = TextOverflow.Ellipsis)
@@ -231,41 +228,30 @@ internal fun SeriesSheet(a: Xtream.Account, s: Xtream.Series, onDismiss: () -> U
                     }
                 }
             }
-            Spacer(Modifier.height(12.dp))
-            val r = info
-            when {
-                r == null -> LoadingBlock()
-                r.isFailure || r.getOrNull()!!.episodes.isEmpty() -> Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.xtream_error), color = c.onSurfaceVariant, textAlign = TextAlign.Center)
-                    TextButton(onClick = { attempt++ }) { Text(stringResource(R.string.web_retry)) }
-                }
-                else -> {
-                    val si = r.getOrNull()!!
-                    // Hors de la composition : episodeMedias retient les épisodes (préférences écrites).
-                    val medias by produceState(emptyList<Media>(), si) { value = Xtream.episodeMedias(a, s, si) }
-                    val seasons = remember(si) { si.episodes.map { it.season }.distinct() }
-                    val current = season ?: seasons.first()
-                    if (seasons.size > 1) LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(seasons) { n -> FilterChip(selected = n == current, onClick = { season = n }, label = { Text(stringResource(R.string.lan_season, n)) }) }
+        }
+        when {
+            r == null -> item(key = "loading") { LoadingBlock() }
+            si == null -> item(key = "error") { RetryText(stringResource(R.string.xtream_error), onRetry = { attempt++ }, inset = 0.dp) }
+            else -> {
+                if (seasons.size > 1) item(key = "seasons") {
+                    LazyRow(Modifier.bleed(Sheet.edge).padding(bottom = Gaps.chip), contentPadding = PaddingValues(horizontal = Sheet.edge),
+                        horizontalArrangement = Arrangement.spacedBy(Gaps.chip)) {
+                        items(seasons) { n -> Pill(stringResource(R.string.lan_season, n), n == current) { season = n } }
                     }
-                    Spacer(Modifier.height(8.dp))
-                    val eps = si.episodes.withIndex().filter { it.value.season == current }
-                    LazyColumn(Modifier.height(420.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(eps, key = { it.value.id }) { (i, e) ->
-                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surfaceContainerLow)
-                                .clickable { medias.getOrNull(i)?.let { playNow(it); onPlayed() } }.padding(8.dp),
-                                verticalAlignment = Alignment.CenterVertically) {
-                                Box(Modifier.width(112.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(10.dp)).background(c.surfaceContainerHighest),
-                                    contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Rounded.PlayArrow, null, tint = c.primary)
-                                    RemoteImage(e.image, Modifier.fillMaxSize(), maxSide = 400)
-                                }
-                                Spacer(Modifier.width(12.dp))
-                                Column(Modifier.weight(1f)) {
-                                    Text(stringResource(R.string.browser_next_episode, e.number), style = MaterialTheme.typography.labelMedium, color = c.primary)
-                                    if (e.title.isNotEmpty()) Text(e.title, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                }
-                            }
+                }
+                items(si.episodes.withIndex().filter { it.value.season == current }, key = { it.value.id }) { (i, e) ->
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.row)).background(c.surfaceContainerLow)
+                        .clickable { medias.getOrNull(i)?.let { playNow(it); onPlayed() } }.padding(8.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.width(112.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(Radius.badge)).background(c.surfaceContainerHighest),
+                            contentAlignment = Alignment.Center) {
+                            Icon(Icons.Rounded.PlayArrow, null, tint = c.primary)
+                            RemoteImage(e.image, Modifier.fillMaxSize(), maxSide = 400)
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.browser_next_episode, e.number), style = MaterialTheme.typography.labelMedium, color = c.primary)
+                            if (e.title.isNotEmpty()) Text(e.title, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -345,7 +331,7 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
                     Icon(Icons.Rounded.Tune, stringResource(R.string.search_filter), tint = if (active) c.primary else c.onSurface)
                 }
                 // Le menu reste ouvert : chaque choix s'applique tout de suite à la page derrière.
-                DropdownMenu(menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(16.dp)) {
+                DropdownMenu(menu, onDismissRequest = { menu = false }, shape = MenuShape) {
                     if (sorting) {
                         // Trier, comme dans un dossier du réseau : par source (sections), ajout, nom, année, note ; retoucher
                         // le tri choisi en inverse le sens.
@@ -428,7 +414,7 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
             val openItem = { i: HomeFeed.Item ->
                 detail = detailOf(i) { v -> series = VodItem(v.account, null, v.series) }
             }
-            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp),
+            LazyRow(contentPadding = PaddingValues(horizontal = Screen.edge), horizontalArrangement = Arrangement.spacedBy(Gaps.chip),
                 verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 10.dp)) {
                 // Au hasard : un titre pas encore vu parmi ceux affichés, sa fiche s'ouvre.
                 if (shown.size >= 2) item {
@@ -443,7 +429,7 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
                     Pill(stringResource(R.string.fav_icon_series), kind == "SERIES", icon = Icons.Rounded.VideoLibrary) { kind = "SERIES" }
                 }
                 if (genres.size >= 2) {
-                    item { Box(Modifier.padding(horizontal = 4.dp).width(1.dp).height(20.dp).background(c.outlineVariant)) }
+                    item { PillDivider() }
                     items(genres) { g -> Pill(g, genre == g) { genre = if (genre == g) null else g } }
                 }
             }
@@ -456,11 +442,8 @@ internal fun SearchScreen(accounts: List<Xtream.Account>) {
             BrowseGrid(shown, sections = sort == "source", badge = badge, state = grid, open = openItem)
         } else {
             // Rien à découvrir sans catalogue : on dit où l'on cherche, et comment ajouter une source.
-            Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(Icons.Rounded.Search, null, tint = c.primary, modifier = Modifier.size(40.dp))
-                Spacer(Modifier.height(12.dp))
-                Text(stringResource(R.string.search_empty), textAlign = TextAlign.Center, color = c.onSurfaceVariant)
-            }
+            EmptyState(Icons.Rounded.Search, stringResource(R.string.tab_search), stringResource(R.string.search_empty),
+                Modifier.padding(horizontal = 32.dp, vertical = 24.dp))
         }
     }
 }
@@ -489,13 +472,13 @@ private fun BrowseGrid(items: List<HomeFeed.Item>, sections: Boolean,
                 val list = groups[g].orEmpty()
                 if (list.isEmpty()) return@forEach
                 item(span = full, key = "h$g") {
-                    Text(title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.padding(start = 4.dp, top = 6.dp, bottom = 2.dp))
+                    SectionTitle(title, inset = 0.dp)
                 }
                 items(list, key = { it.key }) { i -> FeedCard(i, badge(i)) { open(i) } }
             }
         } else items(items, key = { it.key }) { i -> FeedCard(i, badge(i)) { open(i) } }
         if (items.isEmpty()) item(span = full) {
-            Text(stringResource(R.string.search_none), color = c.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(24.dp))
+            EmptyText(stringResource(R.string.search_none), inset = 0.dp)
         }
     }
 }
@@ -544,7 +527,7 @@ private fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<Op
     val wide: LazyGridItemSpanScope.() -> GridItemSpan =
         { GridItemSpan(if (maxLineSpan <= 3) maxLineSpan else 2) }
     fun LazyGridScope.header(title: String) = item(span = full) {
-        Text(title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.padding(start = 4.dp, top = 10.dp, bottom = 2.dp))
+        SectionTitle(title, Modifier.padding(top = 4.dp), inset = 0.dp)
     }
     fun LazyGridScope.hits(title: String, list: List<OpenSources.Hit>) {
         header(title)
@@ -592,8 +575,7 @@ private fun MixedResults(q: String, accounts: List<Xtream.Account>, open: Set<Op
                 LoadingBlock()
             }
             sections.all { it.isNullOrEmpty() } && libHits.isEmpty() -> item(span = full) {
-                Text(tNone, color = c.onSurfaceVariant, textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(24.dp))
+                EmptyText(tNone, inset = 0.dp)
             }
         }
     }
@@ -630,13 +612,10 @@ internal fun SourcesSheet(onDismiss: () -> Unit) {
     var hint by remember { mutableStateOf(false) }
     fun added(on: Boolean) { if (on && OpenSources.firstAdd()) hint = true }
     if (hint) SourceAddedDialog { hint = false }
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        val list = rememberLazyListState()
-        LazyColumn(Modifier.sheetScroll(list), state = list, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    AppSheet(onDismiss, title = stringResource(R.string.sources_title), gap = Gaps.stack) {
             item {
-                Text(stringResource(R.string.sources_title), style = MaterialTheme.typography.titleLarge)
-                Text(stringResource(R.string.sources_sub), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
-                Spacer(Modifier.height(6.dp))
+                Text(stringResource(R.string.sources_sub), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 6.dp))
             }
             item { SourceRow(Icons.Rounded.Movie, stringResource(R.string.free_title), stringResource(R.string.free_sub), free) { Xtream.setFree(it); added(it) } }
             item { SourceRow(Icons.Rounded.PlayCircle, "PeerTube", stringResource(R.string.sources_peertube), OpenSources.Source.PEERTUBE in open) { OpenSources.set(OpenSources.Source.PEERTUBE, it); added(it) } }
@@ -661,10 +640,10 @@ internal fun SourcesSheet(onDismiss: () -> Unit) {
                     if (roots.isEmpty()) Text(stringResource(R.string.sources_videos_empty), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
                     roots.forEach { r ->
                         val n = items.count { it.root == r.key }
-                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surfaceContainerLow)
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(Radius.card)).background(c.surfaceContainerLow)
                             .clickable { Videotheque.setOn(r.key, !r.on) }.padding(start = 14.dp, top = 10.dp, bottom = 10.dp, end = 6.dp),
                             verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.Lan, null, tint = c.primary, modifier = Modifier.size(26.dp))
+                            Icon(Icons.Rounded.Lan, null, tint = c.primary, modifier = Modifier.size(IconSize.row))
                             Spacer(Modifier.width(14.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(r.title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
@@ -700,38 +679,21 @@ internal fun SourcesSheet(onDismiss: () -> Unit) {
                 Text(stringResource(R.string.sources_where), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp))
             }
-        }
     }
 }
 
+/** Une source qu'on allume ou éteint : la rangée de réglage commune, sur fond de carte. */
 @Composable
 private fun SourceRow(icon: ImageVector, title: String, sub: String, on: Boolean, onChange: (Boolean) -> Unit) {
-    val c = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surfaceContainerLow).clickable { onChange(!on) }.padding(14.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, tint = c.primary, modifier = Modifier.size(26.dp))
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(sub, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
-        }
-        Spacer(Modifier.width(8.dp))
-        Switch(on, onCheckedChange = onChange)
-    }
+    SwitchSetting(title, sub, on, icon = icon,
+        modifier = Modifier.clip(RoundedCornerShape(Radius.card)).background(MaterialTheme.colorScheme.surfaceContainerLow), onChange = onChange)
 }
 
+/** Une source qui s'ajoute ailleurs (abonnement, réseau) : la rangée de réglage commune, avec sa flèche. */
 @Composable
 private fun SourceLink(icon: ImageVector, title: String, sub: String, onClick: () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, tint = c.onSurfaceVariant, modifier = Modifier.size(26.dp))
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(sub, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
-        }
-        Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, tint = c.onSurfaceVariant)
-    }
+    SettingRow(title, sub, icon, Modifier.clip(RoundedCornerShape(Radius.card)),
+        trailing = { Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }, onClick = onClick)
 }
 
 /** Une chaîne trouvée par la recherche : par son nom, ou par ce qu'elle diffuse en ce moment ([now]). */
@@ -766,10 +728,10 @@ internal suspend fun tvSearch(query: String): List<TvHit> = kotlinx.coroutines.w
 @Composable
 private fun TvHitCard(t: TvHit) {
     val c = MaterialTheme.colorScheme
-    Column(Modifier.clip(RoundedCornerShape(12.dp)).clickable { playChannel(t.channel); Nav.tab.value = Tab.PLAYER }) {
+    Column(Modifier.clip(RoundedCornerShape(ChannelTiles.corner)).clickable { playChannel(t.channel) }) {
         ChannelArt(
-            name = t.channel.name, logo = t.channel.logo, streamUrl = null, pad = ChannelTiles.logoPad,
-            modifier = Modifier.fillMaxWidth().aspectRatio(16f / 10f).clip(RoundedCornerShape(12.dp)),
+            name = t.channel.name, logo = t.channel.logo, streamUrl = null,
+            modifier = Modifier.fillMaxWidth().aspectRatio(16f / 10f).clip(RoundedCornerShape(ChannelTiles.corner)),
         )
         t.now?.let {
             Spacer(Modifier.height(4.dp))

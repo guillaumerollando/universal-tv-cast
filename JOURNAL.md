@@ -2289,3 +2289,18 @@ même identifiant d'appli). Remis aussitôt en version téléphone (`adb install
 - Vrai téléphone + vraie télé ensemble ; reprise des vidéos de sites qui retrouve la vidéo de la page ; reçu d'achat
   signé pour le pack. L'Ambiance « Art » met ~30 s à démarrer sur l'émulateur (encodage logiciel ; à mesurer sur une
   vraie télé).
+
+## 2026-12-04 (matin) — Ce qu'on prend à Kodi et Jellyfin
+**Fait**
+- Fiches `.nfo` (Kodi, Jellyfin, tinyMediaManager) lues dans la vidéothèque : `Film.nfo`, `movie.nfo` (film seul dans
+  son dossier), `tvshow.nfo` (dossier de la série), ou simple lien TMDB/IMDb. L'identifiant donne le bon film même
+  au titre ambigu (`Tmdb.pin`) ; le titre et l'année de la fiche passent avant ceux du nom du fichier.
+- Images posées à côté sur le NAS (`poster.jpg`, `Film-poster.jpg`, `folder.jpg`, `fanart.jpg`, `clearlogo.png`…)
+  avant celles de TMDB. Partages SMB seulement (pas les serveurs DLNA).
+- Reprise d'un appareil à l'autre : « vu » et la position étaient recopiés du téléphone vers la télé seulement, et
+  la recopie écrasait ce que la télé avait vu. Désormais datés et fusionnés dans les deux sens, le plus récent gagne.
+- Tests : `NfoTest`, `WatchedMergeTest`. Installé sur le téléphone, Drive à jour. Commit 0ff6721, rien de poussé.
+
+**Pas fait / à faire**
+- Essai réel des `.nfo` et images locales sur un NAS (pas de faux serveur SMB sur le PC).
+- Nom de l'appli : à voir plus tard avec Guillaume (nom propre + description dans le titre du store).

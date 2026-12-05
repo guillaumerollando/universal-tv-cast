@@ -10,7 +10,7 @@ import com.rollandostudio.universaltvcast.cast.CastState
 
 /** « Signaler un problème » : ouvre l'appli e-mail avec quelques infos utiles. Rien n'est envoyé sans l'utilisateur. */
 object Report {
-    private const val TO = "rollandostudio@gmail.com"
+    private const val TO = "support@rollandostudio.com"
 
     fun send(ctx: Context, s: CastState) {
         val tv = s.renderer?.let { listOfNotNull(it.name, it.manufacturer, it.model).distinct().joinToString(" · ") } ?: "—"

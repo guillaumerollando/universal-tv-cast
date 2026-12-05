@@ -117,7 +117,7 @@ fun QrDialog(q: Qr, close: () -> Unit) {
     }
 }
 
-private const val TO = "rollandostudio@gmail.com"
+private const val TO = "support@rollandostudio.com"
 
 /** Le mail de signalement, prérempli (sujet trié par la routine du studio, infos utiles, rien de personnel). */
 private fun reportMailto(ctx: Context): String {

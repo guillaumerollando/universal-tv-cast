@@ -14,7 +14,7 @@ Tout ce qu'il faut pour la fiche Play Store de **Universal TV Cast** (même nom 
   (mur d'affiches) ; 4. lecture sur la télé (télécommande) ; 5. Personnalisation (pack soutien) ; 6. page d'accueil
   d'un nouveau venu (en seulement) ; puis l'écran de la télé en Ambiance. Refaites le 2026-12-04 (nouvelle interface).
   Une seule capture pour l'Ambiance, en dernier : c'est la fonction payante (pack soutien), l'appli gratuite fait le
-  reste (décision de Guillaume, 2026-11-30 : avant, 3 captures sur 8 lui étaient consacrées).
+  reste.
 - `icon-512.png` : icône haute résolution (512 × 512) ; `feature-graphic.png` : bannière (1024 × 500), sans texte.
 
 ## Comment les captures ont été faites
@@ -33,44 +33,3 @@ Aucune marque ni contenu protégé à l'écran. Le faux NAS n'a pas de série en
   CC BY 3.0 et CC BY 4.0, via Wikimedia Commons.
 - Photos de l'Ambiance (capture de la télé, en dernier) : Dietmar Rabich, Michal Klajban, « Rhododendrites », CC BY-SA 4.0,
   Wikimedia Commons — le crédit est affiché sur l'image par l'appli.
-
-## Réglages de la console Play
-
-- **Catégorie** : Vidéo (Video Players & Editors). Tags : cast, DLNA, TV
-- **Gratuite**, sans pub. **Un produit intégré** : `pack_soutien` (achat unique, non consommable, « Pack soutien »),
-  à créer dans la Console avant la sortie, **prix décidé : 2,99 €** (Guillaume, 2026-11-28 ; Google le convertit pour les autres pays). Le bouton « Soutenir · <prix> » l'affiche tout seul une fois le produit créé. Rien d'utile n'en dépend.
-- **Sécurité des données** : aucune donnée collectée ni partagée par l'appli (pas de SDK tiers, pas de compte, pas de
-  mesure d'audience). Les achats passent par Google Play (déclaré par Google). Requêtes sortantes sans donnée
-  personnelle : titres ou identifiants de films vers des annuaires publics (Cinemeta et Kitsu pour les affiches,
-  sous-titres OpenSubtitles via Stremio, TheIntroDB / AniSkip pour sauter les génériques), listes de chaînes gratuites (iptv-org)
-  et guide des programmes, photos de Wikimedia Commons et radios de Radio Browser (mode Ambiance). Suppression : les données locales partent avec la
-  désinstallation.
-- **Pages légales** : la politique de confidentialité doit citer Google Play (achat du pack) et les services
-  ci-dessus, dont les nouveaux Wikimedia Commons et Radio Browser (Ambiance) — skill `pages-legales`.
-- **Classification du contenu** : questionnaire IARC → tout public (l'appli ne fournit aucun contenu ; navigateur
-  intégré : répondre « oui » à l'accès à Internet non filtré).
-- **Public cible** : 13 ans et plus.
-- **Annonces** : non.
-- **Service au premier plan** : déclarer `dataSync` (téléchargement d'un film du NAS lancé par l'utilisateur, avec
-  sa notification) et `mediaPlayback` (lecture et relais vers la télé). Vidéo de démonstration possible demandée.
-
-## Encore à faire avant la publication
-
-Fait le 2026-12-04 : fiche réécrite (fr-FR, en-US, puis les 22 autres langues) pour la version actuelle : films libres,
-PeerTube et Internet Archive, recherche unique, téléchargement depuis le NAS, profils et profil enfant, listes Xtream
-avec films et séries (« l'appli ne fournit aucune chaîne ni aucun film payant »), génériques à sauter. Plus de mot de
-prix dans la description courte (« Gratuite / Free » est signalé par la Console). Captures refaites sur l'interface
-actuelle. Pages légales en ligne (vérifié : https://guillaumerollando.github.io/universal-tv-cast/confidentialite répond).
-Lecture RTMP retirée : plus de bibliothèque native non alignée sur 16 Ko.
-
-Fait le 2026-11-30 : fiches cs, ro, ru, uk au tutoiement (comme l'appli) ; captures Ambiance réduites à une seule (la télé) ; pages légales écrites (`~/Dev/site/universal-tv-cast/`, à mettre en ligne) ; clé d'envoi créée
-(`~/Dev/Infra/projets/universal-tv-cast.md`) ; mot « torrent » retiré de l'interface (examen Google).
-
-- **AAB à envoyer** : `source ~/Dev/Utils/keystore/universal-tv-cast-upload.env && ./gradlew :app:bundlePlayRelease`
-  → `app/build/outputs/bundle/playRelease/app-play-release.aab` (signé par la clé d'envoi ; activer Play App Signing).
-- **Pages légales** (une fois le site poussé) : https://guillaumerollando.github.io/universal-tv-cast/confidentialite
-  (et `/privacy`, `/conditions`, `/terms`) ; l'URL de confidentialité va dans la Console.
-- **Guillaume** : profil de paiement (IBAN), créer l'appli dans la Console (compte Organisation : pas de test fermé),
-  créer `pack_soutien` (2,99 €), remplir les formulaires ci-dessus, envoyer l'AAB en production.
-- Interface : certaines chaînes cs / ro / ru / uk vouvoient encore (ex. `amb_failed`) alors que d'autres tutoient ;
-  à harmoniser un jour (relevé le 2026-11-30).

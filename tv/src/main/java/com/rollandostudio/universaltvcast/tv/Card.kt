@@ -21,8 +21,8 @@ import androidx.compose.ui.zIndex
  * Une vignette de rangée. Sélectionnée, elle grandit un peu, prend un liseré aux couleurs de l'appli (voir
  * [tvSelectable]) et passe devant ses voisines ;
  * l'image du film s'affiche en grand dans le bandeau du haut de l'accueil ([Cinema]).
- * Choix de Guillaume (2026-12-04) parmi 10 propositions filmées : le « bandeau cinéma » ; les auras (couleurs de
- * l'affiche qui débordent) ont été jugées très moches, voir docs/appli-tele/propositions-selection.md.
+ * Choix retenu parmi 10 propositions : le « bandeau cinéma » ; les auras (couleurs de
+ * l'affiche qui débordent) ont été écartées.
  */
 @Composable
 fun TvCard(

@@ -1,5 +1,5 @@
 // Le moteur de l'appli, sans aucun écran : sources, réseau (NAS, DLNA), envoi vers la télé, flux, sous-titres,
-// Ambiance. Partagé par l'appli du téléphone (:app) et, plus tard, celle de la télé (:tv). Voir docs/appli-tele.md.
+// Ambiance. Partagé par l'appli du téléphone (:app) et celle de la télé (:tv). Voir docs/architecture.md.
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)

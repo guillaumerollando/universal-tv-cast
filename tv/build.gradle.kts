@@ -1,6 +1,6 @@
 // L'appli de la télé (Android TV / Google TV) : mêmes moteur (:core) et identité (:ui-common) que le téléphone,
 // écrans pensés pour la télécommande. Même identifiant que l'appli du téléphone (même fiche Play, piste « Android TV »).
-// Voir docs/appli-tele.md.
+// Voir docs/architecture.md.
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)

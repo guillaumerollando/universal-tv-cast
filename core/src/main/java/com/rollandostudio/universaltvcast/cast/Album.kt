@@ -60,8 +60,13 @@ internal object Album {
     suspend fun sendStreamToTv(chosen: Renderer, st: SlideStream, title: String = TvCast.app.getString(R.string.home_photos)): Renderer {
         val base = TvCast.proxy.baseUrl()
         if (chosen.cast) {
+            // La connexion Cast (le lecteur s'ouvre sur la télé, plusieurs secondes la première fois) se fait pendant
+            // que le flux se prépare, au lieu d'après.
+            val ready = TvCast.scope.async { runCatching { CastControl.prepare(chosen) } }
             kotlinx.coroutines.withContext(Dispatchers.IO) { st.awaitSegments(3, 8000) }
             try {
+                ready.await().getOrThrow()
+                AmbLog.add("envoi du flux par Google Cast à ${chosen.name}")
                 CastControl.load(chosen, "$base/s/live.m3u8", "application/x-mpegurl", title, null, null, 0.0, live = true)
                 // Le lecteur Cast peut refuser le flux un peu plus tard : on revient alors aux photos.
                 TvCast.scope.launch {
@@ -77,11 +82,13 @@ internal object Album {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                AmbLog.add("Google Cast refuse (${e.message})${if (chosen.fallback != null) " : passage en DLNA" else ""}")
                 val fb = chosen.fallback ?: throw e
                 CastControl.disconnect()
-                return sendStreamToTv(fb, st)
+                return sendStreamToTv(fb, st, title)
             }
         }
+        AmbLog.add("envoi du flux en DLNA à ${chosen.name}")
         kotlinx.coroutines.withContext(Dispatchers.IO) { st.awaitSegments(1, 5000) }
         val url = "$base/s/live.ts"
         TvSteps.replaceMedia(chosen, url, Dlna.didl(title, url, "video/mpeg", null, false))

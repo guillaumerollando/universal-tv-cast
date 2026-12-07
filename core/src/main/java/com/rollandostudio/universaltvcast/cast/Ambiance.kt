@@ -361,12 +361,26 @@ object Ambiance {
     }
 
     private fun launch() = TvCast.exec {
+        try {
+            launchNow()
+        } catch (e: Exception) {
+            // Délai dépassé (il se déguise en annulation) ou erreur imprévue : l'ambiance ne reste pas bloquée sur
+            // « Préparation », on remet tout à l'arrêt avec un message. Une vraie annulation (Stop) passe telle quelle.
+            if (e is kotlinx.coroutines.CancellationException && e !is kotlinx.coroutines.TimeoutCancellationException) throw e
+            Log.w(TAG, "départ de l'ambiance", e)
+            AmbLog.add("départ raté : ${e.message ?: e.javaClass.simpleName}")
+            Album.stopStream(); current?.stop(); current = null; stopFeed()
+            TvCast._state.update { it.copy(phase = Phase.IDLE, ambiance = null, notice = Notice(R.string.amb_failed, null, true)) }
+        }
+    }
+
+    private suspend fun launchNow() {
         val chosen = TvCast._state.value.renderer
         // Appli de la télé : l'ambiance se lit sur la télé elle-même (pas d'autre télé à choisir).
         if (chosen == null && !TvCast.thisDevice) {
             TvCast._state.update { it.copy(notice = Notice(R.string.notice_pick_tv)) }
             TvCast.discover()
-            return@exec
+            return
         }
         TvCast.pollJob?.cancel(); TvCast.seekJob?.cancel()
         Album.slideJob?.cancel()
@@ -381,7 +395,7 @@ object Ambiance {
         }
         val st = SlideStream.start() ?: run {
             TvCast._state.update { it.copy(phase = Phase.IDLE, ambiance = null, notice = Notice(R.string.amb_failed, null, true)) }
-            return@exec
+            return
         }
         st.cover = true
         st.fadeMs = 1800
@@ -421,7 +435,7 @@ object Ambiance {
             if (f == null) {
                 st.stop(); current = null
                 TvCast._state.update { it.copy(phase = Phase.IDLE, ambiance = null, notice = Notice(R.string.amb_viz_need_music, null, true)) }
-                return@exec
+                return
             }
             val sp = Spectrum(f.streamType)
             st.spectrum = sp
@@ -437,7 +451,7 @@ object Ambiance {
         if (first == null && th != Theme.VISUALIZER) {
             st.stop(); current = null; stopFeed()
             TvCast._state.update { it.copy(phase = Phase.IDLE, ambiance = null, notice = Notice(if (th == Theme.MINE) R.string.amb_no_photos else R.string.amb_failed, null, true)) }
-            return@exec
+            return
         }
         first?.let { showImage(st, it) }
         Album.useStream(st)
@@ -469,7 +483,7 @@ object Ambiance {
             AmbLog.add("télé refuse le flux : ${e.message}")
             Album.stopStream(); stopFeed(); current = null
             TvCast._state.update { it.copy(phase = Phase.IDLE, ambiance = null, notice = Notice(R.string.amb_failed, null, true)) }
-            return@exec
+            return
         }
         feed?.let { first ->
             // La radio tourne tant que l'ambiance tourne : coupée pour de bon (elle abandonne après plusieurs essais),

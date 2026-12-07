@@ -228,6 +228,10 @@ object TvCast {
         busy = true
         try {
             block()
+        } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+            // Un délai dépassé se déguise en annulation : sans ce cas, la commande s'arrêtait sans rien dire.
+            Log.w("TvCast", "command timed out", e)
+            fail(e)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

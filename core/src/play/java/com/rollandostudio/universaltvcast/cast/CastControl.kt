@@ -24,7 +24,7 @@ import com.google.android.gms.common.images.WebImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import com.rollandostudio.universaltvcast.dlna.Renderer
 import com.rollandostudio.universaltvcast.dlna.TvBusy
 import com.rollandostudio.universaltvcast.dlna.TvError
@@ -113,8 +113,10 @@ object CastControl {
         session()?.let { s -> if (s.castDevice?.deviceId == wanted) return@withContext s }
         val route = rt.routes.firstOrNull { it.id == r.routeId } ?: throw TvBusy(IOException("appareil Cast introuvable"))
         Log.i(TAG, "connexion à ${r.name}…")
-        withTimeout(12_000) {
-            suspendCancellableCoroutine { cont ->
+        // Une Philips met parfois plus de 12 s à ouvrir son lecteur Cast la première fois. Délai dépassé : une vraie
+        // erreur (le DLNA prend le relais), pas une annulation, qui arrêtait la commande sans rien dire.
+        withTimeoutOrNull(20_000) {
+            suspendCancellableCoroutine<CastSession> { cont ->
                 val sm = ctx.sessionManager
                 val l = object : SessionManagerListener<CastSession> {
                     fun done(s: CastSession?, err: Int?) {
@@ -136,8 +138,11 @@ object CastControl {
                 rt.selectRoute(route)
                 cont.invokeOnCancellation { main.post { sm.removeSessionManagerListener(l, CastSession::class.java) } }
             }
-        }
+        } ?: throw TvBusy(IOException("connexion Cast trop longue"))
     }
+
+    /** Ouvre la connexion Cast à l'avance (pendant que le flux se prépare). */
+    suspend fun prepare(r: Renderer) { withContext(Dispatchers.Main) { connect(r) } }
 
     private suspend fun client(r: Renderer): RemoteMediaClient =
         (connect(r).remoteMediaClient ?: throw TvBusy(IOException("lecteur Cast indisponible"))).also(::watch)
@@ -162,13 +167,17 @@ object CastControl {
         c.registerCallback(statusCallback)
     }
 
-    private suspend fun PendingResult<RemoteMediaClient.MediaChannelResult>.awaitOk(what: String) =
-        suspendCancellableCoroutine { c ->
-            setResultCallback { res ->
-                if (res.status.isSuccess) c.resume(Unit)
-                else c.resumeWithException(TvError("Cast $what ${res.status.statusCode}"))
+    /** Réponse de la télé à une commande ; sans réponse au bout de 20 s, une erreur (plus d'attente sans fin). */
+    private suspend fun PendingResult<RemoteMediaClient.MediaChannelResult>.awaitOk(what: String): Unit =
+        withTimeoutOrNull(20_000) {
+            suspendCancellableCoroutine<Unit> { c ->
+                setResultCallback { res ->
+                    if (!c.isActive) return@setResultCallback
+                    if (res.status.isSuccess) c.resume(Unit)
+                    else c.resumeWithException(TvError("Cast $what ${res.status.statusCode}"))
+                }
             }
-        }
+        } ?: throw TvError("Cast $what : pas de réponse")
 
     data class Sub(val url: String, val name: String, val lang: String?)
 

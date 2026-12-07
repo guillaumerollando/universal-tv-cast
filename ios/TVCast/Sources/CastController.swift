@@ -136,7 +136,8 @@ final class CastController: ObservableObject {
 
     /// Envoie une vidéo à la télé par le relais du téléphone (en-têtes du site ; HLS recollé en un flux pour le DLNA).
     /// - headers : en-têtes que le site exige (Referer, cookies, User-Agent du navigateur).
-    func cast(url: String, title: String, headers: [String: String] = [:], image: String? = nil) {
+    /// - subtitles : adresse d'un fichier de sous-titres (SRT, WebVTT, ASS), converti en SRT pour la télé.
+    func cast(url: String, title: String, headers: [String: String] = [:], image: String? = nil, subtitles: String? = nil) {
         guard let tv = selected else { return }
         begin(title)
         let relay = RelayServer.shared
@@ -170,9 +171,13 @@ final class CastController: ObservableObject {
                 let m = Dlna.adaptMime(mime, sinks: sinks)
                 let relayed = relay.baseUrl() + relay.register(url: url, headers: headers, mime: m, hls: isHls)
                 hls = isHls ? (relayed, title, m) : nil
+                var subUrl: String?
+                if let subtitles, let raw = try? await Http.fetch(subtitles, headers: headers, timeout: 10).body {
+                    subUrl = relay.baseUrl() + relay.registerBytes(Subtitles.toSrt(raw), mime: "text/srt", ext: "srt")
+                }
                 if let plan, plan.endList { duration = plan.duration }
                 try? await Dlna.stop(r)
-                try await Dlna.setUri(r, url: relayed, meta: Dlna.didl(title: title, url: relayed, mime: m, seekable: !isHls,
+                try await Dlna.setUri(r, url: relayed, meta: Dlna.didl(title: title, url: relayed, mime: m, subtitleUrl: subUrl, seekable: !isHls,
                                                                         artUrl: image, durationSec: isHls ? duration : 0))
                 try await Dlna.play(r)
                 startPolling()

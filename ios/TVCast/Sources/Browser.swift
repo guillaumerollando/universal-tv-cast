@@ -24,6 +24,8 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
     @Published var popupBlocked = false
     @Published var started = false
     var pageImage: String?
+    /// Pistes de sous-titres de la page (<track>) : adresse, nom, langue.
+    var tracks: [(url: String, label: String, lang: String)] = []
 
     let webView: WKWebView
 
@@ -107,6 +109,9 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
                 videos.append(FoundVideo(url: u, duration: d, hls: isHls))
             }
         case "image": pageImage = a.first as? String
+        case "track":
+            guard let u = a.first as? String, !tracks.contains(where: { $0.url == u }) else { return }
+            tracks.append((u, a.count > 1 ? a[1] as? String ?? "" : "", a.count > 2 ? a[2] as? String ?? "" : ""))
         case "drm": drm = true
         default: break
         }
@@ -119,6 +124,7 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
         videos = []
         drm = false
         pageImage = nil
+        tracks = []
         syncState()
     }
 
@@ -288,7 +294,10 @@ struct BrowserView: View {
         let title = model.title.isEmpty ? Media.titleFromUrl(v.url) : model.title
         Task {
             let h = await model.headers(for: v.url)
-            cast.cast(url: v.url, title: title, headers: h)
+            // Sous-titres : ceux dans la langue du téléphone d'abord, sinon le premier.
+            let lang = Locale.current.language.languageCode?.identifier ?? ""
+            let sub = model.tracks.first { $0.lang.hasPrefix(lang) } ?? model.tracks.first
+            cast.cast(url: v.url, title: title, headers: h, image: model.pageImage, subtitles: sub?.url)
         }
     }
 }

@@ -10,6 +10,7 @@ struct TVCastApp: App {
             TabView {
                 HomeView().tabItem { Label(tr("tab_home"), systemImage: "house") }
                 BrowserView().tabItem { Label(tr("tab_browser"), systemImage: "globe") }
+                SettingsView().tabItem { Label(tr("settings_title"), systemImage: "gearshape") }
             }
                 .environmentObject(cast)
                 .preferredColorScheme(.dark)
@@ -95,7 +96,7 @@ struct TvButton: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(cast.selected?.name ?? tr("tv_choose")).font(.headline).foregroundStyle(Palette.onSurface)
                     if let tv = cast.selected {
-                        Text([tr("tv_type_dlna"), tv.manufacturer].compactMap { $0 }.joined(separator: " · "))
+                        Text(tv.subtitle)
                             .font(.footnote).foregroundStyle(Palette.muted)
                     }
                 }

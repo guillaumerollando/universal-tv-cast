@@ -18,15 +18,14 @@ struct TvPicker: View {
                             dismiss()
                         } label: {
                             HStack(spacing: 12) {
-                                Image(systemName: "tv").foregroundStyle(Palette.amber)
+                                Image(systemName: tv.kind == .cast ? "tv.and.mediabox" : "tv").foregroundStyle(Palette.amber)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(tv.name).foregroundStyle(Palette.onSurface)
-                                    Text(tv.awake ? [tr("tv_type_dlna"), tv.manufacturer].compactMap { $0 }.joined(separator: " · ")
-                                         : tr("tv_asleep"))
+                                    Text(tv.subtitle)
                                         .font(.footnote).foregroundStyle(Palette.muted)
                                 }
                                 Spacer()
-                                if cast.selected?.udn == tv.udn { Image(systemName: "checkmark").foregroundStyle(Palette.amber) }
+                                if cast.selected?.id == tv.id { Image(systemName: "checkmark").foregroundStyle(Palette.amber) }
                             }
                         }
                     }

@@ -69,11 +69,17 @@ jobs:
           xcrun simctl install "$DEVICE" build/dd/Build/Products/Debug-iphonesimulator/TVCast.app
           mkdir -p build/captures
           for LANG in fr en; do
-            xcrun simctl launch --terminate-running-process "$DEVICE" com.rollandostudio.universaltvcast \
-              -AppleLanguages "($LANG)" -AppleLocale "$LANG"
-            sleep 10
-            xcrun simctl io "$DEVICE" screenshot "build/captures/accueil-$LANG.png"
+            for TAB in 0 1 2; do
+              xcrun simctl launch --terminate-running-process "$DEVICE" com.rollandostudio.universaltvcast \
+                -AppleLanguages "($LANG)" -AppleLocale "$LANG" -captures YES -tab $TAB
+              sleep 8
+              xcrun simctl io "$DEVICE" screenshot "build/captures/$LANG-onglet$TAB.png"
+            done
           done
+          # Choix de la télé (ouvert tout seul au premier lancement).
+          xcrun simctl launch --terminate-running-process "$DEVICE" com.rollandostudio.universaltvcast -AppleLanguages "(fr)" -AppleLocale fr
+          sleep 8
+          xcrun simctl io "$DEVICE" screenshot "build/captures/fr-teles.png"
 
       - name: Captures
         if: inputs.mode == 'verifier'

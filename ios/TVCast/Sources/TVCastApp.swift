@@ -4,13 +4,15 @@ import TVCastKit
 @main
 struct TVCastApp: App {
     @StateObject private var cast = CastController()
+    /// Captures d'écran automatiques (build « verifier ») : « -tab 1 » ouvre directement le navigateur.
+    @State private var tab = Int(UserDefaults.standard.string(forKey: "tab") ?? "") ?? 0
 
     var body: some Scene {
         WindowGroup {
-            TabView {
-                HomeView().tabItem { Label(tr("tab_home"), systemImage: "house") }
-                BrowserView().tabItem { Label(tr("tab_browser"), systemImage: "globe") }
-                SettingsView().tabItem { Label(tr("settings_title"), systemImage: "gearshape") }
+            TabView(selection: $tab) {
+                HomeView().tabItem { Label(tr("tab_home"), systemImage: "house") }.tag(0)
+                BrowserView().tabItem { Label(tr("tab_browser"), systemImage: "globe") }.tag(1)
+                SettingsView().tabItem { Label(tr("settings_title"), systemImage: "gearshape") }.tag(2)
             }
                 .environmentObject(cast)
                 .preferredColorScheme(.dark)
@@ -79,7 +81,7 @@ struct HomeView: View {
                 }
             }
             .sheet(isPresented: $showTvs) { TvPicker() }
-            .onAppear { if cast.selected == nil { showTvs = true } }
+            .onAppear { if cast.selected == nil && !UserDefaults.standard.bool(forKey: "captures") { showTvs = true } }
         }
     }
 }

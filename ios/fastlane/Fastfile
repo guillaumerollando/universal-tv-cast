@@ -1,0 +1,61 @@
+default_platform(:ios)
+
+APP_ID = "com.rollandostudio.universaltvcast"
+PROJECT = "TVCast.xcodeproj"
+SCHEME = "TVCast"
+
+platform :ios do
+  # Compile, signe et envoie sur TestFlight. Lancée par .github/workflows/ios.yml (mode « testflight »),
+  # depuis le dossier ios/ après « xcodegen generate ». Modèle : LED Strip Remote (branche ios).
+  lane :testflight_ci do
+    # À lire avant setup_ci, qui force MATCH_READONLY=true (et interdirait la création du premier profil).
+    readonly = ENV["MATCH_READONLY"] == "true"
+    setup_ci # trousseau temporaire sur la machine GitHub
+
+    api_key = app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_content: ENV.fetch("ASC_KEY_P8"),
+      is_key_content_base64: true
+    )
+
+    # Certificat « Apple Distribution » commun (dépôt privé certificats-ios), profil créé au premier passage.
+    match(
+      api_key: api_key,
+      team_id: ENV.fetch("APPLE_TEAM_ID"),
+      readonly: readonly,
+      git_private_key: ENV.fetch("MATCH_GIT_PRIVATE_KEY")
+    )
+
+    update_code_signing_settings(
+      path: PROJECT,
+      use_automatic_signing: false,
+      team_id: ENV.fetch("APPLE_TEAM_ID"),
+      targets: [SCHEME],
+      bundle_identifier: APP_ID,
+      code_sign_identity: "Apple Distribution",
+      profile_name: "match AppStore #{APP_ID}"
+    )
+
+    # Tant que la fiche App Store Connect n'existe pas, Apple ne connaît pas l'appli : on part de 1
+    # (compilation et signature se vérifient quand même ; seul l'envoi échouera).
+    latest = begin
+      latest_testflight_build_number(api_key: api_key, app_identifier: APP_ID, initial_build_number: 0)
+    rescue => e
+      UI.important("Numéro de build TestFlight illisible (#{e.message}) : on part de 1")
+      0
+    end
+    increment_build_number(xcodeproj: PROJECT, build_number: latest + 1)
+
+    build_app(
+      project: PROJECT,
+      scheme: SCHEME,
+      configuration: "Release",
+      export_method: "app-store",
+      export_options: { provisioningProfiles: { APP_ID => "match AppStore #{APP_ID}" } },
+      output_directory: "build"
+    )
+
+    upload_to_testflight(api_key: api_key, skip_waiting_for_build_processing: true)
+  end
+end

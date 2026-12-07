@@ -1,0 +1,20 @@
+{
+  "strings": {
+    "ios_link_placeholder": {
+      "en": "https://… video link", "fr": "https://… lien de la vidéo", "es": "https://… enlace del vídeo",
+      "de": "https://… Link zum Video", "it": "https://… link del video", "nl": "https://… link van de video",
+      "pt-rBR": "https://… link do vídeo"
+    }
+  },
+  "infoplist": {
+    "NSLocalNetworkUsageDescription": {
+      "en": "To find your TVs on the Wi-Fi and send them videos.",
+      "fr": "Pour trouver tes télés sur le Wi-Fi et leur envoyer des vidéos.",
+      "es": "Para encontrar tus televisores en el Wi-Fi y enviarles vídeos.",
+      "de": "Um deine Fernseher im WLAN zu finden und ihnen Videos zu senden.",
+      "it": "Per trovare le tue TV sul Wi-Fi e inviare loro i video.",
+      "nl": "Om je tv’s op de wifi te vinden en er video’s naartoe te sturen.",
+      "pt-rBR": "Para encontrar suas TVs no Wi-Fi e enviar vídeos para elas."
+    }
+  }
+}

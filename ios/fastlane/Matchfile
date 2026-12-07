@@ -1,0 +1,5 @@
+# Signature iOS : certificat « Apple Distribution » commun au studio et profils App Store, chiffrés dans un dépôt privé.
+git_url("git@github.com:guillaumerollando/certificats-ios.git")
+storage_mode("git")
+type("appstore")
+app_identifier(["com.rollandostudio.universaltvcast"])

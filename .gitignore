@@ -8,3 +8,10 @@ local.properties
 .kotlin/
 __pycache__/
 tools/test-tele/fakephone.key
+# iPhone : projet Xcode et Info.plist générés par XcodeGen, compilation Swift
+ios/TVCast.xcodeproj/
+ios/TVCast/Info.plist
+ios/TVCastKit/.build/
+ios/TVCastKit/.swiftpm/
+ios/build/
+.claude/

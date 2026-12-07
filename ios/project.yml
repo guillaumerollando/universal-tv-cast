@@ -1,0 +1,56 @@
+# Projet Xcode de l'appli iPhone, décrit en texte : XcodeGen le génère sur le Mac de GitHub (xcodegen generate).
+# Le TVCast.xcodeproj et l'Info.plist produits ne sont pas suivis par git.
+name: TVCast
+options:
+  bundleIdPrefix: com.rollandostudio
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+packages:
+  TVCastKit:
+    path: TVCastKit
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: UM3WBSP8H4
+targets:
+  TVCast:
+    type: application
+    platform: iOS
+    sources:
+      - path: TVCast
+        excludes: ["Info.plist"]
+    dependencies:
+      - package: TVCastKit
+    info:
+      path: TVCast/Info.plist
+      properties:
+        CFBundleDisplayName: TV Cast
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.entertainment
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen:
+          UIColorName: ""
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIUserInterfaceStyle: Dark
+        # Télés et sites en HTTP simple : le relais et les commandes DLNA ne passent pas par HTTPS.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+          NSAllowsLocalNetworking: true
+        NSLocalNetworkUsageDescription: To find your TVs on the Wi-Fi and send them videos.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.rollandostudio.universaltvcast
+        PRODUCT_NAME: TVCast
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        SWIFT_EMIT_LOC_STRINGS: NO
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES

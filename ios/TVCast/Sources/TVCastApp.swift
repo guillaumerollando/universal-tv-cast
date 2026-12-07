@@ -66,6 +66,8 @@ struct HomeView: View {
                             .background(Palette.surface, in: RoundedRectangle(cornerRadius: 12))
                     }
 
+                    ResumeSection { showTvs = true }
+
                     PhotosButton { showTvs = true }
 
                     FreeFilmsSection()

@@ -120,7 +120,12 @@ final class CastController: ObservableObject {
 
     // MARK: - Lecture
 
+    /// Adresse de la vidéo en cours (pour « Reprendre »), nil pour un fichier ou un diaporama.
+    private var current: String?
+
     private func begin(_ title: String) {
+        saveProgress()
+        current = nil
         stopSlides()
         error = nil
         busy = true
@@ -137,9 +142,12 @@ final class CastController: ObservableObject {
     /// Envoie une vidéo à la télé par le relais du téléphone (en-têtes du site ; HLS recollé en un flux pour le DLNA).
     /// - headers : en-têtes que le site exige (Referer, cookies, User-Agent du navigateur).
     /// - subtitles : adresse d'un fichier de sous-titres (SRT, WebVTT, ASS), converti en SRT pour la télé.
-    func cast(url: String, title: String, headers: [String: String] = [:], image: String? = nil, subtitles: String? = nil) {
+    func cast(url: String, title: String, headers: [String: String] = [:], image: String? = nil, subtitles: String? = nil,
+              startAt: Double = 0) {
         guard let tv = selected else { return }
         begin(title)
+        current = url
+        History.shared.started(url: url, title: title, headers: headers, image: image)
         let relay = RelayServer.shared
         Task {
             defer { busy = false }
@@ -159,7 +167,7 @@ final class CastController: ObservableObject {
                     // Le lecteur Cast lit le HLS lui-même ; les autres vidéos passent par le relais (en-têtes du site).
                     let u = isHls ? url : relay.baseUrl() + relay.register(url: url, headers: headers, mime: mime, hls: false)
                     gcast.load(device: d, url: u, mime: isHls ? "application/x-mpegURL" : mime, title: title, image: image,
-                               live: plan.map { !$0.endList } ?? false)
+                               live: plan.map { !$0.endList } ?? false, start: startAt)
                     transport = "TRANSITIONING"
                     startPolling()
                     return
@@ -169,8 +177,11 @@ final class CastController: ObservableObject {
                 if isHls { mime = "video/mp2t" }
                 let sinks = (try? await Dlna.sinkMimes(r)) ?? []
                 let m = Dlna.adaptMime(mime, sinks: sinks)
-                let relayed = relay.baseUrl() + relay.register(url: url, headers: headers, mime: m, hls: isHls)
-                hls = isHls ? (relayed, title, m) : nil
+                let base = relay.baseUrl() + relay.register(url: url, headers: headers, mime: m, hls: isHls)
+                hls = isHls ? (base, title, m) : nil
+                // Reprise d'un flux recollé : il part directement de la bonne seconde.
+                let relayed = isHls && startAt > 0 ? base + "?start=\(Int(startAt))" : base
+                if isHls { offset = startAt }
                 var subUrl: String?
                 if let subtitles, let raw = try? await Http.fetch(subtitles, headers: headers, timeout: 10).body {
                     subUrl = relay.baseUrl() + relay.registerBytes(Subtitles.toSrt(raw), mime: "text/srt", ext: "srt")
@@ -181,6 +192,11 @@ final class CastController: ObservableObject {
                                                                         artUrl: image, durationSec: isHls ? duration : 0))
                 try await Dlna.play(r)
                 startPolling()
+                if !isHls && startAt > 0 {
+                    // La télé n'accepte souvent le déplacement qu'une fois la lecture partie.
+                    try? await Task.sleep(nanoseconds: 3_000_000_000)
+                    try? await Dlna.seek(r, seconds: startAt)
+                }
             } catch {
                 show(error)
             }
@@ -282,8 +298,14 @@ final class CastController: ObservableObject {
         }
     }
 
+    private func saveProgress() {
+        if let u = current { History.shared.progress(url: u, position: position, duration: duration) }
+    }
+
     func stop() {
         guard let tv = selected else { return }
+        saveProgress()
+        current = nil
         poll?.cancel()
         stopSlides()
         nowTitle = nil
@@ -332,6 +354,7 @@ final class CastController: ObservableObject {
                     guard let self else { return }
                     self.volume = self.gcast.volume
                     if self.isPlaying { self.position = self.gcast.position }
+                    self.saveProgress()
                     try? await Task.sleep(nanoseconds: 1_000_000_000)
                 }
                 return
@@ -345,6 +368,7 @@ final class CastController: ObservableObject {
                     if d > 0 && self.hls == nil { self.duration = d }
                 }
                 if let s = try? await Dlna.transportState(r) { self.transport = s }
+                self.saveProgress()
                 try? await Task.sleep(nanoseconds: 1_000_000_000)
             }
         }

@@ -18,9 +18,14 @@ final class CastController: ObservableObject {
     @Published var busy = false
 
     private var poll: Task<Void, Never>?
+    /// Flux HLS recollé en cours : la télé ne peut pas s'y déplacer, on relance le flux au bon endroit.
+    private var hls: (url: String, title: String, mime: String)?
+    /// Début du flux HLS relancé (la télé compte à partir de 0).
+    private var offset: Double = 0
     private let store = UserDefaults.standard
 
     init() {
+        try? RelayServer.shared.start()
         if let data = store.data(forKey: "selected_tv"), let r = try? JSONDecoder().decode(Renderer.self, from: data) {
             selected = r
             tvs = [r]
@@ -71,19 +76,39 @@ final class CastController: ObservableObject {
 
     // MARK: - Lecture
 
-    func cast(url: String, title: String) {
+    /// Envoie une vidéo à la télé, toujours par le relais du téléphone : en-têtes du site, HLS recollé en un flux.
+    /// - headers : en-têtes que le site exige (Referer, cookies, User-Agent du navigateur).
+    func cast(url: String, title: String, headers: [String: String] = [:]) {
         guard let tv = selected else { return }
         error = nil
         busy = true
         nowTitle = title
-        let mime = Media.guessMime(url)
+        position = 0
+        duration = 0
+        let relay = RelayServer.shared
+        relay.onSourceError = { code in Task { @MainActor in self.error = tr("err_source", String(code)) } }
         Task {
             defer { busy = false }
             do {
+                // Type réel annoncé par le site si l'adresse ne le dit pas (« /video?id=… »).
+                var mime = Media.guessMime(url)
+                if mime == "video/mp4", let probe = try? await Http.request(url, headers: headers.merging(["Range": "bytes=0-1023"]) { a, _ in a }, timeout: 8),
+                   Hls.isPlaylist(probe.body) || (probe.header("Content-Type") ?? "").lowercased().contains("mpegurl") {
+                    mime = "application/vnd.apple.mpegurl"
+                }
+                let hls = Media.isHls(url, mime: mime)
+                if hls { mime = "video/mp2t" }
+                relay.reset()
                 let sinks = (try? await Dlna.sinkMimes(tv)) ?? []
                 let m = Dlna.adaptMime(mime, sinks: sinks)
+                let path = relay.register(url: url, headers: headers, mime: m, hls: hls)
+                let relayed = relay.baseUrl() + path
+                self.hls = hls ? (relayed, title, m) : nil
+                offset = 0
+                if hls, let plan = try? await Hls.load(url, headers: headers), plan.endList { duration = plan.duration }
                 try? await Dlna.stop(tv)
-                try await Dlna.setUri(tv, url: url, meta: Dlna.didl(title: title, url: url, mime: m))
+                try await Dlna.setUri(tv, url: relayed, meta: Dlna.didl(title: title, url: relayed, mime: m, seekable: !hls,
+                                                                         durationSec: hls ? duration : 0))
                 try await Dlna.play(tv)
                 startPolling()
             } catch {
@@ -117,6 +142,18 @@ final class CastController: ObservableObject {
     func seek(to seconds: Double) {
         guard let tv = selected else { return }
         position = seconds
+        if let h = hls {
+            // Flux recollé : relancé à partir de la bonne seconde.
+            offset = seconds
+            let u = h.url + "?start=\(Int(seconds))"
+            Task {
+                do {
+                    try await Dlna.setUri(tv, url: u, meta: Dlna.didl(title: h.title, url: u, mime: h.mime, seekable: false))
+                    try await Dlna.play(tv)
+                } catch { show(error) }
+            }
+            return
+        }
         Task { do { try await Dlna.seek(tv, seconds: seconds) } catch { show(error) } }
     }
 
@@ -134,8 +171,8 @@ final class CastController: ObservableObject {
             while !Task.isCancelled {
                 guard let self, let tv = self.selected else { return }
                 if let (p, d) = try? await Dlna.position(tv) {
-                    self.position = p
-                    if d > 0 { self.duration = d }
+                    self.position = p + self.offset
+                    if d > 0 && self.hls == nil { self.duration = d }
                 }
                 if let s = try? await Dlna.transportState(tv) { self.transport = s }
                 try? await Task.sleep(nanoseconds: 1_000_000_000)

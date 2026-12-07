@@ -1,0 +1,164 @@
+import Foundation
+import NIOCore
+import NIOPosix
+import NIOHTTP1
+
+/// Le relais : un petit serveur HTTP sur le téléphone, que la télé lit. Même rôle que `proxy/ProxyServer.kt` :
+/// - `/r/<id>/<nom>` : vidéo distante relayée avec les en-têtes du site (Referer, cookies, User-Agent) et les plages ;
+/// - `/ts/<id>/video.ts?start=s` : HLS recollé en un seul flux MPEG-TS (ou MP4 par morceaux), AES-128 déchiffré ;
+/// - `/l/<id>/<nom>` : fichier du téléphone, avec plages d'octets ;
+/// - `/sub/<id>.srt` : sous-titres préparés pour la télé.
+public final class RelayServer: @unchecked Sendable {
+    public static let shared = RelayServer()
+
+    public enum Kind: Sendable { case remote, hls, local, bytes }
+
+    struct Entry: Sendable {
+        let kind: Kind
+        let url: String
+        let headers: [String: String]
+        let mime: String
+        let data: Data?
+    }
+
+    private let lock = NSLock()
+    private var entries: [String: Entry] = [:]
+    private var group: MultiThreadedEventLoopGroup?
+    private var channel: Channel?
+    public private(set) var port: Int = 0
+    /// Appelé quand le site refuse la vidéo (code HTTP), pour l'afficher à l'utilisateur.
+    public var onSourceError: (@Sendable (Int) -> Void)?
+
+    public init() {}
+
+    /// Démarre le serveur (une fois) sur toutes les interfaces ; [preferredPort] 0 = port libre au hasard.
+    public func start(preferredPort: Int = 0) throws {
+        lock.lock(); defer { lock.unlock() }
+        if channel != nil { return }
+        let g = MultiThreadedEventLoopGroup(numberOfThreads: 2)
+        let bootstrap = ServerBootstrap(group: g)
+            .serverChannelOption(ChannelOptions.backlog, value: 64)
+            .serverChannelOption(ChannelOptions.socketOption(.so_reuseaddr), value: 1)
+            .childChannelOption(ChannelOptions.tcpOption(.tcp_nodelay), value: 1)
+            .childChannelInitializer { ch in
+                return ch.pipeline.configureHTTPServerPipeline(withErrorHandling: true).flatMap {
+                    ch.pipeline.addHandler(RelayHandler(server: self))
+                }
+            }
+        let ch = try bootstrap.bind(host: "0.0.0.0", port: preferredPort).wait()
+        group = g
+        channel = ch
+        port = ch.localAddress?.port ?? preferredPort
+    }
+
+    public func stop() {
+        lock.lock()
+        let ch = channel, g = group
+        channel = nil; group = nil
+        lock.unlock()
+        try? ch?.close().wait()
+        try? g?.syncShutdownGracefully()
+    }
+
+    /// Adresse du relais vue depuis la télé (« http://192.168.1.23:38211 »).
+    public func baseUrl(host: String? = nil) -> String {
+        "http://\(host ?? LocalNet.localIPv4() ?? "127.0.0.1"):\(port)"
+    }
+
+    /// Inscrit une vidéo distante ; renvoie le chemin à donner à la télé (à préfixer par [baseUrl]).
+    public func register(url: String, headers: [String: String], mime: String, hls: Bool) -> String {
+        let id = newId()
+        put(id, Entry(kind: hls ? .hls : .remote, url: url, headers: headers, mime: mime, data: nil))
+        if hls { return "/ts/\(id)/video.ts" }
+        let ext = Media.ext(forMime: mime)
+        return "/r/\(id)/video.\(ext)"
+    }
+
+    /// Inscrit un fichier du téléphone.
+    public func registerFile(path: String, mime: String) -> String {
+        let id = newId()
+        put(id, Entry(kind: .local, url: path, headers: [:], mime: mime, data: nil))
+        let name = (path as NSString).lastPathComponent.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? "video"
+        return "/l/\(id)/\(name)"
+    }
+
+    /// Inscrit un contenu déjà en mémoire (sous-titres, image).
+    public func registerBytes(_ data: Data, mime: String, ext: String) -> String {
+        let id = newId()
+        put(id, Entry(kind: .bytes, url: "", headers: [:], mime: mime, data: data))
+        return "/b/\(id).\(ext)"
+    }
+
+    /// Oublie tout ce qui a été inscrit (nouvelle vidéo).
+    public func reset() { lock.lock(); entries.removeAll(); lock.unlock() }
+
+    func entry(_ id: String) -> Entry? { lock.lock(); defer { lock.unlock() }; return entries[id] }
+    private func put(_ id: String, _ e: Entry) { lock.lock(); entries[id] = e; lock.unlock() }
+    private func newId() -> String { String(UUID().uuidString.prefix(8)).lowercased() }
+}
+
+// MARK: - Connexion d'une télé
+
+final class RelayHandler: ChannelInboundHandler, @unchecked Sendable {
+    typealias InboundIn = HTTPServerRequestPart
+    typealias OutboundOut = HTTPServerResponsePart
+
+    private let server: RelayServer
+    private var head: HTTPRequestHead?
+
+    init(server: RelayServer) { self.server = server }
+
+    func channelRead(context: ChannelHandlerContext, data: NIOAny) {
+        switch unwrapInboundIn(data) {
+        case .head(let h): head = h
+        case .body: break
+        case .end:
+            guard let h = head else { return }
+            head = nil
+            let writer = ResponseWriter(channel: context.channel)
+            Task { await RelayRoutes.handle(h, server: server, out: writer) }
+        }
+    }
+
+    func errorCaught(context: ChannelHandlerContext, error: Error) { context.close(promise: nil) }
+}
+
+/// Écrit la réponse sur la connexion, depuis du code asynchrone (le flux attend que la télé lise : frein naturel).
+final class ResponseWriter: @unchecked Sendable {
+    let channel: Channel
+    init(channel: Channel) { self.channel = channel }
+
+    static let common: [(String, String)] = [
+        ("Server", "iOS/1.0 UPnP/1.0 DLNADOC/1.50 UniversalTVCast/1.0"),
+        // CORS : le lecteur Google Cast (une page web) exige ces en-têtes.
+        ("Access-Control-Allow-Origin", "*"),
+        ("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS"),
+        ("Access-Control-Allow-Headers", "*"),
+        ("Access-Control-Expose-Headers", "Content-Length, Content-Range, Accept-Ranges, Content-Type"),
+        ("Connection", "close"),
+    ]
+
+    func head(_ status: HTTPResponseStatus, _ headers: [(String, String)]) async throws {
+        var h = HTTPHeaders()
+        for (k, v) in headers + Self.common { h.add(name: k, value: v) }
+        let part = HTTPServerResponsePart.head(HTTPResponseHead(version: .http1_1, status: status, headers: h))
+        try await channel.writeAndFlush(part).get()
+    }
+
+    func body(_ data: Data) async throws {
+        guard !data.isEmpty else { return }
+        var buf = channel.allocator.buffer(capacity: data.count)
+        buf.writeBytes(data)
+        try await channel.writeAndFlush(HTTPServerResponsePart.body(.byteBuffer(buf))).get()
+    }
+
+    func end() async {
+        _ = try? await channel.writeAndFlush(HTTPServerResponsePart.end(nil)).get()
+        _ = try? await channel.close().get()
+    }
+
+    func empty(_ status: HTTPResponseStatus) async {
+        try? await head(status, [("Content-Length", "0")])
+        await end()
+    }
+}

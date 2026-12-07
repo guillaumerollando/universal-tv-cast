@@ -23,6 +23,27 @@ public enum Media {
         }
     }
 
+    /// Extension d'un nom de fichier pour la télé (certaines devinent le format au nom).
+    public static func ext(forMime mime: String) -> String {
+        switch mime {
+        case "video/mp2t", "video/mpeg": return "ts"
+        case "video/x-matroska": return "mkv"
+        case "video/webm": return "webm"
+        case "video/x-msvideo": return "avi"
+        case "video/quicktime": return "mov"
+        case "audio/mpeg": return "mp3"
+        case "audio/mp4": return "m4a"
+        case "image/jpeg": return "jpg"
+        case "image/png": return "png"
+        default: return "mp4"
+        }
+    }
+
+    /// Type annoncé par un site qui désigne vraiment une vidéo, un son ou une image (pas « application/octet-stream »).
+    public static func isMediaType(_ t: String) -> Bool {
+        t.hasPrefix("video/") || t.hasPrefix("audio/") || t.hasPrefix("image/")
+    }
+
     public static func isHls(_ url: String, mime: String? = nil) -> Bool {
         (mime ?? guessMime(url)) == "application/vnd.apple.mpegurl"
     }

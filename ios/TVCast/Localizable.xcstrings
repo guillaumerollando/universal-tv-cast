@@ -1335,6 +1335,149 @@
         }
       }
     },
+    "err_source": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رفض موقع الفيديو الوصول (خطأ %1$@). ربما انتهت صلاحية الرابط: أعد فتح الصفحة وحاول مجددًا."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videoweb odmítl přístup (chyba %1$@). Odkaz možná vypršel: otevři stránku znovu a zkus to ještě jednou."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Video-Website verweigert den Zugriff (Fehler %1$@). Der Link ist vielleicht abgelaufen: Seite neu öffnen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The video site refused access (error %1$@). The link may have expired: reopen the page and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La web del vídeo deniega el acceso (error %1$@). El enlace puede haber caducado: vuelve a abrir la página."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le site de la vidéo refuse l’accès (erreur %1$@). Le lien a peut-être expiré : rouvre la page et réessaie."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "वीडियो साइट ने ऐक्सेस से मना कर दिया (एरर %1$@)। हो सकता है लिंक की समय-सीमा खत्म हो गई हो: पेज फिर से खोलें और दोबारा कोशिश करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Situs video menolak akses (error %1$@). Link-nya mungkin sudah kedaluwarsa: buka ulang halamannya lalu coba lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il sito del video nega l’accesso (errore %1$@). Il link potrebbe essere scaduto: riapri la pagina."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "動画サイトがアクセスを拒否しました（エラー %1$@）。リンクの期限が切れている可能性があります。ページを開き直してもう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "동영상 사이트가 접근을 거부했어요(오류 %1$@). 링크가 만료되었을 수 있어요. 페이지를 다시 열고 시도해 보세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De videosite weigert de toegang (fout %1$@). De link is misschien verlopen: open de pagina opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serwis wideo odmówił dostępu (błąd %1$@). Link mógł wygasnąć: otwórz stronę ponownie i spróbuj jeszcze raz."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O site do vídeo recusou o acesso (erro %1$@). O link pode ter expirado: abra a página de novo."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Site-ul video a refuzat accesul (eroarea %1$@). Linkul poate fi expirat: redeschide pagina și încearcă din nou."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видеосайт отказал в доступе (ошибка %1$@). Возможно, ссылка устарела: открой страницу заново и попробуй ещё раз."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videosajten nekade åtkomst (fel %1$@). Länken kan ha gått ut: öppna sidan igen och försök på nytt."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เว็บไซต์วิดีโอปฏิเสธการเข้าถึง (ข้อผิดพลาด %1$@) ลิงก์อาจหมดอายุแล้ว: เปิดหน้าเว็บอีกครั้งแล้วลองใหม่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video sitesi erişimi reddetti (hata %1$@). Bağlantının süresi dolmuş olabilir: sayfayı yeniden açıp tekrar deneyin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відеосайт відмовив у доступі (помилка %1$@). Можливо, посилання застаріло: відкрий сторінку знову й спробуй ще раз."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trang video đã từ chối truy cập (lỗi %1$@). Liên kết có thể đã hết hạn: hãy mở lại trang và thử lại."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "视频网站拒绝访问（错误 %1$@）。链接可能已过期：请重新打开页面后再试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "影片網站拒絕存取（錯誤 %1$@）。連結可能已過期：請重新開啟頁面再試一次。"
+          }
+        }
+      }
+    },
     "err_tv": {
       "extractionState": "manual",
       "localizations": {

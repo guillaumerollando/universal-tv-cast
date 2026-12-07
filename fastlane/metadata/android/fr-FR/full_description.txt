@@ -1,0 +1,47 @@
+Reprends le contrôle de ta télé.
+
+Ton téléphone, ta télé, rien entre les deux. Universal TV Cast envoie sur ta télé les vidéos du web, les films de ton NAS, les chaînes en direct et tes photos. Pas de pub, pas de compte, rien de payant pour caster.
+
+Sans pub. Sans compte. Sans pistage. Open source.
+
+★ Vraiment sans pub
+Pas de fenêtre avant chaque envoi, pas de limite de durée, pas d'abonnement, pas d'inscription. Le code est open source (GPL-3.0) et public sur GitHub : chacun peut vérifier ce que fait l'appli. Aucune mesure d'audience.
+
+★ Marche avec presque toutes les télés
+DLNA / UPnP (la plupart des télés connectées). L'appli trouve toute seule les télés allumées. Pas de télé à côté ? La vidéo se lit sur le téléphone, en plein écran ou en petite fenêtre.
+
+★ Ta vidéothèque, comme au cinéma
+Films et séries d'un NAS, d'une box ou d'un ordinateur (dossiers partagés Windows, Mac, Linux, serveurs DLNA) en mur d'affiches. Séries rangées par saison, vu et barre d'avancement, épisode suivant prêt. Rien n'est copié sur le téléphone… sauf si tu veux : télécharge un film ou une saison de ton NAS pour le train, en qualité d'origine ou en version plus légère.
+
+★ Des films à regarder tout de suite
+Un catalogue de films libres (Blender Foundation, grands classiques du domaine public), plus PeerTube et les collections libres d'Internet Archive. Une seule recherche fouille tout : tes films, ton réseau et ces sources.
+
+★ Les vidéos du web, direct sur la télé
+Ouvre un site dans le navigateur intégré : l'appli repère la vidéo et l'envoie sur la télé. Pubs et fenêtres surgissantes bloquées. Les flux que beaucoup de télés lisent mal (HLS, DASH) sont recollés à la volée.
+
+★ Les chaînes en direct
+Chaînes gratuites de ton pays, ou ta propre liste (M3U, Xtream) avec ses films et séries. Guide des programmes, zapping rapide, pause du direct. L'appli ne fournit aucune chaîne ni aucun film payant.
+
+★ Toute la famille
+Un profil par personne : chacun son « Reprendre » et ses vidéos vues. Profil enfant : seulement les films de son âge.
+
+★ Une vraie télécommande
+Lecture, ±10 s, barre de lecture, volume de la télé avec les boutons du téléphone, commandes dans la notification. Sous-titres (SRT, VTT, ASS) avec décalage, langue audio, génériques à sauter.
+
+★ Et aussi
+Tes photos et vidéos en diaporama, « Ouvrir avec » ou « Partager » depuis les autres applis, favoris et widgets sur l'écran d'accueil.
+
+★ Ambiance : ta télé devient un cadre vivant
+De belles photos libres avec l'heure et une radio en fond, ou des visualiseurs qui dansent sur la musique (aurore boréale, synthwave, kaléidoscope…).
+
+★ Tout est inclus
+Cette version libre n'a ni boutique ni bibliothèque de paiement : tous les petits plus sont ouverts (ta propre Ambiance, couleurs d'accent, noir intégral OLED, écrans d'attente de la télé, icônes de l'appli).
+Cette version F-Droid envoie en DLNA / UPnP seulement : Google Cast demande une bibliothèque de Google qui n'est pas libre, il n'est donc que dans la version Google Play.
+
+Questions
+• Les services payants de films et séries ? Ils protègent leurs vidéos (DRM) : aucune appli de cast ne peut les envoyer sur une télé DLNA. L'appli te le dit franchement.
+• Ma télé n'apparaît pas ? Vérifie qu'elle est allumée et sur le même Wi-Fi que le téléphone, ou ajoute-la par son adresse IP.
+• Une vidéo ne se lit pas sur la télé ? Certaines télés ne lisent pas tous les formats (HEVC, AV1, certains sons). Elle se lit alors sur le téléphone.
+
+Fait par Rollando Studio. Simple, efficace, de qualité.
+Universal TV Cast est une appli indépendante, sans lien avec les fabricants de télés ni les sites que tu visites. Tu es responsable des contenus que tu lis.

@@ -80,6 +80,7 @@ final class CastController: ObservableObject {
     /// - headers : en-têtes que le site exige (Referer, cookies, User-Agent du navigateur).
     func cast(url: String, title: String, headers: [String: String] = [:]) {
         guard let tv = selected else { return }
+        stopSlides()
         error = nil
         busy = true
         nowTitle = title
@@ -117,7 +118,85 @@ final class CastController: ObservableObject {
         }
     }
 
+    /// Envoie un fichier du téléphone (vidéo de la photothèque, fichier ouvert).
+    func castFile(path: String, mime: String, title: String) {
+        guard let tv = selected else { return }
+        stopSlides()
+        error = nil
+        busy = true
+        nowTitle = title
+        position = 0
+        duration = 0
+        hls = nil
+        offset = 0
+        Task {
+            defer { busy = false }
+            do {
+                let relay = RelayServer.shared
+                relay.reset()
+                let sinks = (try? await Dlna.sinkMimes(tv)) ?? []
+                let m = Dlna.adaptMime(mime, sinks: sinks)
+                let u = relay.baseUrl() + relay.registerFile(path: path, mime: m)
+                try? await Dlna.stop(tv)
+                try await Dlna.setUri(tv, url: u, meta: Dlna.didl(title: title, url: u, mime: m))
+                try await Dlna.play(tv)
+                startPolling()
+            } catch { show(error) }
+        }
+    }
+
+    private var slides: Task<Void, Never>?
+    @Published var slideIndex = 0
+    @Published var slideCount = 0
+
+    /// Diaporama de photos (JPEG) sur la télé, une toutes les [seconds] secondes, en boucle.
+    func slideshow(_ paths: [String], seconds: Double = 7) {
+        guard let tv = selected, !paths.isEmpty else { return }
+        stopSlides()
+        poll?.cancel()
+        error = nil
+        hls = nil
+        nowTitle = tr("home_photos_short")
+        duration = 0
+        slideCount = paths.count
+        transport = "PLAYING"
+        let relay = RelayServer.shared
+        relay.reset()
+        let urls = paths.map { relay.baseUrl() + relay.registerFile(path: $0, mime: "image/jpeg") }
+        slides = Task { [weak self] in
+            var i = 0
+            while !Task.isCancelled {
+                let u = urls[i % urls.count]
+                await MainActor.run { self?.slideIndex = i % urls.count }
+                do {
+                    try await Dlna.setUri(tv, url: u, meta: Dlna.didl(title: tr("home_photos_short"), url: u, mime: "image/jpeg"), quick: true)
+                    try? await Dlna.play(tv, quick: true)
+                } catch {
+                    await MainActor.run { self?.show(error) }
+                }
+                if urls.count == 1 { return }
+                try? await Task.sleep(nanoseconds: UInt64(seconds * 1e9))
+                while await MainActor.run(body: { self?.transport == "PAUSED_PLAYBACK" }) && !Task.isCancelled {
+                    try? await Task.sleep(nanoseconds: 300_000_000)
+                }
+                i += 1
+            }
+        }
+    }
+
+    var isSlideshow: Bool { slides != nil }
+
+    private func stopSlides() {
+        slides?.cancel()
+        slides = nil
+        slideCount = 0
+    }
+
     func togglePause() {
+        if isSlideshow {
+            transport = transport == "PAUSED_PLAYBACK" ? "PLAYING" : "PAUSED_PLAYBACK"
+            return
+        }
         guard let tv = selected else { return }
         Task {
             do {
@@ -130,6 +209,7 @@ final class CastController: ObservableObject {
     func stop() {
         guard let tv = selected else { return }
         poll?.cancel()
+        stopSlides()
         Task {
             try? await Dlna.stop(tv)
             nowTitle = nil

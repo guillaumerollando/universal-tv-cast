@@ -22,7 +22,13 @@ targets:
     platform: iOS
     sources:
       - path: TVCast
-        excludes: ["Info.plist"]
+        excludes: ["Info.plist", "Generated/**"]
+      # Navigateur : script de repérage et liste anti-pub, faits par tools/ios_resources.py depuis l'appli Android.
+      - path: TVCast/Generated
+        buildPhase: resources
+      # Catalogue des films libres : le même fichier que l'appli Android.
+      - path: ../core/src/main/assets/free-catalog.json
+        buildPhase: resources
     dependencies:
       - package: TVCastKit
     info:

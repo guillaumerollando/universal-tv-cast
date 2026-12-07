@@ -39,7 +39,9 @@ jobs:
           swift --version
 
       - name: Projet Xcode (XcodeGen)
-        run: xcodegen generate
+        run: |
+          python3 ../tools/ios_resources.py
+          xcodegen generate
 
       - name: Tests du moteur
         if: inputs.mode == 'verifier'

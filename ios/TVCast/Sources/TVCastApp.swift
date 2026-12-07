@@ -7,7 +7,10 @@ struct TVCastApp: App {
 
     var body: some Scene {
         WindowGroup {
-            HomeView()
+            TabView {
+                HomeView().tabItem { Label(tr("tab_home"), systemImage: "house") }
+                BrowserView().tabItem { Label(tr("tab_browser"), systemImage: "globe") }
+            }
                 .environmentObject(cast)
                 .preferredColorScheme(.dark)
                 .tint(Palette.amber)
@@ -25,6 +28,8 @@ struct HomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     TvButton { showTvs = true }
+
+                    if cast.nowTitle != nil { RemoteCard() }
 
                     VStack(alignment: .leading, spacing: 10) {
                         Text(tr("home_link")).font(.headline)
@@ -58,7 +63,9 @@ struct HomeView: View {
                             .background(Palette.surface, in: RoundedRectangle(cornerRadius: 12))
                     }
 
-                    if cast.nowTitle != nil { RemoteCard() }
+                    PhotosButton { showTvs = true }
+
+                    FreeFilmsSection()
                 }
                 .padding(16)
             }

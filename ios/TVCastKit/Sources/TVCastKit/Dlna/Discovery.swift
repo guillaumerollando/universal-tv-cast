@@ -78,7 +78,7 @@ public enum Discovery {
     }
 
     /// Envoie les M-SEARCH (3 tours) et rassemble les réponses pendant [timeout] secondes. Bloquant.
-    static func ssdpSearch(hosts: [String], multicast: Bool, timeout: TimeInterval) -> [(String, String)] {
+    static func ssdpSearch(hosts: [String], multicast: Bool, timeout: TimeInterval, targets: [String] = Discovery.targets) -> [(String, String)] {
         guard let sock = UdpSocket(bindIp: nil, port: 0) else { return [] }
         var replies: [(String, String)] = []
         let start = Date()

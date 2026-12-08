@@ -74,6 +74,65 @@ public enum Upnp {
         return out
     }
 
+    /// Éléments [name] avec leurs attributs : [(attributs, contenu)]. Les éléments vides (« <x/> ») ont un contenu vide.
+    public static func elements(_ xml: String, _ name: String) -> [(attrs: [String: String], inner: String)] {
+        var out: [(attrs: [String: String], inner: String)] = []
+        var rest = xml[...]
+        while let lt = findOpenOrEmpty(rest, name) {
+            let tagText = rest[lt.range]
+            let attrs = parseAttrs(tagText)
+            if lt.selfClosing {
+                out.append((attrs, ""))
+                rest = rest[lt.range.upperBound...]
+                continue
+            }
+            guard let close = findClose(rest[lt.range.upperBound...], name) else { break }
+            out.append((attrs, String(rest[lt.range.upperBound..<close.lowerBound]).trimmingCharacters(in: .whitespacesAndNewlines)))
+            rest = rest[close.upperBound...]
+        }
+        return out
+    }
+
+    private static func findOpenOrEmpty(_ s: Substring, _ name: String) -> (range: Range<Substring.Index>, selfClosing: Bool)? {
+        var i = s.startIndex
+        while let lt = s[i...].firstIndex(of: "<") {
+            guard let gt = s[lt...].firstIndex(of: ">") else { return nil }
+            let inner = s[s.index(after: lt)..<gt]
+            if !inner.hasPrefix("/") && !inner.hasPrefix("?") && !inner.hasPrefix("!") {
+                let tagName = inner.prefix { !$0.isWhitespace && $0 != "/" }
+                let local = tagName.split(separator: ":").last.map(String.init) ?? ""
+                if local == name { return (lt..<s.index(after: gt), inner.hasSuffix("/")) }
+            }
+            i = s.index(after: lt)
+        }
+        return nil
+    }
+
+    /// Attributs d'une balise ouvrante (préfixes d'espace de noms gardés : « dlna:profileID »).
+    static func parseAttrs(_ tag: Substring) -> [String: String] {
+        var out: [String: String] = [:]
+        var s = tag.dropFirst().prefix { $0 != ">" }
+        s = s.drop { !$0.isWhitespace }
+        while let eq = s.firstIndex(of: "=") {
+            let key = s[..<eq].trimmingCharacters(in: .whitespacesAndNewlines)
+            var j = s.index(after: eq)
+            while j < s.endIndex && s[j].isWhitespace { j = s.index(after: j) }
+            guard j < s.endIndex else { break }
+            let q = s[j]
+            if q == "\"" || q == "'" {
+                let start = s.index(after: j)
+                let end = s[start...].firstIndex(of: q) ?? s.endIndex
+                out[key] = unescape(String(s[start..<end]))
+                s = end < s.endIndex ? s[s.index(after: end)...] : s[end...]
+            } else {
+                let end = s[j...].firstIndex { $0.isWhitespace } ?? s.endIndex
+                out[key] = String(s[j..<end])
+                s = s[end...]
+            }
+        }
+        return out
+    }
+
     /// « <name> », « <name attr…> » ou « <x:name …> » ; renvoie l'étendue de la balise ouvrante.
     private static func findOpen(_ s: Substring, _ name: String) -> Range<Substring.Index>? {
         var i = s.startIndex

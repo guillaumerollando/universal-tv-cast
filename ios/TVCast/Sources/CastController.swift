@@ -109,10 +109,12 @@ final class CastController: ObservableObject {
     }
 
     func addByIp(_ ip: String) async -> Bool {
-        guard let r = await Dlna.probe(ip.trimmingCharacters(in: .whitespaces)) else {
+        guard var r = await Dlna.probe(ip.trimmingCharacters(in: .whitespaces)) else {
             error = tr("err_ip_not_found", ip)
             return false
         }
+        // Elle vient de répondre : allumée (le sondage direct, lui, ne le prouve pas).
+        r.awake = true
         add(TvTarget(r))
         select(TvTarget(r))
         return true

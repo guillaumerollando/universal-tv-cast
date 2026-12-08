@@ -4,8 +4,8 @@ import UIKit
 
 /// Liens propres à la version iPhone.
 enum AppLinks {
-    /// Identifiant App Store de l'appli : connu une fois la fiche créée sur App Store Connect (à renseigner alors).
-    static let appStoreId = ""
+    /// Identifiant App Store de l'appli (fiche « Universal TV Cast: Cast to TV » créée le 2026-12-08).
+    static let appStoreId = "6844310720"
     static var storePage: String {
         appStoreId.isEmpty ? "https://rollandostudio.com" : "https://apps.apple.com/app/id\(appStoreId)"
     }

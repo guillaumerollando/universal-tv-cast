@@ -3,6 +3,7 @@
 
   python3 tools/appstore_fiche.py textes      # store/metadata/ios/<langue>/ → nom, sous-titre, description, mots-clés…
   python3 tools/appstore_fiche.py reglages    # version, catégories, copyright, classification, prix gratuit, pays
+  python3 tools/appstore_fiche.py captures    # store/screenshots-ios/<locale>/ → captures iPhone 6,9"
   python3 tools/appstore_fiche.py etat        # ce qui est rempli
 
 Les fichiers texte suivent le format de fastlane deliver : name, subtitle, promotional_text, description, keywords.
@@ -99,6 +100,39 @@ def reglages():
     print("version", VERSION, "catégories, copyright ok")
 
 
+def captures():
+    """store/screenshots-ios/<locale>/NN.png → captures iPhone 6,9" de la fiche (remplace celles déjà en ligne)."""
+    import hashlib
+    v = version()
+    locs = {l["attributes"]["locale"]: l["id"] for l in call("GET", f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations")["data"]}
+    src = os.path.join(ROOT, "store", "screenshots-ios")
+    for loc in sorted(os.listdir(src)):
+        if loc not in locs:
+            continue
+        sets = call("GET", f"/v1/appStoreVersionLocalizations/{locs[loc]}/appScreenshotSets")["data"]
+        s = next((x for x in sets if x["attributes"]["screenshotDisplayType"] == "APP_IPHONE_67"), None)
+        if s is None:
+            s = call("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets",
+                     "attributes": {"screenshotDisplayType": "APP_IPHONE_67"},
+                     "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": locs[loc]}}}}})["data"]
+        for old in call("GET", f"/v1/appScreenshotSets/{s['id']}/appScreenshots")["data"]:
+            call("DELETE", f"/v1/appScreenshots/{old['id']}")
+        for name in sorted(os.listdir(os.path.join(src, loc))):
+            path = os.path.join(src, loc, name)
+            data = open(path, "rb").read()
+            shot = call("POST", "/v1/appScreenshots", {"data": {"type": "appScreenshots",
+                        "attributes": {"fileName": name, "fileSize": len(data)},
+                        "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": s["id"]}}}}})["data"]
+            for op in shot["attributes"]["uploadOperations"]:
+                part = data[op["offset"]:op["offset"] + op["length"]]
+                req = urllib.request.Request(op["url"], data=part, method=op["method"],
+                                             headers={h["name"]: h["value"] for h in op["requestHeaders"]})
+                urllib.request.urlopen(req, timeout=120).read()
+            call("PATCH", f"/v1/appScreenshots/{shot['id']}", {"data": {"type": "appScreenshots", "id": shot["id"],
+                 "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
+        print("captures", loc, len(os.listdir(os.path.join(src, loc))))
+
+
 def etat():
     info = app_info()
     v = version()
@@ -112,4 +146,4 @@ def etat():
 
 
 if __name__ == "__main__":
-    {"textes": textes, "reglages": reglages, "etat": etat}[sys.argv[1] if len(sys.argv) > 1 else "etat"]()
+    {"textes": textes, "reglages": reglages, "captures": captures, "etat": etat}[sys.argv[1] if len(sys.argv) > 1 else "etat"]()

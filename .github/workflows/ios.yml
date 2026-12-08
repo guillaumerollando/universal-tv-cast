@@ -4,6 +4,7 @@ name: iOS
 # ou « gh workflow run ios.yml -f mode=… ») : jamais à chaque push, pour ne pas lancer un Mac pour un changement Android.
 #   verifier   : tests du moteur, compilation pour le simulateur, captures d'écran (sans signature ni envoi)
 #   testflight : compilation signée et envoi sur TestFlight
+#   fiche      : captures de la fiche App Store (iPhone 6,9", 7 langues), avec la fausse télé et le faux NAS
 on:
   workflow_dispatch:
     inputs:
@@ -12,7 +13,7 @@ on:
         required: true
         default: verifier
         type: choice
-        options: [verifier, testflight]
+        options: [verifier, testflight, fiche]
 
 concurrency:
   group: ios
@@ -49,7 +50,7 @@ jobs:
         run: swift test
 
       - name: Compilation pour le simulateur
-        if: inputs.mode == 'verifier'
+        if: inputs.mode == 'verifier' || inputs.mode == 'fiche'
         run: |
           set -o pipefail
           xcodebuild -project TVCast.xcodeproj -scheme TVCast -configuration Debug \
@@ -87,6 +88,52 @@ jobs:
         with:
           name: captures
           path: ios/build/captures
+
+      - name: Captures de la fiche App Store
+        if: inputs.mode == 'fiche'
+        run: |
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          d = json.load(sys.stdin)['devices']
+          ios = [(k, x) for k, v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone') and 'Pro Max' in x['name']]
+          ios.sort(key=lambda kx: kx[0])
+          print(ios[-1][1]['udid'])")
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl status_bar "$DEVICE" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
+          xcrun simctl install "$DEVICE" build/dd/Build/Products/Debug-iphonesimulator/TVCast.app
+          # La fausse télé et le faux NAS (films libres de la Blender Foundation seulement), sur ce Mac.
+          T=../tools/test-tele
+          head -c 2000000 /dev/urandom > /tmp/clip.mp4
+          ADB=true FAKE_NAME="Living Room TV" python3 -I $T/faketv.py 596 > /tmp/faketv.log 2>&1 &
+          FAKE_STORE=1 FAKE_NAME="Home NAS" python3 -I $T/fakenas.py /tmp/clip.mp4 > /tmp/fakenas.log 2>&1 &
+          sleep 3
+          APP=com.rollandostudio.universaltvcast
+          shot() { # langue, nom, attente, arguments…
+            L=$1; N=$2; W=$3; shift 3
+            xcrun simctl terminate "$DEVICE" $APP || true
+            xcrun simctl launch "$DEVICE" $APP -AppleLanguages "($L)" -AppleLocale "$L" -captures YES -demo YES "$@"
+            sleep $W
+            mkdir -p build/fiche/$L
+            xcrun simctl io "$DEVICE" screenshot "build/fiche/$L/$N.png"
+          }
+          for L in en fr es de it nl pt-BR; do
+            # Accorder d'avance l'accès au réseau local n'est pas possible : le premier lancement en anglais l'ouvre.
+            shot $L 1-telecommande 25 -demoScreen remote
+            shot $L 2-navigateur 25 -tab 1 -demoUrl "https://commons.wikimedia.org/wiki/File:Big_Buck_Bunny_4K.webm"
+            shot $L 3-film 12 -demoScreen film
+            shot $L 4-reseau 15 -demoScreen network
+            shot $L 5-teles 15 -demoScreen tvs
+            shot $L 6-reglages 8 -tab 2
+          done
+          tail -20 /tmp/faketv.log
+
+      - name: Captures de la fiche
+        if: inputs.mode == 'fiche'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fiche
+          path: ios/build/fiche
 
       - uses: ruby/setup-ruby@v1
         if: inputs.mode == 'testflight'

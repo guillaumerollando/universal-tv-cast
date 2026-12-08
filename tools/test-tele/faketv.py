@@ -51,6 +51,8 @@ DESC = '''<?xml version="1.0"?><root xmlns="urn:schemas-upnp-org:device-1-0"><de
 <service><serviceType>urn:schemas-upnp-org:service:RenderingControl:1</serviceType><controlURL>/rcr_control</controlURL></service>
 <service><serviceType>urn:schemas-upnp-org:service:ConnectionManager:1</serviceType><controlURL>/cmr_control</controlURL></service>
 <service><serviceType>urn:schemas-upnp-org:service:AVTransport:1</serviceType><controlURL>/avt_control</controlURL></service></serviceList></device></root>'''
+# FAKE_NAME : nom affiché de la télé (captures des stores : « TV du salon », « Living Room TV »).
+if os.environ.get('FAKE_NAME'): DESC = DESC.replace('55OLED760/12 Test(10.0.2.2)', os.environ['FAKE_NAME'])
 SINKS = ','.join(f'http-get:*:{m}:*' for m in ['video/mpeg','video/mp4','video/x-mkv','video/avi','audio/mpeg','audio/mp4','video/vnd.dlna.mpeg-tts'])
 class H(http.server.BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'

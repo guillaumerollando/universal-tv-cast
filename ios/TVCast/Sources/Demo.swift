@@ -1,0 +1,25 @@
+import Foundation
+
+/// Mise en scène pour les captures de la fiche App Store (build « verifier » sur le Mac de GitHub, avec la fausse télé
+/// et le faux NAS de tools/test-tele). Inactive sans les arguments de lancement :
+///   -demo YES           cherche les télés et choisit la première trouvée
+///   -demoScreen remote  lance Big Buck Bunny sur la télé (télécommande à l'accueil)
+///   -demoScreen film | network | tvs   ouvre la fiche d'un film, l'écran Réseau, le choix de la télé
+///   -demoUrl <adresse>  ouvre cette page dans le navigateur
+enum Demo {
+    static var on: Bool { UserDefaults.standard.bool(forKey: "demo") }
+    static var screen: String { UserDefaults.standard.string(forKey: "demoScreen") ?? "" }
+    static var url: String? { UserDefaults.standard.string(forKey: "demoUrl") }
+
+    @MainActor
+    static func run(_ cast: CastController) async {
+        guard on else { return }
+        if screen != "tvs" { cast.search() }
+        for _ in 0..<60 where cast.tvs.isEmpty { try? await Task.sleep(nanoseconds: 250_000_000) }
+        guard let tv = cast.tvs.first(where: { $0.kind == .dlna }) ?? cast.tvs.first else { return }
+        cast.select(tv)
+        if screen == "remote", let m = FreeCatalog.movies.first {
+            cast.cast(url: m.url, title: m.title, image: m.poster)
+        }
+    }
+}

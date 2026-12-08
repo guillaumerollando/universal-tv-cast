@@ -1,0 +1,29 @@
+Tu móvil, tu tele, nada en medio. Universal TV Cast envía a tu tele los vídeos de la web, las películas de tu NAS, películas libres y tus fotos. Sin anuncios, sin cuenta, nada que pagar para enviar.
+
+De verdad sin anuncios
+Sin anuncio antes de cada envío, sin límite de tiempo, sin suscripción, sin registro, sin rastreo. El código es libre (GPL-3.0) y público en GitHub: cualquiera puede comprobar lo que hace la app.
+
+Funciona con casi todas las teles
+Smart TV DLNA / UPnP (Samsung, LG, Sony, Philips, Panasonic, Hisense…) y dispositivos Google Cast. La app encuentra sola las teles encendidas, o añades una por su dirección IP.
+
+Vídeos de la web, directos a la tele
+Abre un sitio en el navegador integrado: la app detecta el vídeo y lo envía a la tele. Anuncios y ventanas emergentes bloqueados. Los flujos HLS que muchas teles leen mal se unen al vuelo, y los subtítulos de la página van con el vídeo.
+
+Tu NAS en pantalla grande
+Recorre las carpetas de tu NAS, router u ordenador (servidores multimedia DLNA / UPnP) y reproduce sus películas en la tele.
+
+Películas para ver ya
+125 películas libres listas: películas abiertas de la Blender Foundation y clásicos de dominio público.
+
+Fotos y vídeos
+Las fotos de tu iPhone en presentación en la tele, o un vídeo de tu fototeca.
+
+Un mando de verdad
+Reproducir, pausa, retroceder y avanzar, barra de progreso, volumen de la tele. «Continuar» retoma donde lo dejaste. ¿Sin tele cerca? Míralo en tu iPhone.
+
+Preguntas
+• ¿Servicios de pago de películas y series? Protegen sus vídeos (DRM): ninguna app puede enviarlos a una tele DLNA.
+• ¿Mi tele no aparece? Comprueba que está encendida y en la misma Wi-Fi que tu iPhone, que la app puede usar la red local (Ajustes › Privacidad › Red local), o añádela por su dirección IP.
+• Deja la app abierta mientras la tele reproduce: el iPhone retransmite algunos vídeos a la tele, e iOS pausa las apps en segundo plano.
+
+Universal TV Cast es una app independiente, sin relación con los fabricantes de teles, Google ni los sitios que visitas. Eres responsable de los contenidos que reproduces.

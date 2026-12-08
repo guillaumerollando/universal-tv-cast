@@ -1,0 +1,29 @@
+Je telefoon, je tv, niets ertussen. Universal TV Cast stuurt webvideo's, films van je NAS, vrije films en je foto's naar je tv. Zonder reclame, zonder account, niets te betalen om te casten.
+
+Echt zonder reclame
+Geen reclame voor elke cast, geen tijdslimiet, geen abonnement, geen registratie, geen tracking. De code is open source (GPL-3.0) en openbaar op GitHub: iedereen kan nagaan wat de app doet.
+
+Werkt met bijna elke tv
+DLNA / UPnP smart-tv's (Samsung, LG, Sony, Philips, Panasonic, Hisense…) en Google Cast-apparaten. De app vindt zelf de tv's die aan staan, of je voegt er een toe via het IP-adres.
+
+Webvideo's, recht naar de tv
+Open een site in de ingebouwde browser: de app vindt de video en stuurt hem naar de tv. Reclame en pop-ups geblokkeerd. HLS-streams waar veel tv's moeite mee hebben worden onderweg aan elkaar gezet, en de ondertitels van de pagina gaan mee.
+
+Je NAS op het grote scherm
+Blader door de mappen van je NAS, router of computer (DLNA / UPnP mediaservers) en speel hun films af op de tv.
+
+Films om meteen te kijken
+125 vrije films klaar om te starten: open films van de Blender Foundation en klassiekers uit het publieke domein.
+
+Foto's en video's
+De foto's van je iPhone als diavoorstelling op de tv, of een video uit je bibliotheek.
+
+Een echte afstandsbediening
+Afspelen, pauze, terug- en vooruitspoelen, voortgangsbalk, volume van de tv. „Verder kijken" gaat verder waar je gebleven was. Geen tv in de buurt? Kijk op je iPhone.
+
+Vragen
+• Betaalde film- en seriediensten? Ze beschermen hun video's (DRM): geen enkele cast-app kan ze naar een DLNA-tv sturen.
+• Mijn tv verschijnt niet? Controleer of hij aan staat en op dezelfde wifi zit als je iPhone, of de app het lokale netwerk mag gebruiken (Instellingen › Privacy › Lokaal netwerk), of voeg hem toe via het IP-adres.
+• Houd de app open terwijl de tv afspeelt: de iPhone stuurt sommige video's door naar de tv, en iOS pauzeert apps op de achtergrond.
+
+Universal TV Cast is een onafhankelijke app, niet verbonden met tv-fabrikanten, Google of de sites die je bezoekt. Jij bent verantwoordelijk voor wat je afspeelt.

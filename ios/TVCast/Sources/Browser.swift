@@ -255,6 +255,7 @@ struct BrowserView: View {
         }
         .background(Palette.background.ignoresSafeArea())
         .onChange(of: model.address) { _, a in if !editing { typed = a } }
+        .onAppear { if let u = Demo.url, !model.started { model.open(u) } }
         .sheet(isPresented: $showVideos) { videoSheet }
         .sheet(isPresented: $showTvs) { TvPicker() }
     }

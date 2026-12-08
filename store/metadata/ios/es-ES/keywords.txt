@@ -1,0 +1,1 @@
+enviar,dlna,upnp,tele,smart tv,streaming,vídeo,nas,servidor multimedia,transmitir,hls,películas

@@ -1,0 +1,29 @@
+Your phone, your TV, nothing in between. Universal TV Cast sends web videos, movies from your NAS, free films and your photos to your smart TV. No ads, no account, nothing to pay to cast.
+
+Truly ad-free
+No ad before each cast, no time limit, no subscription, no sign-up, no tracking. The code is open source (GPL-3.0) and public on GitHub: anyone can check what the app does.
+
+Works with almost every TV
+DLNA / UPnP smart TVs (Samsung, LG, Sony, Philips, Panasonic, Hisense…) and Google Cast devices. The app finds the TVs that are on by itself, or you add one by its IP address.
+
+Web videos, straight to the TV
+Open a site in the built-in browser: the app spots the video and sends it to the TV. Ads and pop-ups are blocked. HLS streams that many TVs struggle with are stitched together on the fly, and the page's subtitles go along.
+
+Your NAS on the big screen
+Browse the folders of your NAS, router or computer (DLNA / UPnP media servers) and play their movies on the TV.
+
+Movies to watch right now
+125 free movies ready to play: Blender Foundation open movies and public domain classics.
+
+Photos and videos
+Your iPhone's photos as a slideshow on the TV, or a video from your library.
+
+A real remote
+Play, pause, skip back and forward, seek bar, TV volume. "Continue" picks up where you left off. No TV nearby? Watch on your iPhone.
+
+Questions
+• Paid movie and series services? They protect their videos (DRM): no cast app can send them to a DLNA TV.
+• My TV doesn't show up? Check that it's on and on the same Wi-Fi as your iPhone, that the app may use the local network (Settings › Privacy › Local Network), or add it by its IP address.
+• Keep the app open while the TV plays: the iPhone relays some videos to the TV, and iOS pauses apps in the background.
+
+Universal TV Cast is an independent app, not affiliated with TV makers, Google or the sites you visit. You are responsible for the content you play.

@@ -1,0 +1,1 @@
+caster,dlna,upnp,télé,smart tv,streaming,vidéo,nas,serveur multimédia,diffuser,hls,diaporama,films

@@ -17,6 +17,7 @@ struct TVCastApp: App {
                 .environmentObject(cast)
                 .preferredColorScheme(.dark)
                 .tint(Palette.amber)
+                .task { await Demo.run(cast) }
         }
     }
 }
@@ -24,7 +25,9 @@ struct TVCastApp: App {
 struct HomeView: View {
     @EnvironmentObject var cast: CastController
     @State private var link = ""
-    @State private var showTvs = false
+    @State private var showTvs = Demo.screen == "tvs"
+    @State private var demoFilm: FreeMovie? = Demo.screen == "film" ? FreeCatalog.movies.first : nil
+    @State private var demoNetwork = Demo.screen == "network"
 
     var body: some View {
         NavigationStack {
@@ -85,6 +88,8 @@ struct HomeView: View {
                 }
             }
             .sheet(isPresented: $showTvs) { TvPicker() }
+            .sheet(item: $demoFilm) { m in FreeMovieSheet(movie: m) }
+            .navigationDestination(isPresented: $demoNetwork) { NetworkView() }
             .onAppear { if cast.selected == nil && !UserDefaults.standard.bool(forKey: "captures") { showTvs = true } }
         }
     }

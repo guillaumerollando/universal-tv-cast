@@ -1,0 +1,1 @@
+cast,dlna,upnp,smart tv,stream,video,nas,media server,web video,tv,hls,slideshow,player,free movies

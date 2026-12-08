@@ -1,0 +1,29 @@
+Seu celular, sua TV, nada no meio. O Universal TV Cast envia para a sua TV vídeos da web, filmes do seu NAS, filmes livres e suas fotos. Sem anúncios, sem conta, nada a pagar para transmitir.
+
+Realmente sem anúncios
+Nenhum anúncio antes de cada envio, sem limite de tempo, sem assinatura, sem cadastro, sem rastreamento. O código é livre (GPL-3.0) e público no GitHub: qualquer pessoa pode verificar o que o app faz.
+
+Funciona com quase todas as TVs
+Smart TVs DLNA / UPnP (Samsung, LG, Sony, Philips, Panasonic, Hisense…) e dispositivos Google Cast. O app encontra sozinho as TVs ligadas, ou você adiciona uma pelo endereço IP.
+
+Vídeos da web, direto na TV
+Abra um site no navegador integrado: o app encontra o vídeo e envia para a TV. Anúncios e pop-ups bloqueados. Os fluxos HLS que muitas TVs leem mal são juntados na hora, e as legendas da página vão junto.
+
+Seu NAS na tela grande
+Navegue pelas pastas do seu NAS, roteador ou computador (servidores de mídia DLNA / UPnP) e assista aos filmes na TV.
+
+Filmes para ver agora
+125 filmes livres prontos: filmes abertos da Blender Foundation e clássicos de domínio público.
+
+Fotos e vídeos
+As fotos do seu iPhone em apresentação na TV, ou um vídeo da sua fototeca.
+
+Um controle de verdade
+Reproduzir, pausar, voltar e avançar, barra de progresso, volume da TV. "Continuar" retoma de onde você parou. Sem TV por perto? Assista no iPhone.
+
+Perguntas
+• Serviços pagos de filmes e séries? Eles protegem seus vídeos (DRM): nenhum app consegue enviá-los para uma TV DLNA.
+• Minha TV não aparece? Verifique se ela está ligada e no mesmo Wi-Fi do iPhone, se o app pode usar a rede local (Ajustes › Privacidade › Rede Local), ou adicione pelo endereço IP.
+• Deixe o app aberto enquanto a TV reproduz: o iPhone retransmite alguns vídeos para a TV, e o iOS pausa apps em segundo plano.
+
+O Universal TV Cast é um app independente, sem ligação com fabricantes de TVs, o Google ou os sites que você visita. Você é responsável pelo conteúdo que reproduz.

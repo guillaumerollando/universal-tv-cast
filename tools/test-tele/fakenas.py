@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 CLIP = sys.argv[1]
 PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 8200
 UUID = "uuid:4f4b2a10-fa4e-4e55-9a5f-7a6b2c1d0e99"
-NAME = "Faux NAS"
+NAME = os.environ.get("FAKE_NAME", "Faux NAS")  # FAKE_NAME : nom affiché (captures des stores)
 
 
 def lan_ip():

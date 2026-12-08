@@ -1,0 +1,29 @@
+Ton téléphone, ta télé, rien entre les deux. Universal TV Cast envoie sur ta télé les vidéos du web, les films de ton NAS, des films libres et tes photos. Sans pub, sans compte, rien à payer pour caster.
+
+Vraiment sans pub
+Pas de pub avant chaque envoi, pas de limite de durée, pas d'abonnement, pas d'inscription, pas de pistage. Le code est libre (GPL-3.0) et public sur GitHub : chacun peut vérifier ce que fait l'appli.
+
+Marche avec presque toutes les télés
+Télés connectées DLNA / UPnP (Samsung, LG, Sony, Philips, Panasonic, Hisense…) et appareils Google Cast. L'appli trouve toute seule les télés allumées, ou tu en ajoutes une par son adresse IP.
+
+Les vidéos du web, direct sur la télé
+Ouvre un site dans le navigateur intégré : l'appli repère la vidéo et l'envoie sur la télé. Pubs et fenêtres surgissantes bloquées. Les flux HLS que beaucoup de télés lisent mal sont recollés à la volée, et les sous-titres de la page suivent.
+
+Ton NAS sur grand écran
+Parcours les dossiers de ton NAS, de ta box ou de ton ordinateur (serveurs multimédias DLNA / UPnP) et lance leurs films sur la télé.
+
+Des films à regarder tout de suite
+125 films libres prêts à lancer : films ouverts de la Blender Foundation et classiques du domaine public.
+
+Photos et vidéos
+Les photos de ton iPhone en diaporama sur la télé, ou une vidéo de ta photothèque.
+
+Une vraie télécommande
+Lecture, pause, retour et avance rapides, barre de lecture, volume de la télé. « Reprendre » repart là où tu t'étais arrêté. Pas de télé à côté ? Regarde sur ton iPhone.
+
+Questions
+• Les services payants de films et séries ? Ils protègent leurs vidéos (DRM) : aucune appli de cast ne peut les envoyer sur une télé DLNA.
+• Ma télé n'apparaît pas ? Vérifie qu'elle est allumée et sur le même Wi-Fi que ton iPhone, que l'appli a accès au réseau local (Réglages › Confidentialité › Réseau local), ou ajoute-la par son adresse IP.
+• Garde l'appli ouverte pendant que la télé lit : l'iPhone relaie certaines vidéos vers la télé, et iOS met en pause les applis en arrière-plan.
+
+Universal TV Cast est une appli indépendante, sans lien avec les fabricants de télés, Google ou les sites que tu visites. Tu es responsable des contenus que tu lis.

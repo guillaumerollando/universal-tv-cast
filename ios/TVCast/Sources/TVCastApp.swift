@@ -70,6 +70,8 @@ struct HomeView: View {
 
                     PhotosButton { showTvs = true }
 
+                    NetworkButton()
+
                     FreeFilmsSection()
                 }
                 .padding(16)

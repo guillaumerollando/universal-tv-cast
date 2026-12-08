@@ -14,8 +14,11 @@ enum Demo {
     @MainActor
     static func run(_ cast: CastController) async {
         guard on else { return }
-        if screen != "tvs" { cast.search() }
-        for _ in 0..<60 where cast.tvs.isEmpty { try? await Task.sleep(nanoseconds: 250_000_000) }
+        // Sur le Mac de GitHub, la fausse télé et le faux NAS tournent sur la même machine que le simulateur : on les
+        // ajoute par leur adresse (le Mac n'a pas de Wi-Fi privé à balayer).
+        if screen == "network" { await NetworkModel.shared.addByAddress("127.0.0.1:8200") }
+        _ = await cast.addByIp("127.0.0.1")
+        cast.error = nil
         guard let tv = cast.tvs.first(where: { $0.kind == .dlna }) ?? cast.tvs.first else { return }
         cast.select(tv)
         if screen == "remote", let m = FreeCatalog.movies.first {

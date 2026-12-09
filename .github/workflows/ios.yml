@@ -81,6 +81,10 @@ jobs:
           xcrun simctl launch --terminate-running-process "$DEVICE" com.rollandostudio.universaltvcast -AppleLanguages "(fr)" -AppleLocale fr
           sleep 8
           xcrun simctl io "$DEVICE" screenshot "build/captures/fr-accueil.png"
+          # La Personnalisation et le pack soutien (capture demandée par Apple pour vérifier l'achat).
+          xcrun simctl launch --terminate-running-process "$DEVICE" com.rollandostudio.universaltvcast -AppleLanguages "(en)" -AppleLocale en -demoScreen pack
+          sleep 8
+          xcrun simctl io "$DEVICE" screenshot "build/captures/en-pack.png"
 
       - name: Captures
         if: inputs.mode == 'verifier'

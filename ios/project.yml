@@ -59,6 +59,10 @@ targets:
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         UIUserInterfaceStyle: Dark
+        # La télé lit la vidéo que l'iPhone lui sert : l'appli doit rester active écran verrouillé (session audio pendant
+        # la diffusion, télécommande sur l'écran verrouillé), comme les autres applis de cast.
+        UIBackgroundModes:
+          - audio
         # Liens « universaltvcast:// » : extension de partage, widgets, Contrechamp.
         CFBundleURLTypes:
           - CFBundleURLName: com.rollandostudio.universaltvcast

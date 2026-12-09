@@ -59,14 +59,14 @@ final class CastController: ObservableObject {
     @Published private var found: [TvTarget] = []
     @Published var searching = false
     @Published var selected: TvTarget?
-    @Published var media: MediaItem?
-    @Published var phase: Phase = .idle
+    @Published var media: MediaItem? { didSet { nowPlaying() } }
+    @Published var phase: Phase = .idle { didSet { if phase != oldValue { nowPlaying() } } }
     /// Une vidéo passe sur la télé.
-    @Published var active = false
+    @Published var active = false { didSet { if active != oldValue { nowPlaying() } } }
     /// La vidéo se lit sur ce téléphone.
     @Published var onPhone = false
     @Published var position: Double = 0
-    @Published var duration: Double = 0
+    @Published var duration: Double = 0 { didSet { if duration != oldValue { nowPlaying() } } }
     @Published var volume: Int = 0
     @Published var error: String?
     /// Diaporama : photos (chemins JPEG), photo montrée, pause.
@@ -74,7 +74,7 @@ final class CastController: ObservableObject {
     @Published var slideIndex = 0
     @Published var slidesPaused = false
     /// L'ambiance passe sur la télé (écran Lecture de l'ambiance).
-    @Published var ambianceOn = false
+    @Published var ambianceOn = false { didSet { if ambianceOn != oldValue { nowPlaying() } } }
 
     /// Lecteur du téléphone (quand on regarde ici).
     let phone = AVPlayer()
@@ -137,6 +137,9 @@ final class CastController: ObservableObject {
         search()
         startWatching()
     }
+
+    /// Télécommande de l'écran verrouillé et maintien en éveil pendant la diffusion (voir NowPlaying).
+    private func nowPlaying() { NowPlaying.shared.update(cast: self) }
 
     // MARK: - Télés
 
@@ -364,7 +367,7 @@ final class CastController: ObservableObject {
         hls = nil
         offset = 0
         active = true
-        UIApplication.shared.isIdleTimerDisabled = true
+        // L'écran peut s'éteindre : l'appli reste active pendant la diffusion (NowPlaying).
         let relay = RelayServer.shared
         relay.reset()
         relay.onSourceError = { code in Task { @MainActor in self.error = tr("err_source", String(code)) } }
@@ -393,10 +396,13 @@ final class CastController: ObservableObject {
                 guard active else { return }
                 phase = .sending
 
+                // Lien qui n'exige rien (pas d'en-tête du site) : la télé le lit elle-même. Elle continue alors même si
+                // iOS endort l'appli. Les télés DLNA lisent mal le HTTPS : seulement en HTTP pour elles.
+                let direct = !smb && headers.isEmpty && (tv.kind == .cast ? url.hasPrefix("http") : url.hasPrefix("http://"))
                 if tv.kind == .cast {
                     guard let d = gcast.device(id: tv.id) else { fail(tr("err_tv_busy")); return }
                     // Le lecteur Cast lit le HLS lui-même ; les autres vidéos passent par le relais (en-têtes du site).
-                    let u = isHls || smb ? url : relay.baseUrl() + relay.register(url: url, headers: headers, mime: mime, hls: false)
+                    let u = isHls || smb || direct ? url : relay.baseUrl() + relay.register(url: url, headers: headers, mime: mime, hls: false)
                     gcast.load(device: d, url: u, mime: isHls ? "application/x-mpegURL" : mime, title: title, image: image,
                                live: plan.map { !$0.endList } ?? false, start: startAt)
                     startPolling()
@@ -407,7 +413,7 @@ final class CastController: ObservableObject {
                 if isHls { mime = "video/mp2t" }
                 let sinks = (try? await Dlna.sinkMimes(r)) ?? []
                 let mm = Dlna.adaptMime(mime, sinks: sinks)
-                let base = smb ? url : relay.baseUrl() + relay.register(url: url, headers: headers, mime: mm, hls: isHls)
+                let base = smb || (direct && !isHls) ? url : relay.baseUrl() + relay.register(url: url, headers: headers, mime: mm, hls: isHls)
                 hls = isHls ? (base, title, mm) : nil
                 // Reprise d'un flux recollé : il part directement de la bonne seconde.
                 let relayed = isHls && startAt > 0 ? base + "?start=\(Int(startAt))" : base
@@ -481,7 +487,7 @@ final class CastController: ObservableObject {
         relay.reset()
         let paths = relay.registerLive(live)
         active = true
-        UIApplication.shared.isIdleTimerDisabled = true
+        // L'écran peut s'éteindre : l'appli reste active pendant la diffusion (NowPlaying).
         do {
             if tv.kind == .cast {
                 guard let d = gcast.device(id: tv.id) else { fail(tr("err_tv_busy")); return false }
@@ -677,7 +683,7 @@ final class CastController: ObservableObject {
         phone.pause()
         phone.replaceCurrentItem(with: nil)
         onPhone = false
-        UIApplication.shared.isIdleTimerDisabled = active
+        UIApplication.shared.isIdleTimerDisabled = false
     }
 
     private func saveProgress() {

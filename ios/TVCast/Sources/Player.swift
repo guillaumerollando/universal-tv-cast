@@ -37,10 +37,6 @@ struct PlayerScreen: View {
                             }
                         }
                         if cast.onPhone { CastStatusLine() }
-                        if cast.active && !cast.onPhone && !Library.shared.dismissedTips.contains("awake") {
-                            InfoCard(title: tr("ios_tip_awake_title"), text: tr("ios_tip_awake_body"), icon: "sun.max", tone: .advice,
-                                     onDismiss: { Library.shared.dismissTip("awake") })
-                        }
                         if let e = cast.error {
                             InfoCard(title: nil, text: e, icon: "exclamationmark.circle", tone: .problem, onDismiss: { cast.error = nil }) {
                                 Button(tr("action_help")) { nav.showHelp = true }.font(AppFont.labelLarge).padding(.top, 6)

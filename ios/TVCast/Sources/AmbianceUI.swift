@@ -397,7 +397,6 @@ struct AmbiancePlayer: View {
                 if let e = amb.error ?? cast.error {
                     InfoCard(title: nil, text: e, icon: "exclamationmark.circle", tone: .problem, onDismiss: { amb.error = nil; cast.error = nil })
                 }
-                InfoCard(title: tr("ios_tip_awake_title"), text: tr("ios_tip_awake_body"), icon: "sun.max", tone: .advice)
 
                 HStack(spacing: 10) {
                     BigButton(text: tr(amb.now?.theme == .visualizer ? "viz_next" : "amb_next"), icon: "forward.fill", kind: .tonal) { amb.skip() }

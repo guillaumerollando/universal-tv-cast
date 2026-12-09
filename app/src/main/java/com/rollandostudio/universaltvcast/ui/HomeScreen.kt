@@ -66,6 +66,7 @@ fun HomeScreen(
     onNetwork: () -> Unit,
     onPickPhotos: () -> Unit,
     onPasteLink: () -> Unit,
+    shown: Boolean = true,
 ) {
     val recents by Library.recents.collectAsState()
     val bookmarks by Library.bookmarks.collectAsState()
@@ -116,7 +117,7 @@ fun HomeScreen(
     // « Tout voir » : 1 = tout « Reprendre », 2 = tous les favoris.
     var showAll by rememberSaveable { mutableIntStateOf(0) }
     if (showAll == 1 && resume.isNotEmpty() || showAll == 2 && favs.isNotEmpty()) {
-        BackHandler { showAll = 0 }
+        BackHandler(enabled = shown) { showAll = 0 }
         if (showAll == 1) AllResume(resume, resuming, onBrowse) { showAll = 0 }
         else Column(Modifier.fillMaxSize()) {
             ScreenHeader(stringResource(R.string.home_favorites), onBack = { showAll = 0 })

@@ -53,6 +53,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clipToBounds
@@ -234,14 +235,20 @@ fun TvCastApp() {
             // « Retour » ailleurs que sur l'accueil (lecture, recherche, navigateur sans page précédente) : on revient à
             // l'accueil plutôt que de quitter l'appli. Le navigateur garde la priorité tant qu'il a une page précédente.
             BackHandler(enabled = tab != Tab.HOME) { Nav.iptv.value = null; Nav.tab.value = Tab.HOME }
-            when (tab) {
-                Tab.HOME -> HomeScreen(
+            // L'accueil reste chargé, caché, quand on est sur un autre onglet : y revenir ne refait pas tout l'écran
+            // (rangées, affiches, vidéothèque triée, films libres rechargés) pendant que la barre d'onglets s'anime.
+            Box(Modifier.shownIf(tab == Tab.HOME)) {
+                HomeScreen(
                     onBrowse = { url -> url?.let { browser.load(it) }; Nav.tab.value = Tab.BROWSER },
                     onPickFile = { pickFile.launch(arrayOf("video/*", "audio/*")) },
                     onNetwork = { Nav.network.value = true },
                     onPickPhotos = { pickPhotos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) },
                     onPasteLink = { showLink = true },
+                    shown = tab == Tab.HOME,
                 )
+            }
+            when (tab) {
+                Tab.HOME -> {}
                 Tab.SEARCH -> SearchScreen(vodAccounts)
                 Tab.BROWSER -> BrowserScreen(browser)
                 Tab.PLAYER -> WithCastState { PlayerScreen(it, onChooseTv = { showTvs = true }) }
@@ -451,4 +458,10 @@ internal fun DrawScope.drawAmbientGlow(c: ColorScheme, glow: Boolean = true) {
         center = Offset(160f, -80f), radius = 1300f), size = Size(size.width, h))
     drawRect(Brush.verticalGradient(0f to c.background.copy(alpha = 0.15f), 0.55f to c.background.copy(alpha = 0.6f),
         1f to c.background, startY = 0f, endY = h), size = Size(size.width, h))
+}
+
+/** Mesuré mais ni affiché ni touchable quand [shown] est faux (l'écran reste chargé, prêt à revenir aussitôt). */
+private fun Modifier.shownIf(shown: Boolean) = layout { m, c ->
+    val p = m.measure(c)
+    layout(p.width, p.height) { if (shown) p.place(0, 0) }
 }

@@ -15,6 +15,7 @@ final class Nav: ObservableObject {
     @Published var showLink = false
     @Published var showSources = false
     @Published var showNetwork = false
+    @Published var showAmbiance = false
     @Published var sourceAdded = false
     /// Sélecteurs système demandés par une tuile : photothèque, Fichiers.
     @Published var pickPhotos = false

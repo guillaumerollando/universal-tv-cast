@@ -8,7 +8,9 @@ struct PlayerScreen: View {
     @EnvironmentObject var nav: Nav
 
     var body: some View {
-        if cast.slides != nil {
+        if cast.ambianceOn {
+            AmbiancePlayer()
+        } else if cast.slides != nil {
             SlideshowScreen()
         } else if let media = cast.media {
             VStack(spacing: 0) {
@@ -67,7 +69,7 @@ func phaseLabel(_ c: CastController) -> String {
     case .buffering: tr("phase_buffering")
     case .playing: tr("phase_playing")
     case .paused: tr("phase_paused")
-    case .stopped: tr("phase_stopped")
+    case .stopped: c.idleShown ? tr("phase_tv_waiting") : tr("phase_stopped")
     case .idle: tr("phase_ready")
     }
 }

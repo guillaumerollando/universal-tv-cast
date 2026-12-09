@@ -52,7 +52,7 @@ struct NewcomerHome: View {
                     BigActionTile(icon: "photo.on.rectangle.angled", title: tr("home_photos"), sub: tr("home_photos_short"), color: ActionColors.album) { nav.pickPhotos = true }
                 }
                 HStack(spacing: Metrics.tileGap) {
-                    BigActionTile(icon: "network", title: tr("home_network"), sub: tr("home_network_short"), color: ActionColors.network) { nav.showNetwork = true }
+                    BigActionTile(icon: "externaldrive.connected.to.line.below", title: tr("home_network"), sub: tr("home_network_short"), color: ActionColors.network) { nav.showNetwork = true }
                     BigActionTile(icon: "link", title: tr("home_link"), sub: tr("home_link_short"), color: ActionColors.link) { nav.showLink = true }
                 }
             }
@@ -62,6 +62,7 @@ struct NewcomerHome: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: Metrics.tileGap) {
                     ActionTile(icon: "folder", label: tr("home_files_tile"), color: ActionColors.files) { nav.pickFile = true }
+                    ActionTile(icon: "sparkles", label: tr("amb_title"), color: ActionColors.ambiance) { nav.showAmbiance = true }
                 }
                 .padding(.horizontal, Metrics.edge)
             }
@@ -188,7 +189,8 @@ struct RegularHome: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: Metrics.tileGap) {
                         ActionTile(icon: "photo.on.rectangle.angled", label: tr("home_photos"), color: ActionColors.album) { nav.pickPhotos = true }
-                        ActionTile(icon: "network", label: tr("home_network"), color: ActionColors.network) { nav.showNetwork = true }
+                        ActionTile(icon: "sparkles", label: tr("amb_title"), color: ActionColors.ambiance) { nav.showAmbiance = true }
+                        ActionTile(icon: "externaldrive.connected.to.line.below", label: tr("home_network"), color: ActionColors.network) { nav.showNetwork = true }
                         ActionTile(icon: "link", label: tr("home_link_tile"), color: ActionColors.link) { nav.showLink = true }
                         ActionTile(icon: "folder", label: tr("home_files_tile"), color: ActionColors.files) { nav.pickFile = true }
                     }

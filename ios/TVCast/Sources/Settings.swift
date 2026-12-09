@@ -116,7 +116,7 @@ struct SourcesSheet: View {
                 dismiss()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { nav.showNetwork = true }
             } label: {
-                SettingRow(icon: "network", title: tr("home_network"), sub: tr("sources_lan_sub")) {
+                SettingRow(icon: "externaldrive.connected.to.line.below", title: tr("home_network"), sub: tr("sources_lan_sub")) {
                     Image(systemName: "arrow.right").foregroundStyle(Palette.muted)
                 }
                 .padding(.horizontal, 14)

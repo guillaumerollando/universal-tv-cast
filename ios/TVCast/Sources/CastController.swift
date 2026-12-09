@@ -73,6 +73,8 @@ final class CastController: ObservableObject {
     @Published var slides: [String]?
     @Published var slideIndex = 0
     @Published var slidesPaused = false
+    /// L'ambiance passe sur la télé (écran Lecture de l'ambiance).
+    @Published var ambianceOn = false
 
     /// Lecteur du téléphone (quand on regarde ici).
     let phone = AVPlayer()
@@ -269,6 +271,7 @@ final class CastController: ObservableObject {
     /// - aucune télé : elle se lit sur le téléphone (après la recherche en cours, s'il y en a une) ;
     /// - sinon l'écran Lecture propose « Lire sur X » ou « Regarder sur le téléphone ».
     func open(_ m: MediaItem, toTv: Bool = false) {
+        if ambianceOn { AmbianceEngine.shared.stop(cast: self) }
         saveProgress()
         if active { stopTv() }
         stopSlides()
@@ -337,6 +340,7 @@ final class CastController: ObservableObject {
     // MARK: - Envoi à la télé
 
     private func begin() {
+        idleShown = false
         poll?.cancel()
         error = nil
         phase = .loading
@@ -437,11 +441,62 @@ final class CastController: ObservableObject {
         }
     }
 
+    // MARK: - Ambiance (vidéo en direct fabriquée sur le téléphone)
+
+    /// L'ambiance prend la télé : la vidéo ou le diaporama en cours s'arrête.
+    func prepareForAmbiance() {
+        saveProgress()
+        if active { stopTv() }
+        stopSlides()
+        stopPhone()
+        media = nil
+        error = nil
+        ambianceOn = true
+        phase = .sending
+        Nav.shared.tab = .player
+    }
+
+    /// Envoie la vidéo en direct à la télé : flux continu pour le DLNA, liste HLS pour Google Cast.
+    func sendLive(_ live: LiveStream, title: String, to tv: TvTarget) async -> Bool {
+        let relay = RelayServer.shared
+        relay.reset()
+        let paths = relay.registerLive(live)
+        active = true
+        UIApplication.shared.isIdleTimerDisabled = true
+        do {
+            if tv.kind == .cast {
+                guard let d = gcast.device(id: tv.id) else { fail(tr("err_tv_busy")); return false }
+                gcast.load(device: d, url: relay.baseUrl() + paths.hls, mime: "application/x-mpegURL", title: title, image: nil, live: true)
+                phase = .playing
+                return true
+            }
+            guard let r = tv.renderer else { return false }
+            let u = relay.baseUrl() + paths.ts
+            try? await Dlna.stop(r)
+            try await Dlna.setUri(r, url: u, meta: Dlna.didl(title: title, url: u, mime: "video/mp2t", seekable: false))
+            try await Dlna.play(r)
+            phase = .playing
+            return true
+        } catch {
+            show(error)
+            return false
+        }
+    }
+
+    /// L'ambiance est arrêtée : la télé aussi.
+    func ambianceStopped() {
+        ambianceOn = false
+        stopTv()
+        phase = .idle
+        showIdle()
+    }
+
     // MARK: - Diaporama
 
     /// Ouvre des photos (JPEG) : diaporama sur la télé, une toutes les 6 s, en boucle (comme Android).
     func openPhotos(_ paths: [String]) {
         guard !paths.isEmpty else { return }
+        if ambianceOn { AmbianceEngine.shared.stop(cast: self) }
         saveProgress()
         if active { stopTv() }
         stopPhone()
@@ -549,9 +604,32 @@ final class CastController: ObservableObject {
     /// Arrêt : la télé s'arrête, la vidéo reste ouverte (on peut la relancer).
     func stop() {
         if onPhone { stopPhone(); phase = .stopped; return }
-        if slides != nil { stopTv(); stopSlides(); phase = .idle; return }
+        if slides != nil { stopTv(); stopSlides(); phase = .idle; showIdle(); return }
         stopTv()
         phase = .stopped
+        showIdle()
+    }
+
+    /// L'écran d'attente de l'appli sur la télé (elle reste sur le lecteur au lieu de repartir sur sa dernière source).
+    @Published private(set) var idleShown = false
+    func showIdle() {
+        guard let tv = selected, let data = IdleScreen.jpeg() else { return }
+        let relay = RelayServer.shared
+        let u = relay.baseUrl() + relay.registerBytes(data, mime: "image/jpeg", ext: "jpg")
+        let name = tr("app_name")
+        idleShown = true
+        Task {
+            // Laisser la télé finir de s'arrêter avant de lui donner l'image.
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            // Une vidéo (ou une ambiance) vient de partir : elle garde la télé.
+            guard !self.active, !self.ambianceOn, self.selected?.id == tv.id else { return }
+            if tv.kind == .cast {
+                if let d = gcast.device(id: tv.id) { gcast.load(device: d, url: u, mime: "image/jpeg", title: name, image: nil, live: false) }
+            } else if let r = tv.renderer {
+                try? await Dlna.setUri(r, url: u, meta: Dlna.didl(title: name, url: u, mime: "image/jpeg"), quick: true)
+                try? await Dlna.play(r, quick: true)
+            }
+        }
     }
 
     func changeVolume(by delta: Int) {
@@ -594,7 +672,7 @@ final class CastController: ObservableObject {
         case "TRANSITIONING": phase = .buffering
         case "STOPPED", "NO_MEDIA_PRESENT":
             // Une télé dit « arrêté » un court instant avant de lire : on attend d'avoir vu la lecture.
-            if phase == .playing || phase == .paused { phase = .stopped; active = false; saveProgress() }
+            if phase == .playing || phase == .paused { phase = .stopped; active = false; saveProgress(); if !ambianceOn { showIdle() } }
         default: break
         }
     }

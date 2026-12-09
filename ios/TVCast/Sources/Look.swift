@@ -102,6 +102,24 @@ struct StyleSheet: View {
         let enabled = pack.unlocked
         AppSheet(title: tr("style_title"), large: true) {
             PackCard()
+            // L'Ambiance, l'autre grande fonction du pack.
+            Button {
+                dismiss()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { nav.showAmbiance = true }
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "sparkles").foregroundStyle(.white)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(tr("amb_title")).font(AppFont.titleMedium).foregroundStyle(.white)
+                        Text(tr("amb_sub")).font(AppFont.bodySmall).foregroundStyle(.white.opacity(0.85))
+                    }
+                    Spacer()
+                }
+                .padding(16)
+                .background(tileGradient(ActionColors.ambiance), in: RoundedRectangle(cornerRadius: Radius.card))
+            }
+            .buttonStyle(PressStyle())
+            .padding(.top, 6)
             StyleSection(text: tr("style_color"), locked: !enabled)
             LazyVGrid(columns: Array(repeating: GridItem(.fixed(44), spacing: 14), count: 5), alignment: .leading, spacing: 10) {
                 ForEach(Look.Accent.allCases, id: \.self) { a in

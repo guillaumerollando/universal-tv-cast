@@ -29,6 +29,7 @@ enum RelayRoutes {
             case "r": try await serveRemote(e, range: range, isHead: isHead, server: server, out: out)
             case "ts": try await serveHls(e, start: Double(query["start"] ?? "") ?? 0, isHead: isHead, server: server, out: out)
             case "l": try await serveLocal(e, range: range, isHead: isHead, out: out)
+            case "p": try await serveProvider(e, range: range, isHead: isHead, out: out)
             case "live": try await serveLive(e, file: segs.count > 2 ? segs[2] : "stream.ts", isHead: isHead, out: out)
             case "b":
                 let data = e.data ?? Data()
@@ -212,6 +213,30 @@ enum RelayRoutes {
                 if chunk.isEmpty { break }
                 try await out.body(chunk)
                 left -= chunk.count
+            }
+        }
+        await out.end()
+    }
+
+    static func serveProvider(_ e: RelayServer.Entry, range: String?, isHead: Bool, out: ResponseWriter) async throws {
+        guard let p = e.provider else { return await out.empty(.notFound) }
+        let total = p.size
+        var from = 0, to = total - 1
+        var status = HTTPResponseStatus.ok
+        var h: [(String, String)] = [("Content-Type", e.mime), ("Accept-Ranges", "bytes")]
+        if let r = range, let (a, b) = parseRange(r, total: total) {
+            from = a; to = b; status = .partialContent
+            h.append(("Content-Range", "bytes \(a)-\(b)/\(total)"))
+        }
+        h.append(("Content-Length", String(max(0, to - from + 1))))
+        try await out.head(status, h + dlna(seekable: true))
+        if !isHead && total > 0 {
+            var off = from
+            while off <= to {
+                let chunk = try await p.read(off, min(to - off + 1, 512 * 1024))
+                if chunk.isEmpty { break }
+                try await out.body(chunk)
+                off += chunk.count
             }
         }
         await out.end()

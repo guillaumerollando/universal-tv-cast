@@ -107,3 +107,23 @@ final class LiveStreamTests: XCTestCase {
         XCTAssertEqual(seg.first, 0x47)
     }
 }
+
+/// Fichier lu par morceaux (partage SMB…) : la télé peut demander une plage.
+final class ProviderTests: XCTestCase {
+    func testRangesFromProvider() async throws {
+        let bytes = Data((0..<200_000).map { UInt8($0 % 251) })
+        let relay = RelayServer()
+        try relay.start()
+        defer { relay.stop() }
+        let path = relay.registerProvider(ByteProvider(size: bytes.count) { off, len in
+            bytes.subdata(in: off..<min(bytes.count, off + len))
+        }, name: "Film.mkv", mime: "video/x-matroska")
+        let base = relay.baseUrl(host: "127.0.0.1")
+        let all = try await Http.fetch(base + path)
+        XCTAssertEqual(all.body, bytes)
+        let part = try await Http.request(base + path, headers: ["Range": "bytes=1000-1999"])
+        XCTAssertEqual(part.code, 206)
+        XCTAssertEqual(part.body, bytes.subdata(in: 1000..<2000))
+        XCTAssertEqual(part.header("Content-Range"), "bytes 1000-1999/200000")
+    }
+}

@@ -57,6 +57,8 @@ for k, by_lang in ios_extra.get("strings", {}).items():
     strings[k] = {apple(l): fmt(t) for l, t in by_lang.items()}
 
 missing = sorted(k for k in used if k not in strings and k not in plurals)
+# Familles de textes dont la clé est composée dans le code (« viz_ » + nom du visualiseur) : toutes reprises.
+used |= {k for k in list(strings) + list(plurals) if k.startswith(("viz_",))}
 # Clés choisies par une condition (tr(on ? "a" : "b")) ou rangées dans une liste : toute chaîne du code Swift qui est
 # une clé de texte connue est gardée aussi.
 for f in [f for f in glob.glob(os.path.join(ROOT, "ios", "**", "*.swift"), recursive=True) if "/.build/" not in f]:

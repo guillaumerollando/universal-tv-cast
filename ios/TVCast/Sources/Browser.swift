@@ -22,7 +22,16 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
     @Published var canGoForward = false
     @Published var drm = false
     @Published var popupBlocked = false
+    /// Fenêtre de pub bloquée (« Ouvrir quand même » la charge ici).
+    var blockedPopup: URL?
     @Published var started = false
+    /// Épisode suivant repéré sur la page (bouton « Épisode N+1 »).
+    @Published var nextUrl: String?
+    /// Vidéo lancée dans la page mais pas repérée : l'écran le dit (« Chercher encore », « Signaler ce site »).
+    @Published var notFound = false
+    /// Une vidéo vient d'être lancée par l'utilisateur dans la page : elle part toute seule vers l'appli.
+    var onAutoCast: ((FoundVideo) -> Void)?
+    private var waitTask: Task<Void, Never>?
     var pageImage: String?
     /// Pistes de sous-titres de la page (<track>) : adresse, nom, langue.
     var tracks: [(url: String, label: String, lang: String)] = []
@@ -97,9 +106,39 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
         return h
     }
 
-    /// La vidéo la plus probable d'abord : liste HLS, puis la plus longue.
+    /// Vidéo lancée dans la page : la meilleure repérée part vers l'appli (après une seconde de patience : la liste
+    /// complète des qualités arrive souvent juste après un petit fichier) ; rien après 8 s : on le dit.
+    private func userPlayed() {
+        waitTask?.cancel()
+        notFound = false
+        waitTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            for _ in 0..<14 {
+                guard let self, !Task.isCancelled else { return }
+                if let best = self.sortedVideos.first {
+                    self.webView.pauseAllMediaPlayback()
+                    self.onAutoCast?(best)
+                    return
+                }
+                if self.drm { return }
+                try? await Task.sleep(nanoseconds: 500_000_000)
+            }
+            self?.notFound = true
+        }
+    }
+
+    /// « Chercher encore » : on relance le lecteur du site (son coupé) et on attend la vidéo.
+    func searchAgain() {
+        notFound = false
+        nudge()
+        userPlayed()
+    }
+
+    /// La vidéo la plus probable d'abord : liste HLS, puis la plus longue (les vidéos de moins d'une minute, souvent
+    /// des pubs ou des bandes-annonces, sont mises de côté quand il y a mieux).
     var sortedVideos: [FoundVideo] {
-        videos.sorted { a, b in
+        let long = videos.filter { $0.hls || $0.duration == 0 || $0.duration >= 60 }
+        return (long.isEmpty ? videos : long).sorted { a, b in
             if a.hls != b.hls { return a.hls }
             return a.duration > b.duration
         }
@@ -129,6 +168,8 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
             guard let u = a.first as? String, !tracks.contains(where: { $0.url == u }) else { return }
             tracks.append((u, a.count > 1 ? a[1] as? String ?? "" : "", a.count > 2 ? a[2] as? String ?? "" : ""))
         case "drm": drm = true
+        case "next": nextUrl = (a.first as? String).flatMap { $0.hasPrefix("http") ? $0 : nil }
+        case "played", "press": userPlayed()
         default: break
         }
     }
@@ -136,6 +177,9 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
     // MARK: Navigation
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        nextUrl = nil
+        notFound = false
+        waitTask?.cancel()
         loading = true
         videos = []
         drm = false
@@ -166,6 +210,7 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
         if navigationAction.navigationType == .linkActivated, let u = navigationAction.request.url {
             webView.load(URLRequest(url: u))
         } else {
+            blockedPopup = navigationAction.request.url
             popupBlocked = true
         }
         return nil
@@ -255,6 +300,14 @@ struct BrowserView: View {
                     BrowserHome()
                 }
                 if model.started {
+                    VStack(alignment: .trailing, spacing: 10) {
+                    if let next = model.nextUrl {
+                        Button { model.open(next) } label: {
+                            Label(tr("next_episode"), systemImage: "forward.end.fill")
+                                .font(AppFont.labelLarge).padding(.horizontal, 16).frame(height: 44)
+                                .background(Palette.surfaceHigh, in: Capsule()).foregroundStyle(Palette.onSurface)
+                        }
+                    }
                     Group {
                         if !model.videos.isEmpty {
                             Button { showVideos = true } label: {
@@ -274,15 +327,56 @@ struct BrowserView: View {
                             .accessibilityLabel(tr("browser_lp_find"))
                         }
                     }
+                    }
                     .padding(.trailing, 16).padding(.bottom, Metrics.tabBarSpace + 4)
                 }
             }
         }
         .background(Palette.background.ignoresSafeArea())
         .onChange(of: model.address) { _, a in if !editing { typed = a } }
-        .onAppear { if let u = Demo.url, !model.started { model.open(u) } }
+        .onAppear {
+            if let u = Demo.url, !model.started { model.open(u) }
+            // Vidéo lancée dans la page : elle part toute seule vers l'appli (sauf si c'est déjà elle qui passe).
+            model.onAutoCast = { v in if cast.media?.url != v.url || !(cast.active || cast.onPhone) { send(v) } }
+        }
+        .alert(tr("browser_miss_title"), isPresented: $model.notFound) {
+            Button(tr("browser_miss_retry")) { model.searchAgain() }
+            Button(tr("browser_miss_report")) { reportSite() }
+            Button(tr("action_close"), role: .cancel) {}
+        } message: { Text(tr("browser_miss_body")) }
+        .overlay(alignment: .top) {
+            if model.popupBlocked {
+                HStack(spacing: 10) {
+                    Image(systemName: "hand.raised.fill").foregroundStyle(Palette.amber)
+                    Text(tr("browser_popup_blocked")).font(AppFont.bodyMedium)
+                    Spacer()
+                    if model.blockedPopup != nil {
+                        Button(tr("browser_popup_open")) {
+                            if let u = model.blockedPopup { model.webView.load(URLRequest(url: u)) }
+                            model.popupBlocked = false
+                        }
+                        .font(AppFont.labelLarge)
+                    }
+                    Button { model.popupBlocked = false } label: { Image(systemName: "xmark") }.accessibilityLabel(tr("cd_dismiss"))
+                }
+                .padding(.horizontal, 14).padding(.vertical, 10)
+                .background(Palette.surfaceHigh, in: RoundedRectangle(cornerRadius: Radius.card))
+                .padding(.horizontal, Metrics.edge).padding(.top, 60)
+                .task { try? await Task.sleep(nanoseconds: 6_000_000_000); model.popupBlocked = false }
+            }
+        }
         .sheet(isPresented: $showVideos) { videoSheet }
         .onChange(of: library.adblock) { _, on in model.setAdblock(on) }
+    }
+
+    /// « Signaler ce site » : mail prérempli avec l'adresse de la page.
+    private func reportSite() {
+        var c = URLComponents()
+        c.scheme = "mailto"
+        c.path = AppLinks.support
+        c.queryItems = [URLQueryItem(name: "subject", value: "[Site] Universal TV Cast \(AppLinks.version) iOS"),
+                        URLQueryItem(name: "body", value: "\(tr("report_intro"))\n\n\n————————\n\(model.address)")]
+        if let u = c.url { UIApplication.shared.open(u) }
     }
 
     private func barButton(_ icon: String, _ label: String, enabled: Bool = true, tint: Color? = nil, action: @escaping () -> Void) -> some View {
@@ -359,6 +453,33 @@ struct BrowserHome: View {
                         .padding(.horizontal, 32).padding(.top, 32)
                 }
                 StarterSection(showSites: library.sites.count < 6)
+                // Favoris : les séries suivies (une page d'épisode en favori).
+                let series = library.bookmarks.filter { !$0.isSite }
+                if !series.isEmpty {
+                    VStack(alignment: .leading, spacing: 0) {
+                        SectionTitle(tr("home_favorites"))
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            LazyHStack(alignment: .top, spacing: Metrics.tileGap) {
+                                ForEach(series) { b in
+                                    Button { model.open(b.url) } label: {
+                                        VStack(alignment: .leading, spacing: 4) {
+                                            ZStack {
+                                                if let img = b.image { RemoteImage(url: img) } else { ZStack { Palette.surfaceHighest; SiteIcon(host: b.host, size: 40) } }
+                                            }
+                                            .frame(width: 200, height: 112).clipShape(RoundedRectangle(cornerRadius: Radius.row))
+                                            Text(b.title).font(AppFont.titleSmall).foregroundStyle(Palette.onSurface).lineLimit(1)
+                                            Text(b.host).font(AppFont.bodySmall).foregroundStyle(Palette.muted).lineLimit(1)
+                                        }
+                                        .frame(width: 200, alignment: .leading)
+                                    }
+                                    .buttonStyle(PressStyle())
+                                    .contextMenu { Button(role: .destructive) { library.remove(b) } label: { Label(tr("cd_bookmark_remove"), systemImage: "star.slash") } }
+                                }
+                            }
+                            .padding(.horizontal, Metrics.edge)
+                        }
+                    }
+                }
             }
             .padding(.top, 8)
         }

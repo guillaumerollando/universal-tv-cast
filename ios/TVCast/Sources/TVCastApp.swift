@@ -68,6 +68,7 @@ struct RootView: View {
         .sheet(isPresented: $nav.showSettings) { SettingsSheet() }
         .sheet(isPresented: $nav.showHelp) { HelpSheet() }
         .sheet(isPresented: $nav.showSources) { SourcesSheet() }
+        .sheet(isPresented: $nav.showAmbiance) { AmbianceSheet() }
         .fullScreenCover(isPresented: $nav.showNetwork) { NetworkScreen() }
         .alert(tr("sources_added_title"), isPresented: $nav.sourceAdded) {
             Button(tr("sources_added_ok")) {}
@@ -121,15 +122,15 @@ struct AppHeader: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(tr("app_name"))
             .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 12)
+            Spacer(minLength: 8)
             TvChip()
             Button { nav.showHelp = true } label: {
-                Image(systemName: "questionmark.circle").font(.system(size: 22)).frame(width: 44, height: 44)
+                Image(systemName: "questionmark.circle").font(.system(size: 22)).frame(width: 40, height: 44)
             }
             .foregroundStyle(Palette.onSurface)
             .accessibilityLabel(tr("cd_help"))
             Button { nav.showSettings = true } label: {
-                Image(systemName: "gearshape.fill").font(.system(size: 21)).frame(width: 44, height: 44)
+                Image(systemName: "gearshape.fill").font(.system(size: 21)).frame(width: 40, height: 44)
             }
             .foregroundStyle(Palette.onSurface)
             .accessibilityLabel(tr("cd_settings"))
@@ -155,7 +156,7 @@ struct TvChip: View {
                 Text(name ?? tr("tv_choose")).font(AppFont.labelLarge).lineLimit(1)
                 Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold))
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 10)
             .frame(height: 40)
             .foregroundStyle(casting ? Palette.onSecondaryContainer : Palette.onSurface)
             .background(casting ? Palette.secondaryContainer : Palette.surfaceHigh, in: Capsule())

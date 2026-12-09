@@ -11,7 +11,7 @@ import NIOHTTP1
 public final class RelayServer: @unchecked Sendable {
     public static let shared = RelayServer()
 
-    public enum Kind: Sendable { case remote, hls, local, bytes, live }
+    public enum Kind: Sendable { case remote, hls, local, bytes, live, provider }
 
     struct Entry: Sendable {
         let kind: Kind
@@ -20,6 +20,7 @@ public final class RelayServer: @unchecked Sendable {
         let mime: String
         let data: Data?
         var live: LiveStream? = nil
+        var provider: ByteProvider? = nil
     }
 
     private let lock = NSLock()
@@ -98,12 +99,29 @@ public final class RelayServer: @unchecked Sendable {
         return ("/live/\(id)/stream.ts", "/live/\(id)/index.m3u8")
     }
 
+    /// Inscrit un fichier lu par morceaux ailleurs que sur le téléphone (partage SMB d'un NAS…) : la télé peut y
+    /// avancer (plages d'octets). Renvoie le chemin à préfixer par [baseUrl].
+    public func registerProvider(_ p: ByteProvider, name: String, mime: String) -> String {
+        let id = newId()
+        put(id, Entry(kind: .provider, url: "", headers: [:], mime: mime, data: nil, provider: p))
+        let safe = name.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? "video"
+        return "/p/\(id)/\(safe)"
+    }
+
     /// Oublie tout ce qui a été inscrit (nouvelle vidéo).
     public func reset() { lock.lock(); entries.removeAll(); lock.unlock() }
 
     func entry(_ id: String) -> Entry? { lock.lock(); defer { lock.unlock() }; return entries[id] }
     private func put(_ id: String, _ e: Entry) { lock.lock(); entries[id] = e; lock.unlock() }
     private func newId() -> String { String(UUID().uuidString.prefix(8)).lowercased() }
+}
+
+/// Un fichier lu par morceaux (taille connue, lecture d'une plage) : partage SMB, etc.
+public struct ByteProvider: Sendable {
+    public let size: Int
+    /// Lit [length] octets à partir de [offset] (moins à la fin du fichier).
+    public let read: @Sendable (_ offset: Int, _ length: Int) async throws -> Data
+    public init(size: Int, read: @escaping @Sendable (Int, Int) async throws -> Data) { self.size = size; self.read = read }
 }
 
 // MARK: - Connexion d'une télé

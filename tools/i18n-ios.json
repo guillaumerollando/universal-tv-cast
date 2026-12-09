@@ -71,6 +71,24 @@
       "it": "Ripristina acquisto",
       "nl": "Aankoop herstellen",
       "pt-rBR": "Restaurar compra"
+    },
+    "amb_radio_failed": {
+      "en": "This radio isn’t answering right now.",
+      "fr": "Cette radio ne répond pas pour l’instant.",
+      "es": "Esta radio no responde ahora mismo.",
+      "de": "Dieser Sender antwortet gerade nicht.",
+      "it": "Questa radio non risponde al momento.",
+      "nl": "Deze zender reageert nu niet.",
+      "pt-rBR": "Esta rádio não está respondendo agora."
+    },
+    "amb_radio_format": {
+      "en": "This radio uses another sound format: restart the ambiance to switch to it.",
+      "fr": "Cette radio utilise un autre format de son : relance l’ambiance pour passer dessus.",
+      "es": "Esta radio usa otro formato de sonido: reinicia el ambiente para cambiar a ella.",
+      "de": "Dieser Sender nutzt ein anderes Tonformat: Starte die Ambiente neu, um zu wechseln.",
+      "it": "Questa radio usa un altro formato audio: riavvia l’atmosfera per passare a lei.",
+      "nl": "Deze zender gebruikt een ander geluidsformaat: start de sfeer opnieuw om over te schakelen.",
+      "pt-rBR": "Esta rádio usa outro formato de som: reinicie o ambiente para mudar para ela."
     }
   },
   "infoplist": {

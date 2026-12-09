@@ -53,8 +53,12 @@ jobs:
         if: inputs.mode == 'verifier' || inputs.mode == 'fiche'
         run: |
           set -o pipefail
+          mkdir -p build
+          # Toutes les erreurs d'un coup (la fin du journal n'en montre qu'une partie).
           xcodebuild -project TVCast.xcodeproj -scheme TVCast -configuration Debug \
-            -sdk iphonesimulator -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO build | tail -40
+            -sdk iphonesimulator -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO build > build/xc.log 2>&1 \
+            || { grep -E ': error:' build/xc.log | sort -u | head -120; tail -15 build/xc.log; exit 1; }
+          tail -5 build/xc.log
 
       - name: Captures sur le simulateur
         if: inputs.mode == 'verifier'

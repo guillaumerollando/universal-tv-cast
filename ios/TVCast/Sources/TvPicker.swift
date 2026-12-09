@@ -1,68 +1,91 @@
 import SwiftUI
 import TVCastKit
 
-/// Feuille « Télés sur ton Wi-Fi » : recherche, liste, ajout par adresse IP.
+/// Fenêtre « Télés sur ton Wi-Fi » d'Android : chaque télé avec son type, la déconnexion, chercher à nouveau,
+/// ajouter une télé par adresse IP. Revoit l'état des télés à chaque ouverture.
 struct TvPicker: View {
     @EnvironmentObject var cast: CastController
     @Environment(\.dismiss) private var dismiss
-    @State private var showIp = false
+    @State private var manual = false
     @State private var ip = ""
+    @State private var adding = false
+
+    private var ipOk: Bool { ip.trimmingCharacters(in: .whitespaces).range(of: #"^\d{1,3}(\.\d{1,3}){3}$"#, options: .regularExpression) != nil }
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    ForEach(cast.tvs) { tv in
-                        Button {
-                            cast.select(tv)
-                            dismiss()
-                        } label: {
-                            HStack(spacing: 12) {
-                                Image(systemName: tv.kind == .cast ? "tv.and.mediabox" : "tv").foregroundStyle(Palette.amber)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(tv.name).foregroundStyle(Palette.onSurface)
-                                    Text(tv.subtitle)
-                                        .font(.footnote).foregroundStyle(Palette.muted)
-                                }
-                                Spacer()
-                                if cast.selected?.id == tv.id { Image(systemName: "checkmark").foregroundStyle(Palette.amber) }
-                            }
+        AppSheet(title: tr("tv_sheet_title")) {
+            if cast.tvs.isEmpty {
+                if cast.searching {
+                    HStack(spacing: 12) { ProgressView(); Text(tr("tv_searching")).font(AppFont.bodyLarge).foregroundStyle(Palette.muted) }
+                        .frame(maxWidth: .infinity).padding(.vertical, 24)
+                } else {
+                    EmptyState(icon: "wifi.exclamationmark", title: tr("tv_none_title"), text: tr("tv_none_body"), compact: true)
+                        .padding(.vertical, 8)
+                }
+            }
+            ForEach(cast.tvs) { tv in
+                let selected = tv.id == cast.selected?.id
+                Button {
+                    cast.chooseTv(tv)
+                    dismiss()
+                } label: {
+                    HStack(spacing: 16) {
+                        Image(systemName: tv.kind == .cast ? "tv.and.mediabox" : "tv").font(.system(size: 20)).foregroundStyle(Palette.onSurface)
+                            .frame(width: 24)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(tv.name).font(AppFont.bodyLarge).foregroundStyle(Palette.onSurface)
+                            Text(subtitle(tv, selected: selected)).font(AppFont.bodyMedium).foregroundStyle(Palette.muted)
+                        }
+                        Spacer()
+                        Image(systemName: selected ? "largecircle.fill.circle" : "circle").font(.system(size: 22))
+                            .foregroundStyle(selected ? Palette.amber : Palette.muted)
+                    }
+                    .padding(.horizontal, 16).padding(.vertical, 12)
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.row))
+                }
+                .buttonStyle(PressStyle())
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+            VStack(spacing: Metrics.stack) {
+                if let tv = cast.selected {
+                    BigButton(text: tr("tv_disconnect", tv.name), icon: "link.badge.plus", kind: .outlined) {
+                        cast.disconnect(); dismiss()
+                    }
+                }
+                BigButton(text: tr(cast.searching ? "tv_searching" : "tv_search_again"), icon: "arrow.clockwise", kind: .tonal,
+                          enabled: !cast.searching) { cast.search() }
+                if !manual {
+                    Button(tr("tv_add_ip")) { manual = true }.font(AppFont.labelLarge).frame(maxWidth: .infinity).padding(.vertical, 8)
+                } else {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(tr("tv_ip_label")).font(AppFont.labelMedium).foregroundStyle(Palette.muted)
+                        TextField("192.168.1.20", text: $ip)
+                            .keyboardType(.decimalPad)
+                            .font(AppFont.bodyLarge)
+                            .padding(14)
+                            .background(Palette.surfaceHigh, in: RoundedRectangle(cornerRadius: Radius.row))
+                        Text(tr("tv_ip_help")).font(AppFont.bodySmall).foregroundStyle(Palette.muted)
+                    }
+                    BigButton(text: tr("action_add"), kind: .tonal, enabled: ipOk && !adding, loading: adding) {
+                        adding = true
+                        let value = ip
+                        Task {
+                            let ok = await cast.addByIp(value)
+                            adding = false
+                            if ok { dismiss() }
                         }
                     }
-                    if cast.searching {
-                        HStack(spacing: 10) { ProgressView(); Text(tr("tv_searching")).foregroundStyle(Palette.muted) }
-                    }
-                }
-                if !cast.searching && cast.tvs.isEmpty {
-                    Section {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(tr("tv_none_title")).font(.headline)
-                            Text(tr("tv_none_body")).font(.footnote).foregroundStyle(Palette.muted)
-                        }
-                    }
-                }
-                Section {
-                    Button(tr("tv_search_again")) { cast.search() }.disabled(cast.searching)
-                    Button(tr("tv_add_ip")) { showIp = true }
+                    if let e = cast.error, !adding { Text(e).font(AppFont.bodyMedium).foregroundStyle(Palette.error) }
                 }
             }
-            .navigationTitle(tr("tv_sheet_title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(tr("action_close")) { dismiss() } }
-            }
-            .alert(tr("tv_add_ip"), isPresented: $showIp) {
-                TextField(tr("tv_ip_label"), text: $ip).keyboardType(.decimalPad)
-                Button(tr("action_cancel"), role: .cancel) {}
-                Button(tr("action_add")) {
-                    let value = ip
-                    Task { if await cast.addByIp(value) { dismiss() } }
-                }
-            } message: {
-                Text(tr("tv_ip_help"))
-            }
-            .onAppear { cast.search() }
+            .padding(.top, Metrics.chipGap)
         }
-        .presentationDetents([.medium, .large])
+        .onAppear { cast.search() }
+    }
+
+    private func subtitle(_ tv: TvTarget, selected: Bool) -> String {
+        let asleep = !tv.awake && !(selected && cast.active && !cast.onPhone)
+        return [asleep ? tr("tv_asleep") : nil, tr(tv.kind == .cast ? "tv_type_cast" : "tv_type_dlna"),
+                tv.model.flatMap { $0 == tv.name ? nil : $0 }].compactMap { $0 }.joined(separator: " · ")
     }
 }

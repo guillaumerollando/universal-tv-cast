@@ -20,9 +20,11 @@ enum Demo {
         _ = await cast.addByIp("127.0.0.1")
         cast.error = nil
         guard let tv = cast.tvs.first(where: { $0.kind == .dlna }) ?? cast.tvs.first else { return }
-        cast.select(tv)
+        cast.chooseTv(tv)
         if screen == "remote", let m = FreeCatalog.movies.first {
-            cast.cast(url: m.url, title: m.title, image: m.poster)
+            cast.playNow(MediaItem(url: m.url, title: m.title, image: m.poster))
         }
+        if screen == "network" { Nav.shared.showNetwork = true }
+        if screen == "tvs" { Nav.shared.showTvs = true }
     }
 }

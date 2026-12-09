@@ -1,9 +1,67 @@
 {
   "strings": {
     "ios_link_placeholder": {
-      "en": "https://… video link", "fr": "https://… lien de la vidéo", "es": "https://… enlace del vídeo",
-      "de": "https://… Link zum Video", "it": "https://… link del video", "nl": "https://… link van de video",
+      "en": "https://… video link",
+      "fr": "https://… lien de la vidéo",
+      "es": "https://… enlace del vídeo",
+      "de": "https://… Link zum Video",
+      "it": "https://… link del video",
+      "nl": "https://… link van de video",
       "pt-rBR": "https://… link do vídeo"
+    },
+    "cd_volume_down": {
+      "en": "Volume down",
+      "fr": "Baisser le volume",
+      "es": "Bajar el volumen",
+      "de": "Leiser",
+      "it": "Abbassa il volume",
+      "nl": "Zachter",
+      "pt-rBR": "Diminuir o volume"
+    },
+    "cd_volume_up": {
+      "en": "Volume up",
+      "fr": "Monter le volume",
+      "es": "Subir el volumen",
+      "de": "Lauter",
+      "it": "Alza il volume",
+      "nl": "Harder",
+      "pt-rBR": "Aumentar o volume"
+    },
+    "ios_cleared": {
+      "en": "History cleared",
+      "fr": "Historique effacé",
+      "es": "Historial borrado",
+      "de": "Verlauf gelöscht",
+      "it": "Cronologia cancellata",
+      "nl": "Geschiedenis gewist",
+      "pt-rBR": "Histórico apagado"
+    },
+    "ios_tip_awake_title": {
+      "en": "Keep the app open",
+      "fr": "Garde l’appli ouverte",
+      "es": "Mantén la app abierta",
+      "de": "Lass die App geöffnet",
+      "it": "Tieni l’app aperta",
+      "nl": "Houd de app open",
+      "pt-rBR": "Mantenha o app aberto"
+    },
+    "ios_tip_awake_body": {
+      "en": "Your iPhone passes the video on to the TV. If you lock it or leave the app, iOS pauses it and the TV stops. The screen stays on while a video is playing.",
+      "fr": "Ton iPhone relaie la vidéo vers la télé. Si tu le verrouilles ou quittes l’appli, iOS la met en pause et la télé s’arrête. L’écran reste allumé pendant la lecture.",
+      "es": "Tu iPhone pasa el vídeo a la tele. Si lo bloqueas o sales de la app, iOS la pausa y la tele se detiene. La pantalla sigue encendida durante la reproducción.",
+      "de": "Dein iPhone leitet das Video an den Fernseher weiter. Sperrst du es oder verlässt die App, pausiert iOS sie und der Fernseher stoppt. Der Bildschirm bleibt während der Wiedergabe an.",
+      "it": "Il tuo iPhone passa il video alla TV. Se lo blocchi o esci dall’app, iOS la mette in pausa e la TV si ferma. Lo schermo resta acceso durante la riproduzione.",
+      "nl": "Je iPhone stuurt de video door naar de tv. Vergrendel je hem of verlaat je de app, dan pauzeert iOS die en stopt de tv. Het scherm blijft aan tijdens het afspelen.",
+      "pt-rBR": "Seu iPhone repassa o vídeo para a TV. Se você bloquear o aparelho ou sair do app, o iOS o pausa e a TV para. A tela fica acesa durante a reprodução."
+    },
+    "ios_help_sleep_body": {
+      "en": "Your iPhone passes the video on to the TV: iOS pauses the app when you lock the phone or switch apps. Keep Universal TV Cast open on screen while you watch (the screen stays on by itself).",
+      "fr": "Ton iPhone relaie la vidéo vers la télé : iOS met l’appli en pause quand tu verrouilles le téléphone ou changes d’appli. Garde Universal TV Cast ouvert à l’écran pendant que tu regardes (l’écran reste allumé tout seul).",
+      "es": "Tu iPhone pasa el vídeo a la tele: iOS pausa la app cuando bloqueas el teléfono o cambias de app. Mantén Universal TV Cast abierta en pantalla mientras ves (la pantalla sigue encendida sola).",
+      "de": "Dein iPhone leitet das Video an den Fernseher weiter: iOS pausiert die App, wenn du das Telefon sperrst oder die App wechselst. Lass Universal TV Cast beim Schauen geöffnet (der Bildschirm bleibt von selbst an).",
+      "it": "Il tuo iPhone passa il video alla TV: iOS mette in pausa l’app quando blocchi il telefono o cambi app. Tieni Universal TV Cast aperta sullo schermo mentre guardi (lo schermo resta acceso da solo).",
+      "nl": "Je iPhone stuurt de video door naar de tv: iOS pauzeert de app als je de telefoon vergrendelt of van app wisselt. Houd Universal TV Cast open op het scherm terwijl je kijkt (het scherm blijft vanzelf aan).",
+      "pt-rBR": "Seu iPhone repassa o vídeo para a TV: o iOS pausa o app quando você bloqueia o celular ou troca de app. Mantenha o Universal TV Cast aberto na tela enquanto assiste (a tela fica acesa sozinha)."
     }
   },
   "infoplist": {

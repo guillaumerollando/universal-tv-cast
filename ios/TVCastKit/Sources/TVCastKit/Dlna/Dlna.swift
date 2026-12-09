@@ -105,6 +105,19 @@ public enum Dlna {
         return nil
     }
 
+    /// Service Google Cast ouvert sur cette adresse (port 8008) : la télé est allumée (les Philips Titan OS, qui
+    /// ignorent la recherche SSDP, n'ouvrent ce service qu'allumées). Même test que `Dlna.castServiceUp` d'Android.
+    public static func castServiceUp(_ host: String) async -> Bool {
+        guard let r = try? await Http.request("http://\(host):8008/setup/eureka_info", timeout: 1.5) else { return false }
+        return r.code == 200
+    }
+
+    /// La télé est-elle vraiment allumée ? En train de lire, ou service Google Cast ouvert (`probeAwake` d'Android).
+    public static func probeAwake(_ r: Renderer) async -> Bool {
+        if let st = try? await transportState(r), st == "PLAYING" || st == "PAUSED_PLAYBACK" { return true }
+        return await castServiceUp(r.host)
+    }
+
     // MARK: - Commandes
 
     /// Une seule commande à la fois : le serveur UPnP des télés (libupnp) sature vite.

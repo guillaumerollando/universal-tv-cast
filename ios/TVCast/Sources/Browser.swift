@@ -45,7 +45,14 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.allowsBackForwardNavigationGestures = true
-        AdBlocker.apply(to: ucc)
+        if UserDefaults.standard.object(forKey: "adblock") as? Bool ?? true { AdBlocker.apply(to: ucc) }
+    }
+
+    /// Réglage « Bloquer les pubs du navigateur » : appliqué tout de suite à la page.
+    func setAdblock(_ on: Bool) {
+        let ucc = webView.configuration.userContentController
+        if on { AdBlocker.apply(to: ucc) } else { ucc.removeAllContentRuleLists() }
+        if started { webView.reload() }
     }
 
     /// Adresse tapée : un site (« exemple.fr ») ou une recherche (DuckDuckGo, comme sur Android).
@@ -59,6 +66,15 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
         guard let u = URL(string: url) else { return }
         started = true
         webView.load(URLRequest(url: u))
+    }
+
+    /// Retour à l'accueil du navigateur (Mes sites, À découvrir).
+    func goHome() {
+        webView.stopLoading()
+        started = false
+        videos = []
+        address = ""
+        title = ""
     }
 
     /// Lance la lecture dans la page (son coupé), pour que son lecteur charge la vidéo et qu'on la repère.
@@ -191,73 +207,92 @@ struct WebViewHost: UIViewRepresentable {
 /// L'onglet Navigateur.
 struct BrowserView: View {
     @EnvironmentObject var cast: CastController
-    @StateObject private var model = BrowserModel()
+    @EnvironmentObject var model: BrowserModel
+    @EnvironmentObject var library: Library
     @State private var typed = ""
     @State private var showVideos = false
-    @State private var showTvs = false
     @FocusState private var editing: Bool
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 8) {
-                TextField(tr("browser_hint"), text: $typed)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .keyboardType(.webSearch)
-                    .submitLabel(.go)
-                    .focused($editing)
-                    .onSubmit { model.open(typed) }
-                    .padding(.horizontal, 12).padding(.vertical, 9)
-                    .background(Palette.surfaceHigh, in: Capsule())
-                if model.loading { ProgressView() }
+            // Barre d'adresse d'Android : accueil du navigateur, retour, adresse, favori, suivant, recharger.
+            HStack(spacing: 2) {
+                barButton("house", tr("cd_browser_home"), enabled: model.started) { model.goHome() }
+                barButton("chevron.left", tr("cd_back"), enabled: model.canGoBack) { model.webView.goBack() }
+                HStack(spacing: 6) {
+                    TextField(tr("browser_hint"), text: $typed)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .keyboardType(.webSearch)
+                        .submitLabel(.go)
+                        .focused($editing)
+                        .onSubmit { model.open(typed) }
+                        .font(AppFont.bodyMedium)
+                    if editing && !typed.isEmpty {
+                        Button { typed = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.muted) }
+                            .accessibilityLabel(tr("cd_clear"))
+                    } else if model.loading { ProgressView().controlSize(.small) }
+                }
+                .padding(.horizontal, 14).frame(height: 40)
+                .background(Palette.surfaceHigh, in: Capsule())
+                .padding(.horizontal, 4)
+                if model.started {
+                    let on = library.isBookmarked(model.address)
+                    barButton(on ? "star.fill" : "star", tr(on ? "cd_bookmark_remove" : "cd_bookmark_add"), tint: on ? Palette.amber : nil) {
+                        library.toggleBookmark(url: model.address, title: model.title, image: model.pageImage)
+                    }
+                }
+                barButton("chevron.right", tr("cd_forward"), enabled: model.canGoForward) { model.webView.goForward() }
+                barButton("arrow.clockwise", tr("cd_reload"), enabled: model.started) { model.webView.reload() }
             }
-            .padding(.horizontal, 12).padding(.vertical, 8)
+            .padding(.horizontal, 6).padding(.vertical, 6)
+            .background(Palette.tabGlass.opacity(0.96))
 
             ZStack(alignment: .bottomTrailing) {
                 if model.started {
-                    WebViewHost(webView: model.webView)
+                    WebViewHost(webView: model.webView).ignoresSafeArea(edges: .bottom)
                 } else {
-                    VStack(spacing: 10) {
-                        Image(systemName: "globe").font(.largeTitle).foregroundStyle(Palette.teal)
-                        Text(tr("browser_start_title")).font(.headline)
-                        Text(tr("browser_start_body")).font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
-                    }
-                    .padding(32)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    BrowserHome()
                 }
-                if !model.videos.isEmpty {
-                    Button { showVideos = true } label: {
-                        Label("\(model.videos.count)", systemImage: "tv")
-                            .font(.headline).padding(.horizontal, 18).padding(.vertical, 12)
-                            .background(Palette.amber, in: Capsule()).foregroundStyle(.black)
+                if model.started {
+                    Group {
+                        if !model.videos.isEmpty {
+                            Button { showVideos = true } label: {
+                                Label(trp("browser_found", model.videos.count), systemImage: "tv")
+                                    .font(AppFont.labelLarge).padding(.horizontal, 18).frame(height: 48)
+                                    .background(Palette.amber, in: Capsule()).foregroundStyle(Palette.onPrimary)
+                                    .shadow(color: .black.opacity(0.35), radius: 8, y: 3)
+                            }
+                            .accessibilityLabel(tr("browser_sheet_title"))
+                        } else if !model.loading {
+                            // La vidéo n'est pas encore repérée : lancer la lecture dans la page aide à la trouver.
+                            Button { model.nudge() } label: {
+                                Image(systemName: "play.rectangle").font(.system(size: 18, weight: .semibold))
+                                    .frame(width: 48, height: 48).background(Palette.surfaceHigh, in: Circle())
+                                    .foregroundStyle(Palette.onSurface)
+                            }
+                            .accessibilityLabel(tr("browser_lp_find"))
+                        }
                     }
-                    .padding(16)
-                    .accessibilityLabel(tr("browser_sheet_title"))
+                    .padding(.trailing, 16).padding(.bottom, Metrics.tabBarSpace + 4)
                 }
             }
-
-            HStack {
-                Button { model.webView.goBack() } label: { Image(systemName: "chevron.left") }.disabled(!model.canGoBack)
-                    .accessibilityLabel(tr("cd_back"))
-                Spacer()
-                Button { model.webView.goForward() } label: { Image(systemName: "chevron.right") }.disabled(!model.canGoForward)
-                    .accessibilityLabel(tr("cd_forward"))
-                Spacer()
-                Button { model.nudge() } label: { Image(systemName: "play.rectangle") }.disabled(!model.started)
-                    .accessibilityLabel(tr("browser_lp_find"))
-                Spacer()
-                Button { model.webView.reload() } label: { Image(systemName: "arrow.clockwise") }.disabled(!model.started)
-                    .accessibilityLabel(tr("cd_reload"))
-            }
-            .font(.title3)
-            .padding(.horizontal, 24).padding(.vertical, 10)
-            .background(Palette.surface)
         }
         .background(Palette.background.ignoresSafeArea())
         .onChange(of: model.address) { _, a in if !editing { typed = a } }
         .onAppear { if let u = Demo.url, !model.started { model.open(u) } }
         .sheet(isPresented: $showVideos) { videoSheet }
-        .sheet(isPresented: $showTvs) { TvPicker() }
+        .onChange(of: library.adblock) { _, on in model.setAdblock(on) }
+    }
+
+    private func barButton(_ icon: String, _ label: String, enabled: Bool = true, tint: Color? = nil, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon).font(.system(size: 18, weight: .medium)).frame(width: 38, height: 40)
+                .foregroundStyle(tint ?? Palette.onSurface)
+        }
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.38)
+        .accessibilityLabel(label)
     }
 
     private var videoSheet: some View {
@@ -291,14 +326,42 @@ struct BrowserView: View {
     }
 
     private func send(_ v: FoundVideo) {
-        if cast.selected == nil { showTvs = true; return }
         let title = model.title.isEmpty ? Media.titleFromUrl(v.url) : model.title
         Task {
             let h = await model.headers(for: v.url)
             // Sous-titres : ceux dans la langue du téléphone d'abord, sinon le premier.
             let lang = Locale.current.language.languageCode?.identifier ?? ""
             let sub = model.tracks.first { $0.lang.hasPrefix(lang) } ?? model.tracks.first
-            cast.cast(url: v.url, title: title, headers: h, image: model.pageImage, subtitles: sub?.url)
+            cast.playNow(MediaItem(url: v.url, title: title, headers: h, image: model.pageImage, subtitles: sub?.url,
+                                   pageUrl: model.address))
         }
+    }
+}
+
+/// Accueil du navigateur : « Mes sites » en grille, puis des sites à découvrir.
+struct BrowserHome: View {
+    @EnvironmentObject var library: Library
+    @EnvironmentObject var model: BrowserModel
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Metrics.section) {
+                if !library.sites.isEmpty {
+                    VStack(alignment: .leading, spacing: 0) {
+                        SectionTitle(tr("home_sites"))
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: Metrics.favWidth), spacing: Metrics.tileGap)], spacing: Metrics.gapUnderText) {
+                            ForEach(library.sites) { b in SiteTile(bookmark: b) }
+                        }
+                        .padding(.horizontal, Metrics.edge)
+                    }
+                } else {
+                    EmptyState(icon: "globe", title: tr("browser_start_title"), text: tr("browser_start_body"))
+                        .padding(.horizontal, 32).padding(.top, 32)
+                }
+                StarterSection(showSites: library.sites.count < 6)
+            }
+            .padding(.top, 8)
+        }
+        .contentMargins(.bottom, Metrics.tabBarSpace, for: .scrollContent)
     }
 }

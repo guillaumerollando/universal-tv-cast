@@ -48,42 +48,13 @@ final class History: ObservableObject {
 
     func remove(_ url: String) { items.removeAll { $0.url == url }; save() }
 
+    /// « Effacer l'historique de lecture ».
+    func clear() { items = []; save() }
+
     /// À reprendre : commencées, pas finies (moins de 95 %).
     var resumable: [HistoryItem] { items.filter { $0.position > 30 && ($0.duration == 0 || $0.progress < 0.95) } }
 
     private func save() {
         if let d = try? JSONEncoder().encode(items) { UserDefaults.standard.set(d, forKey: key) }
-    }
-}
-
-/// Rangée « Reprendre » de l'accueil.
-struct ResumeSection: View {
-    @EnvironmentObject var cast: CastController
-    @ObservedObject var history = History.shared
-    var onNeedTv: () -> Void
-
-    var body: some View {
-        if !history.resumable.isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(tr("home_resume")).font(.title3.weight(.semibold))
-                ForEach(history.resumable.prefix(5)) { it in
-                    Button {
-                        if cast.selected == nil { onNeedTv(); return }
-                        cast.cast(url: it.url, title: it.title, headers: it.headers, image: it.image, startAt: it.position)
-                    } label: {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(it.title).lineLimit(1).foregroundStyle(Palette.onSurface)
-                            ProgressView(value: it.progress).tint(Palette.amber)
-                        }
-                        .padding(14)
-                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14))
-                    }
-                    .buttonStyle(.plain)
-                    .contextMenu {
-                        Button(role: .destructive) { history.remove(it.url) } label: { Text(tr("resume_remove")) }
-                    }
-                }
-            }
-        }
     }
 }

@@ -28,7 +28,7 @@ def fmt(s):
 
 # Clés utilisées par le code Swift.
 used = set()
-for f in glob.glob(os.path.join(ROOT, "ios", "**", "*.swift"), recursive=True):
+for f in [f for f in glob.glob(os.path.join(ROOT, "ios", "**", "*.swift"), recursive=True) if "/.build/" not in f]:
     used |= set(re.findall(r'\btrp?\(\s*"([a-z0-9_]+)"', open(f, encoding="utf-8").read()))
 
 strings = {}  # clé → {langue: texte}
@@ -57,6 +57,12 @@ for k, by_lang in ios_extra.get("strings", {}).items():
     strings[k] = {apple(l): fmt(t) for l, t in by_lang.items()}
 
 missing = sorted(k for k in used if k not in strings and k not in plurals)
+# Clés choisies par une condition (tr(on ? "a" : "b")) ou rangées dans une liste : toute chaîne du code Swift qui est
+# une clé de texte connue est gardée aussi.
+for f in [f for f in glob.glob(os.path.join(ROOT, "ios", "**", "*.swift"), recursive=True) if "/.build/" not in f]:
+    for k in re.findall(r'"([a-z][a-z0-9_]+)"', open(f, encoding="utf-8").read()):
+        if k in strings or k in plurals:
+            used.add(k)
 if missing:
     raise SystemExit("Clés utilisées par l'iPhone mais absentes des textes : " + ", ".join(missing))
 

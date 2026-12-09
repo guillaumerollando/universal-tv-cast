@@ -1,86 +1,235 @@
 import SwiftUI
 import StoreKit
 import UIKit
+import TVCastKit
 
 /// Liens propres à la version iPhone.
 enum AppLinks {
     /// Identifiant App Store de l'appli (fiche « Universal TV Cast: Cast to TV » créée le 2026-12-08).
     static let appStoreId = "6844310720"
-    static var storePage: String {
-        appStoreId.isEmpty ? "https://rollandostudio.com" : "https://apps.apple.com/app/id\(appStoreId)"
-    }
+    static var storePage: String { "https://apps.apple.com/app/id\(appStoreId)" }
     static let support = "support@rollandostudio.com"
     static let studio = "https://rollandostudio.com"
     static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0" }
 }
 
-/// Réglages : les 4 incontournables du studio (standard-incontournables.md), dans l'ordre
-/// Partager → Noter → Signaler un problème → signature Rollando Studio.
-struct SettingsView: View {
-    @EnvironmentObject var cast: CastController
-    @Environment(\.requestReview) private var requestReview
+/// Les réglages d'Android, dans le même ordre, en fenêtre ouverte par la roue dentée de l'en-tête.
+struct SettingsSheet: View {
+    @EnvironmentObject var nav: Nav
+    @EnvironmentObject var library: Library
     @Environment(\.openURL) private var openURL
-    @State private var copied = false
+    @Environment(\.dismiss) private var dismiss
+    @State private var cleared = false
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    ShareLink(item: tr("share_text", AppLinks.storePage)) {
-                        row("square.and.arrow.up", tr("settings_share"), tr("settings_share_sub"))
-                    }
-                    Button {
-                        if AppLinks.appStoreId.isEmpty { requestReview() }
-                        else if let u = URL(string: "https://apps.apple.com/app/id\(AppLinks.appStoreId)?action=write-review") { openURL(u) }
-                    } label: { row("star", tr("settings_rate"), tr("settings_rate_sub")) }
-                    Button { report() } label: { row("ladybug", tr("help_report"), nil) }
-                    if copied {
-                        Text(tr("report_no_mail", AppLinks.support)).font(.footnote).foregroundStyle(Palette.muted)
-                    }
+        AppSheet(title: tr("settings_title"), large: true) {
+            Button {
+                dismiss()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { nav.showSources = true }
+            } label: {
+                SettingRow(icon: "film.stack", title: tr("sources_title"), sub: tr("sources_settings_sub")) {
+                    Image(systemName: "chevron.right").foregroundStyle(Palette.muted)
                 }
-                Section {
-                    VStack(spacing: 10) {
-                        Text(tr("about_body")).font(.footnote).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
-                        Text("\(tr("app_name")) · \(tr("about_version", AppLinks.version))").font(.footnote).foregroundStyle(Palette.muted)
-                        Text(tr("about_made_by")).font(.caption).foregroundStyle(Palette.muted)
-                        Image("RollandoStudio").resizable().scaledToFit().frame(height: 40)
-                            .accessibilityLabel("Rollando Studio")
-                        Button(tr("about_more")) { if let u = URL(string: AppLinks.studio) { openURL(u) } }
-                            .font(.callout)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-                }
-                .listRowBackground(Color.clear)
             }
-            .navigationTitle(tr("settings_title"))
-            .scrollContentBackground(.hidden)
-            .background(Palette.background.ignoresSafeArea())
+            .buttonStyle(.plain)
+            SwitchRow(icon: "hand.raised", title: tr("settings_adblock"), sub: tr("settings_adblock_sub"), on: $library.adblock)
+            Button {
+                History.shared.clear()
+                cleared = true
+            } label: {
+                SettingRow(icon: "clock.arrow.circlepath", title: tr("settings_clear"), sub: cleared ? tr("ios_cleared") : nil)
+            }
+            .buttonStyle(.plain)
+            Divider().padding(.vertical, 8)
+            SwitchRow(icon: "iphone.radiowaves.left.and.right", title: tr("settings_shake"), sub: tr("settings_shake_sub"), on: $library.shakeHelp)
+            Divider().padding(.vertical, 8)
+            ShareLink(item: tr("share_text", AppLinks.storePage)) {
+                SettingRow(icon: "square.and.arrow.up", title: tr("settings_share"), sub: tr("settings_share_sub"))
+            }
+            .buttonStyle(.plain)
+            Button {
+                if let u = URL(string: "https://apps.apple.com/app/id\(AppLinks.appStoreId)?action=write-review") { openURL(u) }
+            } label: {
+                SettingRow(icon: "star", title: tr("settings_rate"), sub: tr("settings_rate_sub"))
+            }
+            .buttonStyle(.plain)
+
+            // À propos.
+            VStack(alignment: .leading, spacing: Metrics.stack) {
+                HStack(spacing: 12) {
+                    AppLogo(size: 40)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(tr("app_name")).font(AppFont.titleMedium)
+                        Text(tr("about_version", AppLinks.version)).font(AppFont.bodySmall).foregroundStyle(Palette.muted)
+                    }
+                }
+                Text(tr("about_body")).font(AppFont.bodyMedium)
+            }
+            .padding(.vertical, 16)
+
+            // La signature du studio.
+            Button { if let u = URL(string: AppLinks.studio) { openURL(u) } } label: {
+                VStack(spacing: 0) {
+                    Text(tr("about_made_by")).font(AppFont.labelLarge).foregroundStyle(Palette.muted)
+                    Image("RollandoStudio").resizable().scaledToFit().frame(width: 210).padding(.top, 10)
+                        .accessibilityLabel("Rollando Studio")
+                    Text(tr("about_more")).font(AppFont.labelLarge)
+                        .foregroundStyle(Palette.onSecondaryContainer)
+                        .padding(.horizontal, 20).padding(.vertical, 10)
+                        .background(Palette.secondaryContainer, in: Capsule())
+                        .padding(.top, 16)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 22).padding(.horizontal, 16)
+                .background(Palette.surfaceHighest.opacity(0.6), in: RoundedRectangle(cornerRadius: Radius.panel))
+            }
+            .buttonStyle(PressStyle())
+        }
+    }
+}
+
+/// « Sources » : les catalogues gratuits et légaux à parcourir et à chercher (désactivés par défaut).
+struct SourcesSheet: View {
+    @EnvironmentObject var nav: Nav
+    @EnvironmentObject var library: Library
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        AppSheet(title: tr("sources_title")) {
+            Text(tr("sources_sub")).font(AppFont.bodyMedium).foregroundStyle(Palette.muted).padding(.bottom, 6)
+            SwitchRow(icon: "film", title: tr("free_title"), sub: tr("free_sub"), on: Binding(get: { library.freeFilms }, set: { on in
+                library.freeFilms = on
+                if on && library.firstSourceAdded() {
+                    dismiss()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { nav.sourceAdded = true }
+                }
+            }))
+            .padding(.horizontal, 14)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.card))
+            Text(tr("sources_yours")).font(AppFont.titleSmall).foregroundStyle(Palette.amber).padding(.top, 12)
+            Button {
+                dismiss()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { nav.showNetwork = true }
+            } label: {
+                SettingRow(icon: "network", title: tr("home_network"), sub: tr("sources_lan_sub")) {
+                    Image(systemName: "arrow.right").foregroundStyle(Palette.muted)
+                }
+                .padding(.horizontal, 14)
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.card))
+            }
+            .buttonStyle(.plain)
+            Text(tr("sources_where")).font(AppFont.bodySmall).foregroundStyle(Palette.muted).padding(.top, 8)
+        }
+    }
+}
+
+/// L'aide « ? » : les problèmes courants avec ce que l'appli constate et les bons boutons, puis « Signaler un problème ».
+struct HelpSheet: View {
+    @EnvironmentObject var cast: CastController
+    @EnvironmentObject var nav: Nav
+    @Environment(\.dismiss) private var dismiss
+    @State private var open: Set<String> = []
+    @State private var copied = false
+
+    private var problems: [(String, String, String)] {[
+        ("tv", tr("help_tv_title"), tr("help_tv_body")),
+        ("format", tr("help_format_title"), tr("help_format_body")),
+        ("subs", tr("help_subs_title"), tr("help_subs_body")),
+        ("hdmi", tr("help_hdmi_title"), tr("help_hdmi_body")),
+        ("sleep", tr("help_sleep_title"), tr("ios_help_sleep_body")),
+    ]}
+
+    var body: some View {
+        AppSheet(title: tr("help_title"), large: true) {
+            Text(tr("help_section")).font(AppFont.titleMedium).padding(.vertical, 8).accessibilityAddTraits(.isHeader)
+            ForEach(problems, id: \.0) { id, title, text in
+                VStack(alignment: .leading, spacing: 10) {
+                    Button {
+                        withAnimation { if open.contains(id) { open.remove(id) } else { open.insert(id) } }
+                    } label: {
+                        HStack {
+                            Text(title).font(AppFont.bodyLarge).foregroundStyle(Palette.onSurface).multilineTextAlignment(.leading)
+                            Spacer()
+                            Image(systemName: open.contains(id) ? "chevron.up" : "chevron.down").foregroundStyle(Palette.muted)
+                        }
+                        .padding(.vertical, 12)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityValue(tr(open.contains(id) ? "state_expanded" : "state_collapsed"))
+                    if open.contains(id) {
+                        Text(text).font(AppFont.bodyMedium).foregroundStyle(Palette.muted)
+                        diag(id)
+                    }
+                }
+            }
+            Text(tr("help_report_hint")).font(AppFont.bodySmall).foregroundStyle(Palette.muted).padding(.top, 16)
+            BigButton(text: tr("help_report"), icon: "ladybug", kind: .tonal) { report() }
+            if copied { Text(tr("report_no_mail", AppLinks.support)).font(AppFont.bodySmall).foregroundStyle(Palette.muted) }
         }
     }
 
-    private func row(_ icon: String, _ title: String, _ sub: String?) -> some View {
-        HStack(spacing: 14) {
-            Image(systemName: icon).foregroundStyle(Palette.amber).frame(width: 24)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).foregroundStyle(Palette.onSurface)
-                if let sub { Text(sub).font(.footnote).foregroundStyle(Palette.muted) }
+    /// Ce que l'appli sait de la situation, avec les boutons utiles.
+    @ViewBuilder private func diag(_ id: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            switch id {
+            case "tv":
+                let ip = LocalNet.localIPv4()
+                status(ip != nil, ip.map { tr("diag_wifi_ok", $0) } ?? tr("diag_wifi_none"))
+                status(!cast.tvs.isEmpty, tr("diag_tvs_found", cast.tvs.count))
+                HStack {
+                    Button(tr(cast.searching ? "tv_searching" : "tv_search_again")) { cast.search() }
+                        .buttonStyle(.borderedProminent).disabled(cast.searching)
+                    Button(tr("tv_add_ip")) { dismiss(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { nav.showTvs = true } }
+                }
+                .font(AppFont.labelLarge)
+            case "format":
+                if let m = cast.media {
+                    let via = cast.selected.map { $0.kind == .cast ? "Google Cast" : "DLNA" } ?? "—"
+                    let ext = Media.isHls(m.url, mime: m.mime ?? Media.guessMime(m.url)) ? "HLS"
+                        : Media.ext(forMime: m.mime ?? Media.guessMime(m.url)).uppercased()
+                    Text(tr("diag_current", ext.isEmpty ? "?" : ext, via)).font(AppFont.bodyMedium)
+                    Button(tr("action_send_again")) { dismiss(); cast.cast() }
+                        .buttonStyle(.borderedProminent).font(AppFont.labelLarge).disabled(cast.selected == nil)
+                } else {
+                    Text(tr("diag_no_video")).font(AppFont.bodyMedium)
+                }
+            case "subs":
+                Text(tr(cast.selected == nil ? "diag_no_tv" : cast.selected?.kind == .cast ? "diag_tv_cast" : "diag_tv_dlna")).font(AppFont.bodyMedium)
+            case "hdmi":
+                status(cast.selected != nil, cast.selected?.name ?? tr("diag_no_tv"))
+                if let tv = cast.selected {
+                    Button(tr("tv_disconnect", tv.name)) { dismiss(); cast.disconnect() }.font(AppFont.labelLarge)
+                }
+            default:
+                EmptyView()
             }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.surfaceHigh, in: RoundedRectangle(cornerRadius: Radius.panel))
+        .padding(.bottom, 12)
+    }
+
+    private func status(_ ok: Bool, _ text: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: ok ? "checkmark.circle.fill" : "exclamationmark.circle").foregroundStyle(ok ? Palette.teal : Palette.amber)
+            Text(text).font(AppFont.bodyMedium)
         }
     }
 
     /// Mail prérempli vers le support : version, système, modèle, langue, télé choisie, dernière erreur.
     private func report() {
         let d = UIDevice.current
-        var model = "iPhone"
         var sys = utsname()
         uname(&sys)
-        model = withUnsafeBytes(of: &sys.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+        let model = withUnsafeBytes(of: &sys.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
         let info = [
             "Universal TV Cast \(AppLinks.version) (iOS)",
             "\(d.systemName) \(d.systemVersion) · \(model)",
             "Langue : \(Locale.current.identifier)",
             cast.selected.map { "Télé : \($0.name) (\($0.kind.rawValue)\($0.manufacturer.map { ", " + $0 } ?? ""))" },
+            "Télés trouvées : \(cast.tvs.count)",
             cast.error.map { "Dernière erreur : \($0)" },
         ].compactMap { $0 }.joined(separator: "\n")
         let body = "\(tr("report_intro"))\n\n\n\n————————\n\(info)"
@@ -96,5 +245,14 @@ struct SettingsView: View {
                 copied = true
             }
         }
+    }
+}
+
+/// Secouer le téléphone ouvre l'aide (réglage « Secouer pour obtenir de l'aide », comme sur Android).
+extension UIWindow {
+    open override func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
+        super.motionEnded(motion, with: event)
+        guard motion == .motionShake else { return }
+        Task { @MainActor in if Library.shared.shakeHelp { Nav.shared.showHelp = true } }
     }
 }

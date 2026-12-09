@@ -51,6 +51,11 @@ targets:
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         UIUserInterfaceStyle: Dark
+        # Polices de l'appli Android (Inter Display pour les titres, Inter pour le reste).
+        UIAppFonts:
+          - inter_display_extrabold.otf
+          - inter_regular.otf
+          - inter_semibold.otf
         # Télés et sites en HTTP simple : le relais et les commandes DLNA ne passent pas par HTTPS.
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true

@@ -33,34 +33,6 @@ enum FreeCatalog {
     ]
 }
 
-/// Rangées d'affiches par genre.
-struct FreeFilmsSection: View {
-    @State private var chosen: FreeMovie?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text(tr("free_title")).font(.title3.weight(.semibold))
-            ForEach(FreeCatalog.genres, id: \.key) { g in
-                let list = FreeCatalog.movies.filter { $0.category == g.key }
-                if !list.isEmpty {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(g.label).font(.subheadline).foregroundStyle(Palette.muted)
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            LazyHStack(spacing: 10) {
-                                ForEach(list) { m in
-                                    Button { chosen = m } label: { Poster(url: m.poster, title: m.name) }
-                                        .buttonStyle(.plain)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        .sheet(item: $chosen) { m in FreeMovieSheet(movie: m) }
-    }
-}
-
 struct Poster: View {
     let url: String?
     let title: String
@@ -74,19 +46,17 @@ struct Poster: View {
                 Text(title).font(.caption).multilineTextAlignment(.center).padding(6).foregroundStyle(Palette.muted)
             }
         }
-        .frame(width: 104, height: 156)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .frame(width: 112, height: 168)
+        .clipShape(RoundedRectangle(cornerRadius: Radius.tile))
         .accessibilityLabel(title)
     }
 }
 
-/// Fiche d'un film : affiche, résumé, lire sur la télé ou sur le téléphone.
+/// Fiche d'un film : affiche, année, durée, résumé, et « Lire » (sur la télé ou le téléphone, selon le choix en cours).
 struct FreeMovieSheet: View {
     @EnvironmentObject var cast: CastController
     @Environment(\.dismiss) private var dismiss
     let movie: FreeMovie
-    @State private var phone = false
-    @State private var showTvs = false
 
     var body: some View {
         ScrollView {
@@ -94,31 +64,21 @@ struct FreeMovieSheet: View {
                 HStack(alignment: .top, spacing: 14) {
                     Poster(url: movie.poster, title: movie.name)
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(movie.name).font(.title3.weight(.semibold))
+                        Text(movie.name).font(AppFont.titleLarge).displayTracking(22)
                         Text([movie.year.map(String.init), movie.dur.map { "\($0 / 60) min" }].compactMap { $0 }.joined(separator: " · "))
-                            .font(.subheadline).foregroundStyle(Palette.muted)
+                            .font(AppFont.bodyMedium).foregroundStyle(Palette.muted)
                     }
                 }
-                Button {
-                    if cast.selected == nil { showTvs = true; return }
-                    cast.cast(url: movie.url, title: movie.title)
+                BigButton(text: tr("detail_play"), icon: "play.fill") {
                     dismiss()
-                } label: {
-                    Label(cast.selected.map { tr("action_cast_to", $0.name) } ?? tr("tv_choose"), systemImage: "tv")
-                        .frame(maxWidth: .infinity).padding(.vertical, 6)
+                    cast.playNow(MediaItem(url: movie.url, title: movie.title, image: movie.poster))
                 }
-                .buttonStyle(.borderedProminent)
-                Button { phone = true } label: {
-                    Label(tr("phone_play_here"), systemImage: "iphone").frame(maxWidth: .infinity).padding(.vertical, 6)
-                }
-                .buttonStyle(.bordered)
-                if let p = movie.plot { Text(p).font(.body).foregroundStyle(Palette.onSurface) }
+                if let p = movie.plot { Text(p).font(AppFont.bodyLarge).foregroundStyle(Palette.onSurface) }
             }
             .padding(20)
         }
-        .background(Palette.background.ignoresSafeArea())
+        .background(Palette.surfaceLow.ignoresSafeArea())
         .presentationDetents([.medium, .large])
-        .fullScreenCover(isPresented: $phone) { PhoneVideo(url: movie.url, headers: [:]) }
-        .sheet(isPresented: $showTvs) { TvPicker() }
+        .presentationBackground(Palette.surfaceLow)
     }
 }

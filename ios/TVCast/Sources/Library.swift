@@ -1,0 +1,96 @@
+import Foundation
+import SwiftUI
+
+/// Un favori (marque-page) : un site, ou la page d'une série (équivalent de `Bookmark` d'Android).
+struct Bookmark: Codable, Identifiable, Hashable {
+    var title: String
+    var url: String
+    var image: String?
+    var date: Date = Date()
+    var id: String { url }
+
+    var host: String { Self.host(url) }
+
+    /// Accueil d'un site (« / », « /home », « /accueil »…) : rangé dans « Mes sites ».
+    var isSite: Bool {
+        let path = (URL(string: url)?.path ?? "").trimmingCharacters(in: CharacterSet(charactersIn: "/")).lowercased()
+        return ["", "home", "accueil", "index", "index.html", "index.php", "fr", "en"].contains(path)
+    }
+
+    static func host(_ url: String) -> String {
+        var h = URL(string: url)?.host ?? ""
+        if h.hasPrefix("www.") { h.removeFirst(4) }
+        return h
+    }
+}
+
+/// Ce que l'appli retient sur le téléphone (favoris, choix, suggestions écartées). Rien ne quitte le téléphone.
+@MainActor
+final class Library: ObservableObject {
+    static let shared = Library()
+    private let d = UserDefaults.standard
+
+    @Published private(set) var bookmarks: [Bookmark] = []
+    /// Suggestions de « À découvrir » écartées (« Ne plus proposer »).
+    @Published private(set) var dismissedStarters: Set<String> = []
+    /// Source « Films libres » (désactivée par défaut, comme sur Android).
+    @Published var freeFilms: Bool { didSet { d.set(freeFilms, forKey: "free_on") } }
+    /// Bloquer les pubs du navigateur (oui par défaut).
+    @Published var adblock: Bool { didSet { d.set(adblock, forKey: "adblock") } }
+    /// Secouer le téléphone ouvre l'aide (oui par défaut).
+    @Published var shakeHelp: Bool { didSet { d.set(shakeHelp, forKey: "shake_help") } }
+    /// Conseils déjà écartés (« Ne plus afficher »).
+    @Published private(set) var dismissedTips: Set<String> = []
+
+    init() {
+        freeFilms = d.bool(forKey: "free_on")
+        adblock = d.object(forKey: "adblock") as? Bool ?? true
+        shakeHelp = d.object(forKey: "shake_help") as? Bool ?? true
+        if let data = d.data(forKey: "bookmarks"), let v = try? JSONDecoder().decode([Bookmark].self, from: data) { bookmarks = v }
+        dismissedStarters = Set(d.stringArray(forKey: "dismissed_starters") ?? [])
+        dismissedTips = Set(d.stringArray(forKey: "dismissed_tips") ?? [])
+    }
+
+    // MARK: Favoris
+
+    var sites: [Bookmark] { bookmarks.filter(\.isSite) }
+
+    func isBookmarked(_ url: String) -> Bool { bookmarks.contains { $0.url == url } }
+
+    func toggleBookmark(url: String, title: String, image: String?) {
+        if isBookmarked(url) { bookmarks.removeAll { $0.url == url } }
+        else { bookmarks.insert(Bookmark(title: title.isEmpty ? Bookmark.host(url) : title, url: url, image: image), at: 0) }
+        saveBookmarks()
+    }
+
+    func remove(_ b: Bookmark) { bookmarks.removeAll { $0.url == b.url }; saveBookmarks() }
+
+    func move(_ b: Bookmark, by delta: Int) {
+        guard let i = bookmarks.firstIndex(of: b), bookmarks.indices.contains(i + delta) else { return }
+        bookmarks.swapAt(i, i + delta)
+        saveBookmarks()
+    }
+
+    private func saveBookmarks() {
+        if let data = try? JSONEncoder().encode(bookmarks) { d.set(data, forKey: "bookmarks") }
+    }
+
+    // MARK: Suggestions et conseils
+
+    func dismissStarter(_ id: String) {
+        dismissedStarters.insert(id)
+        d.set(Array(dismissedStarters), forKey: "dismissed_starters")
+    }
+
+    func dismissTip(_ id: String) {
+        dismissedTips.insert(id)
+        d.set(Array(dismissedTips), forKey: "dismissed_tips")
+    }
+
+    /// Première source ajoutée : vrai une seule fois (la fenêtre « Source ajoutée » ne revient pas).
+    func firstSourceAdded() -> Bool {
+        if d.bool(forKey: "source_added_shown") { return false }
+        d.set(true, forKey: "source_added_shown")
+        return true
+    }
+}

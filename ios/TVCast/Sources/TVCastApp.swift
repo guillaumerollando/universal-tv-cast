@@ -1,20 +1,22 @@
 import SwiftUI
+import PhotosUI
+import UniformTypeIdentifiers
 import TVCastKit
 
 @main
 struct TVCastApp: App {
     @StateObject private var cast = CastController()
-    /// Captures d'écran automatiques (build « verifier ») : « -tab 1 » ouvre directement le navigateur.
-    @State private var tab = Int(UserDefaults.standard.string(forKey: "tab") ?? "") ?? 0
+    @StateObject private var nav = Nav.shared
+    @StateObject private var library = Library.shared
+    @StateObject private var browser = BrowserModel()
 
     var body: some Scene {
         WindowGroup {
-            TabView(selection: $tab) {
-                HomeView().tabItem { Label(tr("tab_home"), systemImage: "house") }.tag(0)
-                BrowserView().tabItem { Label(tr("tab_browser"), systemImage: "globe") }.tag(1)
-                SettingsView().tabItem { Label(tr("settings_title"), systemImage: "gearshape") }.tag(2)
-            }
+            RootView()
                 .environmentObject(cast)
+                .environmentObject(nav)
+                .environmentObject(library)
+                .environmentObject(browser)
                 .preferredColorScheme(.dark)
                 .tint(Palette.amber)
                 .task { await Demo.run(cast) }
@@ -22,101 +24,207 @@ struct TVCastApp: App {
     }
 }
 
-struct HomeView: View {
+/// Le cadre de l'appli, comme sur Android : l'en-tête (nom, télé, aide, réglages), les écrans, la barre d'onglets
+/// flottante, et les fenêtres ouvertes d'un écran à l'autre.
+struct RootView: View {
     @EnvironmentObject var cast: CastController
-    @State private var link = ""
-    @State private var showTvs = Demo.screen == "tvs"
-    @State private var demoFilm: FreeMovie? = Demo.screen == "film" ? FreeCatalog.movies.first : nil
-    @State private var demoNetwork = Demo.screen == "network"
+    @EnvironmentObject var nav: Nav
+    @EnvironmentObject var library: Library
+    @EnvironmentObject var browser: BrowserModel
+    @State private var photoItems: [PhotosPickerItem] = []
+    @State private var importing = false
+
+    /// Onglet « Rechercher » : seulement avec une source active (comme sur Android).
+    private var showSearch: Bool { library.freeFilms }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    TvButton { showTvs = true }
+        ZStack(alignment: .bottom) {
+            AmbientBackdrop(image: nav.tab == .player && cast.slides == nil ? cast.media?.image : nil)
 
-                    if cast.nowTitle != nil { RemoteCard() }
-
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(tr("home_link")).font(.headline)
-                        TextField(tr("ios_link_placeholder"), text: $link)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                            .keyboardType(.URL)
-                            .padding(12)
-                            .background(Palette.surfaceHigh, in: RoundedRectangle(cornerRadius: 12))
-                        Text(tr("link_dialog_note")).font(.footnote).foregroundStyle(Palette.muted)
-                        Button {
-                            let url = link.trimmingCharacters(in: .whitespacesAndNewlines)
-                            guard !url.isEmpty else { return }
-                            if cast.selected == nil { showTvs = true; return }
-                            cast.cast(url: url, title: Media.titleFromUrl(url))
-                        } label: {
-                            Label(tr("intent_cast_label"), systemImage: "tv")
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 6)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .disabled(link.trimmingCharacters(in: .whitespaces).isEmpty || cast.busy)
-                    }
-                    .padding(16)
-                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18))
-
-                    if let e = cast.error {
-                        Text(e).font(.callout).foregroundStyle(Palette.error)
-                            .padding(12)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 12))
-                    }
-
-                    ResumeSection { showTvs = true }
-
-                    PhotosButton { showTvs = true }
-
-                    NetworkButton()
-
-                    FreeFilmsSection()
+            VStack(spacing: 0) {
+                // Navigateur : pas d'en-tête d'appli, toute la place pour le site.
+                if nav.tab != .browser { AppHeader() }
+                ZStack {
+                    // L'accueil et le navigateur restent chargés : y revenir ne refait pas tout l'écran.
+                    HomeScreen().shown(nav.tab == .home)
+                    BrowserView().shown(nav.tab == .browser)
+                    if nav.tab == .search { SearchScreen() }
+                    if nav.tab == .player { PlayerScreen() }
                 }
-                .padding(16)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .background(Palette.background.ignoresSafeArea())
-            .navigationTitle(tr("app_name"))
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { showTvs = true } label: { Image(systemName: "tv.badge.wifi") }
-                        .accessibilityLabel(tr("cd_choose_tv"))
-                }
+
+            if cast.onPhone && nav.tab != .player { MiniPlayer().padding(.bottom, 92) }
+            if importing { ProgressView().controlSize(.large).padding(24).background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: Radius.card)) }
+
+            PillTabBar(search: showSearch, solid: nav.tab == .browser)
+        }
+        .onChange(of: showSearch) { _, on in if !on && nav.tab == .search { nav.tab = .home } }
+        .sheet(isPresented: $nav.showTvs) { TvPicker() }
+        .sheet(isPresented: $nav.showSettings) { SettingsSheet() }
+        .sheet(isPresented: $nav.showHelp) { HelpSheet() }
+        .sheet(isPresented: $nav.showSources) { SourcesSheet() }
+        .fullScreenCover(isPresented: $nav.showNetwork) { NetworkScreen() }
+        .alert(tr("sources_added_title"), isPresented: $nav.sourceAdded) {
+            Button(tr("sources_added_ok")) {}
+        } message: { Text(tr("sources_added_body")) }
+        .modifier(LinkDialog())
+        .photosPicker(isPresented: $nav.pickPhotos, selection: $photoItems, maxSelectionCount: 100, matching: .any(of: [.images, .videos]))
+        .onChange(of: photoItems) { _, picked in
+            guard !picked.isEmpty else { return }
+            importing = true
+            Task {
+                defer { importing = false; photoItems = [] }
+                await AlbumImport.open(picked, cast: cast)
             }
-            .sheet(isPresented: $showTvs) { TvPicker() }
-            .sheet(item: $demoFilm) { m in FreeMovieSheet(movie: m) }
-            .navigationDestination(isPresented: $demoNetwork) { NetworkView() }
-            .onAppear { if cast.selected == nil && !UserDefaults.standard.bool(forKey: "captures") { showTvs = true } }
+        }
+        .fileImporter(isPresented: $nav.pickFile, allowedContentTypes: [.movie, .video, .audio]) { result in
+            guard case .success(let url) = result else { return }
+            // L'accès au fichier reste ouvert : le relais le lit pendant que la télé le joue.
+            _ = url.startAccessingSecurityScopedResource()
+            let mime = UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "video/mp4"
+            cast.playNow(MediaItem(url: url.absoluteString, title: url.deletingPathExtension().lastPathComponent,
+                                   filePath: url.path, mime: mime))
+        }
+        .onChange(of: nav.openUrl) { _, u in
+            if let u { browser.open(u); nav.openUrl = nil }
         }
     }
 }
 
-/// Bouton « télé choisie » en haut de l'accueil.
-struct TvButton: View {
+extension View {
+    /// Gardé chargé mais ni affiché ni touchable quand [on] est faux.
+    func shown(_ on: Bool) -> some View {
+        opacity(on ? 1 : 0).allowsHitTesting(on).accessibilityHidden(!on)
+    }
+}
+
+/// L'en-tête d'Android : logo, nom en deux étages (« UNIVERSAL » au-dessus de « TV Cast ») ; à droite la pastille de
+/// la télé, l'aide « ? » et les réglages.
+struct AppHeader: View {
     @EnvironmentObject var cast: CastController
-    let action: () -> Void
+    @EnvironmentObject var nav: Nav
 
     var body: some View {
-        Button(action: action) {
-            HStack(spacing: 12) {
-                Image(systemName: "tv").font(.title2).foregroundStyle(Palette.amber)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(cast.selected?.name ?? tr("tv_choose")).font(.headline).foregroundStyle(Palette.onSurface)
-                    if let tv = cast.selected {
-                        Text(tv.subtitle)
-                            .font(.footnote).foregroundStyle(Palette.muted)
+        HStack(spacing: 0) {
+            AppLogo(size: 30)
+            VStack(alignment: .leading, spacing: 0) {
+                Text("UNIVERSAL").font(AppFont.semibold(10)).tracking(2.2).foregroundStyle(Palette.amber)
+                Text("TV Cast").font(AppFont.display(23)).displayTracking(23).foregroundStyle(Palette.onSurface)
+            }
+            .fixedSize()
+            .padding(.leading, 8)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(tr("app_name"))
+            .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 12)
+            TvChip()
+            Button { nav.showHelp = true } label: {
+                Image(systemName: "questionmark.circle").font(.system(size: 22)).frame(width: 44, height: 44)
+            }
+            .foregroundStyle(Palette.onSurface)
+            .accessibilityLabel(tr("cd_help"))
+            Button { nav.showSettings = true } label: {
+                Image(systemName: "gearshape.fill").font(.system(size: 21)).frame(width: 44, height: 44)
+            }
+            .foregroundStyle(Palette.onSurface)
+            .accessibilityLabel(tr("cd_settings"))
+        }
+        .padding(.leading, Metrics.edge)
+        .padding(.trailing, 4)
+        .frame(height: Metrics.headerHeight)
+    }
+}
+
+/// Pastille de la télé : son nom (ou « Choisir une télé »), verte seulement quand une vidéo passe vraiment dessus.
+struct TvChip: View {
+    @EnvironmentObject var cast: CastController
+    @EnvironmentObject var nav: Nav
+
+    var body: some View {
+        let name = cast.selected?.name
+        let casting = name != nil && cast.active
+        Button { nav.showTvs = true } label: {
+            HStack(spacing: 6) {
+                if cast.searching && name == nil { ProgressView().controlSize(.mini).tint(Palette.onSurface) }
+                else { Image(systemName: "tv").font(.system(size: 15, weight: .semibold)) }
+                Text(name ?? tr("tv_choose")).font(AppFont.labelLarge).lineLimit(1)
+                Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold))
+            }
+            .padding(.horizontal, 12)
+            .frame(height: 40)
+            .foregroundStyle(casting ? Palette.onSecondaryContainer : Palette.onSurface)
+            .background(casting ? Palette.secondaryContainer : Palette.surfaceHigh, in: Capsule())
+        }
+        .buttonStyle(PressStyle())
+        .accessibilityLabel("\(tr("cd_choose_tv")) : \(name ?? tr("tv_choose"))")
+    }
+}
+
+/// Barre d'onglets flottante en « verre fumé » : emplacements égaux, icône et nom toujours visibles, indicateur ambré
+/// qui glisse d'un onglet à l'autre. [solid] : fond plein (sur le navigateur, la page passe dessous).
+struct PillTabBar: View {
+    @EnvironmentObject var nav: Nav
+    @EnvironmentObject var cast: CastController
+    var search: Bool
+    var solid: Bool
+
+    private struct Item { let tab: Tab; let icon: String; let label: String; var dot = false }
+
+    var body: some View {
+        let casting = cast.active
+        let items = [
+            Item(tab: .home, icon: "house.fill", label: tr("tab_home")),
+            search ? Item(tab: .search, icon: "magnifyingglass", label: tr("tab_search")) : nil,
+            Item(tab: .browser, icon: "globe", label: tr("tab_browser")),
+            Item(tab: .player, icon: casting ? "tv.inset.filled" : "tv", label: tr("tab_player"), dot: casting),
+        ].compactMap { $0 }
+        let index = items.firstIndex { $0.tab == nav.tab } ?? 0
+        let four = items.count >= 4
+
+        GeometryReader { g in
+            let slot = g.size.width / CGFloat(items.count)
+            ZStack(alignment: .leading) {
+                Capsule().fill(Palette.amber)
+                    .frame(width: slot)
+                    .offset(x: slot * CGFloat(index))
+                    .animation(.easeOut(duration: 0.22), value: index)
+                HStack(spacing: 0) {
+                    ForEach(items, id: \.tab) { it in
+                        let selected = it.tab == nav.tab
+                        Button { nav.tab = it.tab } label: {
+                            VStack(spacing: 2) {
+                                Image(systemName: it.icon).font(.system(size: 19, weight: .semibold))
+                                    .overlay(alignment: .topTrailing) {
+                                        if it.dot && !selected { Circle().fill(Palette.amber).frame(width: 7, height: 7).offset(x: 6, y: -1) }
+                                    }
+                                Text(it.label).font(four ? AppFont.semibold(11) : AppFont.labelMedium).lineLimit(1)
+                                    .minimumScaleFactor(0.8)
+                                    .padding(.horizontal, four ? 2 : 6)
+                            }
+                            .foregroundStyle(selected ? Palette.onPrimary : Palette.muted)
+                            .frame(width: slot, height: g.size.height)
+                            .contentShape(Capsule())
+                            .animation(.easeOut(duration: 0.22), value: selected)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(it.label)
+                        .accessibilityAddTraits(selected ? [.isSelected, .isButton] : .isButton)
                     }
                 }
-                Spacer()
-                Image(systemName: "chevron.right").foregroundStyle(Palette.muted)
             }
-            .padding(16)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18))
         }
-        .buttonStyle(.plain)
+        .frame(height: 58)
+        .padding(5)
+        .background {
+            if solid { Palette.tabGlass.opacity(0.96) }
+            else { ZStack { Rectangle().fill(.ultraThinMaterial); Palette.tabGlass.opacity(0.72) } }
+        }
+        .overlay(LinearGradient(colors: [.white.opacity(0.07), .clear], startPoint: .top, endPoint: .bottom).allowsHitTesting(false))
+        .clipShape(Capsule())
+        .overlay(Capsule().strokeBorder(.white.opacity(0.12), lineWidth: 1))
+        .frame(maxWidth: 420)
+        .padding(.horizontal, 20)
+        .padding(.bottom, 2)
     }
 }

@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import AVFoundation
 import TVCastKit
 import GoogleCast
 
@@ -10,152 +11,355 @@ struct TvTarget: Identifiable, Hashable, Codable {
     var name: String
     var kind: Kind
     var manufacturer: String?
+    var model: String?
     var awake: Bool = true
     var renderer: Renderer?
 
     init(_ r: Renderer) {
-        id = r.udn; name = r.name; kind = .dlna; manufacturer = r.manufacturer; awake = r.awake; renderer = r
+        id = r.udn; name = r.name; kind = .dlna; manufacturer = r.manufacturer; model = r.model; awake = r.awake; renderer = r
     }
 
     init(cast d: GCKDevice) {
-        id = d.deviceID; name = d.friendlyName ?? d.modelName ?? "Chromecast"; kind = .cast; manufacturer = d.modelName
+        id = d.deviceID; name = d.friendlyName ?? d.modelName ?? "Chromecast"; kind = .cast; model = d.modelName
     }
 
-    var subtitle: String {
-        if !awake { return tr("tv_asleep") }
-        return kind == .cast ? tr("tv_type_cast") : [tr("tv_type_dlna"), manufacturer].compactMap { $0 }.joined(separator: " · ")
-    }
+    var host: String? { renderer?.host }
 }
 
-/// Le chef d'orchestre côté iPhone : télés trouvées, télé choisie, vidéo en cours et télécommande.
-/// Équivalent (réduit) de `cast/TvCast.kt` côté Android.
+/// Ce qu'on regarde : une vidéo d'un site, un lien, un fichier du téléphone (équivalent de `Media` d'Android).
+struct MediaItem: Equatable {
+    var url: String
+    var title: String
+    var headers: [String: String] = [:]
+    var image: String?
+    var subtitles: String?
+    /// Fichier du téléphone (photothèque, Fichiers) : servi par le relais.
+    var filePath: String?
+    var mime: String?
+    /// Page d'où vient la vidéo (pour le nom du site).
+    var pageUrl: String?
+    var startAt: Double = 0
+
+    var host: String? {
+        if filePath != nil { return nil }
+        let h = Bookmark.host(pageUrl ?? url)
+        return h.isEmpty ? nil : h
+    }
+    var isFile: Bool { filePath != nil }
+}
+
+/// État de la lecture, avec les mêmes étapes qu'Android (`Phase`).
+enum Phase { case idle, loading, sending, buffering, playing, paused, stopped }
+
+/// Le chef d'orchestre côté iPhone : télés trouvées, télé choisie, vidéo ouverte, lecture sur la télé ou le téléphone.
+/// Équivalent de `cast/TvCast.kt` d'Android : mêmes règles pour choisir la télé et pour le premier envoi.
 @MainActor
 final class CastController: ObservableObject {
-    @Published var tvs: [TvTarget] = []
+    /// Télés trouvées (allumées ou non) ; [tvs] ne garde que celles à montrer.
+    @Published private var found: [TvTarget] = []
     @Published var searching = false
     @Published var selected: TvTarget?
-    /// Vidéo en cours. Tant qu'il y en a une, l'écran reste allumé : iOS endort l'appli (et le relais que la télé
-    /// lit) quand l'écran s'éteint.
-    @Published var nowTitle: String? {
-        didSet { UIApplication.shared.isIdleTimerDisabled = nowTitle != nil }
-    }
-    @Published var transport: String?
+    @Published var media: MediaItem?
+    @Published var phase: Phase = .idle
+    /// Une vidéo passe sur la télé.
+    @Published var active = false
+    /// La vidéo se lit sur ce téléphone.
+    @Published var onPhone = false
     @Published var position: Double = 0
     @Published var duration: Double = 0
     @Published var volume: Int = 0
     @Published var error: String?
-    @Published var busy = false
+    /// Diaporama : photos (chemins JPEG), photo montrée, pause.
+    @Published var slides: [String]?
+    @Published var slideIndex = 0
+    @Published var slidesPaused = false
 
+    /// Lecteur du téléphone (quand on regarde ici).
+    let phone = AVPlayer()
+
+    /// La télé a été choisie à la main dans cette session : les envois suivants partent directement dessus.
+    private var tvChosen = false
+    /// « Choisir une télé » touché depuis l'écran de lecture : la vidéo part dès qu'une télé est choisie.
+    private var castWhenChosen = false
+    /// Vidéo ouverte pendant la recherche, sans télé : elle partira sur le téléphone à la fin de la recherche.
+    private var pendingAuto = false
     private var poll: Task<Void, Never>?
+    private var watch: Task<Void, Never>?
+    private var phoneObserver: Any?
     /// Flux HLS recollé en cours (DLNA) : la télé ne peut pas s'y déplacer, on relance le flux au bon endroit.
     private var hls: (url: String, title: String, mime: String)?
-    /// Début du flux HLS relancé (la télé compte à partir de 0).
     private var offset: Double = 0
     private let store = UserDefaults.standard
     private let gcast = GoogleCastControl.shared
+    /// Dernière télé utilisée (choisie d'office si elle est allumée).
+    private var lastTvId: String? { didSet { store.set(lastTvId, forKey: "last_tv") } }
+    /// Adresses de description déjà vues (vérifiées tout de suite à la recherche suivante).
+    private var knownLocations: [String] { didSet { store.set(knownLocations, forKey: "known_tvs") } }
+    /// Télés reconnues à leur service Google Cast (allumées ou éteintes : revérifiées toutes les 15 s).
+    private var castHosts: Set<String> { didSet { store.set(Array(castHosts), forKey: "cast_hosts") } }
 
     init() {
-        try? RelayServer.shared.start()
-        if let data = store.data(forKey: "selected_tv2"), let t = try? JSONDecoder().decode(TvTarget.self, from: data) {
-            selected = t
-            tvs = [t]
+        lastTvId = store.string(forKey: "last_tv")
+        knownLocations = store.stringArray(forKey: "known_tvs") ?? []
+        castHosts = Set(store.stringArray(forKey: "cast_hosts") ?? [])
+        // Ancienne version (build 1) : la télé choisie était gardée entière.
+        if lastTvId == nil, let data = store.data(forKey: "selected_tv2"), let t = try? JSONDecoder().decode(TvTarget.self, from: data) {
+            lastTvId = t.id
+            if let loc = t.renderer?.location, !loc.isEmpty { knownLocations = [loc] }
         }
+        try? RelayServer.shared.start()
         gcast.onDevices = { [weak self] devices in
             guard let self else { return }
             for d in devices { self.add(TvTarget(cast: d)) }
+            self.autoSelect()
         }
         gcast.onStatus = { [weak self] state, pos, dur in
-            guard let self, self.selected?.kind == .cast, !self.isSlideshow else { return }
-            if let state { self.transport = state == "ERROR" ? "STOPPED" : state }
+            guard let self, self.selected?.kind == .cast, self.active, self.slides == nil else { return }
+            if let state { self.applyTransport(state == "ERROR" ? "STOPPED" : state) }
             if state == "ERROR" { self.error = tr("err_cast_format") }
             self.position = pos
             if dur > 0 { self.duration = dur }
         }
         gcast.onError = { [weak self] e in self?.error = tr("err_generic", e) }
         gcast.start()
+        phoneObserver = phone.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.5, preferredTimescale: 600), queue: .main) { [weak self] t in
+            MainActor.assumeIsolated {
+                guard let self, self.onPhone else { return }
+                self.position = t.seconds
+                if let d = self.phone.currentItem?.duration.seconds, d.isFinite, d > 0 { self.duration = d }
+                self.phase = self.phone.timeControlStatus == .playing ? .playing
+                    : self.phone.timeControlStatus == .waitingToPlayAndPlayAtSpecifiedRate ? .buffering : .paused
+                self.saveProgress()
+            }
+        }
+        search()
+        startWatching()
     }
 
-    var isPlaying: Bool { transport == "PLAYING" || transport == "TRANSITIONING" }
-
     // MARK: - Télés
+
+    /// Télés à montrer : les allumées, et celle où la vidéo passe (elle répond, par définition).
+    var tvs: [TvTarget] {
+        found.filter { $0.awake || ($0.id == selected?.id && active) }
+            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
 
     func search() {
         guard !searching else { return }
         searching = true
         for d in gcast.devices { add(TvTarget(cast: d)) }
-        let known = tvs.compactMap { $0.renderer?.location }.filter { !$0.isEmpty }
+        let known = Array(Set(knownLocations + found.compactMap { $0.renderer?.location }.filter { !$0.isEmpty }))
+        // Une télé déjà vue allumée le reste le temps de la revérifier (pas de clignotement pendant la recherche).
+        let before = Set(found.filter(\.awake).map(\.id))
         Task {
             await Discovery.discover(known: known, timeout: 5, multicast: true) { r in
-                Task { @MainActor in self.add(TvTarget(r)) }
+                Task { @MainActor in
+                    var t = TvTarget(r)
+                    if !t.awake && before.contains(t.id) { t.awake = true }
+                    self.add(t)
+                    if !self.knownLocations.contains(r.location) && !r.location.isEmpty { self.knownLocations.append(r.location) }
+                    // Trouvée sans répondre à la recherche (Philips Titan OS…) : on vérifie si elle est allumée.
+                    if !r.awake { self.checkAwake(r) }
+                    self.autoSelect()
+                }
             }
             searching = false
+            autoSelect()
+            // Vidéo ouverte sans télé allumée en vue : elle se lit sur le téléphone, tout de suite.
+            if pendingAuto {
+                pendingAuto = false
+                if selected == nil, media != nil, !active, !onPhone { toPhone() }
+            }
+        }
+    }
+
+    private func checkAwake(_ r: Renderer) {
+        Task {
+            let up = await Dlna.probeAwake(r)
+            if up, await Dlna.castServiceUp(r.host) { castHosts.insert(r.host) }
+            setAwake(r.udn, up)
+        }
+    }
+
+    private func setAwake(_ id: String, _ up: Bool) {
+        guard let i = found.firstIndex(where: { $0.id == id }), found[i].awake != up else { return }
+        found[i].awake = up
+        if !up, selected?.id == id, !active { selected = nil }
+        autoSelect()
+    }
+
+    /// Pendant que l'appli est ouverte : une télé reconnue à son service Cast est revérifiée toutes les 15 s
+    /// (elle apparaît quand on l'allume, disparaît quand on l'éteint), sans relancer de recherche.
+    private func startWatching() {
+        watch?.cancel()
+        watch = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 15_000_000_000)
+                guard let self, !self.searching, !self.active else { continue }
+                for t in self.found where t.kind == .dlna {
+                    guard let r = t.renderer, self.castHosts.contains(r.host) else { continue }
+                    let up = await Dlna.probeAwake(r)
+                    self.setAwake(t.id, up)
+                }
+            }
         }
     }
 
     private func add(_ t: TvTarget) {
-        if let i = tvs.firstIndex(where: { $0.id == t.id }) {
+        if let i = found.firstIndex(where: { $0.id == t.id }) {
             var merged = t
-            merged.awake = t.awake || tvs[i].awake
-            tvs[i] = merged
+            merged.awake = t.awake || found[i].awake
+            found[i] = merged
         } else {
-            tvs.append(t)
+            found.append(t)
         }
-        if selected?.id == t.id { selected = t }
+        if selected?.id == t.id, let now = found.first(where: { $0.id == t.id }) { selected = now }
     }
 
-    func select(_ t: TvTarget) {
-        selected = t
-        if let data = try? JSONEncoder().encode(t) { store.set(data, forKey: "selected_tv2") }
+    /// Choix automatique : la dernière télé utilisée si elle est allumée, sinon la seule allumée.
+    private func autoSelect() {
+        guard selected == nil else { return }
+        let awake = tvs
+        if let t = awake.first(where: { $0.id == lastTvId }) ?? (awake.count == 1 ? awake.first : nil) { selected = t }
     }
+
+    /// Télé choisie à la main (feuille « Télés sur ton Wi-Fi »).
+    func chooseTv(_ t: TvTarget) {
+        if active, selected?.id != t.id { stopTv() }
+        selected = t
+        lastTvId = t.id
+        tvChosen = true
+        if slides != nil { startSlides(); return }
+        if castWhenChosen, media != nil {
+            castWhenChosen = false
+            cast()
+        }
+    }
+
+    /// « Se déconnecter de X » : la télé est libérée, plus rien ne part dessus tout seul.
+    func disconnect() {
+        if active { stopTv() }
+        selected = nil
+        tvChosen = false
+        lastTvId = nil
+    }
+
+    /// « Choisir une télé » depuis l'écran de lecture : la vidéo partira dès que la télé est choisie.
+    func castWhenTvChosen() { castWhenChosen = true }
 
     func addByIp(_ ip: String) async -> Bool {
         guard var r = await Dlna.probe(ip.trimmingCharacters(in: .whitespaces)) else {
             error = tr("err_ip_not_found", ip)
             return false
         }
-        // Elle vient de répondre : allumée (le sondage direct, lui, ne le prouve pas).
+        // Elle vient de répondre : allumée.
         r.awake = true
-        add(TvTarget(r))
-        select(TvTarget(r))
+        if !r.location.isEmpty, !knownLocations.contains(r.location) { knownLocations.append(r.location) }
+        let t = TvTarget(r)
+        add(t)
+        chooseTv(t)
+        error = nil
         return true
     }
 
-    // MARK: - Lecture
+    // MARK: - Ouvrir une vidéo
 
-    /// Adresse de la vidéo en cours (pour « Reprendre »), nil pour un fichier ou un diaporama.
-    private var current: String?
-
-    private func begin(_ title: String) {
+    /// Ouvre une vidéo (règles d'Android, `TvCast.open`) :
+    /// - télé choisie à la main dans la session (ou [toTv]) : elle part tout de suite sur la télé ;
+    /// - aucune télé : elle se lit sur le téléphone (après la recherche en cours, s'il y en a une) ;
+    /// - sinon l'écran Lecture propose « Lire sur X » ou « Regarder sur le téléphone ».
+    func open(_ m: MediaItem, toTv: Bool = false) {
         saveProgress()
-        current = nil
+        if active { stopTv() }
         stopSlides()
+        stopPhone()
+        media = m
         error = nil
-        busy = true
-        nowTitle = title
+        phase = .idle
+        position = m.startAt
+        duration = 0
+        if let tv = selected, toTv || tvChosen {
+            _ = tv
+            cast()
+        } else if selected == nil {
+            if searching { pendingAuto = true } else { toPhone() }
+        }
+        if !m.isFile { History.shared.started(url: m.url, title: m.title, headers: m.headers, image: m.image) }
+    }
+
+    /// Envoie la vidéo ouverte à la télé choisie.
+    func cast() {
+        guard let tv = selected, var m = media else { return }
+        if onPhone {
+            m.startAt = position
+            stopPhone()
+        }
+        pendingAuto = false
+        lastTvId = tv.id
+        send(m, to: tv)
+    }
+
+    /// « Regarder sur le téléphone » : la vidéo continue ici, au même moment.
+    func toPhone() {
+        guard var m = media else { return }
+        if active {
+            m.startAt = position
+            stopTv()
+        }
+        pendingAuto = false
+        onPhone = true
+        phase = .loading
+        error = nil
+        let u: URL? = m.filePath.map { URL(fileURLWithPath: $0) } ?? URL(string: m.url)
+        guard let u else { return }
+        let asset = m.headers.isEmpty || m.isFile ? AVURLAsset(url: u) : AVURLAsset(url: u, options: ["AVURLAssetHTTPHeaderFieldsKey": m.headers])
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
+        try? AVAudioSession.sharedInstance().setActive(true)
+        phone.replaceCurrentItem(with: AVPlayerItem(asset: asset))
+        if m.startAt > 1 { phone.seek(to: CMTime(seconds: m.startAt, preferredTimescale: 600)) }
+        phone.play()
+        UIApplication.shared.isIdleTimerDisabled = true
+    }
+
+    /// « Regarder sur la télé » : la vidéo du téléphone part sur la télé, au même moment.
+    func toTv() {
+        if selected == nil { castWhenChosen = true; return }
+        cast()
+    }
+
+    /// « Annuler » pendant la préparation ou l'envoi.
+    func cancel() {
+        poll?.cancel()
+        if active || phase == .sending || phase == .loading { stopTv() }
+        phase = .idle
+    }
+
+    // MARK: - Envoi à la télé
+
+    private func begin() {
+        poll?.cancel()
+        error = nil
+        phase = .loading
         position = 0
         duration = 0
         hls = nil
         offset = 0
+        active = true
+        UIApplication.shared.isIdleTimerDisabled = true
         let relay = RelayServer.shared
         relay.reset()
         relay.onSourceError = { code in Task { @MainActor in self.error = tr("err_source", String(code)) } }
     }
 
-    /// Envoie une vidéo à la télé par le relais du téléphone (en-têtes du site ; HLS recollé en un flux pour le DLNA).
-    /// - headers : en-têtes que le site exige (Referer, cookies, User-Agent du navigateur).
-    /// - subtitles : adresse d'un fichier de sous-titres (SRT, WebVTT, ASS), converti en SRT pour la télé.
-    func cast(url: String, title: String, headers: [String: String] = [:], image: String? = nil, subtitles: String? = nil,
-              startAt: Double = 0) {
-        guard let tv = selected else { return }
-        begin(title)
-        current = url
-        History.shared.started(url: url, title: title, headers: headers, image: image)
+    private func send(_ m: MediaItem, to tv: TvTarget) {
+        begin()
+        if let p = m.filePath { sendFile(path: p, mime: m.mime ?? "video/mp4", title: m.title, to: tv); return }
         let relay = RelayServer.shared
+        let url = m.url, headers = m.headers, title = m.title, image = m.image, startAt = m.startAt
         Task {
-            defer { busy = false }
             do {
                 // Type réel annoncé par le site si l'adresse ne le dit pas (« /video?id=… »).
-                var mime = Media.guessMime(url)
+                var mime = m.mime ?? Media.guessMime(url)
                 if mime == "video/mp4", let probe = try? await Http.request(url, headers: headers.merging(["Range": "bytes=0-1023"]) { a, _ in a }, timeout: 8),
                    Hls.isPlaylist(probe.body) || (probe.header("Content-Type") ?? "").lowercased().contains("mpegurl") {
                     mime = "application/vnd.apple.mpegurl"
@@ -163,14 +367,15 @@ final class CastController: ObservableObject {
                 let isHls = Media.isHls(url, mime: mime)
                 var plan: Hls.Plan?
                 if isHls { plan = try? await Hls.load(url, headers: headers) }
+                guard active else { return }
+                phase = .sending
 
                 if tv.kind == .cast {
-                    guard let d = gcast.device(id: tv.id) else { error = tr("err_tv_busy"); return }
+                    guard let d = gcast.device(id: tv.id) else { fail(tr("err_tv_busy")); return }
                     // Le lecteur Cast lit le HLS lui-même ; les autres vidéos passent par le relais (en-têtes du site).
                     let u = isHls ? url : relay.baseUrl() + relay.register(url: url, headers: headers, mime: mime, hls: false)
                     gcast.load(device: d, url: u, mime: isHls ? "application/x-mpegURL" : mime, title: title, image: image,
                                live: plan.map { !$0.endList } ?? false, start: startAt)
-                    transport = "TRANSITIONING"
                     startPolling()
                     return
                 }
@@ -178,21 +383,23 @@ final class CastController: ObservableObject {
                 guard let r = tv.renderer else { return }
                 if isHls { mime = "video/mp2t" }
                 let sinks = (try? await Dlna.sinkMimes(r)) ?? []
-                let m = Dlna.adaptMime(mime, sinks: sinks)
-                let base = relay.baseUrl() + relay.register(url: url, headers: headers, mime: m, hls: isHls)
-                hls = isHls ? (base, title, m) : nil
+                let mm = Dlna.adaptMime(mime, sinks: sinks)
+                let base = relay.baseUrl() + relay.register(url: url, headers: headers, mime: mm, hls: isHls)
+                hls = isHls ? (base, title, mm) : nil
                 // Reprise d'un flux recollé : il part directement de la bonne seconde.
                 let relayed = isHls && startAt > 0 ? base + "?start=\(Int(startAt))" : base
                 if isHls { offset = startAt }
                 var subUrl: String?
-                if let subtitles, let raw = try? await Http.fetch(subtitles, headers: headers, timeout: 10).body {
+                if let s = m.subtitles, let raw = try? await Http.fetch(s, headers: headers, timeout: 10).body {
                     subUrl = relay.baseUrl() + relay.registerBytes(Subtitles.toSrt(raw), mime: "text/srt", ext: "srt")
                 }
                 if let plan, plan.endList { duration = plan.duration }
                 try? await Dlna.stop(r)
-                try await Dlna.setUri(r, url: relayed, meta: Dlna.didl(title: title, url: relayed, mime: m, subtitleUrl: subUrl, seekable: !isHls,
+                guard active else { return }
+                try await Dlna.setUri(r, url: relayed, meta: Dlna.didl(title: title, url: relayed, mime: mm, subtitleUrl: subUrl, seekable: !isHls,
                                                                         artUrl: image, durationSec: isHls ? duration : 0))
                 try await Dlna.play(r)
+                phase = .buffering
                 startPolling()
                 if !isHls && startAt > 0 {
                     // La télé n'accepte souvent le déplacement qu'une fois la lecture partie.
@@ -205,16 +412,13 @@ final class CastController: ObservableObject {
         }
     }
 
-    /// Envoie un fichier du téléphone (vidéo de la photothèque, fichier ouvert).
-    func castFile(path: String, mime: String, title: String) {
-        guard let tv = selected else { return }
-        begin(title)
+    private func sendFile(path: String, mime: String, title: String, to tv: TvTarget) {
         let relay = RelayServer.shared
+        phase = .sending
         Task {
-            defer { busy = false }
             do {
                 if tv.kind == .cast {
-                    guard let d = gcast.device(id: tv.id) else { error = tr("err_tv_busy"); return }
+                    guard let d = gcast.device(id: tv.id) else { fail(tr("err_tv_busy")); return }
                     let u = relay.baseUrl() + relay.registerFile(path: path, mime: mime)
                     gcast.load(device: d, url: u, mime: mime, title: title, image: nil, live: false)
                     startPolling()
@@ -227,100 +431,104 @@ final class CastController: ObservableObject {
                 try? await Dlna.stop(r)
                 try await Dlna.setUri(r, url: u, meta: Dlna.didl(title: title, url: u, mime: m))
                 try await Dlna.play(r)
+                phase = .buffering
                 startPolling()
             } catch { show(error) }
         }
     }
 
-    private var slides: Task<Void, Never>?
-    @Published var slideIndex = 0
-    @Published var slideCount = 0
+    // MARK: - Diaporama
 
-    /// Diaporama de photos (JPEG) sur la télé, une toutes les [seconds] secondes, en boucle.
-    func slideshow(_ paths: [String], seconds: Double = 7) {
-        guard let tv = selected, !paths.isEmpty else { return }
-        begin(tr("home_photos_short"))
-        busy = false
-        poll?.cancel()
-        slideCount = paths.count
-        transport = "PLAYING"
+    /// Ouvre des photos (JPEG) : diaporama sur la télé, une toutes les 6 s, en boucle (comme Android).
+    func openPhotos(_ paths: [String]) {
+        guard !paths.isEmpty else { return }
+        saveProgress()
+        if active { stopTv() }
+        stopPhone()
+        media = nil
+        slides = paths
+        slideIndex = 0
+        slidesPaused = false
+        error = nil
+        if selected != nil { startSlides() }
+    }
+
+    private var slideTask: Task<Void, Never>?
+
+    /// Lance (ou relance) le diaporama sur la télé choisie.
+    func startSlides() {
+        guard let tv = selected, let paths = slides else { return }
+        slideTask?.cancel()
+        active = true
+        phase = .playing
         let relay = RelayServer.shared
+        relay.reset()
         let urls = paths.map { relay.baseUrl() + relay.registerFile(path: $0, mime: "image/jpeg") }
         let title = tr("home_photos_short")
         let device = tv.kind == .cast ? gcast.device(id: tv.id) : nil
-        slides = Task { [weak self] in
-            var i = 0
+        slideTask = Task { [weak self] in
             while !Task.isCancelled {
-                let u = urls[i % urls.count]
-                await MainActor.run { self?.slideIndex = i % urls.count }
+                guard let self else { return }
+                let u = urls[self.slideIndex % urls.count]
                 if let device {
-                    await MainActor.run { self?.gcast.load(device: device, url: u, mime: "image/jpeg", title: title, image: nil, live: false) }
+                    self.gcast.load(device: device, url: u, mime: "image/jpeg", title: title, image: nil, live: false)
                 } else if let r = tv.renderer {
                     do {
                         try await Dlna.setUri(r, url: u, meta: Dlna.didl(title: title, url: u, mime: "image/jpeg"), quick: true)
                         try? await Dlna.play(r, quick: true)
-                    } catch {
-                        await MainActor.run { self?.show(error) }
-                    }
+                    } catch { self.show(error) }
                 }
                 if urls.count == 1 { return }
-                try? await Task.sleep(nanoseconds: UInt64(seconds * 1e9))
-                while await MainActor.run(body: { self?.transport == "PAUSED_PLAYBACK" }) && !Task.isCancelled {
-                    try? await Task.sleep(nanoseconds: 300_000_000)
-                }
-                i += 1
+                try? await Task.sleep(nanoseconds: 6_000_000_000)
+                while self.slidesPaused && !Task.isCancelled { try? await Task.sleep(nanoseconds: 300_000_000) }
+                if Task.isCancelled { return }
+                self.slideIndex = (self.slideIndex + 1) % urls.count
             }
         }
     }
 
-    var isSlideshow: Bool { slides != nil }
-
-    private func stopSlides() {
-        slides?.cancel()
-        slides = nil
-        slideCount = 0
+    /// Photo précédente / suivante (le diaporama repart de là).
+    func showSlide(_ i: Int) {
+        guard let n = slides?.count, n > 0 else { return }
+        slideIndex = (i % n + n) % n
+        if selected != nil { startSlides() }
     }
 
+    private func stopSlides() {
+        slideTask?.cancel()
+        slideTask = nil
+        slides = nil
+    }
+
+    // MARK: - Télécommande
+
     func togglePause() {
-        if isSlideshow {
-            transport = transport == "PAUSED_PLAYBACK" ? "PLAYING" : "PAUSED_PLAYBACK"
+        if onPhone {
+            if phone.timeControlStatus == .paused { phone.play() } else { phone.pause() }
             return
         }
-        guard let tv = selected else { return }
+        if slides != nil { slidesPaused.toggle(); phase = slidesPaused ? .paused : .playing; return }
+        guard let tv = selected, active else { if media != nil { cast() }; return }
+        let playing = phase == .playing || phase == .buffering
         if tv.kind == .cast {
-            if isPlaying { gcast.pause(); transport = "PAUSED_PLAYBACK" } else { gcast.play(); transport = "PLAYING" }
+            if playing { gcast.pause(); phase = .paused } else { gcast.play(); phase = .playing }
             return
         }
         guard let r = tv.renderer else { return }
         Task {
             do {
-                if isPlaying { try await Dlna.pause(r); transport = "PAUSED_PLAYBACK" }
-                else { try await Dlna.play(r); transport = "PLAYING" }
+                if playing { try await Dlna.pause(r); phase = .paused }
+                else { try await Dlna.play(r); phase = .playing }
             } catch { show(error) }
         }
     }
 
-    private func saveProgress() {
-        if let u = current { History.shared.progress(url: u, position: position, duration: duration) }
-    }
-
-    func stop() {
-        guard let tv = selected else { return }
-        saveProgress()
-        current = nil
-        poll?.cancel()
-        stopSlides()
-        nowTitle = nil
-        transport = nil
-        position = 0
-        duration = 0
-        if tv.kind == .cast { gcast.stop(); return }
-        if let r = tv.renderer { Task { try? await Dlna.stop(r) } }
-    }
+    func skip(_ seconds: Double) { seek(to: max(0, position + seconds)) }
 
     func seek(to seconds: Double) {
-        guard let tv = selected else { return }
         position = seconds
+        if onPhone { phone.seek(to: CMTime(seconds: seconds, preferredTimescale: 600)); return }
+        guard let tv = selected, active else { return }
         if tv.kind == .cast { gcast.seek(seconds); return }
         guard let r = tv.renderer else { return }
         if let h = hls {
@@ -338,12 +546,57 @@ final class CastController: ObservableObject {
         Task { do { try await Dlna.seek(r, seconds: seconds) } catch { show(error) } }
     }
 
+    /// Arrêt : la télé s'arrête, la vidéo reste ouverte (on peut la relancer).
+    func stop() {
+        if onPhone { stopPhone(); phase = .stopped; return }
+        if slides != nil { stopTv(); stopSlides(); phase = .idle; return }
+        stopTv()
+        phase = .stopped
+    }
+
     func changeVolume(by delta: Int) {
         guard let tv = selected else { return }
         let v = max(0, min(100, volume + delta))
         volume = v
         if tv.kind == .cast { gcast.setVolume(v); return }
         if let r = tv.renderer { Task { try? await Dlna.setVolume(r, v) } }
+    }
+
+    private func stopTv() {
+        saveProgress()
+        poll?.cancel()
+        slideTask?.cancel()
+        let wasActive = active
+        active = false
+        UIApplication.shared.isIdleTimerDisabled = onPhone
+        guard wasActive, let tv = selected else { return }
+        if tv.kind == .cast { gcast.stop(); return }
+        if let r = tv.renderer { Task { try? await Dlna.stop(r) } }
+    }
+
+    private func stopPhone() {
+        guard onPhone else { return }
+        saveProgress()
+        phone.pause()
+        phone.replaceCurrentItem(with: nil)
+        onPhone = false
+        UIApplication.shared.isIdleTimerDisabled = active
+    }
+
+    private func saveProgress() {
+        if let m = media, !m.isFile { History.shared.progress(url: m.url, position: position, duration: duration) }
+    }
+
+    private func applyTransport(_ s: String) {
+        switch s {
+        case "PLAYING": phase = .playing
+        case "PAUSED_PLAYBACK": phase = .paused
+        case "TRANSITIONING": phase = .buffering
+        case "STOPPED", "NO_MEDIA_PRESENT":
+            // Une télé dit « arrêté » un court instant avant de lire : on attend d'avoir vu la lecture.
+            if phase == .playing || phase == .paused { phase = .stopped; active = false; saveProgress() }
+        default: break
+        }
     }
 
     private func startPolling() {
@@ -355,7 +608,7 @@ final class CastController: ObservableObject {
                 while !Task.isCancelled {
                     guard let self else { return }
                     self.volume = self.gcast.volume
-                    if self.isPlaying { self.position = self.gcast.position }
+                    if self.phase == .playing { self.position = self.gcast.position }
                     self.saveProgress()
                     try? await Task.sleep(nanoseconds: 1_000_000_000)
                 }
@@ -369,18 +622,25 @@ final class CastController: ObservableObject {
                     self.position = p + self.offset
                     if d > 0 && self.hls == nil { self.duration = d }
                 }
-                if let s = try? await Dlna.transportState(r) { self.transport = s }
+                if let s = try? await Dlna.transportState(r) { self.applyTransport(s) }
+                if !self.active { return }
                 self.saveProgress()
                 try? await Task.sleep(nanoseconds: 1_000_000_000)
             }
         }
     }
 
+    private func fail(_ message: String) {
+        error = message
+        active = false
+        phase = .idle
+    }
+
     private func show(_ e: Error) {
         switch e {
-        case TvError.busy: error = tr("err_tv_busy")
-        case TvError.upnp(let d): error = tr("err_tv", d)
-        default: error = tr("err_generic", "\(e)")
+        case TvError.busy: fail(tr("err_tv_busy"))
+        case TvError.upnp(let d): fail(tr("err_tv", d))
+        default: fail(tr("err_generic", "\(e)"))
         }
     }
 }

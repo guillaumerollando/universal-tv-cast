@@ -102,7 +102,6 @@ struct FolderView: View {
     let title: String
     @State private var entries: [LanEntry]?
     @State private var failed = false
-    @State private var showTvs = false
 
     var body: some View {
         List {
@@ -125,7 +124,6 @@ struct FolderView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
         .refreshable { await load() }
-        .sheet(isPresented: $showTvs) { TvPicker() }
     }
 
     private func load() async {
@@ -153,24 +151,24 @@ struct FolderView: View {
     }
 
     private func play(_ e: LanEntry) {
-        if cast.selected == nil { showTvs = true; return }
-        cast.cast(url: e.ref, title: e.name, image: e.thumb)
+        cast.playNow(MediaItem(url: e.ref, title: e.name, image: e.thumb))
+        Nav.shared.showNetwork = false
     }
 }
 
-/// Tuile « Réseau » de l'accueil.
-struct NetworkButton: View {
+/// L'écran « Réseau » (ordinateurs, NAS), plein écran par-dessus l'appli, comme sur Android.
+struct NetworkScreen: View {
+    @Environment(\.dismiss) private var dismiss
     var body: some View {
-        NavigationLink { NetworkView() } label: {
-            HStack(spacing: 12) {
-                Image(systemName: "externaldrive.connected.to.line.below").font(.title2).foregroundStyle(Palette.teal)
-                Text(tr("net_found")).font(.headline).foregroundStyle(Palette.onSurface)
-                Spacer()
-                Image(systemName: "chevron.right").foregroundStyle(Palette.muted)
-            }
-            .padding(16)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18))
+        NavigationStack {
+            NetworkView()
+                .scrollContentBackground(.hidden)
+                .background(Palette.background.ignoresSafeArea())
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button { dismiss() } label: { Image(systemName: "chevron.left") }.accessibilityLabel(tr("cd_back"))
+                    }
+                }
         }
-        .buttonStyle(.plain)
     }
 }

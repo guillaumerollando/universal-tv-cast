@@ -23,12 +23,18 @@ struct PlayerScreen: View {
                 }
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
+                        let channel = IptvStore.shared.isChannel(media)
                         if !cast.onPhone {
-                            if media.image != nil { FilmHeader(media: media) } else { TvFrame() }
+                            if channel { ChannelHeader(media: media) }
+                            else if media.image != nil { FilmHeader(media: media) } else { TvFrame() }
                         }
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(media.title).font(AppFont.titleLarge).displayTracking(22).lineLimit(2)
-                            if let h = media.host { Text(h).font(AppFont.bodyMedium).foregroundStyle(Palette.muted) }
+                        if channel {
+                            if cast.onPhone { ChannelRow(media: media) } else { NowNext(media: media) }
+                        } else {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(media.title).font(AppFont.titleLarge).displayTracking(22).lineLimit(2)
+                                if let h = media.host { Text(h).font(AppFont.bodyMedium).foregroundStyle(Palette.muted) }
+                            }
                         }
                         if cast.onPhone { CastStatusLine() }
                         if cast.active && !cast.onPhone && !Library.shared.dismissedTips.contains("awake") {
@@ -40,11 +46,14 @@ struct PlayerScreen: View {
                                 Button(tr("action_help")) { nav.showHelp = true }.font(AppFont.labelLarge).padding(.top, 6)
                             }
                         }
-                        MainButton()
-                        ProgressBar()
-                        Controls()
-                        if cast.active && !cast.onPhone { VolumeRow() }
-                        WatchElsewhereButton()
+                        Group {
+                            MainButton()
+                            if channel { LiveBar(active: cast.active || cast.onPhone, onGoLive: nil) } else { ProgressBar() }
+                            Controls()
+                            if cast.active && !cast.onPhone { VolumeRow() }
+                            WatchElsewhereButton()
+                            if channel { ZapSection(media: media).padding(.top, 8) }
+                        }
                     }
                     .padding(.horizontal, Metrics.edge)
                     .padding(.vertical, 8)

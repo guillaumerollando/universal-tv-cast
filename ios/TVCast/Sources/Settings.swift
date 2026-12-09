@@ -32,6 +32,7 @@ struct SettingsSheet: View {
             }
             .buttonStyle(.plain)
             .sheet(isPresented: $showStyle) { StyleSheet() }
+            ProfileSettingsRow()
             Button {
                 dismiss()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { nav.showSources = true }
@@ -111,6 +112,7 @@ struct SourcesSheet: View {
             sourceRow("film", tr("free_title"), tr("free_sub"), $library.freeFilms)
             sourceRow("play.rectangle", "PeerTube", tr("sources_peertube"), $library.peertube)
             sourceRow("building.columns", "Internet Archive", tr("sources_archive"), $library.archive)
+            VideothequeSources(onAdd: { dismiss(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { nav.showNetwork = true } })
             Text(tr("sources_yours")).font(AppFont.titleSmall).foregroundStyle(Palette.amber).padding(.top, 12)
             Button {
                 dismiss()

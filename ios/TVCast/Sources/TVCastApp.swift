@@ -35,11 +35,13 @@ struct RootView: View {
     @EnvironmentObject var nav: Nav
     @EnvironmentObject var library: Library
     @EnvironmentObject var browser: BrowserModel
+    @ObservedObject private var iptv = IptvStore.shared
     @State private var photoItems: [PhotosPickerItem] = []
     @State private var importing = false
 
     /// Onglet « Rechercher » : seulement avec une source active (comme sur Android).
-    private var showSearch: Bool { library.anySource || !NetworkModel.shared.servers.isEmpty }
+    private var showSearch: Bool { library.anySource || LanSearch.hasLan }
+    @Environment(\.scenePhase) private var phase
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -73,6 +75,13 @@ struct RootView: View {
         // Capture de l'achat pour la vérification d'Apple (build « verifier ») : « -demoScreen pack ».
         .onAppear { if Demo.screen == "pack" { nav.showStyle = true } }
         .fullScreenCover(isPresented: $nav.showNetwork) { NetworkScreen() }
+        .fullScreenCover(isPresented: $iptv.showScreen) { IptvScreen() }
+        .task { await IptvStore.shared.refreshStale() }
+        .onChange(of: phase) { _, p in
+            if p == .active { Videotheque.shared.refresh() }
+            if p == .background { LanStore.shared.flush() }
+        }
+        .onAppear { Videotheque.shared.refresh() }
         .alert(tr("sources_added_title"), isPresented: $nav.sourceAdded) {
             Button(tr("sources_added_ok")) {}
         } message: { Text(tr("sources_added_body")) }

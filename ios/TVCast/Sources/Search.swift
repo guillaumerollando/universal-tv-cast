@@ -51,6 +51,7 @@ struct SearchScreen: View {
             }
 
             ScrollView {
+                LanSearchSection(query: query)
                 // Sources ouvertes : une rangée par source, dès qu'un mot est tapé.
                 ForEach(openRows) { row in
                     VStack(alignment: .leading, spacing: 0) {

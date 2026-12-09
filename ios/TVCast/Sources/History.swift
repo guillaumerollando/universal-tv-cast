@@ -20,10 +20,16 @@ struct HistoryItem: Codable, Identifiable, Hashable {
 final class History: ObservableObject {
     static let shared = History()
     @Published private(set) var items: [HistoryItem] = []
-    private let key = "history"
+    /// Chaque profil a son « Reprendre ».
+    private var key: String { Profiles.shared.key("history") }
 
     init() {
-        if let d = UserDefaults.standard.data(forKey: key), let v = try? JSONDecoder().decode([HistoryItem].self, from: d) { items = v }
+        load()
+        Profiles.shared.onSwitch { [weak self] in self?.load() }
+    }
+
+    private func load() {
+        items = UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode([HistoryItem].self, from: $0) } ?? []
     }
 
     func started(url: String, title: String, headers: [String: String], image: String?) {

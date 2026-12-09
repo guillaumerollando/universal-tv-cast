@@ -116,7 +116,7 @@ final class BrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WK
             for _ in 0..<14 {
                 guard let self, !Task.isCancelled else { return }
                 if let best = self.sortedVideos.first {
-                    self.webView.pauseAllMediaPlayback()
+                    await self.webView.pauseAllMediaPlayback()
                     self.onAutoCast?(best)
                     return
                 }

@@ -73,7 +73,15 @@ struct LinkDialog: ViewModifier {
                 let url = text.trimmingCharacters(in: .whitespacesAndNewlines)
                 text = ""
                 guard url.hasPrefix("http") else { return }
-                cast.playNow(MediaItem(url: url, title: Media.titleFromUrl(url)))
+                // Fichier vidéo évident : il part tout de suite. Sinon, on regarde d'abord si c'est une liste de chaînes.
+                if ["mp4", "mkv", "webm", "avi", "mov", "ts", "mp3", "m4v", "flv"].contains(URL(string: url)?.pathExtension.lowercased() ?? "") {
+                    cast.playNow(MediaItem(url: url, title: Media.titleFromUrl(url)))
+                    return
+                }
+                Task {
+                    do { if try await IptvStore.shared.openFromLink(url) { return } } catch { cast.error = tr("iptv_err_load"); return }
+                    cast.playNow(MediaItem(url: url, title: Media.titleFromUrl(url)))
+                }
             }
         } message: {
             Text(tr("link_dialog_note"))

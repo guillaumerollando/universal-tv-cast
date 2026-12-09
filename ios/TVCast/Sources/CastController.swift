@@ -313,8 +313,23 @@ final class CastController: ObservableObject {
         onPhone = true
         phase = .loading
         error = nil
+        if LanPlayback.isSmb(m.url) {
+            // Partage SMB : lu par le relais du téléphone lui-même.
+            let item = m
+            Task {
+                guard let s = try? await LanPlayback.relayUrl(item.url, mime: item.mime, host: "127.0.0.1"), let u = URL(string: s) else { return }
+                var local = item
+                local.url = u.absoluteString
+                playOnPhone(local, url: u)
+            }
+            return
+        }
         let u: URL? = m.filePath.map { URL(fileURLWithPath: $0) } ?? URL(string: m.url)
         guard let u else { return }
+        playOnPhone(m, url: u)
+    }
+
+    private func playOnPhone(_ m: MediaItem, url u: URL) {
         let asset = m.headers.isEmpty || m.isFile ? AVURLAsset(url: u) : AVURLAsset(url: u, options: ["AVURLAssetHTTPHeaderFieldsKey": m.headers])
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
         try? AVAudioSession.sharedInstance().setActive(true)
@@ -359,9 +374,13 @@ final class CastController: ObservableObject {
         begin()
         if let p = m.filePath { sendFile(path: p, mime: m.mime ?? "video/mp4", title: m.title, to: tv); return }
         let relay = RelayServer.shared
-        let url = m.url, headers = m.headers, title = m.title, image = m.image, startAt = m.startAt
+        let srcUrl = m.url, headers = m.headers, title = m.title, image = m.image, startAt = m.startAt
         Task {
             do {
+                // Fichier d'un partage SMB (NAS, ordinateur) : le relais le lit par morceaux.
+                var url = srcUrl
+                let smb = LanPlayback.isSmb(url)
+                if smb { url = try await LanPlayback.relayUrl(url, mime: m.mime) }
                 // Type réel annoncé par le site si l'adresse ne le dit pas (« /video?id=… »).
                 var mime = m.mime ?? Media.guessMime(url)
                 if mime == "video/mp4", let probe = try? await Http.request(url, headers: headers.merging(["Range": "bytes=0-1023"]) { a, _ in a }, timeout: 8),
@@ -377,7 +396,7 @@ final class CastController: ObservableObject {
                 if tv.kind == .cast {
                     guard let d = gcast.device(id: tv.id) else { fail(tr("err_tv_busy")); return }
                     // Le lecteur Cast lit le HLS lui-même ; les autres vidéos passent par le relais (en-têtes du site).
-                    let u = isHls ? url : relay.baseUrl() + relay.register(url: url, headers: headers, mime: mime, hls: false)
+                    let u = isHls || smb ? url : relay.baseUrl() + relay.register(url: url, headers: headers, mime: mime, hls: false)
                     gcast.load(device: d, url: u, mime: isHls ? "application/x-mpegURL" : mime, title: title, image: image,
                                live: plan.map { !$0.endList } ?? false, start: startAt)
                     startPolling()
@@ -388,7 +407,7 @@ final class CastController: ObservableObject {
                 if isHls { mime = "video/mp2t" }
                 let sinks = (try? await Dlna.sinkMimes(r)) ?? []
                 let mm = Dlna.adaptMime(mime, sinks: sinks)
-                let base = relay.baseUrl() + relay.register(url: url, headers: headers, mime: mm, hls: isHls)
+                let base = smb ? url : relay.baseUrl() + relay.register(url: url, headers: headers, mime: mm, hls: isHls)
                 hls = isHls ? (base, title, mm) : nil
                 // Reprise d'un flux recollé : il part directement de la bonne seconde.
                 let relayed = isHls && startAt > 0 ? base + "?start=\(Int(startAt))" : base
@@ -663,6 +682,7 @@ final class CastController: ObservableObject {
 
     private func saveProgress() {
         if let m = media, !m.isFile { History.shared.progress(url: m.url, position: position, duration: duration) }
+        if let m = media { LanStore.shared.progress(url: m.url, pos: position, dur: duration) }
     }
 
     private func applyTransport(_ s: String) {

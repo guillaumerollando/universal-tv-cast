@@ -71,11 +71,13 @@ struct StarterSection: View {
     var body: some View {
         let sites = showSites ? Starters.sites(known: Set(library.sites.map(\.host)), dismissed: library.dismissedStarters) : []
         let films = !library.anySource && !library.dismissedStarters.contains("free-films")
-        if films || !sites.isEmpty {
+        let tv = FreeChannels.visible(library) && IptvStore.shared.lists.isEmpty
+        if tv || films || !sites.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 SectionTitle(tr("start_title"))
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(spacing: Metrics.tileGap) {
+                        if tv { FreeChannelsCard() }
                         if films {
                             StarterCard(title: tr("sources_card"), desc: tr("sources_card_sub"), color: ActionColors.movies, id: "free-films",
                                         action: { nav.showSources = true }) {

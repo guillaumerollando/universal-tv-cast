@@ -9,6 +9,8 @@ struct HomeScreen: View {
 
     var body: some View {
         let regular = !history.resumable.isEmpty || !library.bookmarks.isEmpty || library.anySource
+            || !IptvStore.shared.recents.isEmpty || !IptvStore.shared.favs.isEmpty
+            || !LanStore.shared.folders.isEmpty || !Videotheque.shared.roots.isEmpty
         ScrollView {
             if regular { RegularHome() } else { NewcomerHome() }
         }
@@ -61,6 +63,7 @@ struct NewcomerHome: View {
             // Les autres sources, en tuiles.
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: Metrics.tileGap) {
+                    ActionTile(icon: "tv", label: tr("home_lists_tile"), color: ActionColors.lists) { IptvStore.shared.open() }
                     ActionTile(icon: "folder", label: tr("home_files_tile"), color: ActionColors.files) { nav.pickFile = true }
                     ActionTile(icon: "sparkles", label: tr("amb_title"), color: ActionColors.ambiance) { nav.showAmbiance = true }
                 }
@@ -146,6 +149,7 @@ struct FavTileFrame<Art: View>: View {
 // MARK: - Habitué
 
 struct RegularHome: View {
+    @ObservedObject private var iptv = IptvStore.shared
     @EnvironmentObject var nav: Nav
     @EnvironmentObject var cast: CastController
     @EnvironmentObject var library: Library
@@ -164,17 +168,21 @@ struct RegularHome: View {
                     }
                 }
             }
-            if !library.bookmarks.isEmpty {
+            if !library.bookmarks.isEmpty || !iptv.favs.isEmpty || !LanStore.shared.folders.isEmpty {
                 VStack(alignment: .leading, spacing: 0) {
-                    SectionTitle(tr(library.bookmarks.allSatisfy(\.isSite) ? "home_sites" : "home_favorites"))
+                    SectionTitle(tr(library.bookmarks.allSatisfy(\.isSite) && iptv.favs.isEmpty ? "home_sites" : "home_favorites"))
                     ScrollView(.horizontal, showsIndicators: false) {
                         LazyHStack(spacing: Metrics.tileGap) {
+                            FolderFavTiles()
+                            ForEach(iptv.favs, id: \.url) { IptvFavTile(channel: $0) }
                             ForEach(library.bookmarks) { b in SiteTile(bookmark: b) }
                         }
                         .padding(.horizontal, Metrics.edge)
                     }
                 }
             }
+            HomeChannelsRow()
+            VideothequeRows()
             if library.freeFilms { FreeFilmsRows() }
             if library.peertube || library.archive { OpenSourceRows() }
             if library.anySource {
@@ -192,6 +200,9 @@ struct RegularHome: View {
                         ActionTile(icon: "sparkles", label: tr("amb_title"), color: ActionColors.ambiance) { nav.showAmbiance = true }
                         ActionTile(icon: "externaldrive.connected.to.line.below", label: tr("home_network"), color: ActionColors.network) { nav.showNetwork = true }
                         ActionTile(icon: "link", label: tr("home_link_tile"), color: ActionColors.link) { nav.showLink = true }
+                        if iptv.recents.isEmpty {
+                            ActionTile(icon: "tv", label: tr("home_lists_tile"), color: ActionColors.lists) { iptv.open() }
+                        }
                         ActionTile(icon: "folder", label: tr("home_files_tile"), color: ActionColors.files) { nav.pickFile = true }
                     }
                     .padding(.horizontal, Metrics.edge)

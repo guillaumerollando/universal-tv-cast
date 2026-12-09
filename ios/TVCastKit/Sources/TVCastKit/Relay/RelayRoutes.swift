@@ -29,6 +29,7 @@ enum RelayRoutes {
             case "r": try await serveRemote(e, range: range, isHead: isHead, server: server, out: out)
             case "ts": try await serveHls(e, start: Double(query["start"] ?? "") ?? 0, isHead: isHead, server: server, out: out)
             case "l": try await serveLocal(e, range: range, isHead: isHead, out: out)
+            case "live": try await serveLive(e, file: segs.count > 2 ? segs[2] : "stream.ts", isHead: isHead, out: out)
             case "b":
                 let data = e.data ?? Data()
                 try await out.head(.ok, [("Content-Type", e.mime), ("Content-Length", String(data.count))])
@@ -40,6 +41,35 @@ enum RelayRoutes {
             // Souvent normal : la télé ferme la connexion pour avancer ou s'arrêter.
             await out.end()
         }
+    }
+
+    // MARK: - Vidéo en direct du téléphone
+
+    static func serveLive(_ e: RelayServer.Entry, file: String, isHead: Bool, out: ResponseWriter) async throws {
+        guard let live = e.live else { return await out.empty(.notFound) }
+        if file == "index.m3u8" {
+            // Google Cast : la liste attend d'avoir deux segments (le lecteur abandonne sur une liste vide).
+            var waited = 0
+            while live.segmentCount < 2 && live.running && waited < 80 { try await Task.sleep(nanoseconds: 100_000_000); waited += 1 }
+            let body = Data(live.playlist().utf8)
+            try await out.head(.ok, [("Content-Type", "application/vnd.apple.mpegurl"), ("Cache-Control", "no-cache"),
+                                     ("Content-Length", String(body.count))])
+            if !isHead { try await out.body(body) }
+            return await out.end()
+        }
+        if file.hasPrefix("seg"), let n = Int(file.dropFirst(3).dropLast(3)) {
+            guard let data = live.segment(n) else { return await out.empty(.notFound) }
+            try await out.head(.ok, [("Content-Type", "video/mp2t"), ("Content-Length", String(data.count))])
+            if !isHead { try await out.body(data) }
+            return await out.end()
+        }
+        // Flux continu (DLNA) : sans longueur, jusqu'à ce que la télé raccroche ou que le flux s'arrête.
+        try await out.head(.ok, [("Content-Type", "video/mp2t"), ("Cache-Control", "no-cache")] + dlna(seekable: false))
+        if isHead { return await out.end() }
+        let (id, stream) = live.subscribe()
+        defer { live.unsubscribe(id) }
+        for await chunk in stream { try await out.body(chunk) }
+        await out.end()
     }
 
     // MARK: - Vidéo distante

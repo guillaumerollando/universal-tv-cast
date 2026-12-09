@@ -128,7 +128,7 @@ final class CastController: ObservableObject {
                 self.position = t.seconds
                 if let d = self.phone.currentItem?.duration.seconds, d.isFinite, d > 0 { self.duration = d }
                 self.phase = self.phone.timeControlStatus == .playing ? .playing
-                    : self.phone.timeControlStatus == .waitingToPlayAndPlayAtSpecifiedRate ? .buffering : .paused
+                    : self.phone.timeControlStatus == .waitingToPlayAtSpecifiedRate ? .buffering : .paused
                 self.saveProgress()
             }
         }

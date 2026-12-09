@@ -9,10 +9,14 @@ struct TVCastApp: App {
     @StateObject private var nav = Nav.shared
     @StateObject private var library = Library.shared
     @StateObject private var browser = BrowserModel()
+    /// Style (pack soutien) : toute l'appli se redessine quand la couleur ou le fond change.
+    @StateObject private var look = Look.shared
+    @StateObject private var pack = Supporter.shared
 
     var body: some Scene {
         WindowGroup {
             RootView()
+                .id(look.version)
                 .environmentObject(cast)
                 .environmentObject(nav)
                 .environmentObject(library)
@@ -35,7 +39,7 @@ struct RootView: View {
     @State private var importing = false
 
     /// Onglet « Rechercher » : seulement avec une source active (comme sur Android).
-    private var showSearch: Bool { library.freeFilms }
+    private var showSearch: Bool { library.anySource || !NetworkModel.shared.servers.isEmpty }
 
     var body: some View {
         ZStack(alignment: .bottom) {

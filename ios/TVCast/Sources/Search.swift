@@ -2,13 +2,17 @@ import SwiftUI
 
 /// L'onglet Rechercher (présent seulement avec une source active) : mur d'affiches, genres, « Au hasard », recherche.
 struct SearchScreen: View {
+    @EnvironmentObject var library: Library
     @State private var query = ""
+    @State private var openRows: [OpenSources.Row] = []
+    @State private var searching = false
     @State private var genre: String?
     @State private var chosen: FreeMovie?
     @FocusState private var focused: Bool
 
     private var results: [FreeMovie] {
         let q = query.trimmingCharacters(in: .whitespaces).folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+        guard library.freeFilms else { return [] }
         return FreeCatalog.movies.filter { m in
             (genre == nil || m.category == genre) &&
             (q.isEmpty || m.name.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).contains(q))
@@ -47,9 +51,22 @@ struct SearchScreen: View {
             }
 
             ScrollView {
-                if results.isEmpty {
+                // Sources ouvertes : une rangée par source, dès qu'un mot est tapé.
+                ForEach(openRows) { row in
+                    VStack(alignment: .leading, spacing: 0) {
+                        SectionTitle(row.title)
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            LazyHStack(alignment: .top, spacing: Metrics.tileGap) { ForEach(row.hits) { h in HitCard(hit: h) } }
+                                .padding(.horizontal, Metrics.edge)
+                        }
+                    }
+                    .padding(.bottom, Metrics.section)
+                }
+                if searching { ProgressView().padding() }
+                if results.isEmpty && openRows.isEmpty && !searching {
                     Text(tr("search_none")).font(AppFont.bodyLarge).foregroundStyle(Palette.muted).padding(.top, 40)
-                } else {
+                } else if !results.isEmpty {
+                    if !openRows.isEmpty { SectionTitle(tr("free_title")) }
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: Metrics.tileGap)], spacing: Metrics.tileGap) {
                         ForEach(results) { m in
                             Button { chosen = m } label: {
@@ -65,6 +82,17 @@ struct SearchScreen: View {
             .contentMargins(.bottom, Metrics.tabBarSpace, for: .scrollContent)
         }
         .sheet(item: $chosen) { m in FreeMovieSheet(movie: m) }
+        .task(id: query) {
+            let q = query.trimmingCharacters(in: .whitespaces)
+            guard q.count >= 2, library.peertube || library.archive else { openRows = []; return }
+            try? await Task.sleep(nanoseconds: 450_000_000)
+            if Task.isCancelled { return }
+            searching = true
+            var rows: [OpenSources.Row] = []
+            if library.peertube { let h = await OpenSources.peertube(q); if !h.isEmpty { rows.append(.init(title: "PeerTube", hits: h)) } }
+            if library.archive { let h = await OpenSources.archive(q); if !h.isEmpty { rows.append(.init(title: "Internet Archive", hits: h)) } }
+            if !Task.isCancelled { openRows = rows; searching = false }
+        }
     }
 }
 

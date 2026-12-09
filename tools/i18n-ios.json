@@ -62,6 +62,15 @@
       "it": "Il tuo iPhone passa il video alla TV: iOS mette in pausa l’app quando blocchi il telefono o cambi app. Tieni Universal TV Cast aperta sullo schermo mentre guardi (lo schermo resta acceso da solo).",
       "nl": "Je iPhone stuurt de video door naar de tv: iOS pauzeert de app als je de telefoon vergrendelt of van app wisselt. Houd Universal TV Cast open op het scherm terwijl je kijkt (het scherm blijft vanzelf aan).",
       "pt-rBR": "Seu iPhone repassa o vídeo para a TV: o iOS pausa o app quando você bloqueia o celular ou troca de app. Mantenha o Universal TV Cast aberto na tela enquanto assiste (a tela fica acesa sozinha)."
+    },
+    "ios_pack_restore": {
+      "en": "Restore purchase",
+      "fr": "Restaurer l’achat",
+      "es": "Restaurar compra",
+      "de": "Kauf wiederherstellen",
+      "it": "Ripristina acquisto",
+      "nl": "Aankoop herstellen",
+      "pt-rBR": "Restaurar compra"
     }
   },
   "infoplist": {

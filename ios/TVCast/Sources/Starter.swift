@@ -70,7 +70,7 @@ struct StarterSection: View {
 
     var body: some View {
         let sites = showSites ? Starters.sites(known: Set(library.sites.map(\.host)), dismissed: library.dismissedStarters) : []
-        let films = !library.freeFilms && !library.dismissedStarters.contains("free-films")
+        let films = !library.anySource && !library.dismissedStarters.contains("free-films")
         if films || !sites.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 SectionTitle(tr("start_title"))

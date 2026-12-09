@@ -11,7 +11,7 @@ import NIOHTTP1
 public final class RelayServer: @unchecked Sendable {
     public static let shared = RelayServer()
 
-    public enum Kind: Sendable { case remote, hls, local, bytes }
+    public enum Kind: Sendable { case remote, hls, local, bytes, live }
 
     struct Entry: Sendable {
         let kind: Kind
@@ -19,6 +19,7 @@ public final class RelayServer: @unchecked Sendable {
         let headers: [String: String]
         let mime: String
         let data: Data?
+        var live: LiveStream? = nil
     }
 
     private let lock = NSLock()
@@ -87,6 +88,14 @@ public final class RelayServer: @unchecked Sendable {
         let id = newId()
         put(id, Entry(kind: .bytes, url: "", headers: [:], mime: mime, data: data))
         return "/b/\(id).\(ext)"
+    }
+
+    /// Inscrit une vidéo en direct fabriquée sur le téléphone. Renvoie (flux continu pour le DLNA, liste HLS pour
+    /// Google Cast), chemins à préfixer par [baseUrl].
+    public func registerLive(_ stream: LiveStream) -> (ts: String, hls: String) {
+        let id = newId()
+        put(id, Entry(kind: .live, url: "", headers: [:], mime: "video/mp2t", data: nil, live: stream))
+        return ("/live/\(id)/stream.ts", "/live/\(id)/index.m3u8")
     }
 
     /// Oublie tout ce qui a été inscrit (nouvelle vidéo).

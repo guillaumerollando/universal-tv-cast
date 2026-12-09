@@ -20,9 +20,18 @@ struct SettingsSheet: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
     @State private var cleared = false
+    @State private var showStyle = false
 
     var body: some View {
         AppSheet(title: tr("settings_title"), large: true) {
+            Group {
+            Button { showStyle = true } label: {
+                SettingRow(icon: "paintpalette", title: tr("style_title"), sub: tr("style_sub")) {
+                    Image(systemName: "chevron.right").foregroundStyle(Palette.muted)
+                }
+            }
+            .buttonStyle(.plain)
+            .sheet(isPresented: $showStyle) { StyleSheet() }
             Button {
                 dismiss()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { nav.showSources = true }
@@ -40,7 +49,9 @@ struct SettingsSheet: View {
                 SettingRow(icon: "clock.arrow.circlepath", title: tr("settings_clear"), sub: cleared ? tr("ios_cleared") : nil)
             }
             .buttonStyle(.plain)
+            }
             Divider().padding(.vertical, 8)
+            SwitchRow(icon: "leaf", title: tr("settings_power"), sub: tr("settings_power_sub"), on: $library.powerSaver)
             SwitchRow(icon: "iphone.radiowaves.left.and.right", title: tr("settings_shake"), sub: tr("settings_shake_sub"), on: $library.shakeHelp)
             Divider().padding(.vertical, 8)
             ShareLink(item: tr("share_text", AppLinks.storePage)) {
@@ -97,15 +108,9 @@ struct SourcesSheet: View {
     var body: some View {
         AppSheet(title: tr("sources_title")) {
             Text(tr("sources_sub")).font(AppFont.bodyMedium).foregroundStyle(Palette.muted).padding(.bottom, 6)
-            SwitchRow(icon: "film", title: tr("free_title"), sub: tr("free_sub"), on: Binding(get: { library.freeFilms }, set: { on in
-                library.freeFilms = on
-                if on && library.firstSourceAdded() {
-                    dismiss()
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { nav.sourceAdded = true }
-                }
-            }))
-            .padding(.horizontal, 14)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.card))
+            sourceRow("film", tr("free_title"), tr("free_sub"), $library.freeFilms)
+            sourceRow("play.rectangle", "PeerTube", tr("sources_peertube"), $library.peertube)
+            sourceRow("building.columns", "Internet Archive", tr("sources_archive"), $library.archive)
             Text(tr("sources_yours")).font(AppFont.titleSmall).foregroundStyle(Palette.amber).padding(.top, 12)
             Button {
                 dismiss()
@@ -120,6 +125,21 @@ struct SourcesSheet: View {
             .buttonStyle(.plain)
             Text(tr("sources_where")).font(AppFont.bodySmall).foregroundStyle(Palette.muted).padding(.top, 8)
         }
+    }
+}
+
+extension SourcesSheet {
+    /// Une source qu'on allume ou éteint ; la première ajoutée, une fenêtre dit où la retrouver.
+    func sourceRow(_ icon: String, _ title: String, _ sub: String, _ on: Binding<Bool>) -> some View {
+        SwitchRow(icon: icon, title: title, sub: sub, on: Binding(get: { on.wrappedValue }, set: { v in
+            on.wrappedValue = v
+            if v && library.firstSourceAdded() {
+                dismiss()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { nav.sourceAdded = true }
+            }
+        }))
+        .padding(.horizontal, 14)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.card))
     }
 }
 

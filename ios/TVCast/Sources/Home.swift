@@ -8,7 +8,7 @@ struct HomeScreen: View {
     @ObservedObject private var history = History.shared
 
     var body: some View {
-        let regular = !history.resumable.isEmpty || !library.bookmarks.isEmpty || library.freeFilms
+        let regular = !history.resumable.isEmpty || !library.bookmarks.isEmpty || library.anySource
         ScrollView {
             if regular { RegularHome() } else { NewcomerHome() }
         }
@@ -174,8 +174,9 @@ struct RegularHome: View {
                     }
                 }
             }
-            if library.freeFilms {
-                FreeFilmsRows()
+            if library.freeFilms { FreeFilmsRows() }
+            if library.peertube || library.archive { OpenSourceRows() }
+            if library.anySource {
                 Button { nav.showSources = true } label: {
                     Label(tr("sources_change"), systemImage: "slider.horizontal.3").font(AppFont.labelLarge)
                 }

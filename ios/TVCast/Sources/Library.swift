@@ -35,6 +35,14 @@ final class Library: ObservableObject {
     @Published private(set) var dismissedStarters: Set<String> = []
     /// Source « Films libres » (désactivée par défaut, comme sur Android).
     @Published var freeFilms: Bool { didSet { d.set(freeFilms, forKey: "free_on") } }
+    /// Sources ouvertes PeerTube et Internet Archive (désactivées par défaut).
+    @Published var peertube: Bool { didSet { d.set(peertube, forKey: "src_peertube") } }
+    @Published var archive: Bool { didSet { d.set(archive, forKey: "src_archive") } }
+    /// Économie d'énergie : ni flou ni animations de fond.
+    @Published var powerSaver: Bool { didSet { d.set(powerSaver, forKey: "power_saver") } }
+
+    /// Une source est active : l'onglet Rechercher apparaît, l'accueil passe en mode « habitué ».
+    var anySource: Bool { freeFilms || peertube || archive }
     /// Bloquer les pubs du navigateur (oui par défaut).
     @Published var adblock: Bool { didSet { d.set(adblock, forKey: "adblock") } }
     /// Secouer le téléphone ouvre l'aide (oui par défaut).
@@ -44,6 +52,9 @@ final class Library: ObservableObject {
 
     init() {
         freeFilms = d.bool(forKey: "free_on")
+        peertube = d.bool(forKey: "src_peertube")
+        archive = d.bool(forKey: "src_archive")
+        powerSaver = d.bool(forKey: "power_saver")
         adblock = d.object(forKey: "adblock") as? Bool ?? true
         shakeHelp = d.object(forKey: "shake_help") as? Bool ?? true
         if let data = d.data(forKey: "bookmarks"), let v = try? JSONDecoder().decode([Bookmark].self, from: data) { bookmarks = v }

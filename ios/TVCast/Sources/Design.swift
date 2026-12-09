@@ -4,20 +4,25 @@ import SwiftUI
 
 // MARK: - Couleurs
 
-/// Couleurs du thème sombre d'Android : ambre sur fond nuit, sarcelle en touche secondaire.
+/// Couleurs du thème sombre d'Android : ambre sur fond nuit, sarcelle en touche secondaire. L'accent et le fond noir
+/// OLED suivent la Personnalisation (pack soutien) ; l'ambre d'origine reste exactement le même.
 enum Palette {
-    static let amber = Color(hex: 0xFFB86B)
-    static let onPrimary = Color(hex: 0x3A2000)
-    static let primaryContainer = Color(hex: 0x5B3A12)
-    static let onPrimaryContainer = Color(hex: 0xFFDDBA)
+    private static var accent: Look.Accent { Look.currentAccent }
+    private static var oled: Bool { Look.currentOled }
+    private static let night = Color(hex: 0x0F1115)
+
+    static var amber: Color { Color(hex: accent.hex) }
+    static var onPrimary: Color { accent == .amber ? Color(hex: 0x3A2000) : amber.mixed(with: .black, 0.78) }
+    static var primaryContainer: Color { accent == .amber ? Color(hex: 0x5B3A12) : amber.mixed(with: night, 0.62) }
+    static var onPrimaryContainer: Color { accent == .amber ? Color(hex: 0xFFDDBA) : amber.mixed(with: .white, 0.65) }
     static let teal = Color(hex: 0x7DD3C8)
     static let secondaryContainer = Color(hex: 0x1E4A44)
     static let onSecondaryContainer = Color(hex: 0xB6F0E6)
-    static let background = Color(hex: 0x0F1115)
-    static let surfaceLow = Color(hex: 0x15181D)
-    static let surface = Color(hex: 0x1A1D23)
-    static let surfaceHigh = Color(hex: 0x22262D)
-    static let surfaceHighest = Color(hex: 0x2B2F37)
+    static var background: Color { oled ? .black : night }
+    static var surfaceLow: Color { oled ? Color(hex: 0x0A0A0B) : Color(hex: 0x15181D) }
+    static var surface: Color { oled ? Color(hex: 0x111113) : Color(hex: 0x1A1D23) }
+    static var surfaceHigh: Color { oled ? Color(hex: 0x18181B) : Color(hex: 0x22262D) }
+    static var surfaceHighest: Color { oled ? Color(hex: 0x202024) : Color(hex: 0x2B2F37) }
     static let outline = Color(hex: 0x7A746C)
     static let outlineVariant = Color(hex: 0x3A3E46)
     static let onSurface = Color(hex: 0xECE7E1)
@@ -357,13 +362,14 @@ struct EqualizerBars: View {
     var color: Color = Palette.amber
 
     var body: some View {
-        TimelineView(.animation(paused: !active)) { tl in
+        let moving = self.active && !Library.shared.powerSaver
+        TimelineView(.animation(paused: !moving)) { tl in
             let t = tl.date.timeIntervalSinceReferenceDate
             HStack(alignment: .bottom, spacing: 2) {
                 ForEach(0..<4, id: \.self) { i in
                     let periods = [0.52, 0.68, 0.45, 0.61]
                     let still = [0.5, 0.8, 0.35, 0.65]
-                    let v = active ? 0.25 + 0.75 * (0.5 + 0.5 * sin(t * .pi / periods[i] + Double(i))) : still[i]
+                    let v = moving ? 0.25 + 0.75 * (0.5 + 0.5 * sin(t * .pi / periods[i] + Double(i))) : still[i]
                     Capsule().fill(color).frame(width: 3, height: 14 * v)
                 }
             }
@@ -379,9 +385,9 @@ struct CastHalo: View {
     var size: CGFloat = 300
 
     var body: some View {
-        TimelineView(.animation) { tl in
+        TimelineView(.animation(paused: Library.shared.powerSaver)) { tl in
             let t = tl.date.timeIntervalSinceReferenceDate
-            let b = 0.5 + 0.5 * sin(t * .pi / 1.8)
+            let b = Library.shared.powerSaver ? 0.6 : 0.5 + 0.5 * sin(t * .pi / 1.8)
             let r = size / 2 * (0.82 + 0.26 * b)
             let a = 0.55 + 0.45 * b
             Circle()

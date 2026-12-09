@@ -1,6 +1,12 @@
 default_platform(:ios)
 
 APP_ID = "com.rollandostudio.universaltvcast"
+# L'appli et ses extensions (partage, widgets) : cible Xcode → identifiant.
+TARGETS = {
+  "TVCast" => APP_ID,
+  "ShareExtension" => "#{APP_ID}.share",
+  "Widgets" => "#{APP_ID}.widgets",
+}
 PROJECT = "TVCast.xcodeproj"
 SCHEME = "TVCast"
 
@@ -24,18 +30,22 @@ platform :ios do
       api_key: api_key,
       team_id: ENV.fetch("APPLE_TEAM_ID"),
       readonly: readonly,
+      # Profils refaits quand les capacités d'un identifiant changent (groupe d'applis) : MATCH_FORCE=true une fois.
+      force: ENV["MATCH_FORCE"] == "true",
       git_private_key: ENV.fetch("MATCH_GIT_PRIVATE_KEY")
     )
 
-    update_code_signing_settings(
-      path: PROJECT,
-      use_automatic_signing: false,
-      team_id: ENV.fetch("APPLE_TEAM_ID"),
-      targets: [SCHEME],
-      bundle_identifier: APP_ID,
-      code_sign_identity: "Apple Distribution",
-      profile_name: "match AppStore #{APP_ID}"
-    )
+    TARGETS.each do |target, id|
+      update_code_signing_settings(
+        path: PROJECT,
+        use_automatic_signing: false,
+        team_id: ENV.fetch("APPLE_TEAM_ID"),
+        targets: [target],
+        bundle_identifier: id,
+        code_sign_identity: "Apple Distribution",
+        profile_name: "match AppStore #{id}"
+      )
+    end
 
     # Tant que la fiche App Store Connect n'existe pas, Apple ne connaît pas l'appli : on part de 1
     # (compilation et signature se vérifient quand même ; seul l'envoi échouera).
@@ -52,7 +62,7 @@ platform :ios do
       scheme: SCHEME,
       configuration: "Release",
       export_method: "app-store",
-      export_options: { provisioningProfiles: { APP_ID => "match AppStore #{APP_ID}" } },
+      export_options: { provisioningProfiles: TARGETS.values.to_h { |id| [id, "match AppStore #{id}"] } },
       output_directory: "build"
     )
 

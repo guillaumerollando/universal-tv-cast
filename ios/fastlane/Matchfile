@@ -2,4 +2,4 @@
 git_url("git@github.com:guillaumerollando/certificats-ios.git")
 storage_mode("git")
 type("appstore")
-app_identifier(["com.rollandostudio.universaltvcast"])
+app_identifier(["com.rollandostudio.universaltvcast", "com.rollandostudio.universaltvcast.share", "com.rollandostudio.universaltvcast.widgets"])

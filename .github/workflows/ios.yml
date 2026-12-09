@@ -158,6 +158,7 @@ jobs:
           MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
           MATCH_GIT_PRIVATE_KEY: ${{ secrets.MATCH_GIT_PRIVATE_KEY }}
           MATCH_READONLY: ${{ vars.MATCH_READONLY }}
+          MATCH_FORCE: ${{ vars.MATCH_FORCE }}
         run: |
           gem install fastlane --no-document
           fastlane ios testflight_ci

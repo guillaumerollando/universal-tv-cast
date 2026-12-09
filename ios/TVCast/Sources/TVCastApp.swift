@@ -77,8 +77,9 @@ struct RootView: View {
         .fullScreenCover(isPresented: $nav.showNetwork) { NetworkScreen() }
         .fullScreenCover(isPresented: $iptv.showScreen) { IptvScreen() }
         .task { await IptvStore.shared.refreshStale() }
+        .onOpenURL { AppGroup.handle($0, cast: cast, nav: nav) }
         .onChange(of: phase) { _, p in
-            if p == .active { Videotheque.shared.refresh() }
+            if p == .active { Videotheque.shared.refresh(); AppGroup.takeShare(cast: cast, nav: nav) }
             if p == .background { LanStore.shared.flush() }
         }
         .onAppear { Videotheque.shared.refresh() }

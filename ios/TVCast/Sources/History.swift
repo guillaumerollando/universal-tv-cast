@@ -62,5 +62,6 @@ final class History: ObservableObject {
 
     private func save() {
         if let d = try? JSONEncoder().encode(items) { UserDefaults.standard.set(d, forKey: key) }
+        AppGroup.publishResume()
     }
 }

@@ -73,6 +73,10 @@ final class CastController: ObservableObject {
     @Published var slides: [String]?
     @Published var slideIndex = 0
     @Published var slidesPaused = false
+    /// Direct (liste HLS sans fin) : retard sur le direct, en secondes (pause, chargement).
+    @Published var liveBehind: Double = 0
+    private(set) var isLive = false
+    private let liveClock = LiveClock()
     /// L'ambiance passe sur la télé (écran Lecture de l'ambiance).
     @Published var ambianceOn = false { didSet { if ambianceOn != oldValue { nowPlaying() } } }
 
@@ -359,6 +363,8 @@ final class CastController: ObservableObject {
 
     private func begin() {
         idleShown = false
+        isLive = false
+        liveBehind = 0
         poll?.cancel()
         error = nil
         phase = .loading
@@ -403,7 +409,7 @@ final class CastController: ObservableObject {
                     guard let d = gcast.device(id: tv.id) else { fail(tr("err_tv_busy")); return }
                     // Le lecteur Cast lit le HLS lui-même ; les autres vidéos passent par le relais (en-têtes du site).
                     let u = isHls || smb || direct ? url : relay.baseUrl() + relay.register(url: url, headers: headers, mime: mime, hls: false)
-                    if let plan, !plan.endList { IptvStore.shared.noteWatched(url: m.url, name: m.title, logo: m.image, headers: m.headers, page: m.pageUrl) }
+                    if let plan, !plan.endList { IptvStore.shared.noteWatched(url: m.url, name: m.title, logo: m.image, headers: m.headers, page: m.pageUrl); isLive = true; liveClock.start(behind: 0) }
                     gcast.load(device: d, url: u, mime: isHls ? "application/x-mpegURL" : mime, title: title, image: image,
                                live: plan.map { !$0.endList } ?? false, start: startAt)
                     startPolling()
@@ -425,7 +431,7 @@ final class CastController: ObservableObject {
                 }
                 if let plan, plan.endList { duration = plan.duration }
                 // Un direct (liste HLS sans fin) lancé d'ailleurs : retenu dans les chaînes regardées.
-                if let plan, !plan.endList { IptvStore.shared.noteWatched(url: m.url, name: m.title, logo: m.image, headers: m.headers, page: m.pageUrl) }
+                if let plan, !plan.endList { IptvStore.shared.noteWatched(url: m.url, name: m.title, logo: m.image, headers: m.headers, page: m.pageUrl); isLive = true; liveClock.start(behind: 0) }
                 try? await Dlna.stop(r)
                 guard active else { return }
                 try await Dlna.setUri(r, url: relayed, meta: Dlna.didl(title: title, url: relayed, mime: mm, subtitleUrl: subUrl, seekable: !isHls,
@@ -629,6 +635,17 @@ final class CastController: ObservableObject {
         Task { do { try await Dlna.seek(r, seconds: seconds) } catch { show(error) } }
     }
 
+    /// « Revenir au direct » : le flux repart à l'instant présent.
+    func goLive() {
+        if onPhone, let r = phone.currentItem?.seekableTimeRanges.last?.timeRangeValue {
+            phone.seek(to: r.end); phone.play(); return
+        }
+        guard active, var m = media else { return }
+        m.startAt = 0
+        media = m
+        cast()
+    }
+
     /// Arrêt : la télé s'arrête, la vidéo reste ouverte (on peut la relancer).
     func stop() {
         if onPhone { stopPhone(); phase = .stopped; return }
@@ -716,6 +733,7 @@ final class CastController: ObservableObject {
                     guard let self else { return }
                     self.volume = self.gcast.volume
                     if self.phase == .playing { self.position = self.gcast.position }
+                    if self.isLive { self.liveBehind = self.liveClock.update(playing: self.phase == .playing) }
                     self.saveProgress()
                     try? await Task.sleep(nanoseconds: 1_000_000_000)
                 }
@@ -730,6 +748,7 @@ final class CastController: ObservableObject {
                     if d > 0 && self.hls == nil { self.duration = d }
                 }
                 if let s = try? await Dlna.transportState(r) { self.applyTransport(s) }
+                if self.isLive { self.liveBehind = self.liveClock.update(playing: self.phase == .playing) }
                 if !self.active { return }
                 self.saveProgress()
                 try? await Task.sleep(nanoseconds: 1_000_000_000)

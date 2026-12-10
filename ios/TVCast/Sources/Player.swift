@@ -44,7 +44,7 @@ struct PlayerScreen: View {
                         }
                         Group {
                             MainButton()
-                            if channel { LiveBar(active: cast.active || cast.onPhone, onGoLive: nil) } else { ProgressBar() }
+                            if channel || cast.isLive { LiveBar(behind: cast.liveBehind, paused: cast.phase == .paused, active: cast.active || cast.onPhone, onGoLive: { cast.goLive() }) } else { ProgressBar() }
                             Controls()
                             if cast.active && !cast.onPhone { VolumeRow() }
                             WatchElsewhereButton()

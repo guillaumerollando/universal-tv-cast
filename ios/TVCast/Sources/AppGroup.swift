@@ -35,6 +35,16 @@ enum AppGroup {
             if let u = query.first(where: { $0.name == "url" })?.value, let it = History.shared.items.first(where: { $0.url == u }) {
                 cast.playNow(MediaItem(url: it.url, title: it.title, headers: it.headers, image: it.image, startAt: it.position))
             } else { nav.tab = .home }
+        case "title":
+            // Contrechamp : « universaltvcast://title/movie/603 » ou « …/show/1396 » (identifiant TMDB). La fiche s'ouvre
+            // si le titre est dans la vidéothèque ; sinon on passe à Rechercher.
+            let parts = url.pathComponents.filter { $0 != "/" }
+            if parts.count >= 2, let id = Int(parts[1]),
+               let tile = Videotheque.shared.browse().first(where: { $0.first?.tmdb == id && $0.isSeries == (parts[0] == "show") }) {
+                nav.openTitle = LibDetail.of(tile, cast: cast)
+            } else {
+                nav.tab = Library.shared.anySource || LanSearch.hasLan ? .search : .home
+            }
         case "open":
             if let u = query.first(where: { $0.name == "url" })?.value { open(u, cast: cast, nav: nav) }
         default: break

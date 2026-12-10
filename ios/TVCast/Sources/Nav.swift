@@ -17,6 +17,8 @@ final class Nav: ObservableObject {
     @Published var showNetwork = false
     @Published var showAmbiance = false
     @Published var showStyle = false
+    /// Fiche d'un film ou d'une série à ouvrir (lien « universaltvcast://title/… » venu de Contrechamp).
+    @Published var openTitle: LibDetail?
     @Published var sourceAdded = false
     /// Sélecteurs système demandés par une tuile : photothèque, Fichiers.
     @Published var pickPhotos = false

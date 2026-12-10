@@ -72,6 +72,7 @@ struct RootView: View {
         .sheet(isPresented: $nav.showSources) { SourcesSheet() }
         .sheet(isPresented: $nav.showAmbiance) { AmbianceSheet() }
         .sheet(isPresented: $nav.showStyle) { StyleSheet() }
+        .sheet(item: $nav.openTitle) { DetailSheet(d: $0) }
         // Capture de l'achat pour la vérification d'Apple (build « verifier ») : « -demoScreen pack ».
         .onAppear { if Demo.screen == "pack" { nav.showStyle = true } }
         .fullScreenCover(isPresented: $nav.showNetwork) { NetworkScreen() }

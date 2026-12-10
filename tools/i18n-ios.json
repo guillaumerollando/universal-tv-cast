@@ -89,6 +89,24 @@
       "it": "Questa radio usa un altro formato audio: riavvia l’atmosfera per passare a lei.",
       "nl": "Deze zender gebruikt een ander geluidsformaat: start de sfeer opnieuw om over te schakelen.",
       "pt-rBR": "Esta rádio usa outro formato de som: reinicie o ambiente para mudar para ela."
+    },
+    "ios_backup_restore_body": {
+      "en": "Everything in the app will be replaced by the backup. Network passwords are entered again on first connection. Then close and reopen the app.",
+      "fr": "Tout ce qu’il y a dans l’appli sera remplacé par la sauvegarde. Les mots de passe du réseau se ressaisissent à la première connexion. Ferme ensuite l’appli et rouvre-la.",
+      "es": "Todo lo que hay en la app se sustituirá por la copia. Las contraseñas de red se vuelven a escribir en la primera conexión. Después cierra la app y vuelve a abrirla.",
+      "de": "Alles in der App wird durch die Sicherung ersetzt. Netzwerkpasswörter gibst du bei der ersten Verbindung erneut ein. Schließe die App danach und öffne sie wieder.",
+      "it": "Tutto ciò che c’è nell’app sarà sostituito dal backup. Le password di rete si reinseriscono alla prima connessione. Poi chiudi l’app e riaprila.",
+      "nl": "Alles in de app wordt vervangen door de back-up. Netwerkwachtwoorden voer je bij de eerste verbinding opnieuw in. Sluit daarna de app en open hem opnieuw.",
+      "pt-rBR": "Tudo no app será substituído pelo backup. As senhas de rede são digitadas de novo na primeira conexão. Depois feche o app e abra de novo."
+    },
+    "ios_backup_reopen": {
+      "en": "Backup restored: close and reopen the app.",
+      "fr": "Sauvegarde restaurée : ferme et rouvre l’appli.",
+      "es": "Copia restaurada: cierra y vuelve a abrir la app.",
+      "de": "Sicherung wiederhergestellt: App schließen und wieder öffnen.",
+      "it": "Backup ripristinato: chiudi e riapri l’app.",
+      "nl": "Back-up hersteld: sluit de app en open hem opnieuw.",
+      "pt-rBR": "Backup restaurado: feche e abra o app de novo."
     }
   },
   "infoplist": {

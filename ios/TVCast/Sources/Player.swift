@@ -48,6 +48,10 @@ struct PlayerScreen: View {
                             Controls()
                             if cast.active && !cast.onPhone { VolumeRow() }
                             WatchElsewhereButton()
+                            // Épisode suivant d'une série du réseau (NAS, ordinateur).
+                            if let next = LanStore.shared.nextMedia(after: media.url) {
+                                BigButton(text: tr("next_episode"), icon: "forward.end.fill", kind: .outlined) { cast.playNow(next.item) }
+                            }
                             if channel { ZapSection(media: media).padding(.top, 8) }
                         }
                     }

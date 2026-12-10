@@ -52,8 +52,12 @@ struct SettingsSheet: View {
             .buttonStyle(.plain)
             }
             Divider().padding(.vertical, 8)
+            Group {
             SwitchRow(icon: "leaf", title: tr("settings_power"), sub: tr("settings_power_sub"), on: $library.powerSaver)
             SwitchRow(icon: "iphone.radiowaves.left.and.right", title: tr("settings_shake"), sub: tr("settings_shake_sub"), on: $library.shakeHelp)
+            }
+            Divider().padding(.vertical, 8)
+            BackupRows()
             Divider().padding(.vertical, 8)
             ShareLink(item: tr("share_text", AppLinks.storePage)) {
                 SettingRow(icon: "square.and.arrow.up", title: tr("settings_share"), sub: tr("settings_share_sub"))

@@ -403,6 +403,7 @@ final class CastController: ObservableObject {
                     guard let d = gcast.device(id: tv.id) else { fail(tr("err_tv_busy")); return }
                     // Le lecteur Cast lit le HLS lui-même ; les autres vidéos passent par le relais (en-têtes du site).
                     let u = isHls || smb || direct ? url : relay.baseUrl() + relay.register(url: url, headers: headers, mime: mime, hls: false)
+                    if let plan, !plan.endList { IptvStore.shared.noteWatched(url: m.url, name: m.title, logo: m.image, headers: m.headers, page: m.pageUrl) }
                     gcast.load(device: d, url: u, mime: isHls ? "application/x-mpegURL" : mime, title: title, image: image,
                                live: plan.map { !$0.endList } ?? false, start: startAt)
                     startPolling()
@@ -423,6 +424,8 @@ final class CastController: ObservableObject {
                     subUrl = relay.baseUrl() + relay.registerBytes(Subtitles.toSrt(raw), mime: "text/srt", ext: "srt")
                 }
                 if let plan, plan.endList { duration = plan.duration }
+                // Un direct (liste HLS sans fin) lancé d'ailleurs : retenu dans les chaînes regardées.
+                if let plan, !plan.endList { IptvStore.shared.noteWatched(url: m.url, name: m.title, logo: m.image, headers: m.headers, page: m.pageUrl) }
                 try? await Dlna.stop(r)
                 guard active else { return }
                 try await Dlna.setUri(r, url: relayed, meta: Dlna.didl(title: title, url: relayed, mime: mm, subtitleUrl: subUrl, seekable: !isHls,

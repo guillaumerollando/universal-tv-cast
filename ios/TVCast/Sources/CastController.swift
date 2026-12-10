@@ -227,14 +227,15 @@ final class CastController: ObservableObject {
 
     /// Choix automatique : la dernière télé utilisée si elle est allumée, sinon la seule allumée.
     private func autoSelect() {
-        guard selected == nil else { return }
+        guard selected == nil, PhoneLink.shared.selectedId == nil else { return }
         let awake = tvs
         if let t = awake.first(where: { $0.id == lastTvId }) ?? (awake.count == 1 ? awake.first : nil) { selected = t }
     }
 
     /// Télé choisie à la main (feuille « Télés sur ton Wi-Fi »).
     func chooseTv(_ t: TvTarget) {
-        if active, selected?.id != t.id { stopTv() }
+        if active, selected?.id != t.id || onLinked { stopTv() }
+        PhoneLink.shared.select(nil)
         selected = t
         lastTvId = t.id
         tvChosen = true
@@ -248,9 +249,29 @@ final class CastController: ObservableObject {
     /// « Se déconnecter de X » : la télé est libérée, plus rien ne part dessus tout seul.
     func disconnect() {
         if active { stopTv() }
+        PhoneLink.shared.select(nil)
         selected = nil
         tvChosen = false
         lastTvId = nil
+    }
+
+    /// Télé reliée choisie (appli Universal TV Cast sur une télé Android) : elle lit la vidéo elle-même.
+    func chooseLinked() {
+        if active { stopTv() }
+        selected = nil
+        tvChosen = true
+        if castWhenChosen, media != nil {
+            castWhenChosen = false
+            cast()
+        }
+    }
+
+    /// Une télé reliée est choisie.
+    var linkedChosen: Bool { PhoneLink.shared.selectedId != nil }
+    /// Nom de la télé choisie (ordinaire ou reliée).
+    var tvName: String? {
+        if let id = PhoneLink.shared.selectedId { return PhoneLink.shared.linked.first { $0.id == id }?.name }
+        return selected?.name
     }
 
     /// « Choisir une télé » depuis l'écran de lecture : la vidéo partira dès que la télé est choisie.
@@ -280,7 +301,7 @@ final class CastController: ObservableObject {
     func open(_ m: MediaItem, toTv: Bool = false) {
         if ambianceOn { AmbianceEngine.shared.stop(cast: self) }
         saveProgress()
-        if active { stopTv() }
+        if active && !onLinked { stopTv() }
         stopSlides()
         stopPhone()
         media = m
@@ -288,10 +309,9 @@ final class CastController: ObservableObject {
         phase = .idle
         position = m.startAt
         duration = 0
-        if let tv = selected, toTv || tvChosen {
-            _ = tv
+        if (selected != nil || linkedChosen), toTv || tvChosen {
             cast()
-        } else if selected == nil {
+        } else if selected == nil && !linkedChosen {
             if searching { pendingAuto = true } else { toPhone() }
         }
         if !m.isFile { History.shared.started(url: m.url, title: m.title, headers: m.headers, image: m.image) }
@@ -299,6 +319,12 @@ final class CastController: ObservableObject {
 
     /// Envoie la vidéo ouverte à la télé choisie.
     func cast() {
+        if linkedChosen, var m = media {
+            if onPhone { m.startAt = position; stopPhone() }
+            pendingAuto = false
+            sendLinked(m)
+            return
+        }
         guard let tv = selected, var m = media else { return }
         if onPhone {
             m.startAt = position
@@ -357,6 +383,39 @@ final class CastController: ObservableObject {
         poll?.cancel()
         if active || phase == .sending || phase == .loading { stopTv() }
         phase = .idle
+    }
+
+    // MARK: - Télé reliée (appli sur la télé)
+
+    /// La vidéo passe par l'appli de la télé reliée.
+    private var onLinked = false
+    private var linkFollow: Task<Void, Never>?
+
+    private func sendLinked(_ m: MediaItem) {
+        begin()
+        phase = .sending
+        Task {
+            do {
+                try await PhoneLink.shared.send(m)
+                onLinked = true
+                phase = .buffering
+                linkFollow = PhoneLink.shared.follow(onStatus: { [weak self] st in
+                    guard let self else { return }
+                    self.phase = st.playing ? .playing : .paused
+                    self.position = st.position
+                    if st.duration > 0 { self.duration = st.duration }
+                    self.saveProgress()
+                }, onEnd: { [weak self] in
+                    guard let self else { return }
+                    self.onLinked = false
+                    self.active = false
+                    self.phase = .stopped
+                    self.saveProgress()
+                })
+            } catch {
+                fail(tr("link_tv_unreachable"))
+            }
+        }
     }
 
     // MARK: - Envoi à la télé
@@ -592,6 +651,11 @@ final class CastController: ObservableObject {
     // MARK: - Télécommande
 
     func togglePause() {
+        if onLinked {
+            phase = phase == .playing ? .paused : .playing
+            Task { try? await PhoneLink.shared.togglePause() }
+            return
+        }
         if onPhone {
             if phone.timeControlStatus == .paused { phone.play() } else { phone.pause() }
             return
@@ -617,6 +681,7 @@ final class CastController: ObservableObject {
     func seek(to seconds: Double) {
         position = seconds
         if onPhone { phone.seek(to: CMTime(seconds: seconds, preferredTimescale: 600)); return }
+        if onLinked { Task { try? await PhoneLink.shared.seek(to: seconds) }; return }
         guard let tv = selected, active else { return }
         if tv.kind == .cast { gcast.seek(seconds); return }
         guard let r = tv.renderer else { return }
@@ -658,7 +723,7 @@ final class CastController: ObservableObject {
     /// L'écran d'attente de l'appli sur la télé (elle reste sur le lecteur au lieu de repartir sur sa dernière source).
     @Published private(set) var idleShown = false
     func showIdle() {
-        guard let tv = selected, let data = IdleScreen.jpeg() else { return }
+        guard !linkedChosen, let tv = selected, let data = IdleScreen.jpeg() else { return }
         let relay = RelayServer.shared
         let u = relay.baseUrl() + relay.registerBytes(data, mime: "image/jpeg", ext: "jpg")
         let name = tr("app_name")
@@ -678,7 +743,7 @@ final class CastController: ObservableObject {
     }
 
     func changeVolume(by delta: Int) {
-        guard let tv = selected else { return }
+        guard !onLinked, let tv = selected else { return }
         let v = max(0, min(100, volume + delta))
         volume = v
         if tv.kind == .cast { gcast.setVolume(v); return }
@@ -687,6 +752,13 @@ final class CastController: ObservableObject {
 
     private func stopTv() {
         saveProgress()
+        if onLinked {
+            onLinked = false
+            linkFollow?.cancel()
+            active = false
+            Task { try? await PhoneLink.shared.stop() }
+            return
+        }
         poll?.cancel()
         slideTask?.cancel()
         let wasActive = active

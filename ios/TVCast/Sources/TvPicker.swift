@@ -14,7 +14,9 @@ struct TvPicker: View {
 
     var body: some View {
         AppSheet(title: tr("tv_sheet_title")) {
-            if cast.tvs.isEmpty {
+            // Télés reliées qui ont l'appli, en tête : elles lisent les vidéos elles-mêmes.
+            LinkedTvPickerRows { _ in cast.chooseLinked(); dismiss() }
+            if cast.tvs.isEmpty && PhoneLink.shared.linked.isEmpty {
                 if cast.searching {
                     HStack(spacing: 12) { ProgressView(); Text(tr("tv_searching")).font(AppFont.bodyLarge).foregroundStyle(Palette.muted) }
                         .frame(maxWidth: .infinity).padding(.vertical, 24)
@@ -24,7 +26,7 @@ struct TvPicker: View {
                 }
             }
             ForEach(cast.tvs) { tv in
-                let selected = tv.id == cast.selected?.id
+                let selected = tv.id == cast.selected?.id && PhoneLink.shared.selectedId == nil
                 Button {
                     cast.chooseTv(tv)
                     dismiss()

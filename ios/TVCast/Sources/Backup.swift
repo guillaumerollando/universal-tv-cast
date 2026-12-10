@@ -7,7 +7,7 @@ import UniformTypeIdentifiers
 enum Backup {
     static let format = 1
     /// Clés jamais copiées : propres à ce téléphone, ou revérifiées ailleurs.
-    static let skip: Set<String> = ["pack", "last_tv", "known_tvs", "cast_hosts", "selected_tv2"]
+    static let skip: Set<String> = ["pack", "last_tv", "known_tvs", "cast_hosts", "selected_tv2", "link_id", "link_tvs", "link_selected", "link_hosts"]
     /// Dossiers d'Application Support sauvegardés (photos d'ambiance, listes de chaînes…).
     static var support: URL { FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0] }
 

@@ -82,6 +82,8 @@ targets:
         NSBonjourServices:
           - _googlecast._tcp
           - _CC1AD845._googlecast._tcp
+          # Appli Universal TV Cast sur une télé Android (télés reliées).
+          - _tvcastlink._tcp
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.rollandostudio.universaltvcast

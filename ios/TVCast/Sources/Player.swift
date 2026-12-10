@@ -163,12 +163,12 @@ struct MainButton: View {
 
     var body: some View {
         if !cast.active && !cast.onPhone {
-            if cast.tvs.isEmpty && cast.selected == nil {
+            if cast.tvs.isEmpty && cast.tvName == nil {
                 BigButton(text: tr("phone_watch"), icon: "iphone", enabled: cast.phase != .loading) { cast.toPhone() }
             } else {
-                BigButton(text: cast.selected.map { tr("action_cast_to", $0.name) } ?? tr("action_cast_pick"), icon: "tv",
+                BigButton(text: cast.tvName.map { tr("action_cast_to", $0) } ?? tr("action_cast_pick"), icon: "tv",
                           enabled: cast.phase != .loading) {
-                    if cast.selected == nil { cast.castWhenTvChosen(); nav.showTvs = true } else { cast.cast() }
+                    if cast.tvName == nil { cast.castWhenTvChosen(); nav.showTvs = true } else { cast.cast() }
                 }
             }
         }

@@ -98,7 +98,7 @@ struct LinkTvSheet: View {
             let r = await link.pair(tv, code: typed)
             switch r {
             case .ok:
-                result = tr("link_tv_ok", link.linked.first { $0.id == tv.id }?.name ?? tv.name)
+                result = tr("link_tv_ok", link.linked.first(where: { $0.id == tv.id })?.name ?? tv.name)
                 chosen = nil
                 code = ""
             case .unreachable: result = tr("link_tv_unreachable")
@@ -133,7 +133,9 @@ struct LinkTvSettingsRow: View {
 /// [onChoose] : la télé reliée vient d'être choisie (le contrôleur lâche alors la télé DLNA / Cast choisie).
 struct LinkedTvPickerRows: View {
     @ObservedObject private var link = PhoneLink.shared
-    var onChoose: (LinkedTv) -> Void = { _ in }
+    private let onChoose: (LinkedTv) -> Void
+
+    init(onChoose: @escaping (LinkedTv) -> Void = { _ in }) { self.onChoose = onChoose }
 
     var body: some View {
         ForEach(link.linked) { tv in

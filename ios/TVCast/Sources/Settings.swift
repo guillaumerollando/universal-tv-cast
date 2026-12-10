@@ -33,6 +33,7 @@ struct SettingsSheet: View {
             .buttonStyle(.plain)
             .sheet(isPresented: $showStyle) { StyleSheet() }
             ProfileSettingsRow()
+            LinkTvSettingsRow()
             Button {
                 dismiss()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { nav.showSources = true }

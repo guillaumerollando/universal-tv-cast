@@ -80,7 +80,7 @@ struct RootView: View {
         .task { await IptvStore.shared.refreshStale() }
         .onOpenURL { AppGroup.handle($0, cast: cast, nav: nav) }
         .onChange(of: phase) { _, p in
-            if p == .active { Videotheque.shared.refresh(); AppGroup.takeShare(cast: cast, nav: nav) }
+            if p == .active { Videotheque.shared.refresh(); PhoneLink.shared.rediscover(); AppGroup.takeShare(cast: cast, nav: nav) }
             if p == .background { LanStore.shared.flush() }
         }
         .onAppear { Videotheque.shared.refresh() }
@@ -161,7 +161,7 @@ struct TvChip: View {
     @EnvironmentObject var nav: Nav
 
     var body: some View {
-        let name = cast.selected?.name
+        let name = cast.tvName
         let casting = name != nil && cast.active
         Button { nav.showTvs = true } label: {
             HStack(spacing: 6) {
